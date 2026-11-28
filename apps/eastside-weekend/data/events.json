@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T17:10:40.586849+00:00",
-  "attemptedAt": "2026-11-28T17:12:16.966026+00:00",
+  "updatedAt": "2026-11-28T22:55:22.640123+00:00",
+  "attemptedAt": "2026-11-28T22:55:22.640123+00:00",
   "events": [
     {
       "id": "31dcc60a95315323",
@@ -646,8 +646,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-11-28T00:12:29.259288+00:00",
-      "stale": true
+      "checkedAt": "2026-11-28T22:55:22.640123+00:00",
+      "stale": false
     },
     {
       "id": "2681aa1f7b838a71",
@@ -4537,11 +4537,11 @@
       "id": "Everett",
       "name": "Everett 官方活动",
       "url": "https://www.visiteverett.com/Calendar.aspx",
-      "ok": false,
-      "count": 0,
-      "checkedAt": "2026-11-28T17:12:16.966026+00:00",
-      "lastSuccessAt": "2026-11-28T00:12:29.259288+00:00",
-      "error": "HTTPSConnectionPool(host='www.visiteverett.com', port=443): Max retries exceeded with url: /calendar.aspx?view=list&year=2026&month=11 (Caused by ConnectTimeout",
+      "ok": true,
+      "count": 1,
+      "checkedAt": "2026-11-28T22:55:22.640123+00:00",
+      "lastSuccessAt": "2026-11-28T22:55:22.640123+00:00",
+      "error": null,
       "optional": false
     },
     {
@@ -4570,14 +4570,12 @@
   "timezone": "America/Los_Angeles",
   "through": "2027-01-12",
   "refresh": {
-    "state": "partial",
-    "lastAttemptAt": "2026-11-28T17:12:16.966026+00:00",
-    "lastCompleteAt": "2026-11-28T00:14:04.522176+00:00",
-    "failedSources": [
-      "Everett"
-    ],
-    "attempts": 3,
+    "state": "ok",
+    "lastAttemptAt": "2026-11-28T22:55:22.640123+00:00",
+    "lastCompleteAt": "2026-11-28T22:55:22.640123+00:00",
+    "failedSources": [],
+    "attempts": 1,
     "maxAgeHours": 36,
-    "runId": "46168865347"
+    "runId": "46198999484"
   }
 }
