@@ -1,350 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-29T22:51:38.000617+00:00",
-  "attemptedAt": "2026-11-29T22:51:38.000617+00:00",
+  "updatedAt": "2026-12-01T03:03:40.403866+00:00",
+  "attemptedAt": "2026-12-01T03:03:40.403866+00:00",
   "events": [
-    {
-      "id": "6ef17241b505b0bf",
-      "title": "2026 Seattle Christmas Market",
-      "start": "2026-11-29",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/2026-seattle-christmas-market-x43761",
-      "city": "Seattle",
-      "venue": "Fisher Pavilion · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Have yourself a little Christmas! With European and local vendors, holiday karaoke, Santa meetings, festive drinks and more, there’s a little something for everyone.",
-      "category": "市集节庆",
-      "lat": 47.6211235,
-      "lon": -122.352168,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "a3deaed8de6b5b02",
-      "title": "Seattle Center Sculpture Walk 2026",
-      "start": "2026-11-29",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2026-x46478",
-      "city": "Seattle",
-      "venue": "Memorial Stadium · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Explore our temporary art installations on campus throughout the year.",
-      "category": "户外",
-      "lat": 47.6219473,
-      "lon": -122.3517443,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "b46da88661520f1a",
-      "title": "Winterfest Train and Village",
-      "start": "2026-11-29",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/winterfest-train-and-village-x47941",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Interactive late 19th-century model train and village display.",
-      "category": "社区活动",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "2f4975c3c1c120b2",
-      "title": "UW Medicine Seattle Marathon & Half Marathon 2026",
-      "start": "2026-11-29T05:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/uw-medicine-seattle-marathon-and-half-marathon-2026",
-      "city": "Seattle",
-      "venue": "Walks & Runs · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Take part in this iconic Thanksgiving weekend tradition and see why we've been RUNNING SEATTLE SINCE 1970.",
-      "category": "社区活动",
-      "lat": 47.6062,
-      "lon": -122.3321,
-      "locationExact": false,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "1024aafaa8a880f9",
-      "title": "The Santa House – Photos at Kent Station",
-      "start": "2026-11-29T11:00:00",
-      "end": "2026-11-29T18:55:00",
-      "url": "https://visitkent.com/event/santa-photos-at-kent-station-18/",
-      "city": "Kent",
-      "venue": "Kent Station, 438 Ramsay Way, Kent",
-      "cost": "$45",
-      "free": false,
-      "description": "Make Kent part of your family’s holiday tradition this season with a trip to the Santa House at Kent Station. Running from Nov. 28 through Dec. 23, this cozy, welcoming experience lets kids spend meaningful time with a r",
-      "category": "社区活动",
-      "lat": 47.3855033,
-      "lon": -122.2360178,
-      "locationExact": true,
-      "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "55d64882f4024ed9",
-      "title": "Chicka Chicka Boom Boom: The Holiday Show",
-      "start": "2026-11-29T11:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/chicka-chicka-boom-boom-the-holiday-show-x51748",
-      "city": "Seattle",
-      "venue": "Charlotte Martin Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Chicka Chicka Boom Boom is back at Seattle Children’s Theatre, and this time wrapped in tinsel!",
-      "category": "社区活动",
-      "lat": 47.6204545,
-      "lon": -122.3523744,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "c16de3549d4abc89",
-      "title": "Cookies with Santa",
-      "start": "2026-11-29T12:00:00",
-      "end": null,
-      "url": "https://www.lynnwoodwa.gov/Community/Events-Calendar/Cookies-with-Santa",
-      "city": "Lynnwood",
-      "venue": "Heritage Cottage, 19903 Poplar Way, Lynnwood, 98036",
-      "cost": "Free",
-      "free": true,
-      "description": "Cookies with Santa at the Heritage Park Cottage Heritage Cottage, 19903 Poplar Way, Lynnwood 98036",
-      "category": "社区活动",
-      "lat": 47.81813529999999,
-      "lon": -122.2774348,
-      "locationExact": true,
-      "source": "Lynnwood",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "775fc34764bb24b8",
-      "title": "George Balanchine’s The Nutcracker 2026",
-      "start": "2026-11-29T12:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/george-balanchines-the-nutcracker-2026-x47373",
-      "city": "Seattle",
-      "venue": "Marion Oliver McCaw Hall · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "George Balanchine’s The Nutcracker® has been an integral part of Pacific Northwest holiday celebrations for over a decade. This magical, candy-filled adventure is ready to complete your annual traditions with friends and",
-      "category": "社区活动",
-      "lat": 47.6239994,
-      "lon": -122.3502714,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "3440d01489a08928",
-      "title": "Winterfest Entertainment: Xmas Maximus",
-      "start": "2026-11-29T12:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/winterfest-entertainment-xmas-maximus",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Seattle's premier Christmas band.",
-      "category": "社区活动",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "d1c3843a1ecfa0f3",
-      "title": "Chinese Winter Cultural Market",
-      "start": "2026-11-29T13:00:00",
-      "end": null,
-      "url": "https://bellevuewa.gov/events/chinese-winter-cultural-market-0",
-      "city": "Bellevue",
-      "venue": "Bellevue · 具体地点见原文",
-      "cost": "费用未注明",
-      "free": false,
-      "description": "Go!",
-      "category": "市集节庆",
-      "lat": 47.6101,
-      "lon": -122.2015,
-      "locationExact": false,
-      "source": "Bellevue",
-      "checkedAt": "2026-11-29T22:51:38.000617+00:00",
-      "stale": false
-    },
-    {
-      "id": "b4f513d83e530e81",
-      "title": "Trans-Siberian Orchestra",
-      "start": "2026-11-29T14:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/trans-siberian-orchestra",
-      "city": "Seattle",
-      "venue": "Harrison Street Turn Around · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Experience the most popular Christmas rock opera in the U.S.— live with incredible music, timeless storytelling, and the legendary show you know and love. Stopping in Seattle on November 29!",
-      "category": "社区活动",
-      "lat": 47.6221,
-      "lon": -122.353988,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "4fcf604129b8c8c8",
-      "title": "Winterfest Entertainment: Luis Cano Sings Mariachi",
-      "start": "2026-11-29T14:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/winterfest-entertainment-luis-cano-sings-mariachi",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "The joy of Mariachi music, performed in English.",
-      "category": "社区活动",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "b40a0538e120c072",
-      "title": "Everett Philharmonic Concert: A Tale to Tell!",
-      "start": "2026-11-29T15:00:00",
-      "end": null,
-      "url": "https://www.visiteverett.com/Calendar.aspx?EID=3859",
-      "city": "Everett",
-      "venue": "2415 Colby Avenue Everett WA 98201",
-      "cost": "费用未注明",
-      "free": false,
-      "description": "Kick off your holiday season with the Everett Philharmonic at their annual family concert!",
-      "category": "艺术音乐",
-      "lat": 47.979,
-      "lon": -122.2021,
-      "locationExact": false,
-      "source": "Everett",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "2681aa1f7b838a71",
-      "title": "Chicka Chicka Boom Boom: The Holiday Show",
-      "start": "2026-11-29T15:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/chicka-chicka-boom-boom-the-holiday-show",
-      "city": "Seattle",
-      "venue": "Charlotte Martin Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Chicka Chicka Boom Boom is back at Seattle Children’s Theatre, and this time wrapped in tinsel!",
-      "category": "社区活动",
-      "lat": 47.6204545,
-      "lon": -122.3523744,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "060713de3cc5885d",
-      "title": "Winterfest Entertainment: Bailadores de Bronce",
-      "start": "2026-11-29T15:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/winterfest-entertainment-bailadores-de-bronce",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Mexican folkloric dance performance.",
-      "category": "社区活动",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "fe1b8a5988223bf9",
-      "title": "George Balanchine’s The Nutcracker 2026",
-      "start": "2026-11-29T17:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/george-balanchines-the-nutcracker-2026-x47374",
-      "city": "Seattle",
-      "venue": "Marion Oliver McCaw Hall · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "George Balanchine’s The Nutcracker® has been an integral part of Pacific Northwest holiday celebrations for over a decade. This magical, candy-filled adventure is ready to complete your annual traditions with friends and",
-      "category": "社区活动",
-      "lat": 47.6239994,
-      "lon": -122.3502714,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "9aced484f94e6ab0",
-      "title": "Trans-Siberian Orchestra",
-      "start": "2026-11-29T18:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/trans-siberian-orchestra-x50721",
-      "city": "Seattle",
-      "venue": "Harrison Street Turn Around · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Experience the most popular Christmas rock opera in the U.S.— live with incredible music, timeless storytelling, and the legendary show you know and love. Stopping in Seattle on November 29!",
-      "category": "社区活动",
-      "lat": 47.6221,
-      "lon": -122.353988,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
-    {
-      "id": "24433367290d0f91",
-      "title": "Peter Pan Goes Wrong: Preview Performance",
-      "start": "2026-11-29T19:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/peter-pan-goes-wrong-preview-performance-x50400",
-      "city": "Seattle",
-      "venue": "Bagley Wright Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Going wrong has never felt so right.",
-      "category": "社区活动",
-      "lat": 47.6239152,
-      "lon": -122.3536861,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "stale": false
-    },
     {
       "id": "8d8ad65531535203",
       "title": "Seattle Center Sculpture Walk 2026",
@@ -361,7 +19,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -380,7 +38,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -399,7 +57,7 @@
       "lon": -122.352168,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -418,7 +76,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -437,7 +95,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -456,7 +114,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -475,7 +133,7 @@
       "lon": -122.2015,
       "locationExact": false,
       "source": "Bellevue",
-      "checkedAt": "2026-11-29T22:51:38.000617+00:00",
+      "checkedAt": "2026-12-01T03:03:40.403866+00:00",
       "stale": false
     },
     {
@@ -494,7 +152,7 @@
       "lon": -122.352168,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -513,7 +171,26 @@
       "lon": -122.2015,
       "locationExact": false,
       "source": "Bellevue",
-      "checkedAt": "2026-11-29T22:51:38.000617+00:00",
+      "checkedAt": "2026-12-01T03:03:40.403866+00:00",
+      "stale": false
+    },
+    {
+      "id": "db5871375c91b7c9",
+      "title": "Seattle Kraken vs Dallas Stars",
+      "start": "2026-12-01T18:40:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-kraken-vs-dallas-stars-at-640pm-tuesday-december-1-2026",
+      "city": "Seattle",
+      "venue": "Climate Pledge Arena · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "The Seattle Kraken host the Dallas Stars at Climate Pledge Arena.",
+      "category": "社区活动",
+      "lat": 47.6221,
+      "lon": -122.353988,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -532,7 +209,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -551,7 +228,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -570,7 +247,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -589,7 +266,7 @@
       "lon": -122.2015,
       "locationExact": false,
       "source": "Bellevue",
-      "checkedAt": "2026-11-29T22:51:38.000617+00:00",
+      "checkedAt": "2026-12-01T03:03:40.403866+00:00",
       "stale": false
     },
     {
@@ -608,7 +285,7 @@
       "lon": -122.352168,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -627,7 +304,7 @@
       "lon": -122.2015,
       "locationExact": false,
       "source": "Bellevue",
-      "checkedAt": "2026-11-29T22:51:38.000617+00:00",
+      "checkedAt": "2026-12-01T03:03:40.403866+00:00",
       "stale": false
     },
     {
@@ -646,7 +323,7 @@
       "lon": -122.1955701,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -665,7 +342,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -684,7 +361,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -703,7 +380,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -722,7 +399,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -741,7 +418,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -760,7 +437,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -779,7 +456,7 @@
       "lon": -122.186542,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -798,7 +475,7 @@
       "lon": -122.352168,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -817,7 +494,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -836,7 +513,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -855,7 +532,26 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "a42cf746322e49f2",
+      "title": "Seattle Kraken vs Dallas Stars",
+      "start": "2026-12-03T19:00:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-kraken-vs-dallas-stars-x50670",
+      "city": "Seattle",
+      "venue": "Climate Pledge Arena · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "The Seattle Kraken host the Dallas Stars at Climate Pledge Arena.",
+      "category": "社区活动",
+      "lat": 47.6221,
+      "lon": -122.353988,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -874,7 +570,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -893,7 +589,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -912,7 +608,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -931,7 +627,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -950,7 +646,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -969,7 +665,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -988,7 +684,7 @@
       "lon": -122.352168,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1007,15 +703,15 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
-      "id": "1173bc47f91a8d17",
-      "title": "Symetra Movie Nights at Winterfest: Prancer",
+      "id": "758f5e76916c153d",
+      "title": "Symetra Holiday Film Series at Winterfest: Prancer",
       "start": "2026-12-04T18:30:00",
       "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/symetra-movie-nights-at-winterfest-prancer",
+      "url": "https://www.seattlecenter.com/events/event-calendar/symetra-holiday-film-series-at-winterfest-prancer",
       "city": "Seattle",
       "venue": "Armory Food & Event Hall · Seattle Center",
       "cost": "Free",
@@ -1026,7 +722,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1045,7 +741,7 @@
       "lon": -122.3141463,
       "locationExact": true,
       "source": "Lynnwood",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1064,7 +760,26 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "db8cf7a75aadb1ec",
+      "title": "A Klingon Christmas Carol: Opening Night",
+      "start": "2026-12-04T19:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/a-klingon-christmas-carol-opening-night",
+      "city": "Seattle",
+      "venue": "Center Theatre · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "Scrooge has no honor, nor any courage.  Can three ghosts help him to become the true warrior he ought to be in time to save Tiny Tim from a horrible fate?",
+      "category": "社区活动",
+      "lat": 47.6215106,
+      "lon": -122.3508846,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1083,7 +798,7 @@
       "lon": -122.3502714,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1102,7 +817,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1121,7 +836,7 @@
       "lon": -122.352168,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1140,7 +855,7 @@
       "lon": -122.351606,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1159,7 +874,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1178,7 +893,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1197,7 +912,7 @@
       "lon": -122.1928743,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1216,7 +931,7 @@
       "lon": -122.2012025,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1235,7 +950,7 @@
       "lon": -122.2274561,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1254,7 +969,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1273,7 +988,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1292,7 +1007,7 @@
       "lon": -122.3508473,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1311,7 +1026,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1330,7 +1045,7 @@
       "lon": -122.2350005,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1349,7 +1064,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1368,7 +1083,7 @@
       "lon": -122.3502714,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1387,7 +1102,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1406,7 +1121,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1425,7 +1140,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1444,7 +1159,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1463,7 +1178,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1482,7 +1197,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1501,7 +1216,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1520,7 +1235,26 @@
       "lon": -122.353988,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "bd520d4f4d24fe80",
+      "title": "A Klingon Christmas Carol",
+      "start": "2026-12-05T19:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/a-klingon-christmas-carol-x51896",
+      "city": "Seattle",
+      "venue": "Center Theatre · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "Scrooge has no honor, nor any courage.  Can three ghosts help him to become the true warrior he ought to be in time to save Tiny Tim from a horrible fate?",
+      "category": "社区活动",
+      "lat": 47.6215106,
+      "lon": -122.3508846,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1539,7 +1273,7 @@
       "lon": -122.3502714,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1558,7 +1292,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1577,7 +1311,7 @@
       "lon": -122.352168,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1596,7 +1330,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1615,7 +1349,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1634,7 +1368,7 @@
       "lon": -122.1912418,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1653,7 +1387,7 @@
       "lon": -122.1431549,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1672,7 +1406,7 @@
       "lon": -122.2274561,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1691,7 +1425,7 @@
       "lon": -122.351606,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1710,7 +1444,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1729,7 +1463,45 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "8fd060c1c9e7f79f",
+      "title": "George Balanchine’s The Nutcracker 2026",
+      "start": "2026-12-06T12:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/george-balanchines-the-nutcracker-2026-x47378",
+      "city": "Seattle",
+      "venue": "Marion Oliver McCaw Hall · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "George Balanchine’s The Nutcracker® has been an integral part of Pacific Northwest holiday celebrations for over a decade. This magical, candy-filled adventure is ready to complete your annual traditions with friends and",
+      "category": "社区活动",
+      "lat": 47.6239994,
+      "lon": -122.3502714,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "d752e9fce4f07780",
+      "title": "Winterfest Entertainment: Garfield Jazz Band",
+      "start": "2026-12-06T12:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/winterfest-entertainment-garfield-jazz-band",
+      "city": "Seattle",
+      "venue": "Armory Food & Event Hall · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Jazz concert by acclaimed high school performers.",
+      "category": "艺术音乐",
+      "lat": 47.6215514,
+      "lon": -122.3509426,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1748,7 +1520,26 @@
       "lon": -122.187596,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "7e7d6283a2af1b22",
+      "title": "Peter Pan Goes Wrong",
+      "start": "2026-12-06T14:00:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/peter-pan-goes-wrong-x50407",
+      "city": "Seattle",
+      "venue": "Bagley Wright Theatre · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "Going wrong has never felt so right.",
+      "category": "社区活动",
+      "lat": 47.6239152,
+      "lon": -122.3536861,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1767,7 +1558,45 @@
       "lon": -122.2073605,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "1834adfaebf69a3d",
+      "title": "Chicka Chicka Boom Boom: The Holiday Show",
+      "start": "2026-12-06T15:00:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/chicka-chicka-boom-boom-the-holiday-show-x51754",
+      "city": "Seattle",
+      "venue": "Charlotte Martin Theatre · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "Chicka Chicka Boom Boom is back at Seattle Children’s Theatre, and this time wrapped in tinsel!",
+      "category": "社区活动",
+      "lat": 47.6204545,
+      "lon": -122.3523744,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "bf17b0053775723b",
+      "title": "Kraken Pregame in the Armory 26/27",
+      "start": "2026-12-06T15:00:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/kraken-pregame-in-the-armory-26/27-x51925",
+      "city": "Seattle",
+      "venue": "Armory Food & Event Hall · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "",
+      "category": "社区活动",
+      "lat": 47.6215514,
+      "lon": -122.3509426,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1786,7 +1615,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1805,7 +1634,7 @@
       "lon": -122.29478,
       "locationExact": true,
       "source": "Lynnwood",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1824,7 +1653,102 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "4b14f61d78614aed",
+      "title": "Seattle Kraken vs Buffalo Sabres",
+      "start": "2026-12-06T17:00:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-kraken-vs-buffalo-sabres-at-500pm-sunday-december-6-2026",
+      "city": "Seattle",
+      "venue": "Climate Pledge Arena · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "The Seattle Kraken host the Buffalo Sabres at Climate Pledge Arena.",
+      "category": "社区活动",
+      "lat": 47.6221,
+      "lon": -122.353988,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "362fbf5e591a350b",
+      "title": "George Balanchine’s The Nutcracker 2026",
+      "start": "2026-12-06T17:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/george-balanchines-the-nutcracker-2026-x47379",
+      "city": "Seattle",
+      "venue": "Marion Oliver McCaw Hall · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "George Balanchine’s The Nutcracker® has been an integral part of Pacific Northwest holiday celebrations for over a decade. This magical, candy-filled adventure is ready to complete your annual traditions with friends and",
+      "category": "社区活动",
+      "lat": 47.6239994,
+      "lon": -122.3502714,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "bdca4a4f8aa06e13",
+      "title": "A Klingon Christmas Carol",
+      "start": "2026-12-06T19:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/a-klingon-christmas-carol-x51897",
+      "city": "Seattle",
+      "venue": "Center Theatre · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "Scrooge has no honor, nor any courage.  Can three ghosts help him to become the true warrior he ought to be in time to save Tiny Tim from a horrible fate?",
+      "category": "社区活动",
+      "lat": 47.6215106,
+      "lon": -122.3508846,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "1e210610638a9dfb",
+      "title": "Peter Pan Goes Wrong: Mask-Required",
+      "start": "2026-12-06T19:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/peter-pan-goes-wrong-mask-required",
+      "city": "Seattle",
+      "venue": "Bagley Wright Theatre · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "Going wrong has never felt so right.",
+      "category": "社区活动",
+      "lat": 47.6239152,
+      "lon": -122.3536861,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "d8779b9ba69acea9",
+      "title": "Seattle Center Sculpture Walk 2026",
+      "start": "2026-12-07",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2026-x46486",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6219473,
+      "lon": -122.3517443,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1843,7 +1767,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1862,7 +1786,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1881,7 +1805,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1900,7 +1824,7 @@
       "lon": -122.207315,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1919,7 +1843,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1938,7 +1862,7 @@
       "lon": -122.1955701,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1957,7 +1881,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1976,7 +1900,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -1995,7 +1919,7 @@
       "lon": -122.1898545,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2014,7 +1938,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2033,7 +1957,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2052,7 +1976,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2071,7 +1995,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2090,7 +2014,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2109,7 +2033,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2128,7 +2052,7 @@
       "lon": -122.2022025,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2147,7 +2071,7 @@
       "lon": -122.2627053,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2166,7 +2090,7 @@
       "lon": -122.2031021,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2185,7 +2109,7 @@
       "lon": -122.2274561,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2204,7 +2128,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2223,7 +2147,7 @@
       "lon": -122.1785307,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2242,7 +2166,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2261,7 +2185,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2280,7 +2204,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2299,7 +2223,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2318,7 +2242,7 @@
       "lon": -122.2274561,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2337,7 +2261,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2356,7 +2280,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2375,7 +2299,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2394,7 +2318,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2413,7 +2337,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2432,7 +2356,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2451,7 +2375,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2470,7 +2394,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2489,7 +2413,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2508,7 +2432,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2527,7 +2451,7 @@
       "lon": -122.1955701,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2546,7 +2470,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2565,7 +2489,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2584,7 +2508,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2603,7 +2527,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2622,7 +2546,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2641,7 +2565,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2660,7 +2584,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2679,7 +2603,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2698,7 +2622,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2717,7 +2641,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2736,7 +2660,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2755,7 +2679,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2774,7 +2698,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2793,7 +2717,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2812,7 +2736,7 @@
       "lon": -122.1928743,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2831,7 +2755,7 @@
       "lon": -122.315137,
       "locationExact": true,
       "source": "Lynnwood",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2850,7 +2774,7 @@
       "lon": -122.2274561,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2869,7 +2793,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2888,7 +2812,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2907,7 +2831,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2926,7 +2850,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2945,7 +2869,7 @@
       "lon": -122.2274561,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2964,7 +2888,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -2983,7 +2907,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3002,7 +2926,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3021,7 +2945,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3040,7 +2964,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3059,7 +2983,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3078,7 +3002,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3097,7 +3021,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3116,7 +3040,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3135,7 +3059,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3154,7 +3078,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3173,7 +3097,7 @@
       "lon": -122.2360178,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3192,7 +3116,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3211,7 +3135,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3230,7 +3154,7 @@
       "lon": -122.1955701,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3249,7 +3173,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3268,7 +3192,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3287,7 +3211,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3306,7 +3230,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3325,7 +3249,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3344,7 +3268,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3363,7 +3287,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3382,7 +3306,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3401,7 +3325,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3420,7 +3344,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3439,7 +3363,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3458,7 +3382,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3477,7 +3401,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3496,7 +3420,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3515,7 +3439,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3534,7 +3458,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3553,7 +3477,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3572,7 +3496,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3591,7 +3515,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3610,7 +3534,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3629,7 +3553,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3648,7 +3572,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3667,7 +3591,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3686,7 +3610,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3705,7 +3629,7 @@
       "lon": -122.1955701,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3724,7 +3648,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3743,7 +3667,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3762,7 +3686,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3781,7 +3705,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3800,7 +3724,26 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "0d40aabe2c101942",
+      "title": "Gatsby New Year’s Eve",
+      "start": "2026-12-31T18:30:00",
+      "end": null,
+      "url": "https://www.visiteverett.com/Calendar.aspx?EID=3865",
+      "city": "Everett",
+      "venue": "1611 Everett Ave Everett WA 98201",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "",
+      "category": "社区活动",
+      "lat": 47.979,
+      "lon": -122.2021,
+      "locationExact": false,
+      "source": "Everett",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3819,7 +3762,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3838,7 +3781,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3857,7 +3800,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3876,7 +3819,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3895,7 +3838,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3914,7 +3857,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3933,7 +3876,7 @@
       "lon": -122.3151,
       "locationExact": false,
       "source": "Lynnwood",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3952,7 +3895,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3971,7 +3914,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -3990,7 +3933,7 @@
       "lon": -122.3151,
       "locationExact": false,
       "source": "Lynnwood",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4009,7 +3952,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4028,7 +3971,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4047,7 +3990,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4066,7 +4009,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4085,7 +4028,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4104,7 +4047,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4123,7 +4066,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4142,7 +4085,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4161,7 +4104,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4180,7 +4123,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4199,7 +4142,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4218,7 +4161,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4237,7 +4180,7 @@
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4256,7 +4199,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4275,7 +4218,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4294,7 +4237,7 @@
       "lon": -122.312882,
       "locationExact": true,
       "source": "Lynnwood",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4313,7 +4256,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4332,7 +4275,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4351,7 +4294,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4370,7 +4313,7 @@
       "lon": -122.207315,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4389,7 +4332,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     },
     {
@@ -4408,7 +4351,83 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "e1e58d835310a4af",
+      "title": "Drop-In Play at the Redmond Community Center at Marymoor Village",
+      "start": "2027-01-14T10:00:00",
+      "end": "2027-01-14T12:00:00",
+      "url": "https://experienceredmond.com/event/drop-in-play-at-the-redmond-community-center-at-marymoor-village/2027-01-14/",
+      "city": "Redmond",
+      "venue": "Redmond Community Center at Marymoor Village, 6505 176th Ave NE, Redmond",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "(Ages 0 – 6) Drop-In Indoor Play is a time for socialization and fun! Children will play indoors with our fun interactive toys while you meet other parents and enjoy play time in a welcoming space. Join us every Tuesday ",
+      "category": "社区活动",
+      "lat": 47.674,
+      "lon": -122.1215,
+      "locationExact": false,
+      "source": "Redmond",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "98f35a60aa782fe6",
+      "title": "Flatstick Pub Study Hall",
+      "start": "2027-01-14T19:00:00",
+      "end": "2027-01-14T23:00:00",
+      "url": "https://experienceredmond.com/event/flatstick-pub-study-hall/2027-01-14/",
+      "city": "Redmond",
+      "venue": "Flatstick Pub, 7530 164th Ave NE Suite A108, Redmond",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "We offer free games for anyone with a valid school ID. This includes teachers and faculty, bring in your classmates or coworkers for a night of fun!",
+      "category": "社区活动",
+      "lat": 47.674,
+      "lon": -122.1215,
+      "locationExact": false,
+      "source": "Redmond",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "7bda507a32a66ff3",
+      "title": "Boots & Brews Line Dancing",
+      "start": "2027-01-14T19:00:00",
+      "end": "2027-01-14T20:00:00",
+      "url": "https://experienceredmond.com/event/boots-brews-line-dancing/2027-01-14/",
+      "city": "Redmond",
+      "venue": "Watts Brewing Company, 15510 Redmond - Woodinville Rd NE #E110,, Woodinville",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "Wildflower Dance Co is excited to partner with Watts Brewing Company for weekly Boots and Brews line dance classes! Watts has a great vibe, spacious dance floor, and beer, wine and cider available for purchase. Wildflowe",
+      "category": "社区活动",
+      "lat": 47.674,
+      "lon": -122.1215,
+      "locationExact": false,
+      "source": "Redmond",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "stale": false
+    },
+    {
+      "id": "9d4102624460299e",
+      "title": "Trivia at Flatstick Pub",
+      "start": "2027-01-14T19:00:00",
+      "end": "2027-01-14T21:00:00",
+      "url": "https://experienceredmond.com/event/trivia-at-flatstick-pub/2027-01-14/",
+      "city": "Redmond",
+      "venue": "Flatstick Pub, 7530 164th Ave NE Suite A108, Redmond",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "Flatstick Pub hosts 2 rounds of trivia with the first round starting at 7PM and the second one starting at 8PM. Trivia is free to play, come test your knowledge and have an opportunity to win a $50 Flatstick gift card!",
+      "category": "社区活动",
+      "lat": 47.674,
+      "lon": -122.1215,
+      "locationExact": false,
+      "source": "Redmond",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
       "stale": false
     }
   ],
@@ -4419,8 +4438,8 @@
       "url": "https://www.kirklandwa.gov/Whats-Happening/Community-Events",
       "ok": true,
       "count": 54,
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "lastSuccessAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "lastSuccessAt": "2026-12-01T03:02:12.271286+00:00",
       "error": null,
       "optional": false
     },
@@ -4429,9 +4448,9 @@
       "name": "Redmond 官方活动",
       "url": "https://experienceredmond.com/redmond-events/",
       "ok": true,
-      "count": 56,
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "lastSuccessAt": "2026-11-29T22:50:18.047818+00:00",
+      "count": 60,
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "lastSuccessAt": "2026-12-01T03:02:12.271286+00:00",
       "error": null,
       "optional": false
     },
@@ -4440,9 +4459,9 @@
       "name": "Bellevue 官方活动",
       "url": "https://bellevuewa.gov/calendar",
       "ok": true,
-      "count": 5,
-      "checkedAt": "2026-11-29T22:51:38.000617+00:00",
-      "lastSuccessAt": "2026-11-29T22:51:38.000617+00:00",
+      "count": 4,
+      "checkedAt": "2026-12-01T03:03:40.403866+00:00",
+      "lastSuccessAt": "2026-12-01T03:03:40.403866+00:00",
       "error": null,
       "optional": false
     },
@@ -4451,9 +4470,9 @@
       "name": "Lynnwood 官方活动",
       "url": "https://www.lynnwoodwa.gov/Community/Events-Calendar",
       "ok": true,
-      "count": 7,
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "lastSuccessAt": "2026-11-29T22:50:18.047818+00:00",
+      "count": 6,
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "lastSuccessAt": "2026-12-01T03:02:12.271286+00:00",
       "error": null,
       "optional": false
     },
@@ -4463,8 +4482,8 @@
       "url": "https://www.visiteverett.com/Calendar.aspx",
       "ok": true,
       "count": 1,
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "lastSuccessAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "lastSuccessAt": "2026-12-01T03:02:12.271286+00:00",
       "error": null,
       "optional": false
     },
@@ -4473,9 +4492,9 @@
       "name": "Kent 官方活动",
       "url": "https://visitkent.com/events/",
       "ok": true,
-      "count": 53,
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "lastSuccessAt": "2026-11-29T22:50:18.047818+00:00",
+      "count": 52,
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "lastSuccessAt": "2026-12-01T03:02:12.271286+00:00",
       "error": null,
       "optional": false
     },
@@ -4485,21 +4504,21 @@
       "url": "https://www.seattlecenter.com/events/event-calendar",
       "ok": true,
       "count": 56,
-      "checkedAt": "2026-11-29T22:50:18.047818+00:00",
-      "lastSuccessAt": "2026-11-29T22:50:18.047818+00:00",
+      "checkedAt": "2026-12-01T03:02:12.271286+00:00",
+      "lastSuccessAt": "2026-12-01T03:02:12.271286+00:00",
       "error": null,
       "optional": false
     }
   ],
   "timezone": "America/Los_Angeles",
-  "through": "2027-01-13",
+  "through": "2027-01-14",
   "refresh": {
     "state": "ok",
-    "lastAttemptAt": "2026-11-29T22:51:38.000617+00:00",
-    "lastCompleteAt": "2026-11-29T22:51:38.000617+00:00",
+    "lastAttemptAt": "2026-12-01T03:03:40.403866+00:00",
+    "lastCompleteAt": "2026-12-01T03:03:40.403866+00:00",
     "failedSources": [],
     "attempts": 2,
     "maxAgeHours": 36,
-    "runId": "46319938992"
+    "runId": "46565476456"
   }
 }
