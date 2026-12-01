@@ -46,11 +46,14 @@ let upstreamFailed = false, requests = 0;
 const realNow = Date.now;
 try {
   Date.now = () => now;
-  globalThis.fetch = async url => {
+  globalThis.fetch = async (url, options) => {
     requests++;
+    assert.equal(options.redirect,'manual');
     if (url === micron) return new Response('<meta name="description" content="Announced today that it will hold its fiscal first quarter earnings conference call on Thursday, Dec. 17, 2026, at 2:30 p.m. Mountain time.">');
     switch (new URL(url).hostname) {
-      case 'investors.broadcom.com': return new Response(broadcom, {status:upstreamFailed ? 503 : 200});
+      case 'investors.broadcom.com': return upstreamFailed
+        ? new Response(null, {status:302,headers:{location:'https://redirect.example.com/'}})
+        : new Response(broadcom);
       case 'ir.amd.com': return new Response(amd);
       case 'investor.sandisk.com': return new Response(sandisk);
       case 'investor.nvidia.com': return new Response(releases('NVIDIA Sets Conference Call for Fourth-Quarter Financial Results', nvidia, 'NVIDIA will host a conference call on Wednesday, January 20, at 2 p.m. Pacific time.'));
