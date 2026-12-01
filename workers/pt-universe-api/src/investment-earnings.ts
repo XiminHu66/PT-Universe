@@ -14,7 +14,7 @@ type Source = typeof sources[keyof typeof sources];
 type Event = {day:string; minutesEt:number|null; kind:'call'|'release'; url:string};
 type Issuer = {url:string; checkedAt:string|null; event:Event|null; stale:boolean};
 type Snapshot = {retryAt:number; issuers:Record<string, Issuer>};
-const cacheKey = 'investment/earnings/v1';
+const cacheKey = 'investment/earnings/v2';
 const eastern = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'});
 const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const englishDate = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2}),?\s+(20\d{2})\b/i;
@@ -65,7 +65,7 @@ function sourceLink(value:string, source:Source) {
 }
 
 async function fetchPage(url:string) {
-  const response = await fetch(url, {redirect:'error', signal:AbortSignal.timeout(6500), headers:{'user-agent':'PTUniverseResearch/1.0', accept:'text/html,application/rss+xml,application/xml,text/xml'}});
+  const response = await fetch(url, {redirect:'manual', signal:AbortSignal.timeout(6500), headers:{'user-agent':'PTUniverseResearch/1.0', accept:'text/html,application/rss+xml,application/xml,text/xml'}});
   if (!response.ok || !response.body) throw Error('Issuer source unavailable');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
