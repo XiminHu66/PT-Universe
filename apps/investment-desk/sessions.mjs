@@ -92,6 +92,13 @@ export function currentPriceWindow(quoteAt, now = Date.now()) {
   return window;
 }
 
+export function eventMarketSession(day, minutes) {
+  const end = close(day);
+  if (!end || !Number.isInteger(minutes) || minutes < 0 || minutes >= 1440) return null;
+  if (minutes < 570) return 'pre';
+  return minutes < end ? 'regular' : 'post';
+}
+
 export function showWindow(start, end) {
   if (start === end) return showDate(start);
   return showDate(start) + ' – ' + (start.slice(0, 4) === end.slice(0, 4) ? showDate(end).split('年')[1] : showDate(end));

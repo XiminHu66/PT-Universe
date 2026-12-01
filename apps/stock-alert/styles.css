@@ -393,6 +393,11 @@ h2 { font-size: 20px; }
 .list-context { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:11px; color:var(--muted); }
 .list-context button { white-space:nowrap; }
 .decision-tag { display:inline-block; font-style:normal; font-size:11px; font-weight:600; line-height:1.5; border-radius:5px; padding:2px 6px; background:var(--panel-2); color:var(--muted); }
+.decision-tag.earnings-badge { color:var(--amber); background:color-mix(in srgb, var(--amber) 12%, transparent); }
+.plan-context { display:flex; flex-wrap:wrap; column-gap:12px; row-gap:2px; align-items:baseline; margin-bottom:8px; }
+.plan-context .plan-window, .plan-context .earnings-note { margin:0; }
+.earnings-note { color:var(--muted); font-size:12px; line-height:1.6; }
+.earnings-note a { color:var(--blue); text-decoration:underline; text-underline-offset:2px; }
 .decision-tag.buy { color:var(--green); }
 .decision-tag.sell,.decision-tag.trim { color:var(--amber); }
 .decision-tag.candidate { color:var(--blue); }

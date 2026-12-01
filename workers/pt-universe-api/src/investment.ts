@@ -1,4 +1,5 @@
 import { normalizeFinancials } from './research';
+import { investmentEarnings } from './investment-earnings';
 const fields=['TotalRevenue','OperatingIncome','NetIncome','GrossProfit','OperatingCashFlow','CapitalExpenditure','StockBasedCompensation','DilutedAverageShares'];
 async function upstream(url:string){const r=await fetch(url,{headers:{accept:'application/json','user-agent':'PTUniverseResearch/1.0'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('行情来源 HTTP '+r.status);const raw=await r.text();if(raw.length>2_000_000)throw Error('来源响应过大');return JSON.parse(raw)}
 async function readCompany(symbol:string,ticker:string,env:Env){
@@ -42,6 +43,12 @@ async function readRuleBars(symbol:string,ticker:string,env:Env) {
 
 export async function investmentRoute(request:Request,env:Env){
  const u=new URL(request.url);
+ if(u.pathname==='/api/investment/earnings'){
+  if(request.method!=='GET')return {status:405,body:{error:'仅支持 GET'}};
+  if(u.search)return {status:400,body:{error:'财报日历不接受查询参数'}};
+  try{return {body:await investmentEarnings(env)};}
+  catch{return {status:502,body:{error:'财报日历暂不可用'}};}
+ }
  const companyOnly=u.pathname==='/api/investment/company', ruleBars=u.pathname==='/api/investment/rule-bars';
  if(!companyOnly&&!ruleBars&&u.pathname!=='/api/investment/quote')return null;
  if(request.method!=='GET')return {status:405,body:{error:'仅支持 GET'}};

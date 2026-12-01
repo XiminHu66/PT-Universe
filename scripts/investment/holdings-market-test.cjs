@@ -16,6 +16,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  let calls=[];
  await ctx.route('https://pt-universe-api.*/**',async r=>{
   const u=new URL(r.request().url());
+  if(u.pathname==='/api/investment/earnings'){
+   assert.equal(u.search,'');
+   const url='https://ir.amd.com/news-events/ir-calendar';
+   return r.fulfill({headers:{'access-control-allow-origin':'*'},json:{issuers:{
+    AMD:{url,checkedAt:now.toISOString(),stale:false,event:{day:'2026-11-27',minutesEt:840,kind:'call',url}}
+   }}});
+  }
   if(u.pathname==='/api/investment/rule-bars'){
    const symbol=u.searchParams.get('symbol');
    const history=completed.map(d=>({d,o:100,h:101,l:99,c:100,a:100,v:100}));
@@ -82,6 +89,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.doesNotMatch(await stock.locator('#watchlist').innerText(),/成本|数据不足/);
  assert.equal(await page.locator('#ws-symbol').inputValue(),'AMD');
  assert.match(await stock.locator('.plan-window').innerText(),/2026年11月23日 – 11月30日/);
+ const earnings = stock.locator('#positionDecision .earnings-note').filter({hasText:/财报电话会 · 盘后 · 在观察期内/});
+ await earnings.waitFor();
+ assert.equal(await earnings.getByRole('link').getAttribute('href'),'https://ir.amd.com/news-events/ir-calendar');
+ assert.equal(await stock.locator('[data-symbol=AMD] .earnings-badge').innerText(),'观察期有财报');
  assert.match(await stock.locator('.plan-buy').innerText(),/技术观察区\s*\$[\d.]+–\$[\d.]+/);
  assert.match(await stock.locator('.plan-sell').innerText(),/止盈参考区\s*\$[\d.]+–\$[\d.]+/);
  assert.match(await stock.locator('.plan-risk').innerText(),/技术风险参考\s*低于 \$[\d.]+/);
@@ -137,6 +148,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(await stock.evaluate(()=>JSON.parse(localStorage.getItem('stock_alert_ranges_v1')).AMD.buyLow),190);
  await stock.locator('[data-evidence=overview]').click();
  await stock.locator('#holdingsTab').scrollIntoViewIfNeeded();
+ assert.match(await stock.locator('#alertEarnings').innerText(),/11月27日 盘后财报会 · 在观察期内/);
  await page.screenshot({path:'/tmp/pt-holdings-market-mobile.png',fullPage:true});
  const originalHoldings = await page.evaluate(() => {
   const key = 'ptu.decision.holdings';
