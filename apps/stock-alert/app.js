@@ -325,7 +325,7 @@ function safeSource(url, label) {
 
 function earningsNote(earnings) {
   const relationship = earnings.windowLabel ? ' · ' + earnings.windowLabel : '';
-  const freshness = earnings.stale ? ' · 上次核实，待重新确认' : ' · 公司已公布';
+  const freshness = earnings.stale ? ' · 上次核实，待重新确认' : '';
   return escapeHtml(earnings.label + relationship + freshness) + ' · ' + safeSource(earnings.url, '公司原文');
 }
 
@@ -334,7 +334,7 @@ function positionEarnings(symbol, window) {
   const issuer = state.earnings[symbol];
   if (!issuer) return '';
   const event = earningsContext(issuer, window);
-  if (event) return `<p class="earnings-note">下一次财报 · ${earningsNote(event)}</p>`;
+  if (event) return `<p class="earnings-note">${earningsNote(event)}</p>`;
   return `<p class="earnings-note">${issuer.stale ? '财报日程暂不可用' : '官方来源暂未列出下一次财报'} · ${safeSource(issuer.url, '公司来源')}</p>`;
 }
 const formatPriceRange = values => `$${fmt(values[0])}–$${fmt(values[1])}`;
@@ -382,6 +382,7 @@ function renderPositionDecision() {
   }).join(' · '):'';
   const position = $('positionDecision');
   const window = integrated && d.buy ? currentPriceWindow(q?.lastTradeAt) : null;
+  const planEarnings = positionEarnings(state.selected, window);
   const prices = priceZones(d);
   const location = window ? priceLocation(d.price, prices) : null;
   const [zoneLabel, zoneTone] = priceZoneLabels[location] || [d.buy && !window ? '待刷新行情' : '暂无区间','unknown'];
@@ -393,8 +394,10 @@ function renderPositionDecision() {
     ${integrated && shares ? `<p class="position-holding">持仓 ${shares}${pnlPct ? ` <span>· 浮盈亏 <b class="${pnl >= 0 ? 'positive' : 'negative'}">${pnlPct}</b></span>` : ''}</p>` : ''}
     ${!integrated ? `<div class="position-heading"><strong class="decision-tag ${d.state}">${escapeHtml(d.label)}</strong><span>${holdingDetails}${pnlPct ? ` (${pnlPct})` : ''}</span></div>` : ''}
     <p class="decision-reasons">${escapeHtml(integrated ? describePlan(d, h, window, location) : d.reasons.join('；'))}</p>
-    ${window ? `<p class="plan-window"><span>观察期</span><strong>${showWindow(window.start, window.end)}</strong></p>` : ''}
-    ${positionEarnings(state.selected, window)}
+    ${window || planEarnings ? `<div class="plan-context">
+      ${window ? `<p class="plan-window"><span>观察期</span><strong>${showWindow(window.start, window.end)}</strong></p>` : ''}
+      ${planEarnings}
+    </div>` : ''}
     ${integrated ? (d.buy ? planRanges(prices, location, h.quantity > 0) : '') : d.buy ? `<div class="position-ranges"><div><small>买入 / 加仓参考</small><strong>$${fmt(d.buy[0])}–${fmt(d.buy[1])}</strong></div><div><small>减仓 / 止盈参考</small><strong>$${fmt(d.sell[0])}–${fmt(d.sell[1])}</strong></div><div><small>止损区间</small><strong>低于 $${fmt(d.invalidation)}</strong></div></div>` : ''}
     ${personalSummary?`<p class="personal-range-summary">个人提醒区间 · ${escapeHtml(personalSummary)}</p>`:''}
     ${state.evidenceErrors[state.selected]?`<p class="evidence-error">本次刷新：${escapeHtml(state.evidenceErrors[state.selected])}；保留带时间的已有证据。</p>`:''}
@@ -697,7 +700,7 @@ function renderAlert(item) {
   if (note) {
     const event = earningsContext(state.earnings[state.selected], currentPriceWindow(item.lastTradeAt));
     note.hidden = !event?.soon && !event?.inWindow;
-    note.innerHTML = note.hidden ? '' : earningsNote(event);
+    note.textContent = note.hidden ? '' : event.alertLabel;
   }
   maybeNotify(kind,item,range);
 }

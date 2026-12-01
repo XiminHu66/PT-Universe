@@ -148,7 +148,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(await stock.evaluate(()=>JSON.parse(localStorage.getItem('stock_alert_ranges_v1')).AMD.buyLow),190);
  await stock.locator('[data-evidence=overview]').click();
  await stock.locator('#holdingsTab').scrollIntoViewIfNeeded();
- assert.match(await stock.locator('#alertEarnings').innerText(),/11月27日 财报电话会 · 盘后 · 在观察期内/);
+ assert.match(await stock.locator('#alertEarnings').innerText(),/11月27日 盘后财报会 · 在观察期内/);
  await page.screenshot({path:'/tmp/pt-holdings-market-mobile.png',fullPage:true});
  const originalHoldings = await page.evaluate(() => {
   const key = 'ptu.decision.holdings';
