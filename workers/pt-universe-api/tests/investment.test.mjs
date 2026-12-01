@@ -28,3 +28,62 @@ assert.equal(requests.length, 1);
 assert.equal((await ruleCall('bad/path')).status, 400);
 console.log('Rule-bar API passed: adjusted closes, instrument type, bounded history, cache and validated symbol.');
 }finally{globalThis.fetch=realFetch}
+
+const earningsCache = new Map();
+const earningsEnv = {PT_UNIVERSE_DATA:{
+  get:async key => earningsCache.has(key) ? JSON.parse(earningsCache.get(key)) : null,
+  put:async (key, value) => earningsCache.set(key, value)
+}};
+const earningsRequest = new Request('https://test/api/investment/earnings');
+const now = Date.parse('2026-12-01T18:30:00Z');
+const releases = (title, url, detail = '') => `<rss><channel><item><title>${title}</title><link>${url}</link><description>${detail}</description><pubDate>Mon, 30 Nov 2026 12:00:00 EST</pubDate></item></channel></rss>`;
+const micron = 'https://investors.micron.com/news/press-release/2026/results/default.aspx';
+const nvidia = 'https://nvidianews.nvidia.com/news/results';
+const broadcom = '<table class="webcast-events"><tr><td class="field-nir-event-title"><a href="/events/earnings">Q4 Broadcom Earnings Conference Call</a></td><td class="web-date">12/09/2026 5:00 PM EST</td></tr><tr><td class="field-nir-event-title"><a href="/events/earnings">Q4 Broadcom Earnings Conference Call</a></td></tr></table>';
+const amd = '<article class="media"><div class="media-heading"><a href="/news-events/conference">Investor Conference</a></div><time datetime="2026-12-02T12:00:00">Noon ET</time></article>';
+const sandisk = '<h2>Upcoming Events</h2>';
+let upstreamFailed = false, requests = 0;
+const realNow = Date.now;
+try {
+  Date.now = () => now;
+  globalThis.fetch = async url => {
+    requests++;
+    if (url === micron) return new Response('<meta name="description" content="Announced today that it will hold its fiscal first quarter earnings conference call on Thursday, Dec. 17, 2026, at 2:30 p.m. Mountain time.">');
+    switch (new URL(url).hostname) {
+      case 'investors.broadcom.com': return new Response(broadcom, {status:upstreamFailed ? 503 : 200});
+      case 'ir.amd.com': return new Response(amd);
+      case 'investor.sandisk.com': return new Response(sandisk);
+      case 'investor.nvidia.com': return new Response(releases('NVIDIA Sets Conference Call for Fourth-Quarter Financial Results', nvidia, 'NVIDIA will host a conference call on Wednesday, January 20, at 2 p.m. Pacific time.'));
+      case 'investors.micron.com': return new Response(upstreamFailed ? '<rss><channel /></rss>'
+        : releases('Micron Technology to Report Fiscal First Quarter Results on December 17, 2026', micron));
+      default: throw Error('Unexpected upstream ' + url);
+    }
+  };
+  assert.equal((await m.investmentRoute(new Request(earningsRequest, {method:'POST'}), earningsEnv)).status,405);
+  assert.equal((await m.investmentRoute(new Request(earningsRequest.url + '?symbol=AMD'), earningsEnv)).status,400);
+  const published = (await m.investmentRoute(earningsRequest, earningsEnv)).body;
+  assert.equal(published.issuers.AMD.event,null);
+  assert.equal(published.issuers.SNDK.event,null);
+  assert.equal(published.issuers.AVGO.event.day,'2026-12-09');
+  assert.equal(published.issuers.AVGO.event.minutesEt,1020);
+  assert.equal(published.issuers.MU.event.day,'2026-12-17');
+  assert.equal(published.issuers.MU.event.minutesEt,990);
+  assert.equal(published.issuers.NVDA.event.day,'2027-01-20');
+  assert.equal(published.issuers.NVDA.event.minutesEt,1020);
+  assert.equal(requests,6);
+  assert.deepEqual((await m.investmentRoute(earningsRequest, earningsEnv)).body.issuers, published.issuers);
+  assert.equal(requests,6);
+  upstreamFailed = true;
+  Date.now = () => now + 7 * 3_600_000;
+  const refreshed = (await m.investmentRoute(earningsRequest, earningsEnv)).body;
+  for (const symbol of ['AVGO','MU']) {
+    assert.deepEqual(refreshed.issuers[symbol].event,published.issuers[symbol].event);
+    assert.equal(refreshed.issuers[symbol].checkedAt,published.issuers[symbol].checkedAt);
+    assert.equal(refreshed.issuers[symbol].stale,true);
+  }
+  assert.equal(refreshed.issuers.AMD.stale,false);
+  console.log('Earnings API passed: announced dates, zone conversion, bounded cache, issuer isolation and last-good data.');
+} finally {
+  Date.now = realNow;
+  globalThis.fetch = realFetch;
+}

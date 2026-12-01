@@ -1,6 +1,7 @@
 import {API, refreshData} from '../_shared/on-demand.mjs';
 import {portfolioDecision} from '../_decision/portfolio.mjs';
 import {marketSessions, currentPriceWindow, showWindow} from '../investment-desk/sessions.mjs';
+import {earningsContext} from '../investment-desk/earnings.mjs';
 import {priceLocation, priceZones} from '../investment-desk/price-zones.mjs';
 import {DEFAULT_WATCHLIST, mergeMarketItem} from '../investment-desk/refresh.mjs';
 
@@ -11,7 +12,8 @@ const KEYS = {
   ranges: "stock_alert_ranges_v1",
   selected: "stock_alert_selected_v1",
   theme: "stock_alert_theme_v1",
-  notifications: "stock_alert_notifications_v1"
+  notifications: "stock_alert_notifications_v1",
+  earnings: "investment_earnings_v1"
 };
 const integrated = document.body.dataset.workspace === 'investment';
 const swingPanel = integrated ? createSwingPanel(() => showEvidence('strategy')) : null;
@@ -21,6 +23,7 @@ const state = {
   watchlist: readStorage(KEYS.watchlist, DEFAULT_WATCHLIST),
   list: readStorage('ptu.decision.holdings', []).length ? 'holdings' : 'watch',
   companies: [],
+  earnings: integrated ? readStorage(KEYS.earnings, {}) : {},
   evidenceErrors: {},
   evidenceBusy: false,
   ranges: readStorage(KEYS.ranges, {}),
@@ -154,7 +157,33 @@ function refreshCompany(symbol) {
   })();
   companyJobs.set(symbol,task);
 }
+
+let earningsRequest = null, nextEarningsCheck = 0;
+function refreshEarnings() {
+  if (earningsRequest || Date.now() < nextEarningsCheck) return;
+  nextEarningsCheck = Date.now() + 60_000;
+  earningsRequest = (async () => {
+    try {
+      const result = await fetchJson(API + '/api/investment/earnings', 16_000);
+      if (!result?.issuers || !Object.keys(result.issuers).length) throw Error('财报日历暂不可用');
+      state.earnings = result.issuers;
+      nextEarningsCheck = Date.now() + 30 * 60_000;
+      try { writeStorage(KEYS.earnings, state.earnings); } catch {}
+    } catch {
+      state.earnings = Object.fromEntries(Object.entries(state.earnings).map(([symbol, issuer]) => [symbol, {...issuer, stale:true}]));
+    } finally {
+      earningsRequest = null;
+      if (!marketPanel.hidden) {
+        renderWatchlist();
+        renderPositionDecision();
+        renderAlert(dataFor());
+      }
+    }
+  })();
+}
+
 function openMarket() {
+  refreshEarnings();
   swingPanel?.select(state.selected);
   if(!loadedMarket)loadedMarket=loadMarketData(false);
   const symbol=state.selected;
@@ -263,7 +292,9 @@ function renderWatchlist() {
     const modelZone = integrated ? null : modelZoneState(market);
     const d = decisionFor(item.symbol).decision;
     const prices = integrated && d.buy ? priceZones(d) : null;
-    const location = prices && currentPriceWindow(market?.lastTradeAt) ? priceLocation(price, prices) : null;
+    const window = prices && currentPriceWindow(market?.lastTradeAt);
+    const location = window ? priceLocation(price, prices) : null;
+    const earnings = integrated && earningsContext(state.earnings[item.symbol], window);
     const zoneTag = {
       buy:['技术观察区','buy',prices?.buy ? formatPriceRange(prices.buy) : ''],
       sell:['止盈区间','trim',prices?.sell ? formatPriceRange(prices.sell) : ''],
@@ -280,6 +311,7 @@ function renderWatchlist() {
         ${integrated ? zone : `<small>${held ? `${fmt(item.quantity, 6).replace(/\.?0+$/,'')} 股 · 成本 $${fmt(item.cost)}` : escapeHtml(item.name || item.symbol)}</small>`}
         ${!integrated ? `<em class="decision-tag ${d.state}">${escapeHtml(d.label)}</em>`
           : zoneTag && !alert ? `<em class="decision-tag price-zone-tag ${zoneTag[1]}" title="${escapeHtml(zoneTag[2])}">${zoneTag[0]}</em>` : ''}
+        ${earnings?.soon && !earnings.stale ? `<em class="decision-tag earnings-badge" title="${escapeHtml(earnings.label)}">${earnings.inWindow ? '观察期有财报' : '近期财报'}</em>` : ''}
       </span>
       <span class="ticker-quote"><strong>${price === null ? '—' : `${escapeHtml(currencyMark(market))}${fmt(price)}`}</strong>${change === null || price === null ? '' : `<small class="${change >= 0 ? 'positive' : 'negative'}">${pct(change)}</small>`}</span>
       ${held ? '' : `<span class="remove-symbol" data-remove="${escapeHtml(item.symbol)}" aria-label="移出观察">×</span>`}
@@ -289,6 +321,21 @@ function renderWatchlist() {
 
 function safeSource(url, label) {
   try { const u=new URL(url); if(!['https:','http:'].includes(u.protocol))return ''; return `<a href="${escapeHtml(u.href)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`; } catch { return ''; }
+}
+
+function earningsNote(earnings) {
+  const relationship = earnings.windowLabel ? ' · ' + earnings.windowLabel : '';
+  const freshness = earnings.stale ? ' · 上次核实，待重新确认' : ' · 公司已公布';
+  return escapeHtml(earnings.label + relationship + freshness) + ' · ' + safeSource(earnings.url, '公司原文');
+}
+
+function positionEarnings(symbol, window) {
+  if (!integrated) return '';
+  const issuer = state.earnings[symbol];
+  if (!issuer) return '';
+  const event = earningsContext(issuer, window);
+  if (event) return `<p class="earnings-note">下一次财报 · ${earningsNote(event)}</p>`;
+  return `<p class="earnings-note">${issuer.stale ? '财报日程暂不可用' : '官方来源暂未列出下一次财报'} · ${safeSource(issuer.url, '公司来源')}</p>`;
 }
 const formatPriceRange = values => `$${fmt(values[0])}–$${fmt(values[1])}`;
 const priceZoneLabels = {
@@ -347,6 +394,7 @@ function renderPositionDecision() {
     ${!integrated ? `<div class="position-heading"><strong class="decision-tag ${d.state}">${escapeHtml(d.label)}</strong><span>${holdingDetails}${pnlPct ? ` (${pnlPct})` : ''}</span></div>` : ''}
     <p class="decision-reasons">${escapeHtml(integrated ? describePlan(d, h, window, location) : d.reasons.join('；'))}</p>
     ${window ? `<p class="plan-window"><span>观察期</span><strong>${showWindow(window.start, window.end)}</strong></p>` : ''}
+    ${positionEarnings(state.selected, window)}
     ${integrated ? (d.buy ? planRanges(prices, location, h.quantity > 0) : '') : d.buy ? `<div class="position-ranges"><div><small>买入 / 加仓参考</small><strong>$${fmt(d.buy[0])}–${fmt(d.buy[1])}</strong></div><div><small>减仓 / 止盈参考</small><strong>$${fmt(d.sell[0])}–${fmt(d.sell[1])}</strong></div><div><small>止损区间</small><strong>低于 $${fmt(d.invalidation)}</strong></div></div>` : ''}
     ${personalSummary?`<p class="personal-range-summary">个人提醒区间 · ${escapeHtml(personalSummary)}</p>`:''}
     ${state.evidenceErrors[state.selected]?`<p class="evidence-error">本次刷新：${escapeHtml(state.evidenceErrors[state.selected])}；保留带时间的已有证据。</p>`:''}
@@ -645,6 +693,12 @@ function renderAlert(item) {
   const range = state.ranges[state.selected]; banner.hidden = false; banner.classList.toggle("sell",kind==="sell");
   $("alertIcon").textContent = kind === "buy" ? "↓" : "↑"; $("alertTitle").textContent = kind === "buy" ? "进入自定义买入区间" : "进入自定义止盈区间";
   $("alertText").textContent = `${displayFor(state.selected)} 当前价 $${fmt(item.price)}，位于 $${fmt(range[`${kind}Low`])} – $${fmt(range[`${kind}High`])}。`;
+  const note = $('alertEarnings');
+  if (note) {
+    const event = earningsContext(state.earnings[state.selected], currentPriceWindow(item.lastTradeAt));
+    note.hidden = !event?.soon && !event?.inWindow;
+    note.innerHTML = note.hidden ? '' : earningsNote(event);
+  }
   maybeNotify(kind,item,range);
 }
 function maybeNotify(kind,item,range) {
@@ -674,6 +728,7 @@ function bindEvents() {
   $("refreshButton").addEventListener("click",async()=>{
     if(!integrated)dispatchEvent(new Event('workspace-refresh-investment'));
     else {
+      refreshEarnings();
       refreshCompany(state.selected);
       swingPanel?.refresh(true);
     }

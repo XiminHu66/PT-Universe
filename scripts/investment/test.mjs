@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {earningsContext} from '../../apps/investment-desk/earnings.mjs';
 import {marketSessions,reviewWindow} from '../../apps/investment-desk/sessions.mjs';
 import {parsePortfolioCSV,csvRows,portfolioDecision,disclosureLag} from '../../apps/_decision/portfolio.mjs';
 const parsed=parsePortfolioCSV('\uFEFFAccount Name,Symbol,Description,Quantity,Cost Basis Total\r\nA,NVDA,"NVIDIA, INC",10,"$1,200.00"\r\nB,NVDA,Nvidia,2,$300\r\nA,SPAXX**,Cash,500,$500\r\nA,-NVDA261020C300,Option,1,$100\r\nA,AAPL,Apple,3,--\r\nA,MSFT,Short,-2,800');
@@ -9,6 +10,17 @@ let d=portfolioDecision(h,q,null,[],now);assert.ok(d.buy[0]<d.buy[1]);assert.ok(
 assert.equal(disclosureLag({transactionDate:'2026-07-24',disclosureDate:'2026-08-24'}),31);console.log('Portfolio tests passed: Fidelity quoted CSV, aggregated costs, unsupported holdings, missing/stale/future evidence, price zones, disclosure lag');
 
 const thanksgivingWeek = Date.parse('2026-11-23T17:00:00Z');
+const earningsWindow = {start:'2026-11-23',end:'2026-11-30'};
+const announcement = {checkedAt:new Date(thanksgivingWeek).toISOString(),event:{
+  day:'2026-11-27',minutesEt:810,kind:'call',url:'https://example.com/earnings'
+}};
+const earnings = earningsContext(announcement, earningsWindow, thanksgivingWeek);
+assert.equal(earnings.inWindow,true);
+assert.match(earnings.label,/盘后/); // Friday after Thanksgiving closes at 13:00 ET.
+assert.equal(earningsContext(announcement, {...earningsWindow,end:'2026-11-27'}, thanksgivingWeek).windowLabel,'观察期末盘后');
+assert.equal(earningsContext(announcement, {...earningsWindow,end:'2026-11-25'}, thanksgivingWeek).inWindow,false);
+assert.equal(earningsContext({...announcement,stale:true}, earningsWindow, thanksgivingWeek).stale,true);
+assert.equal(earningsContext(announcement, earningsWindow, Date.parse('2026-11-28T05:01:00Z')),null);
 assert.deepEqual(reviewWindow('2026-11-20T21:00:00Z', thanksgivingWeek), {start:'2026-11-23', end:'2026-11-30'});
 assert.equal(reviewWindow('2026-11-19T21:00:00Z', thanksgivingWeek), null);
 assert.equal(reviewWindow('2026-11-23T18:00:00Z', thanksgivingWeek), null);
