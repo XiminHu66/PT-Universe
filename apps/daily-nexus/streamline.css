@@ -227,3 +227,148 @@ dialog.boox-panel{margin:auto;padding:22px}dialog.boox-panel:not([open]){display
     grid-template-rows: 414px 294px 420px auto;
   }
 }
+
+/* Keep dashboard controls legible at the same information density. */
+.app {
+  --nexus-control: color-mix(in srgb, var(--accent) 13%, var(--nexus-surface));
+  --nexus-focus: color-mix(in srgb, var(--accent) 78%, var(--text));
+}
+
+.sidebar.glass, .topbar.glass, #view-home .card.glass {
+  --nexus-border: color-mix(in srgb, var(--text) 13%, transparent);
+  border-color: var(--nexus-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#view-home .card.glass { border-radius: 16px }
+#view-home .homecalendar.glass {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--nexus-border));
+}
+
+.compact-view-title {
+  min-width: 0;
+  margin: 0 auto 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hw-place {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#view-home .cardhead h2 { font-size: 1rem }
+#view-home .home-calendar-grid button.today { background: var(--nexus-control) }
+#view-home .home-calendar-weekdays { color: var(--muted) }
+#view-home .today-list-action { margin: 6px 0 0 }
+#view-home .today-list-action button { color: var(--text); font-weight: 650 }
+#view-home .upcoming-row {
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 3%, var(--nexus-surface));
+}
+#view-home .upcoming-row.pinned { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) }
+#view-home #memo { line-height: 1.55 }
+#view-home .discover-chevron { margin-inline-start: auto }
+
+:where(.sidebar, .topbar, #view-home, .nexus-dialog) :is(button, a, summary, input, textarea, select):focus-visible {
+  outline: 2px solid var(--nexus-focus, var(--accent));
+  outline-offset: -2px;
+}
+
+.nav-more { display: none }
+
+@media (max-width: 740px) {
+  .app { grid-template-rows: minmax(0, 1fr) auto }
+  .sidebar.glass {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    padding: 5px 5px max(5px, env(safe-area-inset-bottom));
+    gap: 4px;
+    overflow: visible;
+    border-radius: 15px;
+  }
+  .nav-items {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+  }
+  .sidebar .navbtn { width: 60px; min-width: 60px; flex: 0 0 60px }
+  .sidebar .navbtn span { max-width: 100% }
+  .sidebar .navbtn.active { background: var(--nexus-control) }
+  .nav-more {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    margin-inline-start: auto;
+    min-width: 46px;
+    min-height: 48px;
+    flex-shrink: 0;
+    gap: 2px;
+    border: 1px solid var(--nexus-border);
+    border-radius: 10px;
+    background: var(--nexus-surface);
+    font-size: .75rem;
+    color: var(--text);
+  }
+  .nav-more[aria-expanded="true"] { background: var(--nexus-control); border-color: var(--accent) }
+  .nav-more svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+  .sidebar:has(.nav-more[aria-expanded="true"]) .nav-items {
+    position: absolute;
+    inset: auto 0 calc(100% + 6px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    max-height: 58dvh;
+    padding: 6px;
+    overflow: auto;
+    border: 1px solid var(--nexus-border);
+    border-radius: 14px;
+    background: var(--bg2);
+    box-shadow: var(--shadow);
+  }
+  .sidebar:has(.nav-more[aria-expanded="true"]) .navbtn {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    height: auto;
+    padding: 6px;
+  }
+  .sidebar:has(.nav-more[aria-expanded="true"]) .navbtn span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body[data-nexus-view="home"] .topbar {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.22fr) auto;
+    min-height: 74px;
+  }
+  body[data-nexus-view="home"] .header-clock .date { padding-right: 0 }
+  body[data-nexus-view="home"] .hw-current {
+    grid-template-columns: 25px auto minmax(0, 1fr);
+    gap: 4px;
+    padding: 0;
+  }
+  body[data-nexus-view="home"] .hw-icon { width: 25px; height: 25px; font-size: 23px }
+  body[data-nexus-view="home"] .hw-temp { font-size: 23px }
+  body[data-nexus-view="home"] #weatherMeta { display: none }
+  #view-home .upcoming-filter { min-height: 36px }
+  #view-home .home-calendar-grid button { height: 38px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #themeBg, .header-clock-photo, #view-home .discover-chevron, .nexus-notice {
+    transition: none;
+  }
+}

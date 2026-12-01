@@ -45,6 +45,28 @@ for(const width of [1920,1440]){
 }
 console.log('Shortcut grids fit reduced heights and larger native control metrics without clipping');
 // The report uses a short desktop window. Assert action visibility and scroll ownership.
+await p.setViewportSize({width:390,height:844});
+const mobileNav=p.getByRole('button',{name:'全部',exact:true});
+await mobileNav.click();
+assert.equal(await mobileNav.getAttribute('aria-expanded'),'true');
+assert.ok(await p.locator('[data-view=settings]').isVisible());
+await p.keyboard.press('Escape');
+assert.equal(await mobileNav.getAttribute('aria-expanded'),'false');
+assert.equal(await mobileNav.evaluate(e=>document.activeElement===e),true);
+await mobileNav.press('Enter');
+await p.locator('[data-view=monitor]').click();
+assert.equal(await mobileNav.getAttribute('aria-expanded'),'false');
+assert.ok(await p.locator('#monitorStatus').isVisible());
+await p.frameLocator('#monitorFrame').locator('html[data-embedded="nexus"]').waitFor({state:'attached'});
+const refreshBounds=await p.locator('#monitorRefresh').boundingBox();
+assert.ok(refreshBounds.x>=0&&refreshBounds.x+refreshBounds.width<=390);
+await p.locator('[data-monitor-view=activity]').click();
+assert.equal(await p.locator('[data-monitor-view=activity]').getAttribute('aria-current'),'page');
+assert.equal(new URL(p.url()).searchParams.get('monitor'),'activity');
+await p.locator('[data-monitor-view=overview]').click();
+assert.equal(new URL(p.url()).searchParams.get('monitor'),'overview');
+console.log('Mobile navigation menu, keyboard dismissal and monitor controls passed');
+
 await p.setViewportSize({width:1024,height:470});
 const nav=view=>p.locator('.navbtn[data-view="'+view+'"]');
 await nav('home').click();

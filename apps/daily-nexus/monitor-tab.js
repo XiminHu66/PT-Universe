@@ -1,14 +1,30 @@
 /* A single embedded monitor, with cached updates only while this tab is visible. */
 const panel=document.querySelector('#view-monitor'),frame=document.querySelector('#monitorFrame');
 const status=document.querySelector('#monitorStatus'),refreshButton=document.querySelector('#monitorRefresh');
+const nav=panel.querySelector('.monitor-nav'),tabs=[...nav.querySelectorAll('[data-monitor-view]')];
 const views={overview:'速览',workflows:'工作流',projects:'项目与占用',settings:'读取检查',releases:'发布验收',activity:'任务与使用'},AUTO_INTERVAL=5*60000;
 let selected=Object.hasOwn(views,new URL(location.href).searchParams.get('monitor'))?new URL(location.href).searchParams.get('monitor'):'overview',mounted=false,ready=false,timer=null,lastCheck=0;
 const onDemand=()=>selected==='releases'||selected==='activity';
 const active=()=>panel.classList.contains('active')&&!document.hidden;
 function reflect(){
- document.querySelectorAll('[data-monitor-view]').forEach(b=>{b.classList.toggle('active',b.dataset.monitorView===selected);b.setAttribute('aria-current',b.dataset.monitorView===selected?'page':'false');});
+ let current;
+ for (const tab of tabs) {
+  const selectedTab=tab.dataset.monitorView===selected;
+  tab.classList.toggle('active',selectedTab);
+  if (selectedTab) { tab.setAttribute('aria-current','page'); current=tab; }
+  else tab.removeAttribute('aria-current');
+ }
  frame.title='资源监控 · '+views[selected];
- if(panel.classList.contains('active')){const u=new URL(location.href);u.searchParams.set('monitor',selected);history.replaceState(history.state,'',u);}
+ if(panel.classList.contains('active')){
+  const u=new URL(location.href);
+  u.searchParams.set('monitor',selected);
+  if(u.href!==location.href)history.replaceState(history.state,'',u);
+  if(current&&nav.scrollWidth>nav.clientWidth){
+   const tab=current.getBoundingClientRect(),bounds=nav.getBoundingClientRect();
+   if(tab.left<bounds.left)nav.scrollLeft+=tab.left-bounds.left;
+   if(tab.right>bounds.right)nav.scrollLeft+=tab.right-bounds.right;
+  }
+ }
 }
 function send(action,force=false){if(ready)frame.contentWindow.postMessage({type:'pt-resource-host',view:selected,active:active(),theme:document.documentElement.dataset.theme||document.body.dataset.theme||'light',...(action?{action,force}:{})},location.origin);}
 function schedule(){
@@ -29,12 +45,15 @@ window.addEventListener('message',event=>{
  if(event.data?.type==='pt-resource-view'&&Object.hasOwn(views,event.data.view)){selected=event.data.view;reflect();schedule();}
  if(event.data?.type==='pt-resource-status'){
   const d=event.data,message=typeof d.message==='string'?d.message.slice(0,400):'';
-  status.textContent=d.connecting?'自动连接中…':d.busy?'正在更新…':d.connected?(onDemand()?'已连接 · 按需读取':'已连接 · 自动更新'):'连接待重试';status.title=message;status.setAttribute('aria-label',message||status.textContent);
-  status.dataset.state=d.connected?'connected':d.connecting||d.busy?'pending':'error';refreshButton.disabled=d.busy===true||d.connecting===true;
+  const label=d.connecting?'自动连接中…':d.busy?'正在更新…':d.connected?(onDemand()?'已连接 · 按需读取':'已连接 · 自动更新'):'连接待重试';
+  if(status.textContent!==label)status.textContent=label;
+  status.title=message;
+  status.dataset.state=d.connecting||d.busy?'pending':d.connected?'connected':'error';
+  refreshButton.disabled=d.busy===true||d.connecting===true;
  }
 });
 refreshButton.addEventListener('click',()=>{if(!active())return;lastCheck=Date.now();send('refresh',true);schedule();});
-document.querySelectorAll('[data-monitor-view]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.monitorView;reflect();send();schedule();}));
+tabs.forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.monitorView;reflect();send();schedule();}));
 window.addEventListener('nexus-view-change',activate);document.addEventListener('visibilitychange',activate);
 new MutationObserver(()=>send()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 new MutationObserver(()=>send()).observe(document.body,{attributes:true,attributeFilter:['data-theme']});
