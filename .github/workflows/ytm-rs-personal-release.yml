@@ -29,7 +29,7 @@ jobs:
         run: |
           rustup update stable --no-self-update
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo +stable test --release --locked personal_update
+          cargo +stable test --release --locked personal_
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo +stable build --release --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
