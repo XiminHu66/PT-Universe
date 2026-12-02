@@ -29,10 +29,14 @@ jobs:
         run: |
           rustup update stable --no-self-update
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo +stable test --release --locked personal_update_picks_the_highest_published_version_with_a_portable_zip
+          cargo +stable test --release --locked personal_update
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo +stable build --release --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify portable updater handoff
+        shell: pwsh
+        run: |
+          tools/ytm-rs-personal/smoke-update.ps1 -Player "$env:RUNNER_TEMP/ytm-rs-personal/target/release/ytm-rs.exe"
       - name: Package portable files and corresponding source
         id: package
         working-directory: ${{ runner.temp }}/ytm-rs-personal

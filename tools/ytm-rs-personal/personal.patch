@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..83efd1d188bc5cfddda181dc9241cba8c6e44d11 100644
+index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..5222a7e731ff2cf89333b981d455097f98960c67 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -843,9 +843,9 @@ dependencies = [
@@ -67,19 +67,19 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..83efd1d188bc5cfddda181dc9241cba8
  [[package]]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.4"
++version = "0.4.5"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
 diff --git a/Cargo.toml b/Cargo.toml
-index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..433ca5a46a2ae87b38997496a5fbfc3b1051178b 100644
+index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..cef02f261676bcb9f3dd03e9a91afd48fc3bfec3 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -1,6 +1,6 @@
  [package]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.4"
++version = "0.4.5"
  edition = "2024"
  license = "GPL-3.0-only"
  repository = "https://github.com/grapedjuice/ytm-rs"
@@ -107,19 +107,19 @@ index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..433ca5a46a2ae87b38997496a5fbfc3b
  [build-dependencies]
  winresource = "0.1.31"
 diff --git a/PRIVACY.md b/PRIVACY.md
-index 1fce360974ba32705d88fa2beae64c9c63d6557e..72e2681add32617af8c1aef608e630f449ba947c 100644
+index 1fce360974ba32705d88fa2beae64c9c63d6557e..8c7ecb7bfa16aae8557ac4372815c11d42584851 100644
 --- a/PRIVACY.md
 +++ b/PRIVACY.md
 @@ -1,5 +1,7 @@
  # Privacy
  
-+YTM RS Personal uses the guest playback path. Its account links open the official site in the default browser. The personal build does not collect or load a Google sign-in cookie. Clicking Check now on Windows x64 queries PT Universe's public GitHub Releases without an account token. Updates download through the browser after you click Download. The service list below describes upstream behavior. Account features and upstream application updates do not apply to this build.
++YTM RS Personal uses the guest playback path. Its account links open the official site in the default browser. The personal build does not collect or load a Google sign-in cookie. Clicking Check now on Windows x64 queries PT Universe's public GitHub Releases without an account token. On Windows x64, Update now downloads the portable package from GitHub Releases and verifies the published SHA-256 before replacing program files. The service list below describes upstream behavior. Account features and upstream application updates do not apply to this build.
 +
  ytm-rs has no accounts of its own and collects nothing about you. It only talks to the services below, and only for the features that need them:
  
  - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
 diff --git a/README.md b/README.md
-index 27ec341f11695941bfdc38584b15f5049ed76372..34906609b890502c2400b567f83820926fd87c3e 100644
+index 27ec341f11695941bfdc38584b15f5049ed76372..6721d97e0859e2926300f1a906b9abce7f8153da 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,3 +1,15 @@
@@ -131,7 +131,7 @@ index 27ec341f11695941bfdc38584b15f5049ed76372..34906609b890502c2400b567f8382092
 +
 +在 Windows 上，安装 Rust 和 Visual Studio C++ Build Tools 后，在本目录运行 `cargo build --release --locked`，然后打开 `target\release\ytm-rs.exe`。需要便携模式时，把程序放进单独的文件夹，在旁边创建空的 `portable.txt`。设置和缓存将写入同目录下的 `data-personal`。
 +
-+在 Windows x64 中，打开「设置 → 关于 → 更新」，点击「立即检查」可查看 PT Universe 的个人版发布。新版 ZIP 通过浏览器下载。更新时先退出播放器，将新版全部文件解压到原文件夹，保留 `data-personal`。
++在 Windows x64 中，打开「设置 → 关于 → 更新」，点击「立即检查」可查看 PT Universe 的个人版发布。找到新版后点击「立即更新」，客户端会下载并校验发布包，替换程序文件后重新启动。设置和下载保留在 `data-personal`。0.4.4 或更早版本需要先退出播放器，手动把这次新版解压到原目录。
 +
 +下方保留上游的界面介绍及平台依赖说明。下载链接和原版功能说明对应上游。
 +
@@ -356,23 +356,28 @@ index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..fcc29dea820b56386cbd2fdba6bd811e
  nav-upload-drop = Or drop audio files anywhere on the window. MP3, M4A, FLAC, OGG and WMA.
  nav-no-uploads = No uploads yet
 diff --git a/locales/en-US/settings.ftl b/locales/en-US/settings.ftl
-index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..4c79d01dfcf8478424dfe15b521c95b0f1f92895 100644
+index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..ff46dfae621dc39e8bbde3c05bedb59acac7d680 100644
 --- a/locales/en-US/settings.ftl
 +++ b/locales/en-US/settings.ftl
-@@ -42,8 +42,10 @@ settings-sign-out = Sign out
+@@ -42,8 +42,15 @@ settings-sign-out = Sign out
  settings-channel = Channel
  settings-channel-desc = Your Google account and each YouTube channel it manages have their own library, likes, history and recommendations.
  settings-not-signed-in = Not signed in
 -settings-not-signed-in-desc = Sign in to get your home feed, library and likes.
 -settings-sign-in-with-google = Sign in with Google
 +settings-guest-mode = Guest mode
-+settings-personal-update-available = Personal version { $version } is available.
++settings-personal-update-available = Personal version { $version } is available. The player will restart after updating.
++settings-personal-update-manual = Personal version { $version } is available as a ZIP.
++settings-personal-update-now = Update now
++settings-personal-update-zip = Download ZIP
++settings-personal-update-applying = Applying the update and restarting the player…
++settings-personal-update-failed = Update failed: { $error }
 +settings-not-signed-in-desc = Your Google session stays in your browser. This app plays as a guest.
 +settings-open-youtube-music-website = Open YouTube Music website
  settings-sign-in-finish = Finish signing in in the window that opened.
  settings-no-channel = { $name } (No channel)
  settings-another-channel = Another channel
-@@ -535,7 +537,7 @@ settings-esc = Esc
+@@ -535,7 +542,7 @@ settings-esc = Esc
  ## Updates
  
  settings-updates = Updates
@@ -1691,23 +1696,28 @@ index 4e8951278e73237a45e1b0c4590ae5acb8fd46e8..2df6acf6e69a56ae20d7f96cb9828d05
  nav-upload-drop = 或者将音频文件拖放到窗口的任何位置。 MP3、M4A、FLAC、OGG 和 WMA。
  nav-no-uploads = 尚未上传
 diff --git a/locales/zh-CN/settings.ftl b/locales/zh-CN/settings.ftl
-index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..b8ad9b4e9c1c01f0343fc738fae6c71c40892985 100644
+index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..060260de37c30055e9ad7d1d82d4a1e5c7fa0b42 100644
 --- a/locales/zh-CN/settings.ftl
 +++ b/locales/zh-CN/settings.ftl
-@@ -28,8 +28,10 @@ settings-sign-out = 退出
+@@ -28,8 +28,15 @@ settings-sign-out = 退出
  settings-channel = 频道
  settings-channel-desc = 您的 Google 帐户及其管理的每个 YouTube 频道都有自己的库、喜欢、历史记录和推荐。
  settings-not-signed-in = 未登录
 -settings-not-signed-in-desc = 登录以获取您的主页、图书馆和点赞。
 -settings-sign-in-with-google = 使用 Google 登录
 +settings-guest-mode = 访客模式
-+settings-personal-update-available = 个人版 { $version } 已发布。
++settings-personal-update-available = 个人版 { $version } 已发布。更新后将重启播放器。
++settings-personal-update-manual = 个人版 { $version } 已发布。当前需要通过 ZIP 更新。
++settings-personal-update-now = 立即更新
++settings-personal-update-zip = 下载 ZIP
++settings-personal-update-applying = 正在应用更新并重启播放器…
++settings-personal-update-failed = 更新失败：{ $error }
 +settings-not-signed-in-desc = Google 登录会话留在浏览器里。桌面端以访客身份播放。
 +settings-open-youtube-music-website = 打开 YouTube Music 官网
  settings-sign-in-finish = 在打开的窗口中完成登录。
  settings-no-channel = { $name }（无通道）
  settings-another-channel = 另一个频道
-@@ -442,7 +444,7 @@ settings-esc = 退出
+@@ -442,7 +449,7 @@ settings-esc = 退出
  ## Updates
  
  settings-updates = 更新
@@ -2171,19 +2181,29 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..401f6eb4eac86024ba02306d41e5535f
 +    }
  }
 diff --git a/src/main.rs b/src/main.rs
-index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..b43dede53cf2274e9f3742f3921069594c023247 100644
+index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..d41e9e2e8544b7d508f1eb0ec1068e436c843b5e 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -91,7 +91,7 @@ fn main() -> eframe::Result {
+@@ -90,27 +90,32 @@ fn main() -> eframe::Result {
+             unsafe { libc::mallopt(libc::M_MMAP_THRESHOLD, 128 * 1024) };
          }
      }
++    // The portable helper runs before logging, settings or the single-instance handoff.
++    #[cfg(all(windows, target_arch = "x86_64"))]
++    if !update::UPSTREAM_UPDATES && update::personal::apply_main() {
++        return Ok(());
++    }
      // The updater's helper, run from its copy in the updates folder.
 -    if update::apply_main() {
 +    if update::UPSTREAM_UPDATES && update::apply_main() {
          return Ok(());
      }
      // A relaunch: let the copy that started this one finish exiting.
-@@ -99,18 +99,14 @@ fn main() -> eframe::Result {
+     update::wait_for_predecessor();
++    #[cfg(all(windows, target_arch = "x86_64"))]
++    if !update::UPSTREAM_UPDATES {
++        update::personal::clean_completed();
++    }
      // Child-process modes for the webview windows (see login.rs / turnstile.rs).
      let mut args = std::env::args_os().skip(1);
      if let (Some(flag), Some(dir)) = (args.next(), args.next()) {
@@ -2204,7 +2224,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..b43dede53cf2274e9f3742f392106959
              return Ok(());
          }
          if flag == turnstile::FLAG {
-@@ -132,7 +128,9 @@ fn main() -> eframe::Result {
+@@ -132,7 +137,9 @@ fn main() -> eframe::Result {
      init_logging();
      settle_window_system();
      trim_heap_periodically();
@@ -2215,7 +2235,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..b43dede53cf2274e9f3742f392106959
      stream::init_dev_hooks();
      proxy::init(&data_dir());
      rtss::init(&data_dir());
-@@ -142,8 +140,8 @@ fn main() -> eframe::Result {
+@@ -142,8 +149,8 @@ fn main() -> eframe::Result {
      let background = std::env::var_os("YTM_BACKGROUND").is_some();
      ui::init_titlebar(&data_dir());
      let mut viewport = egui::ViewportBuilder::default()
@@ -2226,7 +2246,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..b43dede53cf2274e9f3742f392106959
          .with_inner_size(DEFAULT_SIZE)
          .with_min_inner_size(MIN_SIZE)
          // Windows, and Linux where the desktop draws none: the app draws its own title
-@@ -233,7 +231,7 @@ fn main() -> eframe::Result {
+@@ -233,7 +240,7 @@ fn main() -> eframe::Result {
              notify::look_up();
              // Keep `ytm-rs:` links pointing at this copy; dev builds leave it alone
              // (even with YTM_UPDATE_FORCE).
@@ -2235,7 +2255,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..b43dede53cf2274e9f3742f392106959
                  deeplink::register_protocol();
              }
  
-@@ -540,9 +538,9 @@ pub fn data_dir() -> std::path::PathBuf {
+@@ -540,9 +547,9 @@ pub fn data_dir() -> std::path::PathBuf {
          return d.into();
      }
      if let Some(dir) = update::portable_dir() {
@@ -2372,10 +2392,10 @@ index ccddbaa6d9f79d03ee8f02fe0ab96c3cb7764816..79168bc9097cbac83b4219c2816f5fd3
      }
  }
 diff --git a/src/ui/integrations.rs b/src/ui/integrations.rs
-index 83bd740c4a24afdc7c09e3d8eb251046816920f5..70e720410f8675fb2a8de98cc8717ea44d657362 100644
+index 83bd740c4a24afdc7c09e3d8eb251046816920f5..3644d60b8be6d49b1d87e916eae1e87cbff2a00e 100644
 --- a/src/ui/integrations.rs
 +++ b/src/ui/integrations.rs
-@@ -348,13 +348,19 @@ impl App {
+@@ -348,13 +348,22 @@ impl App {
          log::info!("app icon: {id}");
      }
  
@@ -2391,12 +2411,15 @@ index 83bd740c4a24afdc7c09e3d8eb251046816920f5..70e720410f8675fb2a8de98cc8717ea4
              self.updater = Some(Updater::new(self.backend.data_dir(), self.update_nightly, move || c.request_repaint()));
          }
 +        if !crate::update::UPSTREAM_UPDATES {
++            if !self.exiting && self.updater.as_ref().is_some_and(Updater::start_personal_install) {
++                self.quit(ctx);
++            }
 +            return;
 +        }
          let Some(u) = self.updater.clone() else { return };
          // After a check GitHub turned down for its rate limit (a manual one too), again when the limit ends.
          let next = match u.state() {
-@@ -362,7 +368,7 @@ impl App {
+@@ -362,7 +371,7 @@ impl App {
              _ => self.update_checked.map_or(8.0, |t| t + 6.0 * 3600.0),
          };
          let due = now >= next && !matches!(u.state(), State::Ready { .. });
@@ -2406,7 +2429,7 @@ index 83bd740c4a24afdc7c09e3d8eb251046816920f5..70e720410f8675fb2a8de98cc8717ea4
              self.update_checked = Some(now);
              u.check();
 diff --git a/src/ui/mod.rs b/src/ui/mod.rs
-index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..8b28d7dec4fd314f70b0508bc45edbf3d8f9df32 100644
+index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..c00e3b7d5b7d08e13e7e827c5cedadb4043a1930 100644
 --- a/src/ui/mod.rs
 +++ b/src/ui/mod.rs
 @@ -889,7 +889,6 @@ pub struct App {
@@ -2433,6 +2456,21 @@ index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..8b28d7dec4fd314f70b0508bc45edbf3
              p => p,
          };
          self.np_open = false;
+@@ -2626,12 +2625,12 @@ impl eframe::App for App {
+         // A downloaded update installs as the app closes (and relaunches it when the
+         // user asked to restart).
+         let update_ready = self.updater.as_ref().is_some_and(|u| matches!(u.state(), crate::update::State::Ready { .. }));
+-        if let Some(u) = &self.updater
++        if crate::update::UPSTREAM_UPDATES && let Some(u) = &self.updater
+             && (self.restart_for_update || self.auto_update || (self.restart_app && update_ready))
+         {
+             u.install(self.restart_for_update || self.restart_app);
+         }
+-        if self.restart_app && !update_ready {
++        if self.restart_app && (!crate::update::UPSTREAM_UPDATES || !update_ready) {
+             relaunch();
+         }
+     }
 @@ -2833,6 +2832,9 @@ fn too_big(size: egui::Vec2, monitor: egui::Vec2) -> bool {
  /// It can't change while running, and the check touches the disk, so it runs once.
  fn updatable() -> bool {
@@ -2444,7 +2482,7 @@ index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..8b28d7dec4fd314f70b0508bc45edbf3
  }
  
 diff --git a/src/ui/pages.rs b/src/ui/pages.rs
-index d2f4a0738ffe9473fd1e774abaf23634230418f7..00322fef6cc894cfe498a31b06d8b1acfa4c5ee1 100644
+index d2f4a0738ffe9473fd1e774abaf23634230418f7..6dfc484933df19878171deb8252101405d4e4d9b 100644
 --- a/src/ui/pages.rs
 +++ b/src/ui/pages.rs
 @@ -1582,34 +1582,27 @@ fn artist(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
@@ -2547,7 +2585,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..00322fef6cc894cfe498a31b06d8b1ac
      let state = app.updater.as_ref().map(|u| u.state());
      let installed = super::updatable();
      let (mut check, mut restart, mut channel) = (false, false, None);
-@@ -3756,6 +3744,46 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
+@@ -3756,6 +3744,61 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
      }
  }
  
@@ -2557,23 +2595,38 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..00322fef6cc894cfe498a31b06d8b1ac
 +    let version = env!("CARGO_PKG_VERSION");
 +    let status = match &state {
 +        Some(State::Checking) => tr!("settings-checking-for-updates").to_owned(),
-+        Some(State::Available { version, .. }) => tr!("settings-personal-update-available", version = version.as_str()),
++        Some(State::PersonalAvailable(asset)) => tr!("settings-personal-update-available", version = asset.version.as_str()),
++        Some(State::Available { version, .. }) => tr!("settings-personal-update-manual", version = version.as_str()),
++        Some(State::Downloading { version, percent }) => tr!("settings-update-downloading", version = version.as_str(), percent = *percent),
++        Some(State::Ready { .. }) => tr!("settings-personal-update-applying").to_owned(),
 +        Some(State::UpToDate) => tr!("settings-up-to-date", version = version),
 +        Some(State::RateLimited { until }) => {
 +            let secs = until.saturating_duration_since(std::time::Instant::now()).as_secs();
 +            tr!("settings-update-rate-limited", minutes = secs.div_ceil(60).max(1))
 +        }
-+        Some(State::Failed(e)) => tr!("settings-update-failed", error = e.as_str()),
++        Some(State::Failed(e)) => tr!("settings-personal-update-failed", error = e.as_str()),
 +        _ => tr!("settings-version", version = version),
 +    };
 +    settings_section(ui, tr!("settings-updates"), None, None, |ui| {
 +        setting_row(ui, tr!("settings-status"), Some(&status), |ui| {
-+            if let Some(State::Available { url, .. }) = &state {
-+                if pill(ui, tr!("settings-download"), Some(icon::SPARKLES), true).clicked() {
-+                    ui.ctx().open_url(egui::OpenUrl::new_tab(url));
++            match &state {
++                Some(State::PersonalAvailable(_)) => {
++                    if pill(ui, tr!("settings-personal-update-now"), Some(icon::SPARKLES), true).clicked()
++                        && let Some(updater) = &app.updater
++                    {
++                        updater.download_personal();
++                    }
++                    return;
 +                }
++                Some(State::Available { url, .. }) => {
++                    if pill(ui, tr!("settings-personal-update-zip"), None, true).clicked() {
++                        ui.ctx().open_url(egui::OpenUrl::new_tab(url));
++                    }
++                    return;
++                }
++                _ => {}
 +            }
-+            if matches!(&state, Some(State::Checking)) {
++            if matches!(&state, Some(State::Checking | State::Downloading { .. } | State::Ready { .. })) {
 +                widgets::loader(ui);
 +            } else if let Some(updater) = &app.updater {
 +                let wait = match &state {
@@ -2594,7 +2647,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..00322fef6cc894cfe498a31b06d8b1ac
  /// Settings › Keyboard shortcuts.
  fn settings_shortcuts(ui: &mut Ui) {
      settings_section(ui, tr!("settings-keyboard-shortcuts"), None, None, |ui| {
-@@ -3857,15 +3885,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
+@@ -3857,15 +3900,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
  /// The last thing on the page: the app icon, its name and its download count.
  fn settings_sign_off(app: &mut App, ui: &mut Ui) {
      let downloads = app.updater.as_ref().and_then(|u| u.downloads());
@@ -2621,7 +2674,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..00322fef6cc894cfe498a31b06d8b1ac
  }
  
 diff --git a/src/ui/shell.rs b/src/ui/shell.rs
-index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..86ebdaceadae6d2f1fcc59cc7d5ccecb8b9ebf3b 100644
+index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..762baf2abcf97b25704505fa8ba7440ef0106732 100644
 --- a/src/ui/shell.rs
 +++ b/src/ui/shell.rs
 @@ -592,7 +592,12 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
@@ -2638,6 +2691,15 @@ index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..86ebdaceadae6d2f1fcc59cc7d5ccecb
      let jam_label = match app.jam.member_count() {
          n if app.jam.active() && n > 0 => crate::tr!("jam-listening-count", count = n),
          _ => crate::tr!("nav-listen-together").to_owned(),
+@@ -609,7 +614,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
+     let transferring = super::transfer::sidebar_visible(app, ui.input(|i| i.time));
+     // A downloaded update (Restart), or for a packaged copy a new one that's out (its notes).
+     let (ready, available) = match app.updater.as_ref().map(|u| u.state()) {
+-        Some(crate::update::State::Ready { version, .. }) => (Some(version), false),
++        Some(crate::update::State::Ready { version, .. }) if crate::update::UPSTREAM_UPDATES => (Some(version), false),
+         Some(crate::update::State::Available { version, .. }) => (Some(version), true),
+         _ => (None, false),
+     };
 @@ -623,27 +628,6 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
      let bars = if t > 0.0 { egui::scroll_area::ScrollBarVisibility::AlwaysHidden } else { egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded };
      ui.allocate_ui(vec2(ui.available_width(), list_h), |ui| {
@@ -2682,10 +2744,23 @@ index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..86ebdaceadae6d2f1fcc59cc7d5ccecb
                  restart = resp.clicked();
              }
 diff --git a/src/update.rs b/src/update.rs
-index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd5e35635b 100644
+index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..2d345bce7ea0c8b949ffff2e911ea1bc60797724 100644
 --- a/src/update.rs
 +++ b/src/update.rs
-@@ -63,8 +63,15 @@ use sha2::{Digest, Sha256};
+@@ -1,4 +1,5 @@
+-//! Automatic updates from GitHub releases.
++//! Manual updates from PT Universe for the Personal edition.
++//! Upstream update behavior is documented below.
+ //!
+ //! The installed app (Inno Setup, per-user) checks the latest release at startup and
+ //! every few hours, downloads a newer installer in the background, and runs it
+@@ -60,11 +61,40 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+ 
+ use sha2::{Digest, Sha256};
+ 
++#[cfg(any(all(windows, target_arch = "x86_64"), test))]
++pub(crate) mod personal;
++
  const ALL_RELEASES: &str = "https://api.github.com/repos/grapedjuice/ytm-rs/releases";
  const BY_TAG: &str = "https://api.github.com/repos/grapedjuice/ytm-rs/releases/tags/v";
  pub const RELEASES: &str = "https://github.com/grapedjuice/ytm-rs/releases";
@@ -2694,6 +2769,25 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
 +pub const PERSONAL_RELEASES: &str = "https://github.com/XiminHu66/PT-Universe/releases";
 +const PERSONAL_TAG: &str = "ytm-rs-personal-v";
 +const PERSONAL_ASSET: &str = "YTM-RS-Personal-Windows-x64.zip";
++const PERSONAL_MAX_DOWNLOAD: u64 = 128 * 1024 * 1024;
++
++#[derive(Clone, Debug, PartialEq)]
++pub struct PersonalAsset {
++    pub version: String,
++    size: u64,
++    digest: String,
++}
++
++impl PersonalAsset {
++    #[cfg(any(all(windows, target_arch = "x86_64"), test))]
++    fn url(&self) -> String {
++        personal_download_url(&self.version)
++    }
++}
++
++fn personal_download_url(version: &str) -> String {
++    format!("{PERSONAL_RELEASES}/download/{PERSONAL_TAG}{version}/{PERSONAL_ASSET}")
++}
  
  /// The first argument of the staged helper (see [`apply_main`]).
 +// Upstream releases contain the embedded Google sign-in removed by this fork.
@@ -2701,7 +2795,15 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
  const APPLY_FLAG: &str = "--apply-update";
  /// `--after=<pid>`: wait for that process to exit first (see [`wait_for_predecessor`]).
  const AFTER_FLAG: &str = "--after=";
-@@ -524,6 +531,77 @@ fn wanted(tag: &str, current: &str, nightly: bool) -> bool {
+@@ -81,6 +111,7 @@ pub enum State {
+     Idle,
+     Checking,
+     UpToDate,
++    PersonalAvailable(PersonalAsset),
+     Downloading { version: String, percent: u8 },
+     /// `installer` is the setup exe, or for the portable build the new ytm-rs.exe.
+     Ready { version: String, installer: PathBuf },
+@@ -524,6 +555,84 @@ fn wanted(tag: &str, current: &str, nightly: bool) -> bool {
      newer(tag, current) || (!nightly && is_nightly(current) && !is_nightly(tag) && !tag.is_empty() && tag.trim_start_matches('v') != current)
  }
  
@@ -2742,13 +2844,15 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
 +    }
 +    let label = tag.strip_prefix(PERSONAL_TAG)?;
 +    personal_version(label)?;
-+    let has_zip = release["assets"].as_array()?.iter().any(|a| {
++    let asset = release["assets"].as_array()?.iter().find(|a| {
 +        a["name"] == PERSONAL_ASSET && a["state"] == "uploaded" && a["size"].as_u64().is_some_and(|size| size > 0)
-+    });
-+    has_zip.then(|| State::Available {
-+        version: label.to_owned(),
-+        url: format!("{PERSONAL_RELEASES}/download/{tag}/{PERSONAL_ASSET}"),
-+    })
++    })?;
++    let size = asset["size"].as_u64()?;
++    let digest = asset_sha256(asset).filter(|sum| sum.len() == 64 && sum.bytes().all(|byte| byte.is_ascii_hexdigit()));
++    if let Some(digest) = digest.filter(|_| size <= PERSONAL_MAX_DOWNLOAD) {
++        return Some(State::PersonalAvailable(PersonalAsset { version: label.to_owned(), size, digest }));
++    }
++    Some(State::Available { version: label.to_owned(), url: personal_download_url(label) })
 +}
 +
 +async fn check_personal_release(http: &reqwest::Client) -> anyhow::Result<State> {
@@ -2762,7 +2866,12 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
 +        }
 +        let release = response.error_for_status()?.json().await?;
 +        if let Some(update) = personal_asset(&release, tag) {
-+            return Ok(update);
++            return Ok(match update {
++                State::PersonalAvailable(asset) if portable_dir().is_none() => {
++                    State::Available { url: personal_download_url(&asset.version), version: asset.version }
++                }
++                update => update,
++            });
 +        }
 +    }
 +    Ok(State::UpToDate)
@@ -2779,7 +2888,25 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
  impl Updater {
      pub fn new(data_dir: &Path, nightly: bool, wake: impl Fn() + Send + Sync + 'static) -> Self {
          let dir = data_dir.join("updates");
-@@ -570,6 +648,9 @@ impl Updater {
+@@ -535,7 +644,16 @@ impl Updater {
+             let _ = std::fs::remove_file(dir.join(FAILED));
+         }
+         Self {
+-            state: Arc::new(Mutex::new(State::Idle)),
++            state: Arc::new(Mutex::new({
++                #[cfg(all(windows, target_arch = "x86_64"))]
++                if !UPSTREAM_UPDATES && let Some(error) = personal::take_failure() {
++                    State::Failed(error)
++                } else {
++                    State::Idle
++                }
++                #[cfg(not(all(windows, target_arch = "x86_64")))]
++                State::Idle
++            })),
+             dir,
+             wake: Arc::new(wake),
+             notes: Default::default(),
+@@ -570,6 +688,9 @@ impl Updater {
      /// Release notes (Markdown) for `version`, fetched in the background the first time
      /// they're asked for; `None` until they arrive, or if the release has none.
      pub fn notes(&self, version: &str) -> Option<String> {
@@ -2789,7 +2916,7 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
          let version = version.trim_start_matches('v').to_owned();
          {
              let mut notes = self.notes.lock().unwrap();
-@@ -604,6 +685,9 @@ impl Updater {
+@@ -604,6 +725,9 @@ impl Updater {
      /// count added up (installers, plus the copies the updater fetched). Fetched in the
      /// background the first time it's asked for; `None` until it arrives.
      pub fn downloads(&self) -> Option<u64> {
@@ -2799,23 +2926,115 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
          {
              let mut d = self.downloads.lock().unwrap();
              if let Some(n) = *d {
-@@ -676,6 +760,9 @@ impl Updater {
+@@ -637,12 +761,16 @@ impl Updater {
+         None
+     }
  
+-    /// Check for a newer release and download it, in the background.
++    /// Check for a newer release. Only upstream downloads as part of a check.
+     pub fn check(&self) {
+-        if matches!(self.state(), State::Checking | State::Downloading { .. } | State::Ready { .. }) {
+-            return;
++        {
++            let mut state = self.state.lock().unwrap();
++            if matches!(*state, State::Checking | State::Downloading { .. } | State::Ready { .. }) {
++                return;
++            }
++            *state = State::Checking;
+         }
+-        self.set(State::Checking);
++        (self.wake)();
+         let this = self.clone();
+         std::thread::spawn(move || {
+             let rt = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+@@ -674,7 +802,63 @@ impl Updater {
+         });
+     }
+ 
++    pub fn download_personal(&self) {
++        #[cfg(all(windows, target_arch = "x86_64"))]
++        {
++            let asset = {
++                let mut state = self.state.lock().unwrap();
++                let State::PersonalAvailable(asset) = &*state else { return };
++                let asset = asset.clone();
++                *state = State::Downloading { version: asset.version.clone(), percent: 0 };
++                asset
++            };
++            (self.wake)();
++            let this = self.clone();
++            std::thread::spawn(move || {
++                let version = asset.version.clone();
++                let result = tokio::runtime::Builder::new_current_thread().enable_all().build()
++                    .map_err(anyhow::Error::from)
++                    .and_then(|rt| rt.block_on(personal::stage(&asset, |percent| {
++                        this.set(State::Downloading { version: version.clone(), percent });
++                    })));
++                match result {
++                    Ok(installer) => this.set(State::Ready { version, installer }),
++                    Err(error) => this.personal_error(error),
++                }
++            });
++        }
++    }
++
++    /// Hand off to the helper before the UI exits. A failed handoff leaves it open.
++    pub fn start_personal_install(&self) -> bool {
++        #[cfg(all(windows, target_arch = "x86_64"))]
++        if let State::Ready { installer, .. } = self.state() {
++            return match personal::start(&installer) {
++                Ok(()) => {
++                    self.set(State::Idle);
++                    true
++                }
++                Err(error) => {
++                    let _ = std::fs::remove_dir_all(&installer);
++                    self.personal_error(error);
++                    false
++                }
++            };
++        }
++        false
++    }
++
++    #[cfg(all(windows, target_arch = "x86_64"))]
++    fn personal_error(&self, error: anyhow::Error) {
++        log::warn!("personal update: {error:#}");
++        self.set(State::Failed(format!("{error:#}")));
++    }
++
      async fn run(&self, nightly: bool) -> anyhow::Result<State> {
-         let http = client()?;
 +        if !UPSTREAM_UPDATES {
++            let http = client_builder().https_only(true).redirect(reqwest::redirect::Policy::none()).build()?;
 +            return check_personal_release(&http).await;
 +        }
+         let http = client()?;
          // The list, on stable too: GitHub's latest release is the one copies before 2.0.3
          // read, so it can stay the 2.0.3 that brings 2.0.2 back to 0.x while 0.x goes on.
-         let feed = std::env::var("YTM_UPDATE_FEED").unwrap_or_else(|_| format!("{ALL_RELEASES}?per_page=30"));
-@@ -1082,6 +1169,45 @@ mod tests {
+@@ -1071,8 +1255,15 @@ fn rate_limit_wait(status: reqwest::StatusCode, headers: &reqwest::header::Heade
+     Some(Duration::from_secs(wait.clamp(60, 3600)))
+ }
+ 
++fn client_builder() -> reqwest::ClientBuilder {
++    crate::proxy::apply(reqwest::Client::builder())
++        .user_agent(concat!("ytm-rs/", env!("CARGO_PKG_VERSION")))
++        .connect_timeout(Duration::from_secs(10))
++        .read_timeout(Duration::from_secs(30))
++}
++
+ fn client() -> anyhow::Result<reqwest::Client> {
+-    Ok(crate::proxy::apply(reqwest::Client::builder()).user_agent(concat!("ytm-rs/", env!("CARGO_PKG_VERSION"))).connect_timeout(std::time::Duration::from_secs(10)).read_timeout(std::time::Duration::from_secs(30)).build()?)
++    Ok(client_builder().build()?)
+ }
+ 
+ #[cfg(test)]
+@@ -1082,6 +1273,53 @@ mod tests {
      use serde_json::json;
      use std::time::{Duration, UNIX_EPOCH};
  
 +    #[test]
 +    fn personal_update_picks_the_highest_published_version_with_a_portable_zip() {
-+        use super::{PERSONAL_ASSET, State, personal_asset, personal_tags};
++        use super::{PERSONAL_ASSET, PersonalAsset, State, personal_asset, personal_tags};
 +        let release = |tag: &str, draft, prerelease, name: &str, state: &str, size| json!({
 +            "tag_name": tag,
 +            "draft": draft,
@@ -2824,6 +3043,7 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
 +                "name": name,
 +                "state": state,
 +                "size": size,
++                "digest": format!("sha256:{}", "a".repeat(64)),
 +                "browser_download_url": "https://example.invalid/untrusted.zip"
 +            }]
 +        });
@@ -2844,10 +3064,17 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
 +            let release = releases.iter().find(|r| r["tag_name"].as_str() == Some(tag))?;
 +            personal_asset(release, tag)
 +        });
-+        assert_eq!(check("0.4.1"), Some(State::Available {
-+            version: "0.4.10".into(),
-+            url: "https://github.com/XiminHu66/PT-Universe/releases/download/ytm-rs-personal-v0.4.10/YTM-RS-Personal-Windows-x64.zip".into(),
-+        }));
++        let Some(State::PersonalAvailable(asset)) = check("0.4.1") else {
++            panic!("the newest verified portable update was not found");
++        };
++        assert_eq!(asset, PersonalAsset { version: "0.4.10".into(), size: 512, digest: "a".repeat(64) });
++        assert_eq!(asset.url(), "https://github.com/XiminHu66/PT-Universe/releases/download/ytm-rs-personal-v0.4.10/YTM-RS-Personal-Windows-x64.zip");
++        let tag = "ytm-rs-personal-v0.4.10";
++        for digest in [json!(null), json!("sha256:abcd"), json!("sha512:abcd")] {
++            let mut unverified = release(tag, false, false, PERSONAL_ASSET, "uploaded", 512);
++            unverified["assets"][0]["digest"] = digest;
++            assert!(matches!(personal_asset(&unverified, tag), Some(State::Available { .. })));
++        }
 +        assert_eq!(check("0.4.10"), None);
 +        assert!(personal_tags(&json!({"message": "Unavailable"}), "0.4.1").is_err());
 +    }
@@ -2855,6 +3082,342 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
      #[test]
      fn a_rate_limit_ends_when_github_says() {
          let now = UNIX_EPOCH + Duration::from_secs(1_000_000);
+diff --git a/src/update/personal.rs b/src/update/personal.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..073791af98cb0add8cabaa83ca798e14fc9bcb10
+--- /dev/null
++++ b/src/update/personal.rs
+@@ -0,0 +1,330 @@
++//! Download and replace only the program files in the Windows Personal portable package.
++
++use std::fs::{self, File, OpenOptions};
++use std::io::{self, Read, Write};
++use std::path::{Component, Path, PathBuf};
++use std::time::Duration;
++
++use anyhow::{Context, ensure};
++
++use super::PersonalAsset;
++
++const MAX_UNPACKED: u64 = 256 * 1024 * 1024;
++const PACKAGE_DIR: &str = "YTM-RS-Personal-Windows-x64/";
++const EXE: &str = "ytm-rs-personal.exe";
++const DLLS: &[&str] = &["WebView2Loader.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll", "libstdc++-6.dll"];
++const APPLY: &str = "--apply-personal-update";
++const COMPLETE: &str = "--personal-update-complete=";
++const WORK_PREFIX: &str = ".ytm-personal-update-";
++const FAILURE: &str = "personal-update-failed.txt";
++
++pub(super) async fn stage(asset: &PersonalAsset, mut progress: impl FnMut(u8)) -> anyhow::Result<PathBuf> {
++    let dir = super::portable_dir().context("open the extracted portable copy to update")?;
++    let work = dir.join(format!("{WORK_PREFIX}{}", uuid::Uuid::new_v4()));
++    fs::create_dir(&work).context("create update directory beside the player")?;
++    let result = async {
++        let zip = work.join("update.zip");
++        let redirect = reqwest::redirect::Policy::custom(|attempt| {
++            let url = attempt.url();
++            if attempt.previous().len() < 5
++                && url.scheme() == "https" && url.port().is_none()
++                && url.username().is_empty() && url.password().is_none()
++                && matches!(url.host_str(), Some("github.com" | "release-assets.githubusercontent.com" | "objects.githubusercontent.com"))
++            {
++                attempt.follow()
++            } else {
++                attempt.error("unexpected release download redirect")
++            }
++        });
++        let client = super::client_builder()
++            .https_only(true)
++            .redirect(redirect)
++            .timeout(Duration::from_secs(300))
++            .build()?;
++        let mut response = client.get(asset.url()).send().await?.error_for_status()?;
++        let mut file = File::create(&zip)?;
++        let (mut received, mut shown) = (0, 0);
++        while let Some(chunk) = response.chunk().await? {
++            received += chunk.len() as u64;
++            ensure!(received <= asset.size, "download exceeds its published size");
++            file.write_all(&chunk)?;
++            let percent = (received * 100 / asset.size) as u8;
++            if percent != shown {
++                shown = percent;
++                progress(percent);
++            }
++        }
++        drop(file);
++        ensure!(received == asset.size, "download is incomplete");
++        unpack_verified(&zip, &work.join("new"), &asset.digest)?;
++        fs::remove_file(zip)?;
++        anyhow::Ok(())
++    }.await;
++    if let Err(error) = result {
++        let _ = fs::remove_dir_all(&work);
++        return Err(error);
++    }
++    Ok(work)
++}
++
++fn unpack_verified(zip: &Path, dest: &Path, digest: &str) -> anyhow::Result<()> {
++    ensure!(super::file_sha256(zip)? == digest, "release SHA-256 verification failed");
++    let mut archive = zip::ZipArchive::new(File::open(zip)?)?;
++    fs::create_dir(dest)?;
++    let mut remaining = MAX_UNPACKED;
++    for index in 0..archive.len() {
++        let mut entry = archive.by_index(index)?;
++        let name = entry.name()?.replace('\\', "/");
++        let Some(name) = name.strip_prefix(PACKAGE_DIR) else { continue };
++        if name != EXE && !DLLS.contains(&name) {
++            continue;
++        }
++        let size = entry.size();
++        ensure!(entry.is_file() && !entry.is_symlink() && size > 0 && size <= remaining, "invalid portable file {name}");
++        remaining -= size;
++        let mut file = OpenOptions::new().write(true).create_new(true).open(dest.join(name))?;
++        ensure!(io::copy(&mut entry.by_ref().take(size + 1), &mut file)? == size, "incorrect size for {name}");
++        file.sync_all()?;
++    }
++    ensure!(dest.join(EXE).is_file(), "release is missing the portable executable");
++    Ok(())
++}
++
++pub(super) fn start(work: &Path) -> anyhow::Result<()> {
++    let exe = std::env::current_exe()?;
++    let dir = exe.parent().context("locate the portable player")?;
++    let exe_name = exe.file_name().context("locate the portable executable name")?;
++    let worker = work.join("worker");
++    fs::create_dir(&worker)?;
++    let helper = worker.join(EXE);
++    fs::copy(&exe, &helper)?;
++    // The GNU builds need these beside the executable, including the helper copy.
++    for name in DLLS {
++        let installed = dir.join(name);
++        if installed.is_file() {
++            fs::copy(installed, worker.join(name))?;
++        }
++    }
++    std::process::Command::new(helper)
++        .arg(APPLY)
++        .arg(std::process::id().to_string())
++        .arg(exe_name)
++        .current_dir(dir)
++        .spawn()
++        .context("start the portable updater")?;
++    Ok(())
++}
++
++pub(crate) fn apply_main() -> bool {
++    let mut args = std::env::args_os().skip(1);
++    if !args.next().is_some_and(|flag| flag == APPLY) {
++        return false;
++    }
++    if let (Some(pid), Some(name)) = (args.next().and_then(|arg| arg.to_str()?.parse().ok()), args.next())
++        && let Err(error) = apply_and_relaunch(pid, Path::new(&name))
++    {
++        log::warn!("personal update helper: {error:#}");
++    }
++    true
++}
++
++fn apply_and_relaunch(pid: u32, name: &Path) -> anyhow::Result<()> {
++    ensure!(matches!(name.components().collect::<Vec<_>>().as_slice(), [Component::Normal(_)])
++        && name.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("exe")), "invalid portable executable name");
++    let helper = std::env::current_exe()?;
++    let worker = helper.parent().context("locate update helper")?;
++    let work = worker.parent().context("locate update files")?;
++    let dir = work.parent().context("locate the portable player")?;
++    let completion = work.file_name().and_then(|name| name.to_str())
++        .and_then(|name| name.strip_prefix(WORK_PREFIX)).context("invalid update folder")?;
++    ensure!(uuid::Uuid::parse_str(completion).is_ok() && worker.ends_with("worker")
++        && dir.join("portable.txt").is_file(), "updater is outside the portable player folder");
++
++    super::wait_for_exit(pid);
++    let exe = dir.join(name);
++    let flag = format!("{COMPLETE}{completion}");
++    let launch = || super::start_after_exit_with_args(&exe, &[&flag]);
++    if let Err(error) = install_files(work, &exe, launch) {
++        let _ = fs::write(dir.join(FAILURE), format!("{error:#}"));
++        // If rollback was obstructed, leave the backups for recovery.
++        if work.join("backup").read_dir().is_ok_and(|mut files| files.next().is_some()) {
++            super::start_after_exit(&exe);
++        } else {
++            launch();
++        }
++        return Err(error);
++    }
++    Ok(())
++}
++
++pub(crate) fn clean_completed() {
++    let Some(id) = std::env::args_os().skip(1).find_map(|arg| uuid::Uuid::parse_str(arg.to_str()?.strip_prefix(COMPLETE)?).ok())
++        else { return };
++    if let Some(dir) = super::portable_dir() {
++        let work = dir.join(format!("{WORK_PREFIX}{id}"));
++        if work.join("worker").join(EXE).is_file() {
++            let _ = fs::remove_dir_all(work);
++        }
++    }
++}
++
++pub(super) fn take_failure() -> Option<String> {
++    let mark = super::portable_dir()?.join(FAILURE);
++    let why = fs::read_to_string(&mark).ok()?;
++    let _ = fs::remove_file(mark);
++    Some(why)
++}
++
++fn install_files(work: &Path, exe: &Path, launch: impl FnOnce() -> bool) -> anyhow::Result<()> {
++    let dir = exe.parent().context("locate portable installation")?;
++    let name = exe.file_name().context("locate portable executable name")?;
++    let new = work.join("new");
++    let backup = work.join("backup");
++    fs::create_dir(&backup)?;
++    // Change the executable last. Each rename installs a fully written file from the same volume.
++    let files = DLLS.iter().map(|&name| (new.join(name), dir.join(name), backup.join(name)))
++        .filter(|(source, _, _)| source.is_file())
++        .chain(std::iter::once((new.join(EXE), exe.to_owned(), backup.join(name))));
++    let mut replaced = Vec::new();
++    let install = (|| {
++        for (source, target, saved) in files {
++            let original = match fs::symlink_metadata(&target) {
++                Ok(meta) => {
++                    ensure!(meta.file_type().is_file(), "{} is not a regular file", target.display());
++                    fs::copy(&target, &saved).with_context(|| format!("back up {}", target.display()))?;
++                    true
++                }
++                Err(error) if error.kind() == io::ErrorKind::NotFound => false,
++                Err(error) => return Err(error.into()),
++            };
++            if let Err(error) = fs::rename(&source, &target) {
++                if original {
++                    let _ = fs::remove_file(&saved);
++                }
++                return Err(error).with_context(|| format!("replace {}", target.display()));
++            }
++            replaced.push((target, original.then_some(saved)));
++        }
++        ensure!(launch(), "could not start the updated player");
++        Ok(())
++    })();
++    if let Err(error) = install {
++        let mut restore_errors = Vec::new();
++        for (target, original) in replaced.into_iter().rev() {
++            let restore = match original {
++                Some(saved) => fs::rename(saved, &target),
++                None => fs::remove_file(&target),
++            };
++            if let Err(restore) = restore {
++                restore_errors.push(format!("{}: {restore}", target.display()));
++            }
++        }
++        ensure!(restore_errors.is_empty(), "{error:#}. Restore from {}: {}", backup.display(), restore_errors.join(", "));
++        return Err(error);
++    }
++    Ok(())
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{DLLS, EXE, PACKAGE_DIR, fs, install_files, unpack_verified};
++    use std::io::Write;
++    use std::path::PathBuf;
++
++    struct Fixture(PathBuf);
++
++    impl Fixture {
++        fn new() -> Self {
++            let dir = std::env::temp_dir().join(format!("YTM update 测试 {}", uuid::Uuid::new_v4()));
++            fs::create_dir(&dir).unwrap();
++            Self(dir)
++        }
++    }
++
++    impl Drop for Fixture {
++        fn drop(&mut self) {
++            let _ = fs::remove_dir_all(&self.0);
++        }
++    }
++
++    #[test]
++    fn personal_update_checks_hash_and_extracts_only_program_files() {
++        let fixture = Fixture::new();
++        let archive = fixture.0.join("package.zip");
++        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
++        for (name, contents) in [(EXE, "new player"), (DLLS[0], "runtime"), ("data-personal/settings.ron", "foreign data"), ("../something.exe", "outside")] {
++            zip.start_file(format!("{PACKAGE_DIR}{name}"), zip::write::SimpleFileOptions::default()).unwrap();
++            zip.write_all(contents.as_bytes()).unwrap();
++        }
++        zip.finish().unwrap();
++        let out = fixture.0.join("stage");
++        assert!(unpack_verified(&archive, &out, &"0".repeat(64)).is_err());
++        assert!(!out.exists());
++        unpack_verified(&archive, &out, &super::super::file_sha256(&archive).unwrap()).unwrap();
++        assert_eq!(fs::read(out.join(EXE)).unwrap(), b"new player");
++        assert_eq!(fs::read(out.join(DLLS[0])).unwrap(), b"runtime");
++        assert_eq!(fs::read_dir(&out).unwrap().count(), 2);
++        assert!(!fixture.0.join("something.exe").exists());
++    }
++
++    #[test]
++    fn personal_update_replaces_in_place_and_rolls_back_failed_restart() {
++        let fixture = Fixture::new();
++        let dir = &fixture.0;
++        let exe = dir.join("Renamed player.exe");
++        let existing_dll = dir.join(DLLS[0]);
++        let new_dll = dir.join(DLLS[1]);
++        let profile = dir.join("data-personal");
++        let marker = dir.join("portable.txt");
++        fs::create_dir(&profile).unwrap();
++        fs::write(profile.join("settings.ron"), "keep").unwrap();
++        fs::write(&marker, "").unwrap();
++        fs::write(&exe, "old binary").unwrap();
++        fs::write(&existing_dll, "old runtime").unwrap();
++
++        for success in [false, true] {
++            let work = dir.join(format!("staged-{success}"));
++            fs::create_dir_all(work.join("new")).unwrap();
++            fs::write(work.join("new").join(EXE), "new binary").unwrap();
++            for name in &DLLS[..2] {
++                fs::write(work.join("new").join(name), "new runtime").unwrap();
++            }
++
++            let result = install_files(&work, &exe, || {
++                assert_eq!(fs::read(&exe).unwrap(), b"new binary");
++                assert_eq!(fs::read(&existing_dll).unwrap(), b"new runtime");
++                assert!(new_dll.is_file());
++                success
++            });
++            assert_eq!(result.is_ok(), success);
++            if !success {
++                assert_eq!(fs::read(&exe).unwrap(), b"old binary");
++                assert_eq!(fs::read(&existing_dll).unwrap(), b"old runtime");
++                assert!(!new_dll.exists());
++            }
++            assert_eq!(fs::read(profile.join("settings.ron")).unwrap(), b"keep");
++            assert!(marker.is_file());
++        }
++    }
++
++    #[cfg(windows)]
++    #[test]
++    fn personal_update_preserves_installed_files_when_a_file_is_locked() {
++        use std::os::windows::fs::OpenOptionsExt;
++
++        let fixture = Fixture::new();
++        let dir = &fixture.0;
++        let exe = dir.join(EXE);
++        let dll = dir.join(DLLS[0]);
++        let work = dir.join("staged");
++        fs::create_dir_all(work.join("new")).unwrap();
++        fs::write(&exe, "old binary").unwrap();
++        fs::write(&dll, "old runtime").unwrap();
++        fs::write(work.join("new").join(EXE), "new binary").unwrap();
++        fs::write(work.join("new").join(DLLS[0]), "new runtime").unwrap();
++        let _locked = fs::OpenOptions::new().read(true).share_mode(1).open(&exe).unwrap();
++        assert!(install_files(&work, &exe, || panic!("must not run a partial update")).is_err());
++        assert_eq!(fs::read(&exe).unwrap(), b"old binary");
++        assert_eq!(fs::read(&dll).unwrap(), b"old runtime");
++    }
++}
 diff --git a/src/webmusic.rs b/src/webmusic.rs
 index 6d804df2ce5905d36ec98798ec135bd244bfc833..e0f8be050e330ec93a7fbdb982d45d0919f08d92 100644
 --- a/src/webmusic.rs
