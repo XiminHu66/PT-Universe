@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..6e745d66dc9bcbf6105a49bad0ad57a2e7d05e98 100644
+index 0c6ec0a..0762205 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -843,9 +843,9 @@ dependencies = [
@@ -14,7 +14,24 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..6e745d66dc9bcbf6105a49bad0ad57a2
  dependencies = [
   "error-code",
  ]
-@@ -2134,9 +2134,9 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
+@@ -1926,16 +1926,6 @@ dependencies = [
+  "rustc_version",
+ ]
+ 
+-[[package]]
+-name = "filetime"
+-version = "0.2.30"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e1255e7a9f1902190d4c10a75f2f7f495d3d3ce13e9ba26e6c48683a0f4dbed7"
+-dependencies = [
+- "cfg-if",
+- "libc",
+-]
+-
+ [[package]]
+ name = "find-msvc-tools"
+ version = "0.1.14"
+@@ -2134,9 +2124,9 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
  
  [[package]]
  name = "form_urlencoded"
@@ -26,7 +43,34 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..6e745d66dc9bcbf6105a49bad0ad57a2
  dependencies = [
   "percent-encoding",
  ]
-@@ -4752,9 +4752,9 @@ dependencies = [
+@@ -3380,26 +3370,6 @@ dependencies = [
+  "windows-link",
+ ]
+ 
+-[[package]]
+-name = "liblzma"
+-version = "0.4.9"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "aa980ea6744074a5b5e0ac6b164aca94fc970121869b3e78ae12a2b0097dbea7"
+-dependencies = [
+- "liblzma-sys",
+-]
+-
+-[[package]]
+-name = "liblzma-sys"
+-version = "0.4.9"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7c7e3581f367a78d7b7e7ae948d023310556f0cfc13156c2e4e00e25616492b9"
+-dependencies = [
+- "cc",
+- "libc",
+- "pkg-config",
+-]
+-
+ [[package]]
+ name = "libm"
+ version = "0.2.16"
+@@ -4752,9 +4722,9 @@ dependencies = [
  
  [[package]]
  name = "pin-project-lite"
@@ -38,7 +82,24 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..6e745d66dc9bcbf6105a49bad0ad57a2
  
  [[package]]
  name = "piper"
-@@ -6351,9 +6351,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+@@ -6210,16 +6180,6 @@ dependencies = [
+  "syn 2.0.119",
+ ]
+ 
+-[[package]]
+-name = "tar"
+-version = "0.4.46"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3f6221d9a6003c78398e3b239969f352578258df48c8eb051caadae0015bc840"
+-dependencies = [
+- "filetime",
+- "libc",
+-]
+-
+ [[package]]
+ name = "target-lexicon"
+ version = "0.12.16"
+@@ -6351,9 +6311,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
  
  [[package]]
  name = "tokio"
@@ -50,7 +111,7 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..6e745d66dc9bcbf6105a49bad0ad57a2
  dependencies = [
   "bytes",
   "libc",
-@@ -6799,9 +6799,9 @@ dependencies = [
+@@ -6799,9 +6759,9 @@ dependencies = [
  
  [[package]]
  name = "url"
@@ -62,24 +123,40 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..6e745d66dc9bcbf6105a49bad0ad57a2
  dependencies = [
   "form_urlencoded",
   "idna",
-@@ -8088,7 +8088,7 @@ dependencies = [
+@@ -8088,7 +8048,7 @@ dependencies = [
  
  [[package]]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.7"
++version = "0.4.8"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
+@@ -8115,7 +8075,6 @@ dependencies = [
+  "image",
+  "keyring",
+  "libc",
+- "liblzma",
+  "localzone",
+  "lofty",
+  "log",
+@@ -8150,7 +8109,6 @@ dependencies = [
+  "symphonia",
+  "sys-locale",
+  "tao",
+- "tar",
+  "tokio",
+  "tokio-tungstenite",
+  "tray-icon",
 diff --git a/Cargo.toml b/Cargo.toml
-index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..8ca3d78267eacab11492f250e98741e3d62aeaa3 100644
+index 78fcd40..d0c8aad 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -1,6 +1,6 @@
  [package]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.7"
++version = "0.4.8"
  edition = "2024"
  license = "GPL-3.0-only"
  repository = "https://github.com/grapedjuice/ytm-rs"
@@ -97,7 +174,20 @@ index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..8ca3d78267eacab11492f250e98741e3
  # The opt-in renderer: Vulkan, Metal on macOS (renderer.rs).
  wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal"] }
  tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "native-tls"] }
-@@ -135,7 +135,7 @@ opt-level = 2
+@@ -63,11 +63,8 @@ global-hotkey = "0.9"
+ fluent-templates = "0.15.1"
+ # The system's languages, for the default one.
+ sys-locale = "0.3.2"
+-# Node.js for yt-dlp, fetched when a song first needs it (node.rs): the binary out of
+-# nodejs.org's .zip (Windows) or .tar.xz (macOS, Linux).
++# The portable updater extracts its program files from a verified release ZIP.
+ zip = { version = "9.8.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+-tar = { version = "0.4.46", default-features = false }
+-liblzma = { version = "0.4.9", features = ["static"] }
+ # AirPlay speakers (airplay.rs): finding them on the network (only with Settings ›
+ # Network › Allow local network scan on).
+ mdns-sd = "0.22.0"
+@@ -135,7 +132,7 @@ opt-level = 2
  [dev-dependencies]
  egui_system_font_provider = "0.37.0"
  # Paused time: a stalled download's 20 s pass at once in tests.
@@ -107,19 +197,31 @@ index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..8ca3d78267eacab11492f250e98741e3
  [build-dependencies]
  winresource = "0.1.31"
 diff --git a/PRIVACY.md b/PRIVACY.md
-index 1fce360974ba32705d88fa2beae64c9c63d6557e..8c7ecb7bfa16aae8557ac4372815c11d42584851 100644
+index 1fce360..5a028bd 100644
 --- a/PRIVACY.md
 +++ b/PRIVACY.md
-@@ -1,5 +1,7 @@
+@@ -1,8 +1,8 @@
  # Privacy
  
-+YTM RS Personal uses the guest playback path. Its account links open the official site in the default browser. The personal build does not collect or load a Google sign-in cookie. Clicking Check now on Windows x64 queries PT Universe's public GitHub Releases without an account token. On Windows x64, Update now downloads the portable package from GitHub Releases and verifies the published SHA-256 before replacing program files. The service list below describes upstream behavior. Account features and upstream application updates do not apply to this build.
-+
- ytm-rs has no accounts of its own and collects nothing about you. It only talks to the services below, and only for the features that need them:
+-ytm-rs has no accounts of its own and collects nothing about you. It only talks to the services below, and only for the features that need them:
++YTM RS Personal plays as a guest. Its account links open YouTube Music in the default browser, where Google manages the sign-in session. The player sends guest requests to YouTube and has no path to import or save Google sessions. The Spotify playlist transfer uses separate credentials.
  
- - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
+-- **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
++- **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`) for guest browsing, song information, and playback.
+ - **Better Lyrics** (`lyrics.api.dacubeking.com`, `unison.betterlyrics.org`) receives the song's YouTube ID, title, artist, album and length to find synced lyrics, and the lyric lines when you turn on translation or romanization.
+ - **Google Translate** (`translate.googleapis.com`, `clients5.google.com`) receives lyric lines that Better Lyrics couldn't translate or romanize.
+ - **SponsorBlock** (`sponsor.ajay.app`) receives the first four characters of a hash of the video's ID, to find non-music parts of music videos to skip. It never sees which video is playing.
+@@ -11,7 +11,7 @@ ytm-rs has no accounts of its own and collects nothing about you. It only talks
+ - **Spotify** (`spotify.com`), only when you use **Transfer from Spotify**, to read the playlists you pick. Your Spotify sign-in stays on your PC. The transfer also downloads a public file from `code.thetadev.de` that it needs to read from Spotify.
+ - **Listen together** relay (`ytm-rs-jam.grapedjuice.workers.dev`, run on Cloudflare), only while you're in a room, receives the room code, the name you show in the room, the queue and the play state. No audio and no account details go through it. Room data is deleted when the room ends. The relay counts rooms and how many people are in each, with no names.
+ - **Shazam** (`amp.shazam.com`, run by Apple), only when you use **Recognize song** (experimental), receives a fingerprint of up to 12 seconds of what your computer is playing (the peaks of its sound, which can't be played back), with a random ID and a fixed placeholder location, not yours. The recording itself never leaves your computer. What Shazam names is then looked up on YouTube Music in a signed-out search, and opened as a search in the app, which is signed in like any other search you make.
+-- **GitHub** (`github.com`, `api.github.com`) to check for and download app updates (you can turn this off in **Settings › About › Updates**), and to download `yt-dlp` when an age-restricted song is played on an account without Premium.
++- **GitHub** (`github.com`, `api.github.com`) for Windows x64 updates. Check now queries the public PT Universe release without an account token. Update now verifies the published SHA-256 before replacing program files.
+ - **Discord**, through the Discord app on your PC, when **Show what I'm playing on Discord** is on.
+ - **AirPlay speakers on your local network**, only when **Settings › Playback › Find speakers on your network** is on: the app looks for them (mDNS), and the one you pick in Play on receives the music you play, the app's name and your PC's network address. Nothing leaves your local network.
+ 
 diff --git a/README.md b/README.md
-index 27ec341f11695941bfdc38584b15f5049ed76372..11eefe069e187dceb3f2c52d49470b8b5475c4f0 100644
+index 27ec341..11eefe0 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,3 +1,17 @@
@@ -141,7 +243,7 @@ index 27ec341f11695941bfdc38584b15f5049ed76372..11eefe069e187dceb3f2c52d49470b8b
    <img src="assets/icon/icon.png" alt="ytm-rs app icon" width="96">
    <h1>ytm-rs</h1>
 diff --git a/build.rs b/build.rs
-index 6b27e74e6ce77f3e7e8f04fad5469bfa546766c4..9ef43e6b55474e6bbdaddf16e7d6c5f78cd83c4a 100644
+index 6b27e74..9ef43e6 100644
 --- a/build.rs
 +++ b/build.rs
 @@ -29,6 +29,8 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
@@ -154,7 +256,7 @@ index 6b27e74e6ce77f3e7e8f04fad5469bfa546766c4..9ef43e6b55474e6bbdaddf16e7d6c5f7
    </application>
  </assembly>
 diff --git a/locales/ar/details.ftl b/locales/ar/details.ftl
-index c14d51fcabcedf6405fc0b731c7cc9e65b463477..3cba0cb845c5c6e062d666f642be051a45a64fce 100644
+index c14d51f..3cba0cb 100644
 --- a/locales/ar/details.ftl
 +++ b/locales/ar/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = استمع مجدداً
@@ -168,7 +270,7 @@ index c14d51fcabcedf6405fc0b731c7cc9e65b463477..3cba0cb845c5c6e062d666f642be051a
  backend-error = فشل { $operation }: { $error }
  backend-unexpected-reply = لم يستجب YouTube بشكل صحيح
 diff --git a/locales/ar/features.ftl b/locales/ar/features.ftl
-index 3637778a5803632bb940be1b112b64fcc340363e..0a3653cf5cd9080338883b395e848574c05bb0b9 100644
+index 3637778..0a3653c 100644
 --- a/locales/ar/features.ftl
 +++ b/locales/ar/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = جارٍ نشر تعليقك…
@@ -190,7 +292,7 @@ index 3637778a5803632bb940be1b112b64fcc340363e..0a3653cf5cd9080338883b395e848574
 -comment-sign-in-reply = سجّل الدخول للرد
  comment-post = نشر
 diff --git a/locales/ar/navigation.ftl b/locales/ar/navigation.ftl
-index a686ba010993dec4f8984232b3589128614a8475..3c6014344922a05558e809226a5b5f3614e7e88b 100644
+index a686ba0..3c60143 100644
 --- a/locales/ar/navigation.ftl
 +++ b/locales/ar/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = السجل
@@ -211,7 +313,7 @@ index a686ba010993dec4f8984232b3589128614a8475..3c6014344922a05558e809226a5b5f36
  nav-upload-drop = أو أسقط الملفات الصوتية في أي مكان على النافذة. MP3 وM4A وFLAC وOGG وWMA.
  nav-no-uploads = لا توجد ملفات مرفوعة بعد
 diff --git a/locales/ar/settings.ftl b/locales/ar/settings.ftl
-index 7fbeb15765795740592f4805aa2f0c05e34a7f7e..efb6eac133db78d8f966734634e722cb54609fee 100644
+index 7fbeb15..efb6eac 100644
 --- a/locales/ar/settings.ftl
 +++ b/locales/ar/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = تسجيل الخروج
@@ -232,7 +334,7 @@ index 7fbeb15765795740592f4805aa2f0c05e34a7f7e..efb6eac133db78d8f966734634e722cb
  settings-up-to-date = لديك أحدث إصدار ({ $version }).
  settings-update-downloading = جارٍ تنزيل { $version }… { $percent }%
 diff --git a/locales/de-DE/details.ftl b/locales/de-DE/details.ftl
-index c3c81170fbd2e171b610a6f1a318090408af9bb1..a26396e9ed6502eb550dada3a223ae06dc150313 100644
+index c3c8117..a26396e 100644
 --- a/locales/de-DE/details.ftl
 +++ b/locales/de-DE/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Erneut anhören
@@ -246,7 +348,7 @@ index c3c81170fbd2e171b610a6f1a318090408af9bb1..a26396e9ed6502eb550dada3a223ae06
  backend-error = Fehler bei { $operation }: { $error }
  backend-unexpected-reply = Unerwartete Antwort von YouTube
 diff --git a/locales/de-DE/features.ftl b/locales/de-DE/features.ftl
-index ca2eb50c4db77070455ef672c65dc3c0a1370bbc..1353bae4e390cf37c6769d28ee6d2e1d6253d181 100644
+index ca2eb50..1353bae 100644
 --- a/locales/de-DE/features.ftl
 +++ b/locales/de-DE/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Kommentar wird gesendet…
@@ -268,7 +370,7 @@ index ca2eb50c4db77070455ef672c65dc3c0a1370bbc..1353bae4e390cf37c6769d28ee6d2e1d
 -comment-sign-in-reply = Zum Antworten anmelden
  comment-post = Senden
 diff --git a/locales/de-DE/navigation.ftl b/locales/de-DE/navigation.ftl
-index 16c2702be551d2bb3b11d85466e5ba0f0ae22270..fa8dbbfe3621eb79bcaf505650b109ebb5cb0742 100644
+index 16c2702..fa8dbbf 100644
 --- a/locales/de-DE/navigation.ftl
 +++ b/locales/de-DE/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Verlauf
@@ -289,7 +391,7 @@ index 16c2702be551d2bb3b11d85466e5ba0f0ae22270..fa8dbbfe3621eb79bcaf505650b109eb
  nav-upload-drop = Du kannst Audiodateien auch ins Fenster ziehen. MP3, M4A, FLAC, OGG und WMA.
  nav-no-uploads = Noch keine Uploads
 diff --git a/locales/de-DE/settings.ftl b/locales/de-DE/settings.ftl
-index a562b1e03cb6028dd8c5d152877fb413933421f9..3ff5cc227741dbf82359f0ca0b9b8e4321feefb6 100644
+index a562b1e..3ff5cc2 100644
 --- a/locales/de-DE/settings.ftl
 +++ b/locales/de-DE/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Abmelden
@@ -310,7 +412,7 @@ index a562b1e03cb6028dd8c5d152877fb413933421f9..3ff5cc227741dbf82359f0ca0b9b8e43
  settings-up-to-date = Du verwendest die neueste Version ({ $version }).
  settings-update-downloading = { $version } wird geladen… { $percent } %
 diff --git a/locales/en-US/browse-categories.ftl b/locales/en-US/browse-categories.ftl
-index d9563085bb3f7633d50adeab967e9f0cbdc81bcf..f542b0df1250cae9dc702d0498f065b0f00aeddb 100644
+index d956308..f542b0d 100644
 --- a/locales/en-US/browse-categories.ftl
 +++ b/locales/en-US/browse-categories.ftl
 @@ -45,3 +45,9 @@ genre-schlager = Schlager
@@ -324,7 +426,7 @@ index d9563085bb3f7633d50adeab967e9f0cbdc81bcf..f542b0df1250cae9dc702d0498f065b0
 +home-holiday-strapline = Get into the spirit
 +home-hits-of-year = The hits of { $year }
 diff --git a/locales/en-US/details.ftl b/locales/en-US/details.ftl
-index 2ad3a0cfb56b1b5a2c75f5566d310a282777ce92..627e80c49e43661a4febf1515a00ebd155d054f5 100644
+index 2ad3a0c..627e80c 100644
 --- a/locales/en-US/details.ftl
 +++ b/locales/en-US/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Listen again
@@ -338,7 +440,7 @@ index 2ad3a0cfb56b1b5a2c75f5566d310a282777ce92..627e80c49e43661a4febf1515a00ebd1
  backend-error = { $operation } failed: { $error }
  backend-unexpected-reply = YouTube didn't respond properly
 diff --git a/locales/en-US/features.ftl b/locales/en-US/features.ftl
-index 7aa06660fa2a7a4ed071febb1927a5c1d6eebda7..4465b6ebc02c81f0392ce777f46eb6fb5fb20e7e 100644
+index 7aa0666..4465b6e 100644
 --- a/locales/en-US/features.ftl
 +++ b/locales/en-US/features.ftl
 @@ -17,17 +17,17 @@ comment-posting = Posting your comment…
@@ -363,7 +465,7 @@ index 7aa06660fa2a7a4ed071febb1927a5c1d6eebda7..4465b6ebc02c81f0392ce777f46eb6fb
 +comment-sign-in-reply = Reply on YouTube
  comment-post = Post
 diff --git a/locales/en-US/navigation.ftl b/locales/en-US/navigation.ftl
-index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..fcc29dea820b56386cbd2fdba6bd811ed0e74f84 100644
+index a33d87a..fcc29de 100644
 --- a/locales/en-US/navigation.ftl
 +++ b/locales/en-US/navigation.ftl
 @@ -14,8 +14,7 @@ nav-uploads = Uploads
@@ -385,7 +487,7 @@ index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..fcc29dea820b56386cbd2fdba6bd811e
  nav-upload-drop = Or drop audio files anywhere on the window. MP3, M4A, FLAC, OGG and WMA.
  nav-no-uploads = No uploads yet
 diff --git a/locales/en-US/settings.ftl b/locales/en-US/settings.ftl
-index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..530a4391dee3e24c4e2ae638c1acca89f81df824 100644
+index 0be8563..530a439 100644
 --- a/locales/en-US/settings.ftl
 +++ b/locales/en-US/settings.ftl
 @@ -42,8 +42,15 @@ settings-sign-out = Sign out
@@ -449,7 +551,7 @@ index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..530a4391dee3e24c4e2ae638c1acca89
  settings-downloads-and-counting = { $count ->
      [one] { $shown } download and counting
 diff --git a/locales/es-ES/details.ftl b/locales/es-ES/details.ftl
-index b48235786572a1ad19b1531e76a5db87b3466034..c82da6786b7e880892d9d1ab90e3c60a98162ae9 100644
+index b482357..c82da67 100644
 --- a/locales/es-ES/details.ftl
 +++ b/locales/es-ES/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Volver a escuchar
@@ -463,7 +565,7 @@ index b48235786572a1ad19b1531e76a5db87b3466034..c82da6786b7e880892d9d1ab90e3c60a
  backend-error = Error en { $operation }: { $error }
  backend-unexpected-reply = Respuesta inesperada de YouTube
 diff --git a/locales/es-ES/features.ftl b/locales/es-ES/features.ftl
-index d2eca01dc2340f171b7518caeed6a9b38039492a..928c1ab8e007aa11593973e8499f37f530133880 100644
+index d2eca01..928c1ab 100644
 --- a/locales/es-ES/features.ftl
 +++ b/locales/es-ES/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Publicando comentario…
@@ -485,7 +587,7 @@ index d2eca01dc2340f171b7518caeed6a9b38039492a..928c1ab8e007aa11593973e8499f37f5
 -comment-sign-in-reply = Inicia sesión para responder
  comment-post = Publicar
 diff --git a/locales/es-ES/navigation.ftl b/locales/es-ES/navigation.ftl
-index f9548db9867b45f05372758981f5b3d73ffebf60..5fc374b5870896400a3ae7dcd2402f6c0b79db55 100644
+index f9548db..5fc374b 100644
 --- a/locales/es-ES/navigation.ftl
 +++ b/locales/es-ES/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Historial
@@ -506,7 +608,7 @@ index f9548db9867b45f05372758981f5b3d73ffebf60..5fc374b5870896400a3ae7dcd2402f6c
  nav-upload-drop = También puedes arrastrar archivos de audio a la ventana. MP3, M4A, FLAC, OGG y WMA.
  nav-no-uploads = Aún no hay subidas
 diff --git a/locales/es-ES/settings.ftl b/locales/es-ES/settings.ftl
-index 7c4fad9ad0f48c0e9f34061ba9a5950cdf6ad594..4341ae396d2ffb45bb76a3bb7bf45c3812fe193a 100644
+index 7c4fad9..4341ae3 100644
 --- a/locales/es-ES/settings.ftl
 +++ b/locales/es-ES/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Cerrar sesión
@@ -527,7 +629,7 @@ index 7c4fad9ad0f48c0e9f34061ba9a5950cdf6ad594..4341ae396d2ffb45bb76a3bb7bf45c38
  settings-up-to-date = Estás en la última versión ({ $version }).
  settings-update-downloading = Descargando { $version }… { $percent }%
 diff --git a/locales/fr-FR/details.ftl b/locales/fr-FR/details.ftl
-index 968e52126a021b475a14d32cf73c1b8c2e764883..b25511d813ccf81cffc0c796f7f400c43fb03302 100644
+index 968e521..b25511d 100644
 --- a/locales/fr-FR/details.ftl
 +++ b/locales/fr-FR/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Réécouter
@@ -541,7 +643,7 @@ index 968e52126a021b475a14d32cf73c1b8c2e764883..b25511d813ccf81cffc0c796f7f400c4
  backend-error = Échec de { $operation } : { $error }
  backend-unexpected-reply = Réponse inattendue de YouTube
 diff --git a/locales/fr-FR/features.ftl b/locales/fr-FR/features.ftl
-index 52d4b6a70fa335b5efe7d99b9eac8a1c17cd3408..bd79b9414eeed719650eff54688c727e7fb38314 100644
+index 52d4b6a..bd79b94 100644
 --- a/locales/fr-FR/features.ftl
 +++ b/locales/fr-FR/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Envoi du commentaire…
@@ -563,7 +665,7 @@ index 52d4b6a70fa335b5efe7d99b9eac8a1c17cd3408..bd79b9414eeed719650eff54688c727e
 -comment-sign-in-reply = Connectez-vous pour répondre
  comment-post = Publier
 diff --git a/locales/fr-FR/navigation.ftl b/locales/fr-FR/navigation.ftl
-index d0e6a515101acbc1c99fc856b340df17a06dbd3a..92be6f6bcb5be1955a2ed2bf00c189d593712152 100644
+index d0e6a51..92be6f6 100644
 --- a/locales/fr-FR/navigation.ftl
 +++ b/locales/fr-FR/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Historique
@@ -584,7 +686,7 @@ index d0e6a515101acbc1c99fc856b340df17a06dbd3a..92be6f6bcb5be1955a2ed2bf00c189d5
  nav-upload-drop = Vous pouvez aussi déposer des fichiers audio dans la fenêtre. MP3, M4A, FLAC, OGG et WMA.
  nav-no-uploads = Aucun titre importé
 diff --git a/locales/fr-FR/settings.ftl b/locales/fr-FR/settings.ftl
-index 55c41f9365ef6a1c3ecae3958e607140ddb386c3..ac345002e246d9793b4b35b2e0942b1dfe04aa04 100644
+index 55c41f9..ac34500 100644
 --- a/locales/fr-FR/settings.ftl
 +++ b/locales/fr-FR/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Se déconnecter
@@ -605,7 +707,7 @@ index 55c41f9365ef6a1c3ecae3958e607140ddb386c3..ac345002e246d9793b4b35b2e0942b1d
  settings-up-to-date = Vous utilisez la dernière version ({ $version }).
  settings-update-downloading = Téléchargement de { $version }… { $percent } %
 diff --git a/locales/hi-IN/details.ftl b/locales/hi-IN/details.ftl
-index 206fa56858de1b9398711d6025d5ee4cf9262a4a..8a5149ff9918920b3b44e182868d6a44d7e63423 100644
+index 206fa56..8a5149f 100644
 --- a/locales/hi-IN/details.ftl
 +++ b/locales/hi-IN/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = फिर से सुनो
@@ -619,7 +721,7 @@ index 206fa56858de1b9398711d6025d5ee4cf9262a4a..8a5149ff9918920b3b44e182868d6a44
  backend-error = { $operation } विफल: { $error }
  backend-unexpected-reply = YouTube ने ठीक से प्रतिक्रिया नहीं दी
 diff --git a/locales/hi-IN/features.ftl b/locales/hi-IN/features.ftl
-index b8a56c752334e9833f241b8a85d809f1b3b6ffc4..77be212b9c0d13faa844d3abd58bd5780d83a33d 100644
+index b8a56c7..77be212 100644
 --- a/locales/hi-IN/features.ftl
 +++ b/locales/hi-IN/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = अपनी टिप्पणी पोस्ट कर र
@@ -641,7 +743,7 @@ index b8a56c752334e9833f241b8a85d809f1b3b6ffc4..77be212b9c0d13faa844d3abd58bd578
 -comment-sign-in-reply = उत्तर देने के लिए साइन इन करें
  comment-post = पोस्ट
 diff --git a/locales/hi-IN/navigation.ftl b/locales/hi-IN/navigation.ftl
-index 46c6bfb0313e7ca9bc6f6a1a289e71862ec11222..8f4f1421a16c6d5b0114af220904e766d9b2729d 100644
+index 46c6bfb..8f4f142 100644
 --- a/locales/hi-IN/navigation.ftl
 +++ b/locales/hi-IN/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = इतिहास
@@ -662,7 +764,7 @@ index 46c6bfb0313e7ca9bc6f6a1a289e71862ec11222..8f4f1421a16c6d5b0114af220904e766
  nav-upload-drop = या ऑडियो फ़ाइलों को विंडो पर कहीं भी छोड़ें। MP3, M4A, FLAC, OGG और WMA।
  nav-no-uploads = अभी तक कोई अपलोड नहीं
 diff --git a/locales/hi-IN/settings.ftl b/locales/hi-IN/settings.ftl
-index 11d9ac0979cbf3143b74e85d12b11e7a4383afb9..64e99d402737b7cad770427b05461eb3dd9af1dc 100644
+index 11d9ac0..64e99d4 100644
 --- a/locales/hi-IN/settings.ftl
 +++ b/locales/hi-IN/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = साइन आउट करें
@@ -683,7 +785,7 @@ index 11d9ac0979cbf3143b74e85d12b11e7a4383afb9..64e99d402737b7cad770427b05461eb3
  settings-up-to-date = आप नवीनतम संस्करण ({ $version }) पर हैं।
  settings-update-downloading = डाउनलोड हो रहा है { $version }… { $percent }%
 diff --git a/locales/id-ID/details.ftl b/locales/id-ID/details.ftl
-index a77e6db9b46dcb7a19803da59b845bb416d18c3a..35368c0a177858f9637df218193911f82abb7c95 100644
+index a77e6db..35368c0 100644
 --- a/locales/id-ID/details.ftl
 +++ b/locales/id-ID/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Dengarkan lagi
@@ -697,7 +799,7 @@ index a77e6db9b46dcb7a19803da59b845bb416d18c3a..35368c0a177858f9637df218193911f8
  backend-error = { $operation } gagal: { $error }
  backend-unexpected-reply = YouTube tidak merespons dengan benar
 diff --git a/locales/id-ID/features.ftl b/locales/id-ID/features.ftl
-index 908a27e5fb15e2b8f46e34e6f1eaeee9fda9c063..62d8f1a49a4e51f67974f7b66a9543003987671e 100644
+index 908a27e..62d8f1a 100644
 --- a/locales/id-ID/features.ftl
 +++ b/locales/id-ID/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Mengirim komentar Anda…
@@ -719,7 +821,7 @@ index 908a27e5fb15e2b8f46e34e6f1eaeee9fda9c063..62d8f1a49a4e51f67974f7b66a954300
 -comment-sign-in-reply = Masuk untuk membalas
  comment-post = Kirim
 diff --git a/locales/id-ID/navigation.ftl b/locales/id-ID/navigation.ftl
-index 190d85d792dd7ae4f17dbea011b2885576756708..9256fabb9b906ccdd285aa216cb397a2e5c991ac 100644
+index 190d85d..9256fab 100644
 --- a/locales/id-ID/navigation.ftl
 +++ b/locales/id-ID/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Riwayat
@@ -740,7 +842,7 @@ index 190d85d792dd7ae4f17dbea011b2885576756708..9256fabb9b906ccdd285aa216cb397a2
  nav-upload-drop = Atau seret file audio ke mana saja di jendela. MP3, M4A, FLAC, OGG, dan WMA.
  nav-no-uploads = Belum ada unggahan
 diff --git a/locales/id-ID/settings.ftl b/locales/id-ID/settings.ftl
-index 839f051c46535461456753228bc220cc813877e9..5d40381023ac0009e7a8262f9fa397f0c3aa523c 100644
+index 839f051..5d40381 100644
 --- a/locales/id-ID/settings.ftl
 +++ b/locales/id-ID/settings.ftl
 @@ -43,8 +43,6 @@ settings-sign-out = Keluar
@@ -761,7 +863,7 @@ index 839f051c46535461456753228bc220cc813877e9..5d40381023ac0009e7a8262f9fa397f0
  settings-up-to-date = Anda sudah menggunakan versi terbaru ({ $version }).
  settings-update-downloading = Mengunduh { $version }… { $percent }%
 diff --git a/locales/it-IT/details.ftl b/locales/it-IT/details.ftl
-index 2038c70d7c03e6379eebb7c6a71d3615c4abefdf..432609106039ab4f5110e9c2ba64fe32972de6e5 100644
+index 2038c70..4326091 100644
 --- a/locales/it-IT/details.ftl
 +++ b/locales/it-IT/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Ascolta di nuovo
@@ -775,7 +877,7 @@ index 2038c70d7c03e6379eebb7c6a71d3615c4abefdf..432609106039ab4f5110e9c2ba64fe32
  backend-error = Errore in { $operation }: { $error }
  backend-unexpected-reply = Risposta imprevista di YouTube
 diff --git a/locales/it-IT/features.ftl b/locales/it-IT/features.ftl
-index 81b06911590f3b7b28e8c6d1c2ecdfa1751072bf..0f974d354c06cdd4bc04f0a85b2a7cc3451d9bc2 100644
+index 81b0691..0f974d3 100644
 --- a/locales/it-IT/features.ftl
 +++ b/locales/it-IT/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Pubblicazione del commento…
@@ -797,7 +899,7 @@ index 81b06911590f3b7b28e8c6d1c2ecdfa1751072bf..0f974d354c06cdd4bc04f0a85b2a7cc3
 -comment-sign-in-reply = Accedi per rispondere
  comment-post = Pubblica
 diff --git a/locales/it-IT/navigation.ftl b/locales/it-IT/navigation.ftl
-index a9675397197b3fe4b22fd704580aa671f933cfd8..c0fd8765a465d2e1856aeabb2fabf028801ad34f 100644
+index a967539..c0fd876 100644
 --- a/locales/it-IT/navigation.ftl
 +++ b/locales/it-IT/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Cronologia
@@ -818,7 +920,7 @@ index a9675397197b3fe4b22fd704580aa671f933cfd8..c0fd8765a465d2e1856aeabb2fabf028
  nav-upload-drop = Puoi anche trascinare i file audio nella finestra. MP3, M4A, FLAC, OGG e WMA.
  nav-no-uploads = Ancora nessun caricamento
 diff --git a/locales/it-IT/settings.ftl b/locales/it-IT/settings.ftl
-index 0175a90f5f75d4a5f886635c94927be162806928..f8db163e33e6ab511de529aecc267ed0e288c4ca 100644
+index 0175a90..f8db163 100644
 --- a/locales/it-IT/settings.ftl
 +++ b/locales/it-IT/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Esci
@@ -839,7 +941,7 @@ index 0175a90f5f75d4a5f886635c94927be162806928..f8db163e33e6ab511de529aecc267ed0
  settings-up-to-date = Stai usando la versione più recente ({ $version }).
  settings-update-downloading = Download di { $version }… { $percent }%
 diff --git a/locales/ja-JP/details.ftl b/locales/ja-JP/details.ftl
-index 6c473d8e7db5eb9966d897cb9b144957b984b0a3..60c0efd32822f45ca8bd071949308ace9d8c04dd 100644
+index 6c473d8..60c0efd 100644
 --- a/locales/ja-JP/details.ftl
 +++ b/locales/ja-JP/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = もう一度聴く
@@ -853,7 +955,7 @@ index 6c473d8e7db5eb9966d897cb9b144957b984b0a3..60c0efd32822f45ca8bd071949308ace
  backend-error = { $operation }のエラー：{ $error }
  backend-unexpected-reply = YouTube の応答が正しくありません
 diff --git a/locales/ja-JP/features.ftl b/locales/ja-JP/features.ftl
-index 31dd2b042713158fed4d6671803a60dd6161e73e..4a8faac0308eb0bebf1b9eb12c2b96b2dbb7f3ea 100644
+index 31dd2b0..4a8faac 100644
 --- a/locales/ja-JP/features.ftl
 +++ b/locales/ja-JP/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = コメントを投稿中…
@@ -875,7 +977,7 @@ index 31dd2b042713158fed4d6671803a60dd6161e73e..4a8faac0308eb0bebf1b9eb12c2b96b2
 -comment-sign-in-reply = 返信するにはログイン
  comment-post = 投稿
 diff --git a/locales/ja-JP/navigation.ftl b/locales/ja-JP/navigation.ftl
-index 5ae5cfd7c1962f15f0dca123fd7865626978053b..20a0d1cf6098b7f00bb1a4e7e01b61dfdc599fe3 100644
+index 5ae5cfd..20a0d1c 100644
 --- a/locales/ja-JP/navigation.ftl
 +++ b/locales/ja-JP/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = 履歴
@@ -896,7 +998,7 @@ index 5ae5cfd7c1962f15f0dca123fd7865626978053b..20a0d1cf6098b7f00bb1a4e7e01b61df
  nav-upload-drop = ウィンドウに音声ファイルをドロップすることもできます。MP3、M4A、FLAC、OGG、WMA に対応します。
  nav-no-uploads = まだアップロードがありません
 diff --git a/locales/ja-JP/settings.ftl b/locales/ja-JP/settings.ftl
-index 97cb3e7be356aae5738e06213d72464601634866..f1855ca28de5f7fac73c8ce61aee860b76093121 100644
+index 97cb3e7..f1855ca 100644
 --- a/locales/ja-JP/settings.ftl
 +++ b/locales/ja-JP/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = ログアウト
@@ -917,7 +1019,7 @@ index 97cb3e7be356aae5738e06213d72464601634866..f1855ca28de5f7fac73c8ce61aee860b
  settings-up-to-date = 最新バージョン（{ $version }）を使用しています。
  settings-update-downloading = { $version } をダウンロード中… { $percent }%
 diff --git a/locales/ko-KR/details.ftl b/locales/ko-KR/details.ftl
-index 543317b9f83c2df4bb11fbc97d64d74a3222da16..cb209f078a3a2406c0cf32b06be564b099aa4b0c 100644
+index 543317b..cb209f0 100644
 --- a/locales/ko-KR/details.ftl
 +++ b/locales/ko-KR/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = 다시 들어보세요
@@ -931,7 +1033,7 @@ index 543317b9f83c2df4bb11fbc97d64d74a3222da16..cb209f078a3a2406c0cf32b06be564b0
  backend-error = { $operation } 실패: { $error }
  backend-unexpected-reply = YouTube가 제대로 응답하지 않았습니다.
 diff --git a/locales/ko-KR/features.ftl b/locales/ko-KR/features.ftl
-index d67355f5a2f93962086e474186506281216e1afc..542cdd481ce6d91a5393081039dbfd2f092a07f4 100644
+index d67355f..542cdd4 100644
 --- a/locales/ko-KR/features.ftl
 +++ b/locales/ko-KR/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = 댓글을 게시하는 중…
@@ -953,7 +1055,7 @@ index d67355f5a2f93962086e474186506281216e1afc..542cdd481ce6d91a5393081039dbfd2f
 -comment-sign-in-reply = 답장하려면 로그인하세요.
  comment-post = 게시물
 diff --git a/locales/ko-KR/navigation.ftl b/locales/ko-KR/navigation.ftl
-index cd3e6bf4da7c27f048068a6af50bc92d07736bfb..83c695e851f4d37adc7f612a369881903dd58cc0 100644
+index cd3e6bf..83c695e 100644
 --- a/locales/ko-KR/navigation.ftl
 +++ b/locales/ko-KR/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = 기록
@@ -974,7 +1076,7 @@ index cd3e6bf4da7c27f048068a6af50bc92d07736bfb..83c695e851f4d37adc7f612a36988190
  nav-upload-drop = 또는 창의 아무 곳에나 오디오 파일을 놓습니다. MP3, M4A, FLAC, OGG 및 WMA.
  nav-no-uploads = 아직 업로드가 없습니다
 diff --git a/locales/ko-KR/settings.ftl b/locales/ko-KR/settings.ftl
-index 58e2f7fcc2ed9201af9feb40fa751d2d2a7ae59e..c86246ce785f1a206198fb3119d8a1d6cd21620e 100644
+index 58e2f7f..c86246c 100644
 --- a/locales/ko-KR/settings.ftl
 +++ b/locales/ko-KR/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = 로그아웃
@@ -995,7 +1097,7 @@ index 58e2f7fcc2ed9201af9feb40fa751d2d2a7ae59e..c86246ce785f1a206198fb3119d8a1d6
  settings-up-to-date = 최신 버전({ $version })을 사용하고 있습니다.
  settings-update-downloading = { $version } 다운로드 중… { $percent }%
 diff --git a/locales/nl-NL/details.ftl b/locales/nl-NL/details.ftl
-index b1de58b34fe8065e87209b289e7b3b482ca0cd6d..8d3327a342fef30f377e02b3e69ea1dff6614b8d 100644
+index b1de58b..8d3327a 100644
 --- a/locales/nl-NL/details.ftl
 +++ b/locales/nl-NL/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Opnieuw luisteren
@@ -1009,7 +1111,7 @@ index b1de58b34fe8065e87209b289e7b3b482ca0cd6d..8d3327a342fef30f377e02b3e69ea1df
  backend-error = { $operation } mislukt: { $error }
  backend-unexpected-reply = Onverwacht antwoord van YouTube
 diff --git a/locales/nl-NL/features.ftl b/locales/nl-NL/features.ftl
-index 97e574e1228aedef2c74d84f4c84272be99f1217..899f3ad9d2b79907fe9746fc9d264c4b12287ecc 100644
+index 97e574e..899f3ad 100644
 --- a/locales/nl-NL/features.ftl
 +++ b/locales/nl-NL/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Reactie plaatsen…
@@ -1031,7 +1133,7 @@ index 97e574e1228aedef2c74d84f4c84272be99f1217..899f3ad9d2b79907fe9746fc9d264c4b
 -comment-sign-in-reply = Log in om te antwoorden
  comment-post = Plaatsen
 diff --git a/locales/nl-NL/navigation.ftl b/locales/nl-NL/navigation.ftl
-index 9c30459e702209a81b29e472a3afc08fd577fcaa..3a78d03e34d0409fd4cfcc59ea3057ab64f3c175 100644
+index 9c30459..3a78d03 100644
 --- a/locales/nl-NL/navigation.ftl
 +++ b/locales/nl-NL/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Geschiedenis
@@ -1052,7 +1154,7 @@ index 9c30459e702209a81b29e472a3afc08fd577fcaa..3a78d03e34d0409fd4cfcc59ea3057ab
  nav-upload-drop = Je kunt ook audiobestanden naar het venster slepen. MP3, M4A, FLAC, OGG en WMA.
  nav-no-uploads = Nog geen uploads
 diff --git a/locales/nl-NL/settings.ftl b/locales/nl-NL/settings.ftl
-index c287cf709fd28430948aaebac517f82d29096f1a..5eee150157fbcce6c62ee4dca2ec88011e391a05 100644
+index c287cf7..5eee150 100644
 --- a/locales/nl-NL/settings.ftl
 +++ b/locales/nl-NL/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Uitloggen
@@ -1073,7 +1175,7 @@ index c287cf709fd28430948aaebac517f82d29096f1a..5eee150157fbcce6c62ee4dca2ec8801
  settings-up-to-date = Je gebruikt de nieuwste versie ({ $version }).
  settings-update-downloading = { $version } downloaden… { $percent }%
 diff --git a/locales/pl-PL/details.ftl b/locales/pl-PL/details.ftl
-index 2625b64259fcee5da9611057f38fce9f0b385bda..62654d25cf6fd9b431759ae62a0ed95dd4628880 100644
+index 2625b64..62654d2 100644
 --- a/locales/pl-PL/details.ftl
 +++ b/locales/pl-PL/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Posłuchaj ponownie
@@ -1087,7 +1189,7 @@ index 2625b64259fcee5da9611057f38fce9f0b385bda..62654d25cf6fd9b431759ae62a0ed95d
  backend-error = Błąd ({ $operation }): { $error }
  backend-unexpected-reply = Nieoczekiwana odpowiedź YouTube
 diff --git a/locales/pl-PL/features.ftl b/locales/pl-PL/features.ftl
-index f20c8e38206fe81c1f96fd08336e406507b91a29..240782d2ddfacb1099948cad9c9c85917f22321a 100644
+index f20c8e3..240782d 100644
 --- a/locales/pl-PL/features.ftl
 +++ b/locales/pl-PL/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Publikowanie komentarza…
@@ -1109,7 +1211,7 @@ index f20c8e38206fe81c1f96fd08336e406507b91a29..240782d2ddfacb1099948cad9c9c8591
 -comment-sign-in-reply = Zaloguj się, aby odpowiedzieć
  comment-post = Opublikuj
 diff --git a/locales/pl-PL/navigation.ftl b/locales/pl-PL/navigation.ftl
-index 999230d1add9d99634b4ae870b72da64a6d1e86f..901707cd722c8e7368961e1383393bbf9f44ddfb 100644
+index 999230d..901707c 100644
 --- a/locales/pl-PL/navigation.ftl
 +++ b/locales/pl-PL/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Historia
@@ -1130,7 +1232,7 @@ index 999230d1add9d99634b4ae870b72da64a6d1e86f..901707cd722c8e7368961e1383393bbf
  nav-upload-drop = Możesz też przeciągnąć pliki audio do okna. Obsługiwane są MP3, M4A, FLAC, OGG i WMA.
  nav-no-uploads = Brak przesłanych utworów
 diff --git a/locales/pl-PL/settings.ftl b/locales/pl-PL/settings.ftl
-index da0c1d884d9cfd9e048b2707e18646caec60506b..d72f0a0cf679712dcbbfa01d4f70a576ff9611f9 100644
+index da0c1d8..d72f0a0 100644
 --- a/locales/pl-PL/settings.ftl
 +++ b/locales/pl-PL/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Wyloguj się
@@ -1151,7 +1253,7 @@ index da0c1d884d9cfd9e048b2707e18646caec60506b..d72f0a0cf679712dcbbfa01d4f70a576
  settings-up-to-date = Używasz najnowszej wersji ({ $version }).
  settings-update-downloading = Pobieranie wersji { $version }… { $percent }%
 diff --git a/locales/pt-BR/details.ftl b/locales/pt-BR/details.ftl
-index 4c79dec527702cd67a1fb1d9b929d42f2b4bcab3..3857de21c7436023cf8c2b5ccc0eafe121860125 100644
+index 4c79dec..3857de2 100644
 --- a/locales/pt-BR/details.ftl
 +++ b/locales/pt-BR/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Ouvir novamente
@@ -1165,7 +1267,7 @@ index 4c79dec527702cd67a1fb1d9b929d42f2b4bcab3..3857de21c7436023cf8c2b5ccc0eafe1
  backend-error = Falha em { $operation }: { $error }
  backend-unexpected-reply = Resposta inesperada do YouTube
 diff --git a/locales/pt-BR/features.ftl b/locales/pt-BR/features.ftl
-index 98944dc9eaf1fe399c029180c732291970ae1906..70a4dbbf6ba4a6fad7f6d46c2d20ce70aee591d0 100644
+index 98944dc..70a4dbb 100644
 --- a/locales/pt-BR/features.ftl
 +++ b/locales/pt-BR/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Publicando comentário…
@@ -1187,7 +1289,7 @@ index 98944dc9eaf1fe399c029180c732291970ae1906..70a4dbbf6ba4a6fad7f6d46c2d20ce70
 -comment-sign-in-reply = Entre para responder
  comment-post = Publicar
 diff --git a/locales/pt-BR/navigation.ftl b/locales/pt-BR/navigation.ftl
-index b38b6dd5c47e83be242d8bbd35b4f88412099fb2..3ef9c26b9bf3b60d20a23022256b9b3954ecb028 100644
+index b38b6dd..3ef9c26 100644
 --- a/locales/pt-BR/navigation.ftl
 +++ b/locales/pt-BR/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Histórico
@@ -1208,7 +1310,7 @@ index b38b6dd5c47e83be242d8bbd35b4f88412099fb2..3ef9c26b9bf3b60d20a23022256b9b39
  nav-upload-drop = Você também pode soltar arquivos de áudio na janela. MP3, M4A, FLAC, OGG e WMA.
  nav-no-uploads = Ainda não há uploads
 diff --git a/locales/pt-BR/settings.ftl b/locales/pt-BR/settings.ftl
-index b5b51f2ef1e2d01d98c96b12b5c3ddd828bcde19..e51eea7aa09617f2d4ee8e24c42b72076959453b 100644
+index b5b51f2..e51eea7 100644
 --- a/locales/pt-BR/settings.ftl
 +++ b/locales/pt-BR/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Sair
@@ -1229,7 +1331,7 @@ index b5b51f2ef1e2d01d98c96b12b5c3ddd828bcde19..e51eea7aa09617f2d4ee8e24c42b7207
  settings-up-to-date = Você está na versão mais recente ({ $version }).
  settings-update-downloading = Baixando { $version }… { $percent }%
 diff --git a/locales/pt-PT/details.ftl b/locales/pt-PT/details.ftl
-index 494dc4f10465f1207c3c841d199a48bef8ca8040..6795483e5310cefa4bb5393591afb4d7685090dd 100644
+index 494dc4f..6795483 100644
 --- a/locales/pt-PT/details.ftl
 +++ b/locales/pt-PT/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Ouvir novamente
@@ -1243,7 +1345,7 @@ index 494dc4f10465f1207c3c841d199a48bef8ca8040..6795483e5310cefa4bb5393591afb4d7
  backend-error = Falha em { $operation }: { $error }
  backend-unexpected-reply = Resposta inesperada do YouTube
 diff --git a/locales/pt-PT/features.ftl b/locales/pt-PT/features.ftl
-index 409dc3e4554783a8c2b449acec98fffe53ce83fb..c8a64777319239be8ad4aa60530a6a63b31b924d 100644
+index 409dc3e..c8a6477 100644
 --- a/locales/pt-PT/features.ftl
 +++ b/locales/pt-PT/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = A publicar comentário…
@@ -1265,7 +1367,7 @@ index 409dc3e4554783a8c2b449acec98fffe53ce83fb..c8a64777319239be8ad4aa60530a6a63
 -comment-sign-in-reply = Entre para responder
  comment-post = Publicar
 diff --git a/locales/pt-PT/navigation.ftl b/locales/pt-PT/navigation.ftl
-index a46d7523097cbd5a36f2f66ad6151fddb83f42ff..6e80921d9cdcea54d87b22b4217bfcc003f10796 100644
+index a46d752..6e80921 100644
 --- a/locales/pt-PT/navigation.ftl
 +++ b/locales/pt-PT/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Histórico
@@ -1286,7 +1388,7 @@ index a46d7523097cbd5a36f2f66ad6151fddb83f42ff..6e80921d9cdcea54d87b22b4217bfcc0
  nav-upload-drop = Tu também pode soltar ficheiros de áudio na janela. MP3, M4A, FLAC, OGG e WMA.
  nav-no-uploads = Ainda não há uploads
 diff --git a/locales/pt-PT/settings.ftl b/locales/pt-PT/settings.ftl
-index 02e0a8cb6f7622f057d63f38b4d223a4135d4d46..c810c12337593f94deb55ca51af044024f841bdb 100644
+index 02e0a8c..c810c12 100644
 --- a/locales/pt-PT/settings.ftl
 +++ b/locales/pt-PT/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Sair
@@ -1307,7 +1409,7 @@ index 02e0a8cb6f7622f057d63f38b4d223a4135d4d46..c810c12337593f94deb55ca51af04402
  settings-up-to-date = Tu está na versão mais recente ({ $version }).
  settings-update-downloading = A transferir { $version }… { $percent }%
 diff --git a/locales/ru-RU/details.ftl b/locales/ru-RU/details.ftl
-index 877c1c64f81b3a2c1fc469f0ea620ac604b59aea..c88eae67b705e8546fdc3b255055156d1b15eec6 100644
+index 877c1c6..c88eae6 100644
 --- a/locales/ru-RU/details.ftl
 +++ b/locales/ru-RU/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Послушать снова
@@ -1321,7 +1423,7 @@ index 877c1c64f81b3a2c1fc469f0ea620ac604b59aea..c88eae67b705e8546fdc3b255055156d
  backend-error = Ошибка ({ $operation }): { $error }
  backend-unexpected-reply = Неожиданный ответ от YouTube
 diff --git a/locales/ru-RU/features.ftl b/locales/ru-RU/features.ftl
-index 70629bb4fac8dcfc7dd90f1e5c686f0622c71f04..dbb976d38905804d23a997f5966db48ee61f4d0f 100644
+index 70629bb..dbb976d 100644
 --- a/locales/ru-RU/features.ftl
 +++ b/locales/ru-RU/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Отправка комментария…
@@ -1343,7 +1445,7 @@ index 70629bb4fac8dcfc7dd90f1e5c686f0622c71f04..dbb976d38905804d23a997f5966db48e
 -comment-sign-in-reply = Войдите, чтобы ответить
  comment-post = Отправить
 diff --git a/locales/ru-RU/navigation.ftl b/locales/ru-RU/navigation.ftl
-index a5e1ea7e365bfe2ea7b905fb7918717ee884ee69..6b58e85cdccd0b548a92da0eaf2dd5225adc9e0b 100644
+index a5e1ea7..6b58e85 100644
 --- a/locales/ru-RU/navigation.ftl
 +++ b/locales/ru-RU/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = История
@@ -1364,7 +1466,7 @@ index a5e1ea7e365bfe2ea7b905fb7918717ee884ee69..6b58e85cdccd0b548a92da0eaf2dd522
  nav-upload-drop = Можно перетащить аудиофайлы в окно. Поддерживаются MP3, M4A, FLAC, OGG и WMA.
  nav-no-uploads = Загруженных треков пока нет
 diff --git a/locales/ru-RU/settings.ftl b/locales/ru-RU/settings.ftl
-index f2e19bd217a0d74aa1befa7a1d8044730ab86f75..b8941fed56c88c69173ecb317c7fb36d79241651 100644
+index f2e19bd..b8941fe 100644
 --- a/locales/ru-RU/settings.ftl
 +++ b/locales/ru-RU/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Выйти
@@ -1385,7 +1487,7 @@ index f2e19bd217a0d74aa1befa7a1d8044730ab86f75..b8941fed56c88c69173ecb317c7fb36d
  settings-up-to-date = Установлена последняя версия ({ $version }).
  settings-update-downloading = Загрузка { $version }… { $percent }%
 diff --git a/locales/th-TH/details.ftl b/locales/th-TH/details.ftl
-index a724048b6110fdcca1efe8ea322aed603495a4ad..1eef485e5720f5c2391111d42a00e541a83a17a1 100644
+index a724048..1eef485 100644
 --- a/locales/th-TH/details.ftl
 +++ b/locales/th-TH/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = โปรดฟังอีกครั้ง
@@ -1399,7 +1501,7 @@ index a724048b6110fdcca1efe8ea322aed603495a4ad..1eef485e5720f5c2391111d42a00e541
  backend-error = { $operation } ล้มเหลว: { $error }
  backend-unexpected-reply = YouTube ไม่ตอบสนองอย่างถูกต้อง
 diff --git a/locales/th-TH/features.ftl b/locales/th-TH/features.ftl
-index 4ef499e44616dc50d97adf24fef12d7a875d1f04..5e1c50106c661a59fbc8e32487dd019e9464a2c4 100644
+index 4ef499e..5e1c501 100644
 --- a/locales/th-TH/features.ftl
 +++ b/locales/th-TH/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = กำลังโพสต์ความคิดเห็
@@ -1421,7 +1523,7 @@ index 4ef499e44616dc50d97adf24fef12d7a875d1f04..5e1c50106c661a59fbc8e32487dd019e
 -comment-sign-in-reply = ลงชื่อเข้าใช้เพื่อตอบกลับ
  comment-post = โพสต์
 diff --git a/locales/th-TH/navigation.ftl b/locales/th-TH/navigation.ftl
-index 7fc0a3fe7a35d155b09a7e697d35f95fdc061538..c396c721f1fe2cf90d5d9fea1c26ff4fd627589e 100644
+index 7fc0a3f..c396c72 100644
 --- a/locales/th-TH/navigation.ftl
 +++ b/locales/th-TH/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = ประวัติ
@@ -1442,7 +1544,7 @@ index 7fc0a3fe7a35d155b09a7e697d35f95fdc061538..c396c721f1fe2cf90d5d9fea1c26ff4f
  nav-upload-drop = หรือวางไฟล์เสียงไว้ที่ใดก็ได้บนหน้าต่าง MP3, M4A, FLAC, OGG และ WMA
  nav-no-uploads = ยังไม่มีการอัปโหลด
 diff --git a/locales/th-TH/settings.ftl b/locales/th-TH/settings.ftl
-index 7e9d9e777b2fa48410a0b25639279da2b8cf7e9a..4cbb1d19f6f41e9520958dc7218c1d34af2552a7 100644
+index 7e9d9e7..4cbb1d1 100644
 --- a/locales/th-TH/settings.ftl
 +++ b/locales/th-TH/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = ออกจากระบบ
@@ -1463,7 +1565,7 @@ index 7e9d9e777b2fa48410a0b25639279da2b8cf7e9a..4cbb1d19f6f41e9520958dc7218c1d34
  settings-up-to-date = คุณกำลังใช้เวอร์ชันล่าสุด ({ $version })
  settings-update-downloading = กำลังดาวน์โหลด { $version }… { $percent }%
 diff --git a/locales/tr-TR/details.ftl b/locales/tr-TR/details.ftl
-index fe613ee4cf769c1b9d6ee426483b20c202d39cc9..14c931fab92e4cd4f88259ccc52255bc07a7a8c5 100644
+index fe613ee..14c931f 100644
 --- a/locales/tr-TR/details.ftl
 +++ b/locales/tr-TR/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Tekrar dinle
@@ -1477,7 +1579,7 @@ index fe613ee4cf769c1b9d6ee426483b20c202d39cc9..14c931fab92e4cd4f88259ccc52255bc
  backend-error = { $operation } başarısız oldu: { $error }
  backend-unexpected-reply = YouTube düzgün yanıt vermedi
 diff --git a/locales/tr-TR/features.ftl b/locales/tr-TR/features.ftl
-index 0b12577f21594be6db6f90f48355c64bf11ab5a2..c1c9f7b81cb1d1f605984df9f1c31b78a9506a64 100644
+index 0b12577..c1c9f7b 100644
 --- a/locales/tr-TR/features.ftl
 +++ b/locales/tr-TR/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Yorumunuz yayınlanıyor…
@@ -1499,7 +1601,7 @@ index 0b12577f21594be6db6f90f48355c64bf11ab5a2..c1c9f7b81cb1d1f605984df9f1c31b78
 -comment-sign-in-reply = Yanıtlamak için oturum açın
  comment-post = Gönderi
 diff --git a/locales/tr-TR/navigation.ftl b/locales/tr-TR/navigation.ftl
-index 77fc5f31993f4821363d29a3458b4b3fe703908b..6642d044e96fbe84879ca5a457dcc7cc469aff3c 100644
+index 77fc5f3..6642d04 100644
 --- a/locales/tr-TR/navigation.ftl
 +++ b/locales/tr-TR/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Geçmiş
@@ -1520,7 +1622,7 @@ index 77fc5f31993f4821363d29a3458b4b3fe703908b..6642d044e96fbe84879ca5a457dcc7cc
  nav-upload-drop = Veya ses dosyalarını pencerenin herhangi bir yerine bırakın. MP3, M4A, FLAC, OGG ve WMA.
  nav-no-uploads = Henüz yükleme yok
 diff --git a/locales/tr-TR/settings.ftl b/locales/tr-TR/settings.ftl
-index 80a786c0e06fb595af9386407f060a7a22e9cd05..30705e08b7adfb6b019123d7e9090f344b8b0aa1 100644
+index 80a786c..30705e0 100644
 --- a/locales/tr-TR/settings.ftl
 +++ b/locales/tr-TR/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Oturumu kapat
@@ -1541,7 +1643,7 @@ index 80a786c0e06fb595af9386407f060a7a22e9cd05..30705e08b7adfb6b019123d7e9090f34
  settings-up-to-date = En son sürümdesiniz ({ $version }).
  settings-update-downloading = { $version } indiriliyor… { $percent }%
 diff --git a/locales/uk-UA/details.ftl b/locales/uk-UA/details.ftl
-index 0fdc622923a53bd1f388d555132380e841f40e7c..1c7932fe570e1a5a5e9d03b56db32eff9dca4318 100644
+index 0fdc622..1c7932f 100644
 --- a/locales/uk-UA/details.ftl
 +++ b/locales/uk-UA/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Послухати знову
@@ -1555,7 +1657,7 @@ index 0fdc622923a53bd1f388d555132380e841f40e7c..1c7932fe570e1a5a5e9d03b56db32eff
  backend-error = Помилка ({ $operation }): { $error }
  backend-unexpected-reply = Неочікувана відповідь від YouTube
 diff --git a/locales/uk-UA/features.ftl b/locales/uk-UA/features.ftl
-index 291bf469d26037a8e5c1f69cee5605827f94894a..f1ea2928eecb6a460fda11be1261170a4cf6963d 100644
+index 291bf46..f1ea292 100644
 --- a/locales/uk-UA/features.ftl
 +++ b/locales/uk-UA/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Надсилання коментаря…
@@ -1577,7 +1679,7 @@ index 291bf469d26037a8e5c1f69cee5605827f94894a..f1ea2928eecb6a460fda11be1261170a
 -comment-sign-in-reply = Увійдіть, щоб відповісти
  comment-post = Надіслати
 diff --git a/locales/uk-UA/navigation.ftl b/locales/uk-UA/navigation.ftl
-index 537963dce341fb7796934742f1335ac71ae78f44..a5232abf0cb9d87caa6b0fe1ae88248ba214ef13 100644
+index 537963d..a5232ab 100644
 --- a/locales/uk-UA/navigation.ftl
 +++ b/locales/uk-UA/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Історія
@@ -1598,7 +1700,7 @@ index 537963dce341fb7796934742f1335ac71ae78f44..a5232abf0cb9d87caa6b0fe1ae88248b
  nav-upload-drop = Можна перетягнути аудіофайли у вікно. Підтримуються MP3, M4A, FLAC, OGG і WMA.
  nav-no-uploads = Завантажених треків поки немає
 diff --git a/locales/uk-UA/settings.ftl b/locales/uk-UA/settings.ftl
-index e4fe8388373dfaf917dcf9284fd55050a418623c..c8fcdbda842171d04a86d17f694f9d7fdad2181a 100644
+index e4fe838..c8fcdbd 100644
 --- a/locales/uk-UA/settings.ftl
 +++ b/locales/uk-UA/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Вийти
@@ -1619,7 +1721,7 @@ index e4fe8388373dfaf917dcf9284fd55050a418623c..c8fcdbda842171d04a86d17f694f9d7f
  settings-up-to-date = Установлено останню версію ({ $version }).
  settings-update-downloading = Завантаження { $version }… { $percent }%
 diff --git a/locales/vi-VN/details.ftl b/locales/vi-VN/details.ftl
-index 6f155dbe07a560f11eef654aec424946122bc76c..ee7f9e599028821a55845112fff83e3180ec9777 100644
+index 6f155db..ee7f9e5 100644
 --- a/locales/vi-VN/details.ftl
 +++ b/locales/vi-VN/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = Nghe lại
@@ -1633,7 +1735,7 @@ index 6f155dbe07a560f11eef654aec424946122bc76c..ee7f9e599028821a55845112fff83e31
  backend-error = { $operation } không thành công: { $error }
  backend-unexpected-reply = YouTube không phản hồi chính xác
 diff --git a/locales/vi-VN/features.ftl b/locales/vi-VN/features.ftl
-index 486f6f4bf0a6fb5e7773deb858a25e9eadd4a5f8..c2f220adda4a35717eeb4cf14d444bc9ae331022 100644
+index 486f6f4..c2f220a 100644
 --- a/locales/vi-VN/features.ftl
 +++ b/locales/vi-VN/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = Đăng bình luận của bạn…
@@ -1655,7 +1757,7 @@ index 486f6f4bf0a6fb5e7773deb858a25e9eadd4a5f8..c2f220adda4a35717eeb4cf14d444bc9
 -comment-sign-in-reply = Đăng nhập để trả lời
  comment-post = Bài đăng
 diff --git a/locales/vi-VN/navigation.ftl b/locales/vi-VN/navigation.ftl
-index 4aef5c2790f6d0adc5e7019520082d8d750073eb..3ae14fd1ef594970cc8ad4854ffe56deb33d89bc 100644
+index 4aef5c2..3ae14fd 100644
 --- a/locales/vi-VN/navigation.ftl
 +++ b/locales/vi-VN/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = Nhật ký
@@ -1676,7 +1778,7 @@ index 4aef5c2790f6d0adc5e7019520082d8d750073eb..3ae14fd1ef594970cc8ad4854ffe56de
  nav-upload-drop = Hoặc thả tệp âm thanh vào bất cứ đâu trên cửa sổ. MP3, M4A, FLAC, OGG và WMA.
  nav-no-uploads = Chưa có video tải lên nào
 diff --git a/locales/vi-VN/settings.ftl b/locales/vi-VN/settings.ftl
-index 80d970a0faea2b993e627823da058d475122e23f..255f45bca35f3bcf1ef901bee061521640ca262e 100644
+index 80d970a..255f45b 100644
 --- a/locales/vi-VN/settings.ftl
 +++ b/locales/vi-VN/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = Đăng xuất
@@ -1697,7 +1799,7 @@ index 80d970a0faea2b993e627823da058d475122e23f..255f45bca35f3bcf1ef901bee0615216
  settings-up-to-date = Bạn đang sử dụng phiên bản mới nhất ({ $version }).
  settings-update-downloading = Đang tải xuống { $version }… { $percent }%
 diff --git a/locales/zh-CN/activity.ftl b/locales/zh-CN/activity.ftl
-index 8f891daa2a0e583b7d654551c22e73195dd9e0dd..8203a8f1f5afe5813d6237dd8cb2fec22ea32046 100644
+index 8f891da..8203a8f 100644
 --- a/locales/zh-CN/activity.ftl
 +++ b/locales/zh-CN/activity.ftl
 @@ -1,46 +1,47 @@
@@ -1780,7 +1882,7 @@ index 8f891daa2a0e583b7d654551c22e73195dd9e0dd..8203a8f1f5afe5813d6237dd8cb2fec2
 +status-track-from-device = 已从其他设备接续「{ $title }」，点击播放可继续。
 +status-track-disconnected = 播放「{ $title }」时连接中断，点击播放可继续。
 diff --git a/locales/zh-CN/browse-categories.ftl b/locales/zh-CN/browse-categories.ftl
-index d237796408ce281ebf18c7043cb8107f115a029a..88fae0c507202cc3d246bd5ac54c383e978a7358 100644
+index d237796..88fae0c 100644
 --- a/locales/zh-CN/browse-categories.ftl
 +++ b/locales/zh-CN/browse-categories.ftl
 @@ -1,22 +1,22 @@
@@ -1834,7 +1936,7 @@ index d237796408ce281ebf18c7043cb8107f115a029a..88fae0c507202cc3d246bd5ac54c383e
 +home-holiday-strapline = 感受节日气氛
 +home-hits-of-year = { $year } 年热门音乐
 diff --git a/locales/zh-CN/details.ftl b/locales/zh-CN/details.ftl
-index a9e672a25aed43a847ec277157361d3a7567da82..3d0f1704eeb1da861f3a598c4a10332fb2ea6243 100644
+index a9e672a..3d0f170 100644
 --- a/locales/zh-CN/details.ftl
 +++ b/locales/zh-CN/details.ftl
 @@ -1,34 +1,36 @@
@@ -1895,7 +1997,7 @@ index a9e672a25aed43a847ec277157361d3a7567da82..3d0f1704eeb1da861f3a598c4a10332f
 -audio-seek-failed = 跳转失败：{ $error }
 +audio-seek-failed = 无法跳转播放进度：{ $error }
 diff --git a/locales/zh-CN/dialogs.ftl b/locales/zh-CN/dialogs.ftl
-index 790c86418ef289d1bbe466dca1dbe9d52b2deabf..df261758aafe75d86af1936a396eea84dc72fccb 100644
+index 790c864..df26175 100644
 --- a/locales/zh-CN/dialogs.ftl
 +++ b/locales/zh-CN/dialogs.ftl
 @@ -1,44 +1,50 @@
@@ -1989,7 +2091,7 @@ index 790c86418ef289d1bbe466dca1dbe9d52b2deabf..df261758aafe75d86af1936a396eea84
 +dialog-add-anyway = 仍要添加
 +dialog-skip-duplicates = 跳过重复歌曲
 diff --git a/locales/zh-CN/features.ftl b/locales/zh-CN/features.ftl
-index 098e84589e391822cca43d857275ad4d5973e496..93c47b3deac2a9539573c04bf84061203f73813b 100644
+index 098e845..93c47b3 100644
 --- a/locales/zh-CN/features.ftl
 +++ b/locales/zh-CN/features.ftl
 @@ -3,31 +3,31 @@
@@ -2042,7 +2144,7 @@ index 098e84589e391822cca43d857275ad4d5973e496..93c47b3deac2a9539573c04bf8406120
 +comment-sign-in-reply = 在 YouTube 回复
 +comment-post = 发布
 diff --git a/locales/zh-CN/interface.ftl b/locales/zh-CN/interface.ftl
-index 1fa64be50d2602a131eb8e3ee8bb7260b8c5f6a2..3da8f7f09eaa30b5a8f63d3caf21abf87d0a248a 100644
+index 1fa64be..3da8f7f 100644
 --- a/locales/zh-CN/interface.ftl
 +++ b/locales/zh-CN/interface.ftl
 @@ -1,55 +1,58 @@
@@ -2177,7 +2279,7 @@ index 1fa64be50d2602a131eb8e3ee8bb7260b8c5f6a2..3da8f7f09eaa30b5a8f63d3caf21abf8
 +ui-oldest-first = 最早优先
  ui-recent = 最近
 diff --git a/locales/zh-CN/jam.ftl b/locales/zh-CN/jam.ftl
-index f5bbc4d7e48921be595fbb5bec0ec9260ab9e047..4c5f9b29aa2eb68e222a4c75298781f4cb50f836 100644
+index f5bbc4d..4c5f9b2 100644
 --- a/locales/zh-CN/jam.ftl
 +++ b/locales/zh-CN/jam.ftl
 @@ -13,8 +13,8 @@ jam-start-button = 开始
@@ -2204,7 +2306,7 @@ index f5bbc4d7e48921be595fbb5bec0ec9260ab9e047..4c5f9b29aa2eb68e222a4c75298781f4
  jam-explicit-skipped = 已添加跳过一首露骨歌曲 { $name }
  jam-guest-added = { $name } 添加了“{ $title }”
 diff --git a/locales/zh-CN/navigation.ftl b/locales/zh-CN/navigation.ftl
-index 4e8951278e73237a45e1b0c4590ae5acb8fd46e8..a5f73da2043cc72b479c7dea844f9f7a2b041669 100644
+index 4e89512..a5f73da 100644
 --- a/locales/zh-CN/navigation.ftl
 +++ b/locales/zh-CN/navigation.ftl
 @@ -3,23 +3,23 @@
@@ -2297,7 +2399,7 @@ index 4e8951278e73237a45e1b0c4590ae5acb8fd46e8..a5f73da2043cc72b479c7dea844f9f7a
 +nav-offline-downloads = 下载到本机的歌曲，可离线播放。
 +nav-no-downloads = 暂无下载。可在歌曲菜单或专辑、歌单页面中下载。
 diff --git a/locales/zh-CN/player.ftl b/locales/zh-CN/player.ftl
-index 4c0bef5a1ad08a93799325888965eed82f274cd6..2990b7b5f4d2a84b3876dd4c5c694049bbb669ea 100644
+index 4c0bef5..2990b7b 100644
 --- a/locales/zh-CN/player.ftl
 +++ b/locales/zh-CN/player.ftl
 @@ -4,6 +4,7 @@
@@ -2403,7 +2505,7 @@ index 4c0bef5a1ad08a93799325888965eed82f274cd6..2990b7b5f4d2a84b3876dd4c5c694049
 -player-sleep-song-end = 歌曲结束时
 +player-sleep-song-end = 播完当前歌曲后
 diff --git a/locales/zh-CN/presence.ftl b/locales/zh-CN/presence.ftl
-index 02e70641ac7a4e40c467a4dec018ebfbdaf34363..d052e151e5d8948bc276c543b722bd4f926f1248 100644
+index 02e7064..d052e15 100644
 --- a/locales/zh-CN/presence.ftl
 +++ b/locales/zh-CN/presence.ftl
 @@ -7,8 +7,8 @@ discord-hide-details = 隐藏详细信息
@@ -2427,7 +2529,7 @@ index 02e70641ac7a4e40c467a4dec018ebfbdaf34363..d052e151e5d8948bc276c543b722bd4f
  discord-time-desc = 显示播放进度。完整的 Discord 配置文件显示进度条。
  discord-buttons = Discord 按钮
 diff --git a/locales/zh-CN/settings-extra.ftl b/locales/zh-CN/settings-extra.ftl
-index aff6175214361cd41a3e94dc60141b397d7e2f37..8a8f415454061104e4a9eedba1b4702afb14b077 100644
+index aff6175..8a8f415 100644
 --- a/locales/zh-CN/settings-extra.ftl
 +++ b/locales/zh-CN/settings-extra.ftl
 @@ -1,21 +1,21 @@
@@ -2466,7 +2568,7 @@ index aff6175214361cd41a3e94dc60141b397d7e2f37..8a8f415454061104e4a9eedba1b4702a
 +extra-shortcut-app-conflict = 该快捷键可能已被其他应用占用
  extra-reset = 重置
 diff --git a/locales/zh-CN/settings.ftl b/locales/zh-CN/settings.ftl
-index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..c4a7485cd14dd1a590599245461ed67f8c9ac651 100644
+index 569bbfe..c4a7485 100644
 --- a/locales/zh-CN/settings.ftl
 +++ b/locales/zh-CN/settings.ftl
 @@ -15,6 +15,15 @@ settings-account = 账号
@@ -3217,7 +3319,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..c4a7485cd14dd1a590599245461ed67f
 -settings-counting-downloads = 正在计算下载量...
 +settings-counting-downloads = 正在计算下载量…
 diff --git a/locales/zh-CN/status-details.ftl b/locales/zh-CN/status-details.ftl
-index c226a2a73341e2e82b66b1f78b85ef2ba5d9580c..ed283430c3670f82cf3ff9784e87646ce2402115 100644
+index c226a2a..ed28343 100644
 --- a/locales/zh-CN/status-details.ftl
 +++ b/locales/zh-CN/status-details.ftl
 @@ -1,45 +1,47 @@
@@ -3298,7 +3400,7 @@ index c226a2a73341e2e82b66b1f78b85ef2ba5d9580c..ed283430c3670f82cf3ff9784e87646c
 +status-not-kept-downloaded = 已关闭自动下载，已下载的歌曲仍保留。
 +status-resumed-at = 已从 { $time } 继续播放
 diff --git a/locales/zh-CN/toasts.ftl b/locales/zh-CN/toasts.ftl
-index 1b7d13903383fd75423ce061c5211d322488e28c..43fc58e3affdd3ae5541bfd2de4096a0f71e0c77 100644
+index 1b7d139..43fc58e 100644
 --- a/locales/zh-CN/toasts.ftl
 +++ b/locales/zh-CN/toasts.ftl
 @@ -17,6 +17,9 @@ airplay-clock-ports-linux = 它的时钟走 UDP 端口 319 和 320，而 Linux 
@@ -3337,7 +3439,7 @@ index 1b7d13903383fd75423ce061c5211d322488e28c..43fc58e3affdd3ae5541bfd2de4096a0
  recognize-cancel = 取消
  recognize-dismiss = 关闭
 diff --git a/locales/zh-CN/transfer.ftl b/locales/zh-CN/transfer.ftl
-index ae97e5a2257351287755f4dfd7851a400d6a9090..e53fb7796ab15e3537438641a1b2a50c632d8b45 100644
+index ae97e5a..e53fb77 100644
 --- a/locales/zh-CN/transfer.ftl
 +++ b/locales/zh-CN/transfer.ftl
 @@ -4,41 +4,45 @@ transfer-current-pick = 当前选择
@@ -3475,7 +3577,7 @@ index ae97e5a2257351287755f4dfd7851a400d6a9090..e53fb7796ab15e3537438641a1b2a50c
 +transfer-error-liked-sign-in = 无法获取 Spotify 点赞歌曲，请重新登录 Spotify。
 +transfer-error-expired = Spotify 会话已过期，请重新登录。
 diff --git a/locales/zh-CN/window.ftl b/locales/zh-CN/window.ftl
-index 747f1018c5f73707195e73fd92bc892b50990742..ba17ea9cd95ca35a33372b705fbea54c37ad965e 100644
+index 747f101..ba17ea9 100644
 --- a/locales/zh-CN/window.ftl
 +++ b/locales/zh-CN/window.ftl
 @@ -6,48 +6,50 @@ ui-off = 关闭
@@ -3554,7 +3656,7 @@ index 747f1018c5f73707195e73fd92bc892b50990742..ba17ea9cd95ca35a33372b705fbea54c
 +palette-search = 搜索页面、设置、歌单和操作
  palette-search-for = 搜索“{ $query }”
 diff --git a/locales/zh-TW/details.ftl b/locales/zh-TW/details.ftl
-index ebe3568c5f99a560a0919e0dbd2b28101dc58087..de85376018a3cb0903f9a066ea8da127ec1b96a7 100644
+index ebe3568..de85376 100644
 --- a/locales/zh-TW/details.ftl
 +++ b/locales/zh-TW/details.ftl
 @@ -8,9 +8,7 @@ nav-listen-again = 再聽一遍
@@ -3568,7 +3670,7 @@ index ebe3568c5f99a560a0919e0dbd2b28101dc58087..de85376018a3cb0903f9a066ea8da127
  backend-error = { $operation } 失敗：{ $error }
  backend-unexpected-reply = YouTube 未正確回應
 diff --git a/locales/zh-TW/features.ftl b/locales/zh-TW/features.ftl
-index eb910c7620b5e57e8f5a377dff78172998fa6102..eedd9801543742185ff66dc5fe41b248d475702e 100644
+index eb910c7..eedd980 100644
 --- a/locales/zh-TW/features.ftl
 +++ b/locales/zh-TW/features.ftl
 @@ -17,17 +17,14 @@ comment-posting = 發表您的評論...
@@ -3590,7 +3692,7 @@ index eb910c7620b5e57e8f5a377dff78172998fa6102..eedd9801543742185ff66dc5fe41b248
 -comment-sign-in-reply = 登入後回复
  comment-post = 帖子
 diff --git a/locales/zh-TW/navigation.ftl b/locales/zh-TW/navigation.ftl
-index 057aca700a3d9ddb808ac15aa694ac83369a5844..844ff12a84c163aa61fd58c65b9ca14385188426 100644
+index 057aca7..844ff12 100644
 --- a/locales/zh-TW/navigation.ftl
 +++ b/locales/zh-TW/navigation.ftl
 @@ -13,8 +13,6 @@ nav-history = 播放記錄
@@ -3611,7 +3713,7 @@ index 057aca700a3d9ddb808ac15aa694ac83369a5844..844ff12a84c163aa61fd58c65b9ca143
  nav-upload-drop = 或將音訊檔案拖曳到視窗的任何位置。 MP3、M4A、FLAC、OGG 和 WMA。
  nav-no-uploads = 尚未上傳
 diff --git a/locales/zh-TW/settings.ftl b/locales/zh-TW/settings.ftl
-index 64dd031bb816b87f0b83f633c42254adbfabe954..00f4af1ff373154d97472be4a7fd3095cdc24c4a 100644
+index 64dd031..00f4af1 100644
 --- a/locales/zh-TW/settings.ftl
 +++ b/locales/zh-TW/settings.ftl
 @@ -28,8 +28,6 @@ settings-sign-out = 退出
@@ -3632,7 +3734,7 @@ index 64dd031bb816b87f0b83f633c42254adbfabe954..00f4af1ff373154d97472be4a7fd3095
  settings-up-to-date = 您使用的是最新版本 ({ $version })。
  settings-update-downloading = 正在下載{ $version }…{ $percent }%
 diff --git a/src/autostart.rs b/src/autostart.rs
-index 02381bc5cad2c2627227c17cf8a305fb67d3544a..92ab572614399d006f9a54f51b7f013b42cee9d0 100644
+index 02381bc..92ab572 100644
 --- a/src/autostart.rs
 +++ b/src/autostart.rs
 @@ -90,7 +90,7 @@ mod imp {
@@ -3681,9 +3783,18 @@ index 02381bc5cad2c2627227c17cf8a305fb67d3544a..92ab572614399d006f9a54f51b7f013b
          assert_eq!(std::fs::read_to_string(&file).unwrap(), "x");
          write_or_remove(&file, None).unwrap();
 diff --git a/src/backend.rs b/src/backend.rs
-index 129a62894f0152c0992930032d18d1144f488c8d..ef1ab304edc6ea632bea587b5a69a593cd6f87d3 100644
+index 129a628..e1d57ba 100644
 --- a/src/backend.rs
 +++ b/src/backend.rs
+@@ -19,7 +19,7 @@ use crate::lyrics::{self, LyricsSet};
+ use crate::model::{self, Card, Target, Thumb, Track, sized};
+ use crate::stream::{self, Shared};
+ use crate::innertube::Want;
+-use crate::{innertube, jsc, webmusic, ytdlp, ytm, ytmapi};
++use crate::{innertube, jsc, webmusic, ytm, ytmapi};
+ 
+ #[derive(Default)]
+ pub struct UnlikeVersions {
 @@ -155,7 +155,6 @@ pub enum Req {
      SetCollaboration { info: ytm::Collaboration, change: ytm::CollabChange },
      SaveCollection { id: String, save: bool },
@@ -3700,7 +3811,89 @@ index 129a62894f0152c0992930032d18d1144f488c8d..ef1ab304edc6ea632bea587b5a69a593
              Req::Logout => crate::tr!("settings-sign-out"),
              Req::Reachable => crate::tr!("settings-network"),
          }
-@@ -1244,8 +1242,6 @@ impl Backend {
+@@ -1149,7 +1147,7 @@ impl Backend {
+             .build()?;
+         std::fs::create_dir_all(&storage)?;
+         let data_dir = storage;
+-        ytdlp::remove_leftover_cookies(&data_dir);
++        webmusic::remove_legacy_cookie_files(&data_dir);
+         let http = crate::proxy::http();
+         let lyrics = Arc::new(lyrics::Client::new(http.clone(), &data_dir));
+         let translate = Arc::new(crate::translate::Client::new(http, &data_dir));
+@@ -1160,71 +1158,7 @@ impl Backend {
+         {
+             log::warn!("proxy relay: {e:#}");
+         }
+-        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, lyrics, translate, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), backup_stream: Default::default(), clean: Default::default(), visionos_hls: Default::default(), songs: Default::default(), batch: Default::default() };
+-        backend.keep_signed_in();
+-        Ok(backend)
+-    }
+-
+-    /// Refresh the session's cookies every few minutes, as an open YouTube tab does:
+-    /// Google signs out a copy that stops taking new ones.
+-    fn keep_signed_in(&self) {
+-        const EVERY: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+-        let this = self.clone();
+-        self.rt.spawn(async move {
+-            loop {
+-                if this.api.account().is_some() {
+-                    this.api.ensure_visitor().await;
+-                    match this.api.rotate().await {
+-                        Ok(()) => log::debug!("session cookies refreshed"),
+-                        Err(e) if e.is::<webmusic::Revoked>() => this.check_session().await,
+-                        Err(e) => log::info!("refreshing session cookies failed: {e:#}"),
+-                    }
+-                }
+-                tokio::time::sleep(EVERY).await;
+-            }
+-        });
+-    }
+-
+-    /// Something suggested Google signed the session out. When YouTube confirms it no
+-    /// longer knows the session, sign out here too and say so, rather than every
+-    /// signed-in page failing on its own.
+-    async fn check_session(&self) {
+-        // Several requests answered at once ask together; one check is enough.
+-        static CHECKING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+-        let Ok(_one) = CHECKING.try_lock() else { return };
+-        if self.api.account().is_none() {
+-            return;
+-        }
+-        // Signing out deletes the session, so only once youtube.com shows it signed out
+-        // twice, a minute apart (each after a rotation, which can bring it back). One
+-        // signed-out answer can be a hiccup (throttling, a consent or "unusual traffic"
+-        // page), and a refused rotation alone isn't proof either: the clients whose
+-        // sessions last never sign out on their own.
+-        for attempt in 0..2 {
+-            if let Err(e) = self.api.rotate().await {
+-                log::info!("rotating cookies while checking the session: {e:#}");
+-            }
+-            let Some(account) = self.api.account() else { return };
+-            match self.api.session_from_cookie(&account.cookie).await {
+-                Ok(_) => return,
+-                Err(e) if e.is::<ytmapi::NotSignedIn>() => {
+-                    log::warn!("signed-in session looks signed out ({}): {e:#}", if attempt == 0 { "checking again in a minute" } else { "twice" });
+-                    if attempt == 0 {
+-                        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+-                    }
+-                }
+-                // Offline, throttled or similar: nothing learned.
+-                Err(e) => {
+-                    log::info!("couldn't check the session: {e:#}");
+-                    return;
+-                }
+-            }
+-        }
+-        log::warn!("signed-in session no longer valid");
+-        self.forget_session().await;
+-        let _ = self.tx.send(Resp::LoggedIn(false));
+-        let _ = self.tx.send(Resp::Error(crate::tr!("backend-session-expired").to_owned()));
+-        self.wake();
++        Ok(Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, lyrics, translate, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), backup_stream: Default::default(), clean: Default::default(), visionos_hls: Default::default(), songs: Default::default(), batch: Default::default() })
+     }
+ 
+     /// Act as another of the account's channels. Not while likes of a selection or a
+@@ -1244,8 +1178,6 @@ impl Backend {
      async fn forget_session(&self) {
          self.api.sign_out();
          *self.premium.lock().await = Err(None);
@@ -3709,7 +3902,17 @@ index 129a62894f0152c0992930032d18d1144f488c8d..ef1ab304edc6ea632bea587b5a69a593
      }
  
      pub fn api(&self) -> Arc<ytmapi::Api> {
-@@ -1854,13 +1850,6 @@ impl Backend {
+@@ -1377,9 +1309,6 @@ impl Backend {
+                 }
+                 this.wake();
+             }
+-            if this.api.take_signed_out() {
+-                this.check_session().await;
+-            }
+         });
+     }
+ 
+@@ -1854,13 +1783,6 @@ impl Backend {
                      }
                      Resp::Subscribed { channel_id, on, ok: result.is_ok() }
                  }
@@ -3723,7 +3926,7 @@ index 129a62894f0152c0992930032d18d1144f488c8d..ef1ab304edc6ea632bea587b5a69a593
                  Req::Logout => {
                      self.forget_session().await;
                      Resp::LoggedIn(false)
-@@ -2147,24 +2136,6 @@ impl Backend {
+@@ -2147,24 +2069,6 @@ impl Backend {
          None
      }
  
@@ -3748,7 +3951,126 @@ index 129a62894f0152c0992930032d18d1144f488c8d..ef1ab304edc6ea632bea587b5a69a593
      async fn start_playback(&self, listed: &str, song_of: Option<&Track>, carried: Option<Track>, generation: u64, at: std::time::Duration, report: bool) -> anyhow::Result<()> {
          let t0 = std::time::Instant::now();
          // A music video plays as its song when one is found in time (or goes on as the
-@@ -3134,11 +3105,6 @@ impl Backend {
+@@ -2642,9 +2546,6 @@ impl Backend {
+             None => log::info!("stream {video_id}: {} bytes {} from {source:?}", s.size, s.kind()),
+         }
+         let shared = s.buffer(prefetch);
+-        if source == Source::YtDlpAfterBotCheck {
+-            shared.mark_after_bot_check();
+-        }
+         let refresh = Some(self.refresher(source, video_id, &s));
+         let (this, buffer) = (self.clone(), shared.clone());
+         self.rt.spawn(async move {
+@@ -2663,9 +2564,8 @@ impl Backend {
+     fn refresher(&self, source: Source, video_id: &str, stream: &ResolvedStream) -> stream::Refresh {
+         let (this, id) = (self.clone(), video_id.to_owned());
+         let (opus, size) = (stream.opus, stream.size);
+-        let starts = stream.starts.as_deref().map(Arc::<[f64]>::from);
+         Arc::new(move || {
+-            let (this, id, starts) = (this.clone(), id.clone(), starts.clone());
++            let (this, id) = (this.clone(), id.clone());
+             Box::pin(async move {
+                 let want = if opus { Want::Opus } else { Want::Aac };
+                 let s = this.resolve_from(source, &id, want).await?;
+@@ -2673,7 +2573,6 @@ impl Backend {
+                 anyhow::ensure!(s.opus == opus, "the stream changed format");
+                 // A podcast host may put other ads in, which makes another file.
+                 anyhow::ensure!(s.size == size, "the stream changed size");
+-                anyhow::ensure!(same_segments(source, starts.as_deref(), s.starts.as_deref()), "the stream changed segment boundaries");
+                 Ok(s.media)
+             })
+         })
+@@ -2911,36 +2810,7 @@ impl Backend {
+         }
+         match self.resolve_from(Source::VisionOs, video_id, want).await {
+             Ok(s) => Ok((Source::VisionOs, s)),
+-            // Age-restricted or Premium-only: only signed-in web players get it.
+-            Err(e) if needs_account(&e) => {
+-                log::info!("{video_id} needs a signed-in player ({e:#})");
+-                let session = self.api.account().ok_or_else(|| anyhow::anyhow!("sign in to play this song"))?;
+-                if self.is_premium(&session).await {
+-                    match self.resolve_from(Source::WebMusic, video_id, want).await {
+-                        Ok(s) => return Ok((Source::WebMusic, s)),
+-                        Err(e) => log::warn!("web music player failed ({e:#}); using yt-dlp"),
+-                    }
+-                }
+-                // Should visionOS ask to sign in for an episode of a podcast added by RSS
+-                // (it says those aren't available, below), the web player has its file.
+-                if let Some(s) = self.rss_episode(&session, video_id).await? {
+-                    return Ok((Source::Feed, s));
+-                }
+-                let blocked = bot_check(&e);
+-                if !best && self.backup_stream.load(Ordering::Relaxed) && blocked {
+-                    match self.resolve_from(Source::SafariHls, video_id, Want::Aac).await {
+-                        Ok(s) => return Ok((Source::SafariHls, s)),
+-                        Err(e) => log::warn!("Safari HLS failed for {video_id} ({e:#}); trying the file stream"),
+-                    }
+-                }
+-                let source = if blocked { Source::YtDlpAfterBotCheck } else { Source::YtDlp };
+-                Ok((source, self.resolve_from(source, video_id, Want::Aac).await?))
+-            }
+-            // visionOS answers the same for a video that's gone, one blocked where the
+-            // user is (#373), a Made for Kids song (#497), and an episode of a podcast added
+-            // by RSS. The signed-in web player gets one try: it may play the first two, and
+-            // has the episode's feed. Then iOS Producer, which plays Made for Kids songs: last,
+-            // so the others don't wait for it.
++            Err(e) if needs_account(&e) => Err(ytmapi::NotSignedIn.into()),
+             Err(e) if not_available(&e) => {
+                 if let Some(session) = self.api.account().filter(|_| !web_refused) {
+                     match self.signed_in_retry(&session, video_id, want).await {
+@@ -2971,27 +2841,12 @@ impl Backend {
+ 
+     /// For a song visionOS says isn't available, ask the signed-in web player: an RSS
+     /// episode plays from its feed, and a song it plays comes from it with Premium, else
+-    /// from yt-dlp. A video that's gone costs that one request, as it did before.
++    /// from its signed-in stream.
+     async fn signed_in_retry(&self, session: &webmusic::Session, video_id: &str, want: Want) -> anyhow::Result<(Source, ResolvedStream)> {
+         if let Some(feed) = session.feed(&self.http(), &self.jsc, video_id).await? {
+             return Ok((Source::Feed, self.feed_stream(feed).await?));
+         }
+-        let source = if self.is_premium(session).await { Source::WebMusic } else { Source::YtDlp };
+-        Ok((source, self.resolve_from(source, video_id, want).await?))
+-    }
+-
+-    /// The feed's file when `video_id` is an episode of a podcast added by RSS, `None`
+-    /// for anything else. The web player's refusal is only logged: the caller has its own
+-    /// error to give.
+-    async fn rss_episode(&self, session: &webmusic::Session, video_id: &str) -> anyhow::Result<Option<ResolvedStream>> {
+-        match session.feed(&self.http(), &self.jsc, video_id).await {
+-            Ok(Some(feed)) => self.feed_stream(feed).await.map(Some),
+-            Ok(None) => Ok(None),
+-            Err(e) => {
+-                log::info!("{video_id}: web player: {e:#}");
+-                Ok(None)
+-            }
+-        }
++        Ok((Source::WebMusic, self.resolve_from(Source::WebMusic, video_id, want).await?))
+     }
+ 
+     /// The stream `want` takes from `source`: Opus can come from visionOS (251) or the
+@@ -3029,21 +2884,6 @@ impl Backend {
+                 let feed = session.feed(&self.http(), &self.jsc, video_id).await?.ok_or_else(|| anyhow::anyhow!("not an RSS podcast episode"))?;
+                 self.feed_stream(feed).await?
+             }
+-            Source::YtDlp | Source::YtDlpAfterBotCheck | Source::SafariHls => {
+-                let session = self.api.account().ok_or_else(|| anyhow::anyhow!("sign in to play this song"))?;
+-                let format = if source == Source::SafariHls { ytdlp::Format::SafariHls } else { ytdlp::Format::File };
+-                let s = ytdlp::resolve(&self.http(), &self.data_dir, &session.cookie, video_id, format).await?;
+-                // Cookies Google replaced while yt-dlp used the session.
+-                self.api.keep(&session, s.replaced.iter().map(String::as_str));
+-                if format == ytdlp::Format::SafariHls {
+-                    let (segments, duration_ms) = crate::hls::safari_playlist(&self.http(), &s.url, &s.user_agent).await?;
+-                    let (starts, urls) = segments.into_iter().unzip();
+-                    ResolvedStream { media: stream::Media::TransportStream(urls), starts: Some(starts), size: 0, duration_ms, user_agent: s.user_agent, loudness_db: None, opus: false }
+-                } else {
+-                    // yt-dlp's JSON doesn't carry YouTube's loudness figure.
+-                    ResolvedStream { media: stream::Media::File(s.url), starts: None, size: s.size, duration_ms: s.duration_ms, user_agent: s.user_agent, loudness_db: None, opus: false }
+-                }
+-            }
+         })
+     }
+ 
+@@ -3134,11 +2974,6 @@ impl Backend {
          }
      }
  
@@ -3760,8 +4082,64 @@ index 129a62894f0152c0992930032d18d1144f488c8d..ef1ab304edc6ea632bea587b5a69a593
      /// Report an error from outside the request flow (e.g. the sign-in window).
      pub fn report_error(&self, msg: String) {
          let _ = self.tx.send(Resp::Error(msg));
+@@ -3237,9 +3072,6 @@ enum Source {
+     WebMusic,
+     /// An RSS podcast episode's file, which the web player finds without Premium.
+     Feed,
+-    YtDlp,
+-    YtDlpAfterBotCheck,
+-    SafariHls,
+ }
+ 
+ enum Found {
+@@ -3287,19 +3119,6 @@ fn needs_account(e: &anyhow::Error) -> bool {
+     msg.contains("LOGIN_REQUIRED") || msg.contains("Premium")
+ }
+ 
+-fn bot_check(e: &anyhow::Error) -> bool {
+-    e.downcast_ref::<innertube::Refused>().is_some_and(|r| {
+-        r.status == "LOGIN_REQUIRED" && r.reason.to_ascii_lowercase().contains("not a bot")
+-    })
+-}
+-
+-/// Whether a refreshed stream's segments fit the buffer. The download checks their
+-/// count. A Safari playlist can be cut differently each time, and each block holds
+-/// one segment's audio, so its start times must match too.
+-fn same_segments(source: Source, old: Option<&[f64]>, new: Option<&[f64]>) -> bool {
+-    source != Source::SafariHls || old == new
+-}
+-
+ /// The anonymous visionOS player says the video isn't there ("ERROR: This video is not
+ /// available"), which is also its answer for an episode of a podcast added by RSS.
+ /// Nothing in that answer tells the two apart.
+@@ -3650,8 +3469,6 @@ mod resolve_tests {
+         // Those that need an account keep their own route.
+         assert!(!not_available(&refused("LOGIN_REQUIRED", "Sign in to confirm your age")));
+         assert!(needs_account(&refused("LOGIN_REQUIRED", "Sign in to confirm your age")));
+-        assert!(!bot_check(&refused("LOGIN_REQUIRED", "Sign in to confirm your age")));
+-        assert!(bot_check(&refused("LOGIN_REQUIRED", "Sign in to confirm you’re not a bot")));
+         assert!(!needs_account(&refused("ERROR", "This video is not available")));
+         // Blocked where the user is: the signed-in player gets a try too (#373).
+         let region = refused("UNPLAYABLE", "The uploader has not made this video available in your country");
+@@ -3662,16 +3479,6 @@ mod resolve_tests {
+         assert!(!not_available(&anyhow::anyhow!("ERROR: This video is not available")));
+     }
+ 
+-    #[test]
+-    fn only_a_safari_refresh_must_keep_its_segment_starts() {
+-        let (old, moved) = ([0.0, 7.0, 14.0], [0.0, 6.9, 14.0]);
+-        // visionOS HLS: the download only checks the count, as before.
+-        assert!(same_segments(Source::VisionOsHls, Some(&old), Some(&moved)));
+-        assert!(same_segments(Source::VisionOs, None, None));
+-        assert!(same_segments(Source::SafariHls, Some(&old), Some(&old)));
+-        assert!(!same_segments(Source::SafariHls, Some(&old), Some(&moved)));
+-    }
+-
+     /// Read-only, signed in to an account with a podcast added by RSS (NPR's Planet
+     /// Money): visionOS says the episode isn't available, and the web player gives its
+     /// feed's file, which is reachable.
 diff --git a/src/deeplink.rs b/src/deeplink.rs
-index 48f940c81c59ec2d9375487388d8e6a62f1a941f..c2975e11e1a0c58af6174847b8bb000c8bfa97cb 100644
+index 48f940c..c2975e1 100644
 --- a/src/deeplink.rs
 +++ b/src/deeplink.rs
 @@ -107,7 +107,7 @@ fn pipe_name() -> String {
@@ -3800,8 +4178,94 @@ index 48f940c81c59ec2d9375487388d8e6a62f1a941f..c2975e11e1a0c58af6174847b8bb000c
          }
      }
  
+diff --git a/src/hls.rs b/src/hls.rs
+index ddbf601..b328de2 100644
+--- a/src/hls.rs
++++ b/src/hls.rs
+@@ -23,11 +23,13 @@ use symphonia::default::codecs::AacDecoder;
+ 
+ use crate::stream::StreamReader;
+ 
++#[cfg(test)]
+ pub(crate) struct MediaPlaylist {
+     pub segments: Vec<(f64, String)>,
+     pub duration: f64,
+ }
+ 
++#[cfg(test)]
+ pub(crate) fn media_playlist(base: &reqwest::Url, text: &str) -> anyhow::Result<MediaPlaylist> {
+     let mut segments = Vec::new();
+     let mut duration = 0.0;
+@@ -51,21 +53,6 @@ pub(crate) fn media_playlist(base: &reqwest::Url, text: &str) -> anyhow::Result<
+     Ok(MediaPlaylist { segments, duration })
+ }
+ 
+-pub(crate) async fn safari_playlist(http: &reqwest::Client, url: &str, ua: &str) -> anyhow::Result<(Vec<(f64, String)>, u64)> {
+-    let response = http.get(url).header("User-Agent", ua).timeout(Duration::from_secs(8))
+-        .send().await.and_then(reqwest::Response::error_for_status).map_err(reqwest::Error::without_url)?;
+-    let base = response.url().clone();
+-    let text = response.text().await.map_err(reqwest::Error::without_url)?;
+-    anyhow::ensure!(text.lines().any(|line| line.trim() == "#EXT-X-ENDLIST"), "Safari returned an unfinished HLS playlist");
+-    anyhow::ensure!(!text.lines().map(str::trim).any(|line| {
+-        line.starts_with("#EXT-X-MAP:") || line.starts_with("#EXT-X-BYTERANGE:")
+-            || line.strip_prefix("#EXT-X-KEY:").is_some_and(|key| key != "METHOD=NONE")
+-    }), "unsupported Safari HLS playlist");
+-    let playlist = media_playlist(&base, &text)?;
+-    let duration_ms = (playlist.duration * 1000.0).round() as u64;
+-    Ok((playlist.segments, duration_ms))
+-}
+-
+ /// AAC's sample rates, by ADTS index.
+ const RATES: [u32; 13] = [96_000, 88_200, 64_000, 48_000, 44_100, 32_000, 24_000, 22_050, 16_000, 12_000, 11_025, 8_000, 7_350];
+ /// Samples per AAC frame, per channel.
+@@ -361,45 +348,6 @@ mod tests {
+         }
+     }
+ 
+-    /// With a signed-in profile, exercise the Safari stream used when a bot check
+-    /// blocks the main player. Both tracks must play past 1:00 and reach the end.
+-    /// `YTM_DATA_DIR=<profile> cargo test -- --ignored safari_hls_stream_live --nocapture`
+-    #[tokio::test]
+-    #[ignore]
+-    async fn safari_hls_stream_live() {
+-        use crate::{proxy, stream, webmusic, ytdlp};
+-        use rodio::Source;
+-
+-        let dir = std::path::PathBuf::from(std::env::var_os("YTM_DATA_DIR").expect("a signed-in test profile"));
+-        proxy::init(&dir);
+-        let session = webmusic::Session::load(&dir).expect("a saved YouTube session");
+-        let http = proxy::http();
+-        for video_id in ["at-CzwFMJ7Y", "piSqk_okurY"] {
+-            let meta = ytdlp::resolve(&http, &dir, &session.cookie, video_id, ytdlp::Format::SafariHls).await.unwrap();
+-            let (segments, duration_ms) = safari_playlist(&http, &meta.url, &meta.user_agent).await.unwrap();
+-            let (starts, urls) = segments.into_iter().unzip();
+-            let shared = stream::Shared::segmented(starts, duration_ms, None, false);
+-            stream::download(http.clone(), stream::Media::TransportStream(urls), meta.user_agent, shared.clone(), None).await;
+-            assert!(shared.error().is_none(), "{video_id}: {:?}", shared.error());
+-            assert!(shared.is_complete(), "{video_id}: incomplete audio");
+-
+-            let mut source = stream::decoder(shared.clone(), true).unwrap();
+-            let samples_per_second = f64::from(source.channels().get()) * f64::from(source.sample_rate().get());
+-            let (count, energy) = source.by_ref().fold((0, 0.0), |(count, energy), sample| (count + 1, energy + f64::from(sample).powi(2)));
+-            let decoded_secs = f64::from(count) / samples_per_second;
+-            println!("{video_id}: {decoded_secs:.3} s decoded of {duration_ms} ms");
+-            assert!((decoded_secs - duration_ms as f64 / 1000.0).abs() < 0.25);
+-            assert!(energy / f64::from(count) > 0.0001);
+-            drop(source);
+-
+-            let mut source = stream::decoder(shared, true).unwrap();
+-            source.try_seek(Duration::from_secs(80)).unwrap();
+-            let remaining = source.count() as f64 / samples_per_second;
+-            println!("{video_id}: {remaining:.3} s decoded after seeking to 80 s");
+-            assert!((remaining - (decoded_secs - 80.0)).abs() < 0.25);
+-        }
+-    }
+-
+     /// Signed out: plays a song's HLS audio end to end, and seeks in it.
+     /// `cargo test --release -- --ignored hls_stream_live --nocapture`
+     #[tokio::test]
 diff --git a/src/login.rs b/src/login.rs
-index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..401f6eb4eac86024ba02306d41e5535fa58ea0cb 100644
+index 73420c5..401f6eb 100644
 --- a/src/login.rs
 +++ b/src/login.rs
 @@ -1,10 +1,10 @@
@@ -4008,10 +4472,26 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..401f6eb4eac86024ba02306d41e5535f
 +    }
  }
 diff --git a/src/main.rs b/src/main.rs
-index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..d41e9e2e8544b7d508f1eb0ec1068e436c843b5e 100644
+index ef66a1c..4b064ce 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -90,27 +90,32 @@ fn main() -> eframe::Result {
+@@ -41,7 +41,6 @@ mod lyrics;
+ mod m4a;
+ mod media;
+ mod model;
+-mod node;
+ mod notify;
+ mod opus;
+ mod preset;
+@@ -59,7 +58,6 @@ mod ui;
+ mod update;
+ mod video;
+ mod webmusic;
+-mod ytdlp;
+ mod ytm;
+ mod vault;
+ mod ytmapi;
+@@ -90,27 +88,32 @@ fn main() -> eframe::Result {
              unsafe { libc::mallopt(libc::M_MMAP_THRESHOLD, 128 * 1024) };
          }
      }
@@ -4051,7 +4531,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..d41e9e2e8544b7d508f1eb0ec1068e43
              return Ok(());
          }
          if flag == turnstile::FLAG {
-@@ -132,7 +137,9 @@ fn main() -> eframe::Result {
+@@ -132,7 +135,9 @@ fn main() -> eframe::Result {
      init_logging();
      settle_window_system();
      trim_heap_periodically();
@@ -4062,7 +4542,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..d41e9e2e8544b7d508f1eb0ec1068e43
      stream::init_dev_hooks();
      proxy::init(&data_dir());
      rtss::init(&data_dir());
-@@ -142,8 +149,8 @@ fn main() -> eframe::Result {
+@@ -142,8 +147,8 @@ fn main() -> eframe::Result {
      let background = std::env::var_os("YTM_BACKGROUND").is_some();
      ui::init_titlebar(&data_dir());
      let mut viewport = egui::ViewportBuilder::default()
@@ -4073,7 +4553,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..d41e9e2e8544b7d508f1eb0ec1068e43
          .with_inner_size(DEFAULT_SIZE)
          .with_min_inner_size(MIN_SIZE)
          // Windows, and Linux where the desktop draws none: the app draws its own title
-@@ -233,7 +240,7 @@ fn main() -> eframe::Result {
+@@ -233,7 +238,7 @@ fn main() -> eframe::Result {
              notify::look_up();
              // Keep `ytm-rs:` links pointing at this copy; dev builds leave it alone
              // (even with YTM_UPDATE_FORCE).
@@ -4082,7 +4562,7 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..d41e9e2e8544b7d508f1eb0ec1068e43
                  deeplink::register_protocol();
              }
  
-@@ -540,9 +547,9 @@ pub fn data_dir() -> std::path::PathBuf {
+@@ -540,9 +545,9 @@ pub fn data_dir() -> std::path::PathBuf {
          return d.into();
      }
      if let Some(dir) = update::portable_dir() {
@@ -4094,8 +4574,308 @@ index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..d41e9e2e8544b7d508f1eb0ec1068e43
  }
  
  #[cfg(test)]
+diff --git a/src/node.rs b/src/node.rs
+deleted file mode 100644
+index 1cb1cc9..0000000
+--- a/src/node.rs
++++ /dev/null
+@@ -1,294 +0,0 @@
+-//! Node.js for yt-dlp to solve YouTube's challenges with, fetched the first time a song
+-//! needs it and where there's no Node or Deno installed. yt-dlp solves them with QuickJS
+-//! too, but at about twice Node's time a song.
+-//!
+-//! The newest LTS from nodejs.org's release index, as version managers pick it; checked
+-//! against the release's SHA-256 sums; only the `node` binary out of the archive kept, in
+-//! the data folder. Looked at again monthly for a newer LTS. While it downloads (30-40
+-//! MB), songs play with QuickJS as before.
+-
+-use std::io::Read;
+-use std::path::{Path, PathBuf};
+-use std::sync::atomic::{AtomicBool, Ordering};
+-use std::time::{Duration, SystemTime};
+-
+-use serde_json::Value;
+-use sha2::{Digest, Sha256};
+-
+-const DIST: &str = "https://nodejs.org/dist";
+-/// How often a newer LTS is looked for.
+-const MAX_AGE: Duration = Duration::from_secs(30 * 24 * 3600);
+-
+-/// This platform's archive: its name in the release index's `files`, its file name's
+-/// platform part, and whether it's a zip (Windows) or a tar.xz.
+-struct Build {
+-    key: &'static str,
+-    platform: &'static str,
+-    zip: bool,
+-}
+-
+-#[cfg(all(windows, target_arch = "x86_64"))]
+-const BUILD: Option<Build> = Some(Build { key: "win-x64-zip", platform: "win-x64", zip: true });
+-#[cfg(all(windows, target_arch = "aarch64"))]
+-const BUILD: Option<Build> = Some(Build { key: "win-arm64-zip", platform: "win-arm64", zip: true });
+-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+-const BUILD: Option<Build> = Some(Build { key: "osx-arm64-tar", platform: "darwin-arm64", zip: false });
+-#[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+-const BUILD: Option<Build> = Some(Build { key: "osx-x64-tar", platform: "darwin-x64", zip: false });
+-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+-const BUILD: Option<Build> = Some(Build { key: "linux-x64", platform: "linux-x64", zip: false });
+-#[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+-const BUILD: Option<Build> = Some(Build { key: "linux-arm64", platform: "linux-arm64", zip: false });
+-/// Node doesn't build for 32-bit Windows any more, and others: QuickJS it is.
+-#[cfg(not(any(all(windows, any(target_arch = "x86_64", target_arch = "aarch64")), all(any(target_os = "macos", target_os = "linux"), any(target_arch = "x86_64", target_arch = "aarch64")))))]
+-const BUILD: Option<Build> = None;
+-
+-#[cfg(windows)]
+-const EXE: &str = "node.exe";
+-#[cfg(not(windows))]
+-const EXE: &str = "node";
+-
+-/// A fetch already going: one at a time, whatever asks.
+-static FETCHING: AtomicBool = AtomicBool::new(false);
+-
+-fn bin(data_dir: &Path) -> PathBuf {
+-    data_dir.join("node").join(EXE)
+-}
+-
+-/// The version fetched, written each time it's checked: how old it is says when to look
+-/// again. (Not the binary's own time: that can't be changed while yt-dlp is running it.)
+-fn version_file(data_dir: &Path) -> PathBuf {
+-    data_dir.join("node").join("version")
+-}
+-
+-/// Where Windows has the Node a newer one replaced: it can't be overwritten while a song
+-/// runs it, but it can be moved. Removed once it's let go.
+-#[cfg(windows)]
+-fn replaced(data_dir: &Path) -> PathBuf {
+-    data_dir.join("node").join("node.old.exe")
+-}
+-
+-/// The downloaded Node, if there is one. Past `MAX_AGE`, a newer LTS is looked for in
+-/// the background; this one goes on being used meanwhile.
+-pub fn installed(http: &reqwest::Client, data_dir: &Path) -> Option<PathBuf> {
+-    let bin = bin(data_dir);
+-    if !bin.is_file() {
+-        return None;
+-    }
+-    #[cfg(windows)]
+-    {
+-        let old = replaced(data_dir);
+-        if old.exists() {
+-            let _ = std::fs::remove_file(old);
+-        }
+-    }
+-    let checked = std::fs::metadata(version_file(data_dir)).and_then(|m| m.modified()).ok();
+-    if checked.is_none_or(|t| SystemTime::now().duration_since(t).unwrap_or_default() > MAX_AGE) {
+-        fetch_later(http, data_dir);
+-    }
+-    Some(bin)
+-}
+-
+-/// Fetches Node in the background, if this platform has a build and a fetch isn't going
+-/// already. A failure is only logged: songs go on with QuickJS, and the next one tries again.
+-pub fn fetch_later(http: &reqwest::Client, data_dir: &Path) {
+-    if BUILD.is_none() || FETCHING.swap(true, Ordering::SeqCst) {
+-        return;
+-    }
+-    let (http, data_dir) = (http.clone(), data_dir.to_owned());
+-    tokio::spawn(async move {
+-        match fetch(&http, &data_dir).await {
+-            Ok(v) => log::info!("node: {v} ready"),
+-            Err(e) => log::warn!("node: couldn't fetch it: {e:#}"),
+-        }
+-        FETCHING.store(false, Ordering::SeqCst);
+-    });
+-}
+-
+-/// The newest LTS, downloaded and checked, its binary put in place; or, when that's the
+-/// one there already, marked fresh. Returns its version.
+-async fn fetch(http: &reqwest::Client, data_dir: &Path) -> anyhow::Result<String> {
+-    let build = BUILD.as_ref().ok_or_else(|| anyhow::anyhow!("no Node build for this platform"))?;
+-    let get = |url: String, secs: u64| async move { http.get(url).timeout(Duration::from_secs(secs)).send().await?.error_for_status() };
+-    let index: Value = get(format!("{DIST}/index.json"), 30).await?.json().await?;
+-    let version = newest_lts(&index, build.key).ok_or_else(|| anyhow::anyhow!("no LTS release has {}", build.key))?;
+-    let dir = data_dir.join("node");
+-    let bin = bin(data_dir);
+-    let have = std::fs::read_to_string(version_file(data_dir)).unwrap_or_default();
+-    if have.trim() == version && bin.is_file() {
+-        std::fs::write(version_file(data_dir), &version)?;
+-        return Ok(version);
+-    }
+-    let file = archive_name(&version, build);
+-    let sums = get(format!("{DIST}/{version}/SHASUMS256.txt"), 30).await?.text().await?;
+-    let want = sha256_of(&sums, &file).ok_or_else(|| anyhow::anyhow!("{file} isn't in SHASUMS256.txt"))?;
+-    log::info!("node: downloading {file}");
+-    // Slow connections included: it's 30-40 MB.
+-    let bytes = get(format!("{DIST}/{version}/{file}"), 900).await?.bytes().await?;
+-    let got = format!("{:x}", Sha256::digest(&bytes));
+-    anyhow::ensure!(got == want, "{file}'s SHA-256 is {got}, not {want}");
+-    let node = tokio::task::spawn_blocking({
+-        let (version, build_zip, platform) = (version.clone(), build.zip, build.platform);
+-        move || extract(&bytes, &format!("node-{version}-{platform}"), build_zip)
+-    })
+-    .await??;
+-    std::fs::create_dir_all(&dir)?;
+-    let tmp = bin.with_extension("part");
+-    std::fs::write(&tmp, &node)?;
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::fs::PermissionsExt;
+-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755))?;
+-    }
+-    #[cfg(windows)]
+-    if bin.exists() {
+-        let old = replaced(data_dir);
+-        let _ = std::fs::remove_file(&old);
+-        std::fs::rename(&bin, &old)?;
+-    }
+-    std::fs::rename(&tmp, &bin)?;
+-    std::fs::write(version_file(data_dir), &version)?;
+-    Ok(version)
+-}
+-
+-/// The newest release in nodejs.org's `index.json` that's an LTS and has `key`'s build.
+-/// Newest first is how the index lists them.
+-fn newest_lts(index: &Value, key: &str) -> Option<String> {
+-    index.as_array()?.iter().find(|r| r["lts"].is_string() && r["files"].as_array().is_some_and(|f| f.iter().any(|f| f == key))).and_then(|r| r["version"].as_str()).map(str::to_owned)
+-}
+-
+-fn archive_name(version: &str, build: &Build) -> String {
+-    format!("node-{version}-{}.{}", build.platform, if build.zip { "zip" } else { "tar.xz" })
+-}
+-
+-/// `file`'s hash in a release's SHASUMS256.txt (`<hash>  <file>` lines).
+-fn sha256_of(sums: &str, file: &str) -> Option<String> {
+-    sums.lines().find_map(|l| l.split_once("  ").filter(|(_, f)| f.trim() == file).map(|(h, _)| h.trim().to_ascii_lowercase()))
+-}
+-
+-/// The `node` binary out of a release archive whose top folder is `top`.
+-fn extract(archive: &[u8], top: &str, zip: bool) -> anyhow::Result<Vec<u8>> {
+-    let mut out = Vec::new();
+-    if zip {
+-        let mut z = zip::ZipArchive::new(std::io::Cursor::new(archive))?;
+-        z.by_name(&format!("{top}/node.exe"))?.read_to_end(&mut out)?;
+-    } else {
+-        let want = format!("{top}/bin/node");
+-        let mut tar = tar::Archive::new(liblzma::read::XzDecoder::new(archive));
+-        let mut entry = tar.entries()?.filter_map(Result::ok).find(|e| e.path().is_ok_and(|p| p.to_string_lossy() == want)).ok_or_else(|| anyhow::anyhow!("no {want} in the archive"))?;
+-        entry.read_to_end(&mut out)?;
+-    }
+-    anyhow::ensure!(out.len() > 10_000_000, "node binary looks truncated ({} bytes)", out.len());
+-    Ok(out)
+-}
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-
+-    #[test]
+-    fn picks_the_newest_lts_with_this_build() {
+-        let index: Value = serde_json::json!([
+-            { "version": "v27.0.0", "lts": false, "files": ["win-x64-zip", "linux-x64"] },
+-            { "version": "v26.13.1", "lts": "Lithium", "files": ["linux-x64", "osx-arm64-tar"] },
+-            { "version": "v26.13.0", "lts": "Lithium", "files": ["win-x64-zip", "linux-x64"] },
+-        ]);
+-        assert_eq!(newest_lts(&index, "linux-x64").as_deref(), Some("v26.13.1"));
+-        // The newest LTS without a Windows zip is passed over for one that has it.
+-        assert_eq!(newest_lts(&index, "win-x64-zip").as_deref(), Some("v26.13.0"));
+-        assert_eq!(newest_lts(&index, "aix-ppc64"), None);
+-    }
+-
+-    #[test]
+-    fn finds_a_files_sum() {
+-        let sums = "aec2514ea1  node-v26.13.1-darwin-arm64.tar.gz\nAB12  node-v26.13.1-win-x64.zip\nf5109  win-x64/node.exe\n";
+-        assert_eq!(sha256_of(sums, "node-v26.13.1-win-x64.zip").as_deref(), Some("ab12"));
+-        assert_eq!(sha256_of(sums, "node-v26.13.1-darwin-arm64.tar.xz"), None);
+-        // A digest prints as the lowercase hex these sums are in.
+-        assert_eq!(format!("{:x}", Sha256::digest(b"abc")), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+-    }
+-
+-    #[test]
+-    fn archive_names_match_nodejs_org() {
+-        let b = Build { key: "osx-arm64-tar", platform: "darwin-arm64", zip: false };
+-        assert_eq!(archive_name("v26.13.1", &b), "node-v26.13.1-darwin-arm64.tar.xz");
+-        let b = Build { key: "win-x64-zip", platform: "win-x64", zip: true };
+-        assert_eq!(archive_name("v26.13.1", &b), "node-v26.13.1-win-x64.zip");
+-    }
+-
+-    /// The fetch as the app does it, into an empty data folder: Node lands there and runs,
+-    /// and fetching again with nothing newer only marks it fresh. Downloads 30-40 MB:
+-    /// `cargo test -- --ignored node_fetch_into_the_data_folder --nocapture`
+-    #[test]
+-    #[ignore]
+-    fn node_fetch_into_the_data_folder() {
+-        let dir = std::env::temp_dir().join("ytm-rs-node-fetch-test");
+-        let _ = std::fs::remove_dir_all(&dir);
+-        std::fs::create_dir_all(&dir).unwrap();
+-        let rt = tokio::runtime::Runtime::new().unwrap();
+-        rt.block_on(async {
+-            let http = reqwest::Client::new();
+-            assert!(installed(&http, &dir).is_none());
+-            let t = std::time::Instant::now();
+-            let version = fetch(&http, &dir).await.unwrap();
+-            println!("fetched {version} in {:.1} s", t.elapsed().as_secs_f64());
+-            let node = installed(&http, &dir).expect("installed after the fetch");
+-            let out = std::process::Command::new(&node).arg("--version").output().unwrap();
+-            assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), version);
+-            // Both checks below happen while a song is running this Node, as yt-dlp does.
+-            let running = || std::process::Command::new(&node).args(["-e", "setTimeout(() => {}, 120000)"]).spawn().unwrap();
+-            // A month on, nothing newer: no download, just marked fresh.
+-            let old = SystemTime::now() - MAX_AGE - Duration::from_secs(60);
+-            std::fs::File::options().write(true).open(version_file(&dir)).unwrap().set_modified(old).unwrap();
+-            let mut song = running();
+-            let t = std::time::Instant::now();
+-            assert_eq!(fetch(&http, &dir).await.unwrap(), version);
+-            println!("checked again in {:.1} s", t.elapsed().as_secs_f64());
+-            let age = SystemTime::now().duration_since(std::fs::metadata(version_file(&dir)).unwrap().modified().unwrap()).unwrap();
+-            assert!(age < Duration::from_secs(60), "not marked fresh");
+-            // A newer LTS out: it replaces the one running.
+-            std::fs::write(version_file(&dir), "v0.0.0").unwrap();
+-            assert_eq!(fetch(&http, &dir).await.unwrap(), version);
+-            let out = std::process::Command::new(&node).arg("--version").output().unwrap();
+-            assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), version);
+-            let _ = song.kill();
+-            let _ = song.wait();
+-            // Once it's let go, the one replaced goes.
+-            installed(&http, &dir).unwrap();
+-            #[cfg(windows)]
+-            assert!(!replaced(&dir).exists(), "the replaced Node stays");
+-        });
+-        let _ = std::fs::remove_dir_all(&dir);
+-    }
+-
+-    /// The real downloads for Windows and Linux, checked and unpacked, and the Windows
+-    /// one run (on Windows). Downloads about 70 MB:
+-    /// `cargo test -- --ignored node_downloads_unpack --nocapture`
+-    #[test]
+-    #[ignore]
+-    fn node_downloads_unpack() {
+-        let rt = tokio::runtime::Runtime::new().unwrap();
+-        rt.block_on(async {
+-            let http = reqwest::Client::new();
+-            let index: Value = http.get(format!("{DIST}/index.json")).send().await.unwrap().json().await.unwrap();
+-            for build in [Build { key: "win-x64-zip", platform: "win-x64", zip: true }, Build { key: "linux-x64", platform: "linux-x64", zip: false }] {
+-                let version = newest_lts(&index, build.key).unwrap();
+-                let file = archive_name(&version, &build);
+-                let sums = http.get(format!("{DIST}/{version}/SHASUMS256.txt")).send().await.unwrap().text().await.unwrap();
+-                let bytes = http.get(format!("{DIST}/{version}/{file}")).send().await.unwrap().bytes().await.unwrap();
+-                assert_eq!(format!("{:x}", Sha256::digest(&bytes)), sha256_of(&sums, &file).unwrap(), "{file}");
+-                let node = extract(&bytes, &format!("node-{version}-{}", build.platform), build.zip).unwrap();
+-                println!("{file}: {:.1} MB download, node {:.1} MB", bytes.len() as f64 / 1e6, node.len() as f64 / 1e6);
+-                if cfg!(windows) && build.zip {
+-                    let dir = std::env::temp_dir().join("ytm-rs-node-test");
+-                    std::fs::create_dir_all(&dir).unwrap();
+-                    let exe = dir.join("node.exe");
+-                    std::fs::write(&exe, &node).unwrap();
+-                    let out = std::process::Command::new(&exe).arg("--version").output().unwrap();
+-                    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), version);
+-                    let _ = std::fs::remove_dir_all(&dir);
+-                }
+-            }
+-        });
+-    }
+-}
 diff --git a/src/notify.rs b/src/notify.rs
-index 81be243a76e1f0badf17bb4a9ab394ac0d613e9e..e0fbff15b8a71895ff1127786deaa252b47320f2 100644
+index 81be243..e0fbff1 100644
 --- a/src/notify.rs
 +++ b/src/notify.rs
 @@ -196,7 +196,7 @@ mod os {
@@ -4108,7 +4888,7 @@ index 81be243a76e1f0badf17bb4a9ab394ac0d613e9e..e0fbff15b8a71895ff1127786deaa252
          }
      }
 diff --git a/src/proxy.rs b/src/proxy.rs
-index be5694e0029eda154c5a2d40d872467442fa2805..0aebd5c9b3667c0ef341462fb403f2e77464a6ab 100644
+index be5694e..a6cf45a 100644
 --- a/src/proxy.rs
 +++ b/src/proxy.rs
 @@ -341,27 +341,23 @@ async fn relay_one(client: &mut TcpStream) -> anyhow::Result<()> {
@@ -4143,8 +4923,61 @@ index be5694e0029eda154c5a2d40d872467442fa2805..0aebd5c9b3667c0ef341462fb403f2e7
      #[cfg(target_os = "linux")]
      if let Some(p) = webkit_proxy() {
          let endpoint = wry::ProxyEndpoint { host: p.host_str().unwrap_or_default().to_owned(), port: p.port_or_known_default().unwrap_or(8080).to_string() };
+@@ -370,32 +366,6 @@ pub fn webview(b: wry::WebViewBuilder<'_>, unbound: bool) -> wry::WebViewBuilder
+     b
+ }
+ 
+-/// For yt-dlp: `--proxy <url>`, or `--proxy ""` (direct) when the proxy is off. One with
+-/// a password goes by `ytdlp_env` instead: other programs can read a command line.
+-pub fn ytdlp_args() -> Vec<String> {
+-    match (active(), active().resolve()) {
+-        (_, Some(p)) if !has_login(&p) => vec!["--proxy".into(), p.to_string()],
+-        (Setting::Off, None) => vec!["--proxy".into(), String::new()],
+-        _ => vec![],
+-    }
+-}
+-
+-/// A proxy with a login, in the environment yt-dlp reads when it isn't given `--proxy`.
+-pub fn ytdlp_env(cmd: &mut std::process::Command) {
+-    let Some(p) = active().resolve().filter(has_login) else { return };
+-    let url = p.to_string();
+-    // Lowercase wins on Unix; on Windows these are the same variables.
+-    for name in ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"] {
+-        cmd.env(name, &url);
+-    }
+-    // Like `--proxy`, for everything.
+-    cmd.env_remove("NO_PROXY").env_remove("no_proxy");
+-}
+-
+-fn has_login(p: &url::Url) -> bool {
+-    !p.username().is_empty() || p.password().is_some()
+-}
+-
+ /// A TCP connection to `host:port`, through the active proxy when there is one.
+ /// Used for Listen together's WebSocket, which reqwest doesn't carry.
+ pub async fn connect(host: &str, port: u16) -> anyhow::Result<TcpStream> {
+diff --git a/src/stream.rs b/src/stream.rs
+index 73ab339..39d4391 100644
+--- a/src/stream.rs
++++ b/src/stream.rs
+@@ -69,6 +69,7 @@ pub enum Media {
+     /// An HLS playlist's segments, one block each.
+     Segments(Vec<String>),
+     /// HLS segments carrying audio and video in MPEG-TS. Only the AAC is buffered.
++    #[allow(dead_code)]
+     TransportStream(Vec<String>),
+ }
+ 
+@@ -284,6 +285,7 @@ impl Shared {
+         self.inner.lock().unwrap().refused
+     }
+ 
++    #[cfg(test)]
+     pub fn mark_after_bot_check(&self) {
+         self.inner.lock().unwrap().after_bot_check = true;
+     }
 diff --git a/src/theme.rs b/src/theme.rs
-index 38d8c2872c601d8fbd73dbc8e39e481d8ff9564d..109e4041ad0499569898feb475df63430e7f8852 100644
+index 38d8c28..109e404 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
 @@ -1057,7 +1057,8 @@ const LYRIC_FONTS: &[(&str, [&[u8]; 5])] = &[
@@ -4265,21 +5098,108 @@ index 38d8c2872c601d8fbd73dbc8e39e481d8ff9564d..109e4041ad0499569898feb475df6343
                  let Some((asc_f, h_f)) = em_metrics(f.bytes, f.index) else { continue };
                  let shift = asc_p - (asc_f + 0.5 * (h_p - h_f));
                  let id = format!("{fallback}-{w}@{key}");
+diff --git a/src/transfer/mod.rs b/src/transfer/mod.rs
+index c871a1b..b3e3722 100644
+--- a/src/transfer/mod.rs
++++ b/src/transfer/mod.rs
+@@ -1358,36 +1358,6 @@ mod tests {
+ 
+ #[cfg(test)]
+ mod live {
+-    /// A signed-in session's health: the validity check the app signs out on, a signed-in
+-    /// request, a cookie rotation, then both again.
+-    /// `YTM_DATA_DIR=<profile> cargo test --release -- --ignored session_live --nocapture`
+-    #[tokio::test]
+-    #[ignore]
+-    async fn session_live() {
+-        let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
+-        let api = crate::ytmapi::Api::new(&dir);
+-        let a = api.account().expect("no session in the vault");
+-        let names = |c: &str| c.split(';').filter_map(|kv| kv.trim().split_once('=').map(|(k, _)| k.to_owned())).collect::<Vec<_>>().join(",");
+-        println!("cookies: {}", names(&a.cookie));
+-        for round in 0..2 {
+-            let a = api.account().unwrap();
+-            match api.session_from_cookie(&a.cookie).await {
+-                Ok(_) => println!("[{round}] youtube.com check: signed in"),
+-                Err(e) => println!("[{round}] youtube.com check: {e:#}"),
+-            }
+-            match api.call("browse", serde_json::json!({"browseId": "FEmusic_liked_playlists"}), true).await {
+-                Ok(v) => println!("[{round}] signed-in browse: logged_out={}", crate::ytmapi::logged_out(&v)),
+-                Err(e) => println!("[{round}] signed-in browse: {e:#}"),
+-            }
+-            if round == 0 {
+-                match api.rotate().await {
+-                    Ok(()) => println!("rotate: ok; cookies now {}", names(&api.account().unwrap().cookie)),
+-                    Err(e) => println!("rotate: {e:#}"),
+-                }
+-            }
+-        }
+-    }
+-
+     /// The bulk paths end to end on a test account: searches the way a transfer does,
+     /// likes everything found the way a selection or transfer does, then unlikes it all,
+     /// checking Liked Music after each and timing them.
+@@ -1431,7 +1401,7 @@ mod live {
+                 ids.push(id);
+             }
+         }
+-        println!("search: {} found of {} in {:.1}s ({:.2} s/song), paused now: {}", ids.len(), tracks.len(), t.elapsed().as_secs_f32(), t.elapsed().as_secs_f32() / tracks.len().max(1) as f32, api.limited());
++        println!("search: {} found of {} in {:.1}s ({:.2} s/song)", ids.len(), tracks.len(), t.elapsed().as_secs_f32(), t.elapsed().as_secs_f32() / tracks.len().max(1) as f32);
+ 
+         let before = listed(&api).await.len();
+         let t = Instant::now();
 diff --git a/src/turnstile.rs b/src/turnstile.rs
-index 143b67d233cb8268973cb4a2a8b6a58dae1f00c5..cc2978b56913baa3d30f4d88cceaf3eefbb53f10 100644
+index 143b67d..7cf27a3 100644
 --- a/src/turnstile.rs
 +++ b/src/turnstile.rs
-@@ -142,7 +142,7 @@ fn run(profile_dir: PathBuf) -> anyhow::Result<String> {
+@@ -19,6 +19,16 @@ use wry::{PageLoadEvent, WebContext, WebViewBuilder};
+ 
+ pub const FLAG: &str = "--turnstile";
+ const CHALLENGE: &str = "https://lyrics.api.dacubeking.com/challenge";
++fn challenge_navigation(target: &str) -> bool {
++    url::Url::parse(target).is_ok_and(|url| {
++        url.scheme() == "https"
++            && url.host_str() == Some("lyrics.api.dacubeking.com")
++            && url.port().is_none()
++            && url.username().is_empty()
++            && url.password().is_none()
++    })
++}
++
+ /// The widget says when it needs an interaction; this is only a fallback in case that
+ /// never arrives. Counted from the page having loaded, since a cold WebView2 start can
+ /// take longer than an invisible pass does.
+@@ -142,7 +152,9 @@ fn run(profile_dir: PathBuf) -> anyhow::Result<String> {
      let loaded_proxy = proxy.clone();
      let mut context = WebContext::new(Some(profile_dir));
      let webview = crate::login::build_in(
 -        crate::proxy::webview(WebViewBuilder::new_with_web_context(&mut context), false)
 +        crate::proxy::webview(WebViewBuilder::new_with_web_context(&mut context))
++            .with_navigation_handler(|url| challenge_navigation(&url))
++            .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
              .with_initialization_script(BRIDGE)
              .with_focused(false)
              .with_ipc_handler(move |req| {
+@@ -222,3 +234,17 @@ fn show(window: &tao::window::Window) {
+         window.set_focusable(true);
+     }
+ }
++
++
++#[cfg(test)]
++mod tests {
++    use super::{CHALLENGE, challenge_navigation};
++
++    #[test]
++    fn personal_lyrics_window_keeps_navigation_on_its_service() {
++        assert!(challenge_navigation(CHALLENGE));
++        assert!(!challenge_navigation("https://accounts.google.com/"));
++        assert!(!challenge_navigation("https://lyrics.api.dacubeking.com.example.com/challenge"));
++        assert!(!challenge_navigation("http://lyrics.api.dacubeking.com/challenge"));
++    }
++}
 diff --git a/src/ui/account.rs b/src/ui/account.rs
-index aaf24abc5fe78c0d6bbf2f68aee8fe4c1f37239c..ce1cd69f343ded3f4d478bebc6cc76a96a301f7b 100644
+index aaf24ab..ce1cd69 100644
 --- a/src/ui/account.rs
 +++ b/src/ui/account.rs
 @@ -1,4 +1,4 @@
@@ -4324,7 +5244,7 @@ index aaf24abc5fe78c0d6bbf2f68aee8fe4c1f37239c..ce1cd69f343ded3f4d478bebc6cc76a9
  /// File types YouTube Music accepts for upload.
  const UPLOAD_EXTS: &[&str] = &["mp3", "m4a", "flac", "ogg", "wma"];
 diff --git a/src/ui/comments.rs b/src/ui/comments.rs
-index ccddbaa6d9f79d03ee8f02fe0ab96c3cb7764816..79168bc9097cbac83b4219c2816f5fd3d15e726e 100644
+index ccddbaa..79168bc 100644
 --- a/src/ui/comments.rs
 +++ b/src/ui/comments.rs
 @@ -435,7 +435,11 @@ pub fn panel(app: &mut App, ui: &mut Ui) {
@@ -4341,7 +5261,7 @@ index ccddbaa6d9f79d03ee8f02fe0ab96c3cb7764816..79168bc9097cbac83b4219c2816f5fd3
      }
  }
 diff --git a/src/ui/integrations.rs b/src/ui/integrations.rs
-index 83bd740c4a24afdc7c09e3d8eb251046816920f5..3644d60b8be6d49b1d87e916eae1e87cbff2a00e 100644
+index 83bd740..3644d60 100644
 --- a/src/ui/integrations.rs
 +++ b/src/ui/integrations.rs
 @@ -348,13 +348,22 @@ impl App {
@@ -4378,7 +5298,7 @@ index 83bd740c4a24afdc7c09e3d8eb251046816920f5..3644d60b8be6d49b1d87e916eae1e87c
              self.update_checked = Some(now);
              u.check();
 diff --git a/src/ui/mod.rs b/src/ui/mod.rs
-index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..c00e3b7d5b7d08e13e7e827c5cedadb4043a1930 100644
+index 36b77b3..c00e3b7 100644
 --- a/src/ui/mod.rs
 +++ b/src/ui/mod.rs
 @@ -889,7 +889,6 @@ pub struct App {
@@ -4431,7 +5351,7 @@ index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..c00e3b7d5b7d08e13e7e827c5cedadb4
  }
  
 diff --git a/src/ui/pages.rs b/src/ui/pages.rs
-index d2f4a0738ffe9473fd1e774abaf23634230418f7..f78ee84048262697530518a13a91a40ca60488b7 100644
+index d2f4a07..245f082 100644
 --- a/src/ui/pages.rs
 +++ b/src/ui/pages.rs
 @@ -560,26 +560,23 @@ fn home(app: &mut App, ui: &mut Ui, now: f64) {
@@ -4720,7 +5640,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..f78ee84048262697530518a13a91a40c
  /// Settings › Keyboard shortcuts.
  fn settings_shortcuts(ui: &mut Ui) {
      settings_section(ui, tr!("settings-keyboard-shortcuts"), None, None, |ui| {
-@@ -3857,15 +3943,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
+@@ -3857,46 +3943,53 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
  /// The last thing on the page: the app icon, its name and its download count.
  fn settings_sign_off(app: &mut App, ui: &mut Ui) {
      let downloads = app.updater.as_ref().and_then(|u| u.downloads());
@@ -4746,7 +5666,65 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..f78ee84048262697530518a13a91a40c
      ui.painter().text(pos2(rect.center().x, rect.top() + 82.0), Align2::CENTER_CENTER, text, theme::regular(13.0), theme::text_dim());
  }
  
-@@ -4076,50 +4167,90 @@ fn icon_at(ui: &Ui, v: &crate::appicon::Variant, rect: Rect) {
+ /// Settings › Network: the stream fallback, proxy, and connection test.
+ fn network(app: &mut App, ui: &mut Ui) {
+     use crate::proxy::{self, Setting};
+-    const HIGHLIGHT_SECS: f64 = 3.0;
+-    let label = tr!("settings-backup-stream");
+-    setting_row(ui, label, Some(tr!("settings-backup-stream-desc")), |ui| {
+-        let response = toggle(ui, &mut app.backup_stream, label);
+-        let now = ui.input(|input| input.time);
+-        if std::mem::take(&mut app.reveal_backup_setting) {
+-            response.scroll_to_me(Some(egui::Align::Center));
+-            response.request_focus();
+-            app.backup_setting_highlight_until = now + HIGHLIGHT_SECS;
+-        }
+-        let remaining = app.backup_setting_highlight_until - now;
+-        if remaining > 0.0 {
+-            let elapsed = (HIGHLIGHT_SECS - remaining) as f32;
+-            let pulse = 0.5 + 0.5 * (elapsed * std::f32::consts::TAU).cos();
+-            let fade = (remaining / theme::secs(0.25)).min(1.0) as f32;
+-            let color = theme::with_alpha(app.accent_color(), (0.2 + 0.8 * pulse) * fade);
+-            let stroke = egui::Stroke::new(2.0, color);
+-            ui.painter().rect_stroke(response.rect.expand(4.0), response.rect.height() / 2.0 + 4.0, stroke, egui::StrokeKind::Outside);
+-            ui.ctx().request_repaint();
+-        }
+-        if response.changed() {
+-            app.backend.set_backup_stream(app.backup_stream);
+-        }
+-    });
+-    divider(ui);
++    if app.logged_in {
++        const HIGHLIGHT_SECS: f64 = 3.0;
++        let label = tr!("settings-backup-stream");
++        setting_row(ui, label, Some(tr!("settings-backup-stream-desc")), |ui| {
++            let response = toggle(ui, &mut app.backup_stream, label);
++            let now = ui.input(|input| input.time);
++            if std::mem::take(&mut app.reveal_backup_setting) {
++                response.scroll_to_me(Some(egui::Align::Center));
++                response.request_focus();
++                app.backup_setting_highlight_until = now + HIGHLIGHT_SECS;
++            }
++            let remaining = app.backup_setting_highlight_until - now;
++            if remaining > 0.0 {
++                let elapsed = (HIGHLIGHT_SECS - remaining) as f32;
++                let pulse = 0.5 + 0.5 * (elapsed * std::f32::consts::TAU).cos();
++                let fade = (remaining / theme::secs(0.25)).min(1.0) as f32;
++                let color = theme::with_alpha(app.accent_color(), (0.2 + 0.8 * pulse) * fade);
++                let stroke = egui::Stroke::new(2.0, color);
++                ui.painter().rect_stroke(response.rect.expand(4.0), response.rect.height() / 2.0 + 4.0, stroke, egui::StrokeKind::Outside);
++                ui.ctx().request_repaint();
++            }
++            if response.changed() {
++                app.backend.set_backup_stream(app.backup_stream);
++            }
++        });
++        divider(ui);
++    }
+     let same = |a: &Setting, b: &Setting| std::mem::discriminant(a) == std::mem::discriminant(b);
+     let mut pick = None;
+     setting_row(ui, tr!("settings-proxy"), Some(tr!("settings-proxy-desc")), |ui| {
+@@ -4076,50 +4169,90 @@ fn icon_at(ui: &Ui, v: &crate::appicon::Variant, rect: Rect) {
      egui::Image::from_bytes(format!("bytes://app-icon/{}-{}.png", v.id, png.len()), png).paint_at(ui, rect);
  }
  
@@ -4868,7 +5846,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..f78ee84048262697530518a13a91a40c
              }
          });
      });
-@@ -4764,9 +4895,9 @@ fn setting_row_response(ui: &mut Ui, title: &str, desc: Option<&str>, control_w:
+@@ -4764,9 +4897,9 @@ fn setting_row_response(ui: &mut Ui, title: &str, desc: Option<&str>, control_w:
      let control_w = control_w.max(ui.data(|d| d.get_temp::<f32>(drawn)).unwrap_or(0.0));
      let text_w = (w - control_w - 20.0).max(200.0);
      let base = widgets::ui_base();
@@ -4881,7 +5859,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..f78ee84048262697530518a13a91a40c
      let h = (text_h + 26.0).max(58.0);
      let (rect, row) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
 diff --git a/src/ui/shell.rs b/src/ui/shell.rs
-index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..762baf2abcf97b25704505fa8ba7440ef0106732 100644
+index 42ac0b3..762baf2 100644
 --- a/src/ui/shell.rs
 +++ b/src/ui/shell.rs
 @@ -592,7 +592,12 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
@@ -4951,7 +5929,7 @@ index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..762baf2abcf97b25704505fa8ba7440e
                  restart = resp.clicked();
              }
 diff --git a/src/update.rs b/src/update.rs
-index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..2d345bce7ea0c8b949ffff2e911ea1bc60797724 100644
+index a3379af..2d345bc 100644
 --- a/src/update.rs
 +++ b/src/update.rs
 @@ -1,4 +1,5 @@
@@ -5291,7 +6269,7 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..2d345bce7ea0c8b949ffff2e911ea1bc
          let now = UNIX_EPOCH + Duration::from_secs(1_000_000);
 diff --git a/src/update/personal.rs b/src/update/personal.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..073791af98cb0add8cabaa83ca798e14fc9bcb10
+index 0000000..073791a
 --- /dev/null
 +++ b/src/update/personal.rs
 @@ -0,0 +1,330 @@
@@ -5626,64 +6604,931 @@ index 0000000000000000000000000000000000000000..073791af98cb0add8cabaa83ca798e14
 +    }
 +}
 diff --git a/src/webmusic.rs b/src/webmusic.rs
-index 6d804df2ce5905d36ec98798ec135bd244bfc833..e0f8be050e330ec93a7fbdb982d45d0919f08d92 100644
+index 6d804df..cc8b334 100644
 --- a/src/webmusic.rs
 +++ b/src/webmusic.rs
-@@ -97,6 +97,7 @@ const FILE: &str = "account.json";
- const LEGACY: &str = "rustypipe_cache.json";
+@@ -8,11 +8,9 @@
+ //! Mirrors yt-dlp's `web_music` client; update together if YouTube changes it.
  
+ use std::path::Path;
+-use std::time::{SystemTime, UNIX_EPOCH};
+ 
+ use reqwest::Url;
+ use serde_json::{Value, json};
+-use sha1::{Digest, Sha1};
+ 
+ use crate::innertube::{Stream, Want};
+ use crate::locale::ENGLISH;
+@@ -21,17 +19,7 @@ use crate::jsc::Solver;
+ pub const UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+ const VERSION: &str = "1.20260707.12.00";
+ 
+-/// `resp` if it succeeded; otherwise its status with the start of what the server said,
+-/// which says why (a bare status doesn't).
+-async fn checked(resp: reqwest::Response) -> anyhow::Result<reqwest::Response> {
+-    let status = resp.status();
+-    if status.is_success() {
+-        return Ok(resp);
+-    }
+-    let body = resp.text().await.unwrap_or_default();
+-    Err(status_error(status, &body))
+-}
+-
++#[cfg(test)]
+ fn status_error(status: reqwest::StatusCode, body: &str) -> anyhow::Error {
+     let said: String = body.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(300).collect();
+     anyhow::anyhow!("HTTP {status}{}", if said.is_empty() { String::new() } else { format!(": {said}") })
+@@ -43,255 +31,45 @@ pub fn already_uploaded(e: &anyhow::Error) -> bool {
+     e.to_string().starts_with(&format!("HTTP {}", reqwest::StatusCode::CONFLICT))
+ }
+ 
+-/// The signed-in Google session: the youtube.com cookies the sign-in window captured,
+-/// plus which signed-in account and channel they are for.
+-#[derive(Clone, serde::Serialize, serde::Deserialize)]
++/// Account metadata retained for shared upstream interfaces. The Personal build
++/// cannot construct an account session.
++#[derive(Clone)]
+ pub struct Session {
+-    pub cookie: String,
+-    session_index: u32,
+     /// Brand channel to act as (X-Goog-PageId), when it isn't the account's own.
+-    #[serde(default)]
+     page_id: Option<String>,
+     /// A local namespace for private playlist metadata. Cookie rotation keeps it;
+     /// a new sign-in gets its own even if it uses the same browser account slot.
+-    #[serde(default)]
+     cache_id: String,
+-    /// The signed-in browser's visitor ID: signed-in requests carry it, as the site's do,
+-    /// not an anonymous visitor's.
+-    #[serde(default)]
+-    pub visitor_data: Option<String>,
+-    /// Cookies Google replaced while answering a request made from here (the Premium
+-    /// check, the web player), for the API to take into the session.
+-    #[serde(skip)]
+-    replaced: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+-    /// Which sign-in this is, in this run: every copy of it (newer cookies, another
+-    /// channel) has the same, another sign-in never does.
+-    #[serde(skip, default = "new_login")]
+-    login: u64,
+ }
+ 
+-fn new_login() -> u64 {
+-    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+-    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+-}
+-
+-/// Google has signed the session out (password change, "sign out everywhere", or a
+-/// copy it took for stolen).
+-#[derive(Debug)]
+-pub struct Revoked;
+-
+-impl std::fmt::Display for Revoked {
+-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+-        f.write_str("Google signed this session out")
++/// Clear only the temporary Google cookie files left by older player builds.
++pub(crate) fn remove_legacy_cookie_files(dir: &Path) {
++    let Ok(entries) = std::fs::read_dir(dir) else { return };
++    for entry in entries.flatten() {
++        let name = entry.file_name();
++        let Some(timestamp) = name.to_str().and_then(|name| name.strip_prefix("cookies-")).and_then(|name| name.strip_suffix(".txt")) else {
++            continue;
++        };
++        if !timestamp.is_empty() && timestamp.bytes().all(|byte| byte.is_ascii_digit())
++            && entry.file_type().is_ok_and(|kind| kind.is_file())
++        {
++            let _ = std::fs::remove_file(entry.path());
++        }
+     }
+ }
+ 
+-impl std::error::Error for Revoked {}
+-
+-/// The credential the session is saved under (see [`crate::vault`]).
+-const VAULT: &str = "google session";
+-/// Where versions up to 0.2.12 kept the session, in plain text; moved into the
+-/// credential store on first launch.
+-const FILE: &str = "account.json";
+-/// Where versions up to 0.2.11 kept the session (rustypipe's cache).
+-const LEGACY: &str = "rustypipe_cache.json";
+-
  impl Session {
-+    #[cfg(test)]
-     pub fn new(cookie: String, session_index: u32, page_id: Option<String>) -> Self {
-         Self { cookie, session_index, page_id, cache_id: uuid::Uuid::new_v4().to_string(), visitor_data: None, replaced: Default::default(), login: new_login() }
-     }
-@@ -106,6 +107,7 @@ impl Session {
-     }
- 
-     /// Assign a persistent namespace to sessions saved before offline playlists.
-+    #[cfg(test)]
-     fn add_cache_id(&mut self) -> bool {
-         if self.cache_id.is_empty() {
-             self.cache_id = uuid::Uuid::new_v4().to_string();
-@@ -126,6 +128,7 @@ impl Session {
+-    pub fn new(cookie: String, session_index: u32, page_id: Option<String>) -> Self {
+-        Self { cookie, session_index, page_id, cache_id: uuid::Uuid::new_v4().to_string(), visitor_data: None, replaced: Default::default(), login: new_login() }
+-    }
+-
+     pub fn cache_id(&self) -> &str {
+         &self.cache_id
      }
  
-     /// `None` when signed out. A session saved by an older version is carried over.
-+    #[cfg(test)]
-     pub fn load(data_dir: &Path) -> Option<Self> {
-         if let Some(mut s) = crate::vault::get(VAULT, data_dir).and_then(|b| serde_json::from_slice::<Self>(&b).ok()) {
-             if s.add_cache_id() {
+-    /// Assign a persistent namespace to sessions saved before offline playlists.
+-    fn add_cache_id(&mut self) -> bool {
+-        if self.cache_id.is_empty() {
+-            self.cache_id = uuid::Uuid::new_v4().to_string();
+-            true
+-        } else {
+-            false
+-        }
+-    }
+-
+     /// The brand channel this session acts as; `None` for the Google account's own.
+     pub fn channel(&self) -> Option<&str> {
+         self.page_id.as_deref()
+     }
+ 
+-    /// The same sign-in acting as another of its channels (`None`: the account's own).
+-    pub fn on_channel(&self, page_id: Option<String>) -> Self {
+-        Self { page_id, ..self.clone() }
+-    }
+-
+-    /// `None` when signed out. A session saved by an older version is carried over.
+-    pub fn load(data_dir: &Path) -> Option<Self> {
+-        if let Some(mut s) = crate::vault::get(VAULT, data_dir).and_then(|b| serde_json::from_slice::<Self>(&b).ok()) {
+-            if s.add_cache_id() {
+-                s.save(data_dir);
+-            }
+-            // No plain copy may outlive the move (an interrupted one, or an older version run since).
+-            Self::forget_plain(data_dir);
+-            return Some(s);
+-        }
+-        if let Some(mut s) = std::fs::read(data_dir.join(FILE)).ok().and_then(|b| serde_json::from_slice::<Self>(&b).ok()) {
+-            s.add_cache_id();
+-            // Only delete the plain copies once the credential store has it.
+-            if s.save(data_dir) {
+-                Self::forget_plain(data_dir);
+-                log::info!("signed-in session moved into the credential store");
+-            }
+-            return Some(s);
+-        }
+-        let cache: Value = serde_json::from_str(&std::fs::read_to_string(data_dir.join(LEGACY)).ok()?).ok()?;
+-        let auth = &cache["auth_cookie"];
+-        let index = auth["session_index"].as_u64().or_else(|| auth["session_index"].as_str()?.parse().ok()).unwrap_or(0);
+-        let s = Self::new(auth["cookie"].as_str()?.to_owned(), index as u32, auth["channel_syncid"].as_str().map(str::to_owned));
+-        log::info!("signed-in session carried over from the previous version");
+-        if s.save(data_dir) {
+-            Self::forget_plain(data_dir);
+-        }
+-        Some(s)
+-    }
+-
+-    /// Save to the credential store; false when it refused.
+-    pub fn save(&self, data_dir: &Path) -> bool {
+-        match crate::vault::set(VAULT, data_dir, &serde_json::to_vec(self).unwrap_or_default()) {
+-            Ok(()) => true,
+-            Err(e) => {
+-                log::warn!("couldn't save the session: {e:#}");
+-                false
+-            }
+-        }
+-    }
+-
+-    /// Sign out: forget the session, including an older version's copy of it.
+-    pub fn remove(data_dir: &Path) {
+-        crate::vault::delete(VAULT, data_dir);
+-        Self::forget_plain(data_dir);
+-    }
+-
+-    /// Remove the plain-text copies older versions kept.
+-    fn forget_plain(data_dir: &Path) {
+-        let _ = std::fs::remove_file(data_dir.join(FILE));
+-        let legacy = data_dir.join(LEGACY);
+-        if let Some(mut cache) = std::fs::read(&legacy).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+-            && let Some(obj) = cache.as_object_mut().filter(|o| o.contains_key("auth_cookie"))
+-        {
+-            obj.remove("auth_cookie");
+-            let _ = std::fs::write(&legacy, serde_json::to_vec(&cache).unwrap_or_default());
+-        }
+-    }
+-
+-    fn get(&self, name: &str) -> Option<&str> {
+-        self.cookie.split(';').find_map(|kv| kv.trim().strip_prefix(name)?.strip_prefix('='))
+-    }
+-
+-    /// `SAPISIDHASH` authorization, as the web clients send it.
+-    fn authorization(&self, origin: &str) -> anyhow::Result<String> {
+-        let ts = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+-        let parts: Vec<String> = [("SAPISIDHASH", "SAPISID"), ("SAPISID1PHASH", "__Secure-1PAPISID"), ("SAPISID3PHASH", "__Secure-3PAPISID")]
+-            .iter()
+-            .filter_map(|(scheme, cookie)| {
+-                let sid = self.get(cookie)?;
+-                let hash = Sha1::digest(format!("{ts} {sid} {origin}"));
+-                Some(format!("{scheme} {ts}_{hash:x}"))
+-            })
+-            .collect();
+-        anyhow::ensure!(!parts.is_empty(), "signed-in session has no SAPISID cookie");
+-        Ok(parts.join(" "))
+-    }
+-
+-    /// Add the signed-in headers for a request to `origin`.
+-    pub fn sign(&self, req: reqwest::RequestBuilder, origin: &str) -> anyhow::Result<reqwest::RequestBuilder> {
+-        let mut req = req
+-            .header("Cookie", &self.cookie)
+-            .header("Authorization", self.authorization(origin)?)
+-            .header("X-Goog-AuthUser", self.session_index.to_string());
+-        if let Some(p) = &self.page_id {
+-            req = req.header("X-Goog-PageId", p);
+-        }
+-        Ok(req)
+-    }
+-
+-    /// Google keeps a signed-in session alive by replacing its cookies as it's used
+-    /// (`__Secure-1PSIDTS`, `SIDCC`, …), and treats a copy that never takes the new
+-    /// ones as stolen. The session with these `Set-Cookie` headers applied, when they
+-    /// change anything. Only youtube.com-wide cookies count, and deletions are left out:
+-    /// a revoked session is noticed by the signed-out answers instead.
+-    pub fn updated<'a>(&self, set_cookies: impl IntoIterator<Item = &'a str>) -> Option<Self> {
+-        let year = 1970 + crate::unix_secs() / 31_556_952;
+-        let mut jar: Vec<(String, String)> = self
+-            .cookie
+-            .split(';')
+-            .filter_map(|kv| kv.trim().split_once('=').map(|(k, v)| (k.to_owned(), v.to_owned())))
+-            .collect();
+-        let mut changed = false;
+-        for line in set_cookies {
+-            let mut parts = line.split(';');
+-            let Some((name, value)) = parts.next().and_then(|kv| kv.trim().split_once('=')) else { continue };
+-            let attr = |key: &str| parts.clone().find_map(|a| a.trim().split_once('=').filter(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, v)| v.trim()));
+-            let wide = attr("domain").is_some_and(|d| d.trim_start_matches('.').eq_ignore_ascii_case("youtube.com"));
+-            let gone = value.is_empty()
+-                || attr("max-age").is_some_and(|a| a.parse::<i64>().is_ok_and(|a| a <= 0))
+-                || attr("expires").and_then(|e| e.split(|c: char| !c.is_ascii_digit()).find(|t| t.len() == 4)?.parse::<u64>().ok()).is_some_and(|y| y < year);
+-            if !wide || gone {
+-                continue;
+-            }
+-            match jar.iter_mut().find(|(k, _)| k == name) {
+-                Some((_, v)) if v == value => {}
+-                Some((_, v)) => {
+-                    *v = value.to_owned();
+-                    changed = true;
+-                }
+-                None => {
+-                    jar.push((name.to_owned(), value.to_owned()));
+-                    changed = true;
+-                }
+-            }
+-        }
+-        changed.then(|| Self { cookie: jar.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; "), ..self.clone() })
+-    }
+-
+-    /// Ask Google for fresh session cookies, as an open YouTube tab does every few
+-    /// minutes: the `Set-Cookie` headers it answers with. Fails with [`Revoked`] when
+-    /// Google no longer knows the session.
+-    pub async fn rotate(&self, http: &reqwest::Client) -> anyhow::Result<Vec<String>> {
+-        const ACCOUNTS: &str = "https://accounts.youtube.com";
+-        let resp = http
+-            .post(format!("{ACCOUNTS}/RotateCookies"))
+-            .header("User-Agent", UA)
+-            .header("Origin", ACCOUNTS)
+-            .header("Content-Type", "application/json")
+-            .header("Cookie", &self.cookie)
+-            .body(r#"[000,"-0000000000000000000"]"#)
+-            .timeout(std::time::Duration::from_secs(15))
+-            .send()
+-            .await?;
+-        if resp.status() == reqwest::StatusCode::UNAUTHORIZED {
+-            anyhow::bail!(Revoked);
+-        }
+-        Ok(resp.error_for_status()?.headers().get_all("set-cookie").iter().filter_map(|c| c.to_str().ok().map(str::to_owned)).collect())
+-    }
+-
+-    /// The `Set-Cookie` lines collected since the last call.
+-    pub fn take_replaced(&self) -> Vec<String> {
+-        std::mem::take(&mut *self.replaced.lock().unwrap())
+-    }
+-
+-    /// Note a response's `Set-Cookie` lines for the API to take in.
+-    pub fn note_replaced(&self, headers: &reqwest::header::HeaderMap) {
+-        let lines: Vec<String> = headers.get_all("set-cookie").iter().filter_map(|c| c.to_str().ok().map(str::to_owned)).collect();
+-        if !lines.is_empty() {
+-            self.replaced.lock().unwrap().extend(lines);
+-        }
+-    }
+-
+-    /// The same Google sign-in as `other`, whatever the cookies' age and whichever of
+-    /// its channels either acts as: the cookies are the sign-in's.
+-    pub fn same_login(&self, other: &Self) -> bool {
+-        self.login == other.login
++    fn sign(&self, _req: reqwest::RequestBuilder, _origin: &str) -> anyhow::Result<reqwest::RequestBuilder> {
++        Err(crate::ytmapi::NotSignedIn.into())
+     }
+ 
+     async fn post(&self, http: &reqwest::Client, origin: &str, endpoint: &str, client: (&str, &str, &str), body: Value) -> anyhow::Result<Value> {
+@@ -310,63 +88,15 @@ impl Session {
+             .json(&body)
+             .send()
+             .await?;
+-        self.note_replaced(resp.headers());
+         Ok(resp.error_for_status()?.json().await?)
+     }
+ 
+-    /// Upload an audio file to the account's library, like "Upload music" on
+-    /// music.youtube.com.
+-    pub async fn upload(&self, http: &reqwest::Client, path: &Path) -> anyhow::Result<()> {
+-        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+-        let p = path.to_owned();
+-        let bytes = tokio::task::spawn_blocking(move || std::fs::read(p)).await??;
+-        anyhow::ensure!(bytes.len() <= 300 * 1024 * 1024, "{name} is larger than 300 MB");
+-        let start = format!("https://upload.youtube.com/upload/usermusic/http?authuser={}", self.session_index);
+-        self.resumable(http, &start, "https://music.youtube.com/", format!("filename={name}"), bytes, 600).await?;
+-        Ok(())
++    pub async fn upload(&self, _http: &reqwest::Client, _path: &Path) -> anyhow::Result<()> {
++        Err(crate::ytmapi::NotSignedIn.into())
+     }
+ 
+-    /// Upload a picture as a playlist's cover, as the pencil on its artwork does on
+-    /// music.youtube.com: the id of the uploaded image, for `ytm::set_playlist_cover`.
+-    pub async fn upload_playlist_cover(&self, http: &reqwest::Client, playlist_id: &str, jpeg: Vec<u8>) -> anyhow::Result<String> {
+-        let referer = format!("https://music.youtube.com/playlist?list={playlist_id}");
+-        let done = self.resumable(http, "https://music.youtube.com/playlist_image_upload/playlist_custom_thumbnail", &referer, String::new(), jpeg, 60).await?;
+-        let answer: Value = done.json().await?;
+-        answer["encryptedBlobId"].as_str().map(str::to_owned).ok_or_else(|| anyhow::anyhow!("YouTube Music didn't take the picture"))
+-    }
+-
+-    /// A resumable upload, started at `start` and then sent in one go, with the web
+-    /// client's headers and the visitor ID on both requests. The finishing response.
+-    async fn resumable(&self, http: &reqwest::Client, start: &str, referer: &str, start_body: String, bytes: Vec<u8>, send_secs: u64) -> anyhow::Result<reqwest::Response> {
+-        const ORIGIN: &str = "https://music.youtube.com";
+-        let req = |url: &str| -> anyhow::Result<reqwest::RequestBuilder> {
+-            let mut req = http
+-                .post(url)
+-                .header("User-Agent", UA)
+-                .header("Origin", ORIGIN)
+-                .header("X-Origin", ORIGIN)
+-                .header("Referer", referer)
+-                .header("X-YouTube-Client-Name", "67")
+-                .header("X-YouTube-Client-Version", VERSION)
+-                .header("Content-Type", "application/x-www-form-urlencoded;charset=utf-8")
+-                .header("X-Goog-Upload-Protocol", "resumable")
+-                .header("X-Goog-Upload-Header-Content-Length", bytes.len().to_string());
+-            if let Some(v) = &self.visitor_data {
+-                req = req.header("X-Goog-Visitor-Id", v);
+-            }
+-            self.sign(req, ORIGIN)
+-        };
+-        // Said outright: an empty body goes without a length, which Google refuses (411).
+-        let start = req(start)?.header("X-Goog-Upload-Command", "start").header(reqwest::header::CONTENT_LENGTH, start_body.len());
+-        let started = checked(start.body(start_body).timeout(std::time::Duration::from_secs(20)).send().await?).await?;
+-        let url = started
+-            .headers()
+-            .get("X-Goog-Upload-URL")
+-            .and_then(|v| v.to_str().ok())
+-            .ok_or_else(|| anyhow::anyhow!("YouTube Music didn't accept the upload"))?
+-            .to_owned();
+-        let send = req(&url)?.header("X-Goog-Upload-Command", "upload, finalize").header("X-Goog-Upload-Offset", "0").body(bytes);
+-        checked(send.timeout(std::time::Duration::from_secs(send_secs)).send().await?).await
++    pub async fn upload_playlist_cover(&self, _http: &reqwest::Client, _playlist_id: &str, _jpeg: Vec<u8>) -> anyhow::Result<String> {
++        Err(crate::ytmapi::NotSignedIn.into())
+     }
+ 
+     /// Whether the account has YouTube Premium, read from the YouTube top bar logo
+@@ -567,67 +297,24 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn channels_of_one_sign_in_share_its_cookies() {
+-        let s = Session::new("SID=a; SAPISID=k".into(), 0, None);
+-        let brand = s.on_channel(Some("42".into()));
+-        assert!(brand.same_login(&s));
+-        assert_eq!((brand.channel(), brand.on_channel(None).channel()), (Some("42"), None));
+-        // Still the same once Google replaces cookies, SAPISID included.
+-        assert!(brand.updated(["SAPISID=new; Domain=.youtube.com"]).unwrap().same_login(&s));
+-        // Another sign-in isn't, even with the same cookies (or none of the ones compared).
+-        assert!(!Session::new("SID=a; SAPISID=k".into(), 0, None).same_login(&s));
+-        let loaded: Session = serde_json::from_value(serde_json::to_value(&s).unwrap()).unwrap();
+-        assert!(!loaded.same_login(&s));
+-    }
+-
+-    #[test]
+-    fn takes_replaced_cookies_but_not_deletions() {
+-        let s = Session::new("SID=a; __Secure-1PSIDTS=old; SAPISID=k".into(), 0, None);
+-        let next = s
+-            .updated([
+-                "__Secure-1PSIDTS=new; Domain=.youtube.com; Path=/; Expires=Thu, 28-Oct-2027 02:22:00 GMT; Secure; HttpOnly",
+-                "SIDCC=c; expires=Thu, 28-Oct-2027 02:22:00 GMT; path=/; domain=.youtube.com",
+-                // Deletions, a host-only cookie and an unchanged one change nothing.
+-                "SID=gone; Domain=.youtube.com; Expires=Fri, 02-Feb-2024 02:22:00 GMT",
+-                "SAPISID=; Domain=.youtube.com",
+-                "SAPISID=x; Domain=.youtube.com; Max-Age=0",
+-                "YSC=h; Path=/",
+-                "SID=a; Domain=.youtube.com",
+-            ])
+-            .unwrap();
+-        assert_eq!(next.cookie, "SID=a; __Secure-1PSIDTS=new; SAPISID=k; SIDCC=c");
+-        assert!(next.updated(["SID=a; Domain=.youtube.com"]).is_none());
+-        assert!(next.same_login(&s));
+-    }
+-
+-    #[test]
+-    fn carries_over_and_forgets_an_older_versions_session() {
+-        let dir = std::env::temp_dir().join(format!("ytm-rs-session-test-{}", std::process::id()));
+-        std::fs::create_dir_all(&dir).unwrap();
+-        let legacy = json!({
+-            "clients": {"desktop_music": {"data": {"version": "1.0"}}},
+-            "auth_cookie": {"cookie": "SAPISID=abc; SID=x", "session_index": "1", "channel_syncid": "brand"}
+-        });
+-        std::fs::write(dir.join(LEGACY), legacy.to_string()).unwrap();
+-
+-        let s = Session::load(&dir).unwrap();
+-        assert_eq!((s.cookie.as_str(), s.session_index, s.page_id.as_deref()), ("SAPISID=abc; SID=x", 1, Some("brand")));
+-        // Kept in the credential store only.
+-        assert!(!dir.join(FILE).exists());
+-        assert!(crate::vault::get(VAULT, &dir).is_some());
+-        assert!(s.authorization("https://music.youtube.com").unwrap().starts_with("SAPISIDHASH "));
+-
+-        // A plain account.json from 0.2.12 moves into the store too.
+-        std::fs::write(dir.join(FILE), serde_json::to_vec(&s).unwrap()).unwrap();
+-        crate::vault::delete(VAULT, &dir);
+-        assert_eq!(Session::load(&dir).unwrap().cookie, s.cookie);
+-        assert!(!dir.join(FILE).exists());
+-
+-        Session::remove(&dir);
+-        assert!(Session::load(&dir).is_none());
+-        assert!(crate::vault::get(VAULT, &dir).is_none());
+-        let left: Value = serde_json::from_slice(&std::fs::read(dir.join(LEGACY)).unwrap()).unwrap();
+-        assert!(left.get("auth_cookie").is_none() && left.get("clients").is_some());
+-        let _ = std::fs::remove_dir_all(&dir);
++    fn personal_cleans_legacy_cookie_files_without_touching_other_profile_entries() {
++        let dir = std::env::temp_dir().join(format!("ytm-rs-cookie-cleanup-{}", uuid::Uuid::new_v4()));
++        std::fs::create_dir(&dir).unwrap();
++        let legacy = dir.join("cookies-1234567890.txt");
++        let notes = dir.join("cookies-notes.txt");
++        let profile = dir.join("account.json");
++        let folder = dir.join("cookies-123.txt");
++        std::fs::write(&legacy, b"legacy fixture").unwrap();
++        std::fs::write(&notes, b"notes").unwrap();
++        std::fs::write(&profile, b"profile").unwrap();
++        std::fs::create_dir(&folder).unwrap();
++
++        remove_legacy_cookie_files(&dir);
++
++        assert!(!legacy.exists());
++        assert_eq!(std::fs::read(notes).unwrap(), b"notes");
++        assert_eq!(std::fs::read(profile).unwrap(), b"profile");
++        assert!(folder.is_dir());
++        std::fs::remove_dir_all(dir).unwrap();
+     }
+ }
 diff --git a/src/ytdlp.rs b/src/ytdlp.rs
-index a888a4cd81c81ef617e895a8f7477c417dabc186..6648294358e7cd8fdd1094fdde974a7596fa24fd 100644
+deleted file mode 100644
+index a888a4c..0000000
 --- a/src/ytdlp.rs
-+++ b/src/ytdlp.rs
-@@ -198,8 +198,8 @@ fn run(bin: &Path, runtime: Option<&str>, data_dir: &Path, video_id: &str, cooki
-             "worst[protocol^=m3u8][acodec=mp4a.40.2]"
-         }
-     };
++++ /dev/null
+@@ -1,390 +0,0 @@
+-//! Last-resort stream resolution through yt-dlp: age-restricted songs on accounts
+-//! without Premium (whose signed-in web streams need a PO token), or when the native
+-//! signed-in path in `webmusic` breaks. yt-dlp solves the URL challenges with Node or
+-//! Deno, which it can't get the audio without; where neither is installed, with the
+-//! Node fetched for it (`node`), and with QuickJS while that's on its way.
+-//!
+-//! yt-dlp is downloaded into the app's data folder on first use and refreshed
+-//! weekly; QuickJS likewise, only where there's no Node or Deno, and monthly. Both come
+-//! from their latest GitHub release and must match the SHA-256 its API gives. The signed-in session is passed as a Netscape cookies file that exists
+-//! only for the duration of the call.
+-
+-use std::path::{Path, PathBuf};
+-use std::process::Command;
+-use std::time::{Duration, SystemTime};
+-
+-use serde_json::Value;
+-use sha2::{Digest, Sha256};
+-
+-#[cfg(windows)]
+-const BIN: &str = "yt-dlp.exe";
+-#[cfg(not(windows))]
+-const BIN: &str = "yt-dlp";
+-#[cfg(all(windows, not(target_arch = "aarch64")))]
+-const ASSET: &str = "yt-dlp.exe";
+-#[cfg(all(windows, target_arch = "aarch64"))]
+-const ASSET: &str = "yt-dlp_arm64.exe";
+-#[cfg(target_os = "macos")]
+-const ASSET: &str = "yt-dlp_macos";
+-#[cfg(all(unix, not(target_os = "macos")))]
+-const ASSET: &str = "yt-dlp_linux";
+-
+-const REPO: &str = "yt-dlp/yt-dlp";
+-
+-const MAX_AGE: Duration = Duration::from_secs(7 * 24 * 3600);
+-
+-/// QuickJS-ng's interpreter, for yt-dlp to solve the challenges with when there's no Node
+-/// or Deno. No build for Windows on Arm: the x64 one runs there.
+-#[cfg(windows)]
+-const QJS: &str = "qjs.exe";
+-#[cfg(not(windows))]
+-const QJS: &str = "qjs";
+-#[cfg(all(windows, target_arch = "x86"))]
+-const QJS_ASSET: &str = "qjs-windows-x86.exe";
+-#[cfg(all(windows, not(target_arch = "x86")))]
+-const QJS_ASSET: &str = "qjs-windows-x86_64.exe";
+-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+-const QJS_ASSET: &str = "qjs-darwin-arm64";
+-#[cfg(all(target_os = "macos", not(target_arch = "aarch64")))]
+-const QJS_ASSET: &str = "qjs-darwin-x86_64";
+-#[cfg(all(unix, not(target_os = "macos"), target_arch = "aarch64"))]
+-const QJS_ASSET: &str = "qjs-linux-aarch64";
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "aarch64")))]
+-const QJS_ASSET: &str = "qjs-linux-x86_64";
+-
+-const QJS_REPO: &str = "quickjs-ng/quickjs";
+-
+-const QJS_MAX_AGE: Duration = Duration::from_secs(30 * 24 * 3600);
+-
+-#[derive(Clone, Copy, PartialEq, Eq)]
+-pub enum Format {
+-    File,
+-    SafariHls,
+-}
+-
+-pub struct Stream {
+-    pub url: String,
+-    pub size: u64,
+-    pub duration_ms: u64,
+-    pub user_agent: String,
+-    /// youtube.com cookies yt-dlp saved changed, as `Set-Cookie` lines.
+-    pub replaced: Vec<String>,
+-}
+-
+-/// Path to an up-to-date `name` in the data folder, downloading `asset` from the latest
+-/// release of GitHub's `repo` if it's missing or older than `max_age`. When a newer one
+-/// can't be fetched, the one there goes on being used, and the next song tries again.
+-async fn ensure(http: &reqwest::Client, data_dir: &Path, name: &str, repo: &str, asset: &str, max_age: Duration) -> anyhow::Result<PathBuf> {
+-    let bin = data_dir.join(name);
+-    let fresh = std::fs::metadata(&bin)
+-        .and_then(|m| m.modified())
+-        .is_ok_and(|t| SystemTime::now().duration_since(t).unwrap_or_default() < max_age);
+-    if fresh {
+-        return Ok(bin);
+-    }
+-    match fetch(http, &bin, repo, asset).await {
+-        Err(e) if bin.is_file() => log::warn!("couldn't fetch a newer {name}, using the one here: {e:#}"),
+-        r => r?,
+-    }
+-    Ok(bin)
+-}
+-
+-/// Downloads `asset` from `repo`'s latest release to `bin`, checked against the SHA-256
+-/// GitHub's API gives for it: it's a program this app runs, with the session's cookies.
+-async fn fetch(http: &reqwest::Client, bin: &Path, repo: &str, asset: &str) -> anyhow::Result<()> {
+-    let get = |url: String, secs: u64| async move { http.get(url).timeout(Duration::from_secs(secs)).send().await?.error_for_status() };
+-    let release: Value = crate::update::github_api(http, &format!("https://api.github.com/repos/{repo}/releases/latest")).await?.json().await?;
+-    let (url, want) = download_of(&release, asset).ok_or_else(|| anyhow::anyhow!("{repo}'s latest release has no {asset} with a SHA-256"))?;
+-    log::info!("downloading {asset}");
+-    let bytes = get(url, 120).await?.bytes().await?;
+-    let got = format!("{:x}", Sha256::digest(&bytes));
+-    anyhow::ensure!(got == want, "{asset}'s SHA-256 is {got}, not {want}");
+-    let tmp = bin.with_extension("part");
+-    std::fs::write(&tmp, &bytes)?;
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::fs::PermissionsExt;
+-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755))?;
+-    }
+-    std::fs::rename(&tmp, bin)?;
+-    Ok(())
+-}
+-
+-/// Where a release has `asset`, and its SHA-256.
+-fn download_of(release: &Value, asset: &str) -> Option<(String, String)> {
+-    let a = release["assets"].as_array()?.iter().find(|a| a["name"] == asset)?;
+-    Some((a["browser_download_url"].as_str()?.to_owned(), crate::update::asset_sha256(a)?))
+-}
+-
+-/// Cookie files a crash left behind, with the session in them: nothing's using them at launch.
+-pub fn remove_leftover_cookies(data_dir: &Path) {
+-    let Ok(files) = std::fs::read_dir(data_dir) else { return };
+-    for f in files.flatten() {
+-        let name = f.file_name();
+-        let name = name.to_string_lossy();
+-        if name.starts_with("cookies-") && name.ends_with(".txt") {
+-            let _ = std::fs::remove_file(f.path());
+-        }
+-    }
+-}
+-
+-/// Whether yt-dlp will find a JavaScript runtime of its own: Node or Deno on the `PATH`.
+-fn has_runtime() -> bool {
+-    let exe = |name: &str| if cfg!(windows) { format!("{name}.exe") } else { name.to_owned() };
+-    let Some(path) = std::env::var_os("PATH") else { return false };
+-    std::env::split_paths(&path).any(|dir| ["node", "deno"].iter().any(|n| dir.join(exe(n)).is_file()))
+-}
+-
+-pub async fn resolve(http: &reqwest::Client, data_dir: &Path, cookie: &str, video_id: &str, format: Format) -> anyhow::Result<Stream> {
+-    let bin = ensure(http, data_dir, BIN, REPO, ASSET, MAX_AGE).await?;
+-    // Signed in, yt-dlp can't get at the audio without solving YouTube's challenges: with
+-    // Node or Deno installed, or the Node fetched for it. Until that's here, QuickJS, at
+-    // about twice the time a song.
+-    let runtime = if has_runtime() {
+-        None
+-    } else if let Some(node) = crate::node::installed(http, data_dir) {
+-        Some(format!("node:{}", node.display()))
+-    } else {
+-        crate::node::fetch_later(http, data_dir);
+-        match ensure(http, data_dir, QJS, QJS_REPO, QJS_ASSET, QJS_MAX_AGE).await {
+-            Ok(p) => Some(format!("quickjs:{}", p.display())),
+-            Err(e) => {
+-                log::warn!("no Node or Deno, and QuickJS couldn't be fetched: {e:#}");
+-                None
+-            }
+-        }
+-    };
+-    let data_dir = data_dir.to_owned();
+-    let (cookie, video_id) = (cookie.to_owned(), video_id.to_owned());
+-    let mut s = tokio::task::spawn_blocking(move || run(&bin, runtime.as_deref(), &data_dir, &video_id, &cookie, format)).await??;
+-    // The range downloader needs the exact size; yt-dlp sometimes only estimates it.
+-    if format == Format::File && s.size == 0 {
+-        // Errors leave the URL out: it carries the client's IP address and signatures (logs).
+-        let head = http.head(&s.url).header("User-Agent", &s.user_agent).send().await.and_then(reqwest::Response::error_for_status).map_err(reqwest::Error::without_url)?;
+-        // Not `content_length()`: for a HEAD response that reports the empty body.
+-        let len = head.headers().get(reqwest::header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()?.parse::<u64>().ok());
+-        s.size = len.filter(|&n| n > 0).ok_or_else(|| anyhow::anyhow!("unknown stream size"))?;
+-    }
+-    Ok(s)
+-}
+-
+-/// `runtime`: a JavaScript runtime yt-dlp is told about (`node:<path>`, `quickjs:<path>`)
+-/// when there's no Node or Deno on the `PATH` for it to find.
+-fn run(bin: &Path, runtime: Option<&str>, data_dir: &Path, video_id: &str, cookie: &str, format: Format) -> anyhow::Result<Stream> {
+-    // Unique name per call; removed on every exit path by the guard below.
+-    let nonce = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+-    let jar = data_dir.join(format!("cookies-{nonce}.txt"));
+-    struct Remove<'a>(&'a Path);
+-    impl Drop for Remove<'_> {
+-        fn drop(&mut self) {
+-            let _ = std::fs::remove_file(self.0);
+-        }
+-    }
+-    let _guard = Remove(&jar);
+-    let mut txt = String::from("# Netscape HTTP Cookie File\n");
+-    for kv in cookie.split(';') {
+-        if let Some((k, v)) = kv.trim().split_once('=') {
+-            txt.push_str(&format!(".youtube.com\tTRUE\t/\tTRUE\t2147483647\t{k}\t{v}\n"));
+-        }
+-    }
+-    std::fs::write(&jar, txt)?;
+-
+-    let mut cmd = Command::new(bin);
+-    let selector = match format {
+-        Format::File => "140/bestaudio[ext=m4a]",
+-        Format::SafariHls => {
+-            cmd.args(["--extractor-args", "youtube:player_client=web_safari"]);
+-            // The smallest video rendition with AAC-LC. Lower ones use HE-AAC.
+-            "worst[protocol^=m3u8][acodec=mp4a.40.2]"
+-        }
+-    };
 -    // No colours, even if its own config asks for them: `warnings` reads its stderr.
 -    cmd.args(["--js-runtimes", "node", "--no-playlist", "--no-cache-dir", "--color", "never", "-f", selector, "-j", "--cookies"])
-+    // Ambient yt-dlp config can ask for browser cookies; only use explicit arguments.
-+    cmd.args(["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-cache-dir", "--color", "never", "-f", selector, "-j", "--cookies"])
-         .arg(&jar)
-         .args(runtime.into_iter().flat_map(|r| ["--js-runtimes", r]))
-         .args(crate::proxy::ytdlp_args())
+-        .arg(&jar)
+-        .args(runtime.into_iter().flat_map(|r| ["--js-runtimes", r]))
+-        .args(crate::proxy::ytdlp_args())
+-        .arg(format!("https://music.youtube.com/watch?v={video_id}"));
+-    crate::proxy::ytdlp_env(&mut cmd);
+-    #[cfg(windows)]
+-    {
+-        use std::os::windows::process::CommandExt;
+-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+-        cmd.creation_flags(CREATE_NO_WINDOW);
+-    }
+-    // Its own process group, so the whole tree (the onefile binary unpacks into a child,
+-    // plus Node) can be ended together.
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::process::CommandExt;
+-        cmd.process_group(0);
+-    }
+-    // A stuck run (yt-dlp or its Node child hung on the network) would leave the song
+-    // buffering for good: give it a minute and a half, then end its process tree.
+-    let child = cmd.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn()?;
+-    let (pid, done) = (child.id(), std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)));
+-    let watch = done.clone();
+-    std::thread::spawn(move || {
+-        for _ in 0..90 {
+-            std::thread::sleep(Duration::from_secs(1));
+-            if watch.load(std::sync::atomic::Ordering::Relaxed) {
+-                return;
+-            }
+-        }
+-        log::warn!("yt-dlp took too long; stopping it");
+-        #[cfg(windows)]
+-        {
+-            use std::os::windows::process::CommandExt;
+-            let mut kill = Command::new("taskkill");
+-            kill.args(["/PID", &pid.to_string(), "/T", "/F"]).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+-            kill.creation_flags(0x0800_0000);
+-            let _ = kill.status();
+-        }
+-        // The process group it leads (see `process_group` above).
+-        #[cfg(unix)]
+-        unsafe {
+-            libc::killpg(pid as libc::pid_t, libc::SIGKILL);
+-        }
+-    });
+-    let out = child.wait_with_output();
+-    done.store(true, std::sync::atomic::Ordering::Relaxed);
+-    let out = out?;
+-    let err = String::from_utf8_lossy(&out.stderr);
+-    // What yt-dlp warns about goes in the log: a sign-in it doesn't accept is only a
+-    // warning, and then it carries on signed out, so a song of the account's own then
+-    // reads as unavailable (#455).
+-    for w in warnings(&err) {
+-        log::info!("yt-dlp: {w}");
+-    }
+-    if !out.status.success() {
+-        let line = error(&err);
+-        // No runtime to solve the challenges with: only the video's preview images were left.
+-        if line.contains("Requested format is not available") && runtime.is_none() && !has_runtime() {
+-            anyhow::bail!("this song needs Node.js (nodejs.org) installed to play");
+-        }
+-        anyhow::bail!("{}", line.trim());
+-    }
+-    let v: Value = serde_json::from_slice(&out.stdout)?;
+-    // yt-dlp writes the cookies back, with any Google replaced while it ran.
+-    let replaced = std::fs::read_to_string(&jar)
+-        .unwrap_or_default()
+-        .lines()
+-        // HttpOnly cookies (the session ones) may be written as `#HttpOnly_.youtube.com…`.
+-        .map(|l| l.strip_prefix("#HttpOnly_").unwrap_or(l))
+-        .filter(|l| !l.starts_with('#'))
+-        .filter_map(|l| {
+-            let f: Vec<&str> = l.split('\t').collect();
+-            (f.len() >= 7 && f[0].trim_start_matches('.').eq_ignore_ascii_case("youtube.com")).then(|| format!("{}={}; Domain=.youtube.com", f[5], f[6]))
+-        })
+-        .collect();
+-    Ok(Stream {
+-        replaced,
+-        url: v["url"].as_str().ok_or_else(|| anyhow::anyhow!("yt-dlp returned no URL"))?.to_owned(),
+-        size: v["filesize"].as_u64().unwrap_or(0),
+-        duration_ms: v["duration"].as_f64().map_or(0, |d| (d * 1000.0) as u64),
+-        user_agent: v["http_headers"]["User-Agent"].as_str().unwrap_or_default().to_owned(),
+-    })
+-}
+-
+-/// yt-dlp's last error line in its stderr, without its "ERROR: " prefix. Only its own:
+-/// a warning can quote a secret, "ERROR" and all.
+-fn error(stderr: &str) -> &str {
+-    stderr.lines().rev().find_map(|l| l.strip_prefix("ERROR: ")).unwrap_or("yt-dlp failed")
+-}
+-
+-/// What yt-dlp warns about a song not playing, in its words. A warning is logged as the
+-/// one of these it has, never as itself: any of them can quote a secret from its config
+-/// or the cookie file (a skipped cookie line, a po_token, a .netrc password).
+-const TOLD: [&str; 11] = [
+-    "The provided YouTube account cookies are no longer valid",
+-    "Login with password is not supported",
+-    "No supported JavaScript runtime could be found",
+-    "n challenge solving failed",
+-    "Signature solving failed",
+-    "require a GVS PO Token which was not provided",
+-    "Unable to fetch GVS PO Token",
+-    "but missing Data Sync ID for account",
+-    "formats have been skipped as they are DRM protected",
+-    "formats have been skipped as they are missing a URL",
+-    "formats are possibly damaged",
+-];
+-
+-/// For each warning in what yt-dlp wrote to stderr, the `TOLD` it has, then how many
+-/// others there were.
+-fn warnings(stderr: &str) -> Vec<String> {
+-    let all = stderr.lines().filter_map(|l| l.strip_prefix("WARNING: "));
+-    let (mut out, mut others) = (Vec::new(), 0);
+-    for w in all {
+-        match TOLD.iter().find(|t| w.contains(*t)) {
+-            Some(t) => out.push(format!("…{t}…")),
+-            None => others += 1,
+-        }
+-    }
+-    if others > 0 {
+-        out.push(format!("{others} other warning(s), not shown: they can quote a secret"));
+-    }
+-    out
+-}
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-
+-    #[test]
+-    fn its_warnings_are_picked_out_of_stderr() {
+-        let stderr = "[youtube] Extracting URL\nWARNING: [youtube] The provided YouTube account cookies are no longer valid.\nERROR: [youtube] x: Video unavailable\n";
+-        assert_eq!(warnings(stderr), ["…The provided YouTube account cookies are no longer valid…"]);
+-        assert!(warnings("").is_empty());
+-        let challenge = "WARNING: [youtube] abc: n challenge solving failed: Some formats may be missing. Ensure you have a supported JavaScript runtime\n";
+-        assert_eq!(warnings(challenge), ["…n challenge solving failed…"]);
+-        // A value that quotes one is logged as that, and no more.
+-        let netrc = "WARNING: [youtube] parsing .netrc: bad follower token 'n challenge solving failed secret' (/home/u/.netrc, line 3)\n";
+-        assert_eq!(warnings(netrc), ["…n challenge solving failed…"]);
+-        // What can quote a secret is only counted: a skipped cookie line, a po_token,
+-        // a .netrc password, a storyboard's signature, and a value's second line.
+-        let secrets = concat!(
+-            "WARNING: skipping cookie file entry due to invalid length 8: '.youtube.com\\tTRUE\\t/\\tTRUE\\t0\\tSAPISID\\tsecret\\n'\n",
+-            "WARNING: [youtube] Invalid po_token configuration format. Expected \"CLIENT.CONTEXT+PO_TOKEN\", got \"x=\"&pot=secret\"\n",
+-            "secret\"\n",
+-            "WARNING: [youtube] parsing .netrc: bad follower token 'pa\\'!ss\"secret' (/home/u/.netrc, line 3)\n",
+-            "WARNING: [youtube] Malformed storyboard 1: 48#27#100#10#10#0#default#rs$secret\n",
+-        );
+-        assert_eq!(warnings(secrets), ["4 other warning(s), not shown: they can quote a secret"]);
+-        // The error is its own line, not a warning that quotes "ERROR".
+-        assert_eq!(error(stderr), "[youtube] x: Video unavailable");
+-        assert_eq!(error("WARNING: parsing .netrc: bad follower token 'ERROR secret'\n"), "yt-dlp failed");
+-    }
+-
+-    #[test]
+-    fn a_release_says_where_its_asset_is_and_its_hash() {
+-        let release = serde_json::json!({ "assets": [
+-            { "name": "yt-dlp", "browser_download_url": "https://example.com/yt-dlp", "digest": "sha256:11" },
+-            { "name": "yt-dlp_linux", "browser_download_url": "https://example.com/yt-dlp_linux", "digest": "sha256:AB12" },
+-            { "name": "yt-dlp_macos", "browser_download_url": "https://example.com/yt-dlp_macos", "digest": null },
+-        ] });
+-        assert_eq!(download_of(&release, "yt-dlp_linux"), Some(("https://example.com/yt-dlp_linux".to_owned(), "ab12".to_owned())));
+-        // Without a hash to check it against, it isn't downloaded.
+-        assert_eq!(download_of(&release, "yt-dlp_macos"), None);
+-        assert_eq!(download_of(&release, "yt-dlp.exe"), None);
+-    }
+-
+-    /// The real downloads, into an empty folder: both land there, checked, and run.
+-    /// `cargo test -- --ignored ytdlp_and_quickjs_fetch --nocapture`
+-    #[test]
+-    #[ignore]
+-    fn ytdlp_and_quickjs_fetch() {
+-        let dir = std::env::temp_dir().join("ytm-rs-ytdlp-fetch-test");
+-        let _ = std::fs::remove_dir_all(&dir);
+-        std::fs::create_dir_all(&dir).unwrap();
+-        let rt = tokio::runtime::Runtime::new().unwrap();
+-        rt.block_on(async {
+-            let http = reqwest::Client::builder().user_agent("ytm-rs").build().unwrap();
+-            for (name, repo, asset, flag) in [(BIN, REPO, ASSET, "--version"), (QJS, QJS_REPO, QJS_ASSET, "--help")] {
+-                let bin = ensure(&http, &dir, name, repo, asset, MAX_AGE).await.unwrap();
+-                let out = std::process::Command::new(&bin).arg(flag).output().unwrap();
+-                println!("{name}: {}", String::from_utf8_lossy(&out.stdout).lines().next().unwrap_or_default());
+-                assert!(!out.stdout.is_empty(), "{name} didn't run");
+-            }
+-        });
+-        let _ = std::fs::remove_dir_all(&dir);
+-    }
+-}
 diff --git a/src/ytmapi.rs b/src/ytmapi.rs
-index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..4df69ea5fc53b0deda7a9a23ac7e996c1aaacb79 100644
+index 02c2610..233db6a 100644
 --- a/src/ytmapi.rs
 +++ b/src/ytmapi.rs
-@@ -81,7 +81,9 @@ impl Api {
+@@ -1,5 +1,5 @@
+ //! YouTube Music's own InnerTube API, as music.youtube.com calls it (the `WEB_REMIX`
+-//! client): request context, signed-in or anonymous headers, visitor data and the
++//! client): request context, anonymous headers, visitor data and the
+ //! current client version. Parsing lives in `ytm.rs`.
+ 
+ use std::path::{Path, PathBuf};
+@@ -32,7 +32,6 @@ struct Web {
+ pub struct Api {
+     file: PathBuf,
+     web: tokio::sync::Mutex<Option<Web>>,
+-    account: RwLock<Option<Arc<Session>>>,
+     /// See [`Api::epoch`].
+     epoch: std::sync::atomic::AtomicU64,
+     /// IANA time zone and its current UTC offset in minutes.
+@@ -44,17 +43,6 @@ pub struct Api {
+     /// When reading the page last failed (unix seconds): offline, every call would
+     /// otherwise fetch it again first.
+     failed_at: std::sync::atomic::AtomicU64,
+-    /// A signed-in request was answered as signed out (see `take_signed_out`).
+-    signed_out: std::sync::atomic::AtomicBool,
+-    /// YouTube refuses the odd signed-in request (403) and takes it when sent again a
+-    /// moment later; each request retries on its own (`retry_signed_in`). Only a run of
+-    /// refusals with nothing taken in between means it's limiting the account: then every
+-    /// signed-in request waits until this (unix ms).
+-    paused_until: std::sync::atomic::AtomicU64,
+-    /// Signed-in refusals since the last request YouTube took.
+-    refusals: std::sync::atomic::AtomicU64,
+-    /// When the session cookies were last rotated (unix ms).
+-    rotated_at: std::sync::atomic::AtomicU64,
+     /// YouTube's Restricted Mode, asked for in every request.
+     restricted: std::sync::atomic::AtomicBool,
+     /// The language and country titles and names come in (Settings › Song info).
+@@ -81,16 +69,11 @@ impl Api {
          Self {
              file,
              web: tokio::sync::Mutex::new(web),
 -            account: RwLock::new(Session::load(data_dir).map(Arc::new)),
-+            // The official browser owns the Google session. Even an explicitly reused
-+            // data directory must never load an older desktop session.
-+            account: RwLock::new(None),
              epoch: Default::default(),
              tz: local_tz(),
              checked: Default::default(),
-@@ -119,20 +121,10 @@ impl Api {
+             unavailable: Default::default(),
+             failed_at: Default::default(),
+-            signed_out: Default::default(),
+-            paused_until: Default::default(),
+-            refusals: Default::default(),
+-            rotated_at: Default::default(),
+             restricted: Default::default(),
+             locale: Default::default(),
+         }
+@@ -109,8 +92,9 @@ impl Api {
+         *self.locale.read().unwrap()
+     }
+ 
++    /// Google account sessions stay in the default browser.
+     pub fn account(&self) -> Option<Arc<Session>> {
+-        self.account.read().unwrap().clone()
++        None
+     }
+ 
+     /// Which sign-in and channel requests go as: changes with each sign-in, sign-out
+@@ -119,124 +103,14 @@ impl Api {
          self.epoch.load(Relaxed)
      }
  
@@ -5695,20 +7540,324 @@ index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..4df69ea5fc53b0deda7a9a23ac7e996c
 -        *slot = Some(Arc::new(s));
 -        self.epoch.fetch_add(1, Relaxed);
 -        saved
--    }
--
-     /// Sign out: forget the session, saved copy included, under its lock.
-     pub fn sign_out(&self) {
-         let mut slot = self.account.write().unwrap();
--        if let Some(dir) = self.file.parent() {
-+        if let Some(dir) = self.file.parent().filter(|_| slot.is_some()) {
-             Session::remove(dir);
-         }
-         *slot = None;
-@@ -532,41 +524,19 @@ impl Api {
-         Ok(())
++    pub fn limited(&self) -> bool {
++        false
      }
  
+-    /// Sign out: forget the session, saved copy included, under its lock.
+     pub fn sign_out(&self) {
+-        let mut slot = self.account.write().unwrap();
+-        if let Some(dir) = self.file.parent() {
+-            Session::remove(dir);
+-        }
+-        *slot = None;
+         self.epoch.fetch_add(1, Relaxed);
+     }
+ 
+-    /// Whether a signed-in request came back signed out since the last call: Google
+-    /// may have revoked the session.
+-    pub fn take_signed_out(&self) -> bool {
+-        self.signed_out.swap(false, Relaxed)
+-    }
+-
+-    /// Fetch fresh session cookies, as an open YouTube tab does. Fails with
+-    /// [`webmusic::Revoked`] when Google has signed the session out.
+-    pub async fn rotate(&self) -> anyhow::Result<()> {
+-        let Some(account) = self.account() else { return Ok(()) };
+-        // Not twice within a minute (the session check right after the 10-minute one):
+-        // Google answers that with 429, as Gemini-API notes, and the cookies are fresh.
+-        let now = crate::unix_ms();
+-        if now.saturating_sub(self.rotated_at.load(Relaxed)) < 60_000 {
+-            return Ok(());
+-        }
+-        self.take_in_replaced();
+-        let account = self.account().unwrap_or(account);
+-        let set = account.rotate(&crate::proxy::http()).await?;
+-        self.rotated_at.store(now, Relaxed);
+-        self.keep(&account, set.iter().map(String::as_str));
+-        Ok(())
+-    }
+-
+-    /// Take in the cookies Google replaced while answering requests made outside the API
+-    /// (the Premium check, the web player).
+-    fn take_in_replaced(&self) {
+-        let Some(account) = self.account() else { return };
+-        let lines = account.take_replaced();
+-        if !lines.is_empty() {
+-            self.keep(&account, lines.iter().map(String::as_str));
+-        }
+-    }
+-
+-    /// Fill in the signed-in browser's visitor ID for a session from before it was kept.
+-    pub async fn ensure_visitor(&self) {
+-        let Some(account) = self.account().filter(|a| a.visitor_data.is_none()) else { return };
+-        match self.session_from_cookie(&account.cookie).await {
+-            Ok(fresh) => {
+-                let mut slot = self.account.write().unwrap();
+-                if let Some(cur) = slot.as_ref().filter(|s| s.same_login(&account)) {
+-                    let mut next = (**cur).clone();
+-                    next.visitor_data = fresh.visitor_data;
+-                    if let Some(dir) = self.file.parent() {
+-                        next.save(dir);
+-                    }
+-                    *slot = Some(Arc::new(next));
+-                }
+-            }
+-            Err(e) => log::info!("couldn't read the account's visitor ID: {e:#}"),
+-        }
+-    }
+-
+-    /// Wait out a pause YouTube's refusals started (see `paused_until`).
+-    async fn wait_if_paused(&self) {
+-        // Until it's over: a refusal meanwhile makes it longer.
+-        loop {
+-            let (until, now) = (self.paused_until.load(Relaxed), crate::unix_ms());
+-            if until <= now {
+-                return;
+-            }
+-            tokio::time::sleep(Duration::from_millis(until - now)).await;
+-        }
+-    }
+-
+-    /// A signed-in request was refused. A few in a row are normal (each is sent again);
+-    /// a long run pauses them all, longer while it goes on (5 s, doubling up to 40 s).
+-    /// Pausing on every refusal made one stray 403 hold up the whole app for seconds.
+-    fn refused(&self, endpoint: &str) {
+-        const RUN: u64 = 6;
+-        let n = self.refusals.fetch_add(1, Relaxed) + 1;
+-        if n < RUN {
+-            return;
+-        }
+-        let ms = 5_000 << (n - RUN).min(3);
+-        let until = crate::unix_ms() + ms;
+-        if self.paused_until.fetch_max(until, Relaxed) < until {
+-            log::info!("{endpoint}: YouTube Music is limiting this account's requests; pausing them for {} s", ms / 1000);
+-        }
+-    }
+-
+-    /// Whether signed-in requests are paused because YouTube is limiting the account.
+-    pub fn limited(&self) -> bool {
+-        self.paused_until.load(Relaxed) > crate::unix_ms()
+-    }
+-
+-    /// Keep the cookies Google replaced while answering a request made as `used`.
+-    pub fn keep<'a>(&self, used: &Session, set_cookies: impl IntoIterator<Item = &'a str>) {
+-        let mut slot = self.account.write().unwrap();
+-        // Onto the current session: another request may have updated it meanwhile.
+-        let Some(new) = slot.as_ref().filter(|s| s.same_login(used)).and_then(|s| s.updated(set_cookies)) else { return };
+-        // Saved before the lock goes, so saves land in the order the session changed.
+-        if let Some(dir) = self.file.parent() {
+-            new.save(dir);
+-        }
+-        *slot = Some(Arc::new(new));
+-    }
+-
+     /// The cached client version and visitor ID, read from music.youtube.com when
+     /// missing, a day old, or `fresh` (a request was refused with the current ones).
+     async fn web(&self, fresh: bool) -> Web {
+@@ -313,14 +187,11 @@ impl Api {
+         Ok(w.visitor_data)
+     }
+ 
+-    /// POST `body` to `/youtubei/v1/<endpoint>`. `auth`: as the signed-in account, when
+-    /// there is one; otherwise anonymously as the visitor.
+-    pub async fn call(&self, endpoint: &str, body: Value, auth: bool) -> anyhow::Result<Value> {
+-        let account = if auth { self.account() } else { None };
+-        match self.call_once(endpoint, &body, account.as_deref(), false).await {
+-            Err(e) if account.is_none() && is_retryable(&e) => self.retry_anonymous(endpoint, &body, e).await,
+-            Err(e) if account.is_some() && is_refused(&e) => self.retry_signed_in(endpoint, &body, account.as_deref(), e).await,
+-            r => r,
++    /// Send a guest request to YouTube Music.
++    pub async fn call(&self, endpoint: &str, body: Value, _auth: bool) -> anyhow::Result<Value> {
++        match self.call_once(endpoint, &body, false).await {
++            Err(e) if is_retryable(&e) => self.retry_anonymous(endpoint, &body, e).await,
++            result => result,
+         }
+     }
+ 
+@@ -330,37 +201,24 @@ impl Api {
+         self.call(endpoint, body, auth).await
+     }
+ 
+-    /// Like `call`, but a signed-in account is required.
+-    pub async fn call_signed_in(&self, endpoint: &str, body: Value) -> anyhow::Result<Value> {
+-        let account = self.account().ok_or_else(|| anyhow::anyhow!("sign in first"))?;
+-        self.call_as(endpoint, body, &account).await
++    pub async fn call_signed_in(&self, _endpoint: &str, _body: Value) -> anyhow::Result<Value> {
++        Err(NotSignedIn.into())
+     }
+ 
+-    /// Like `call_signed_in`, as the Google account's own channel whichever channel the
+-    /// app acts as.
+     pub async fn call_as_google_account(&self, endpoint: &str, body: Value) -> anyhow::Result<Value> {
+-        let account = self.account().ok_or_else(|| anyhow::anyhow!("sign in first"))?;
+-        self.call_as(endpoint, body, &account.on_channel(None)).await
++        self.call_signed_in(endpoint, body).await
+     }
+ 
+-    async fn call_as(&self, endpoint: &str, body: Value, account: &Session) -> anyhow::Result<Value> {
+-        match self.call_once(endpoint, &body, Some(account), false).await {
+-            Err(e) if is_refused(&e) => self.retry_signed_in(endpoint, &body, Some(account), e).await,
+-            r => r,
+-        }
++    pub async fn call_youtube_signed_in(&self, endpoint: &str, body: Value) -> anyhow::Result<Value> {
++        self.call_signed_in(endpoint, body).await
++    }
++
++    pub async fn get_signed_in(&self, _url: &str, _query: &[(&str, &str)]) -> anyhow::Result<()> {
++        Err(NotSignedIn.into())
+     }
+ 
+-    /// Act as another of the signed-in account's channels from now on (`None`: its own),
+-    /// and save that. Only if requests still go as at `epoch`, when the channel was picked:
+-    /// another sign-in since has other channels. The new epoch.
+-    pub fn switch_channel(&self, page_id: Option<String>, epoch: u64) -> anyhow::Result<u64> {
+-        let mut slot = self.account.write().unwrap();
+-        anyhow::ensure!(self.epoch() == epoch, crate::tr!("backend-channel-account-changed"));
+-        let next = slot.as_ref().ok_or_else(|| anyhow::anyhow!("sign in first"))?.on_channel(page_id);
+-        // Not switched unless it's kept: the next launch would be on the old channel.
+-        anyhow::ensure!(self.file.parent().is_some_and(|dir| next.save(dir)), crate::tr!("backend-channel-not-saved"));
+-        *slot = Some(Arc::new(next));
+-        Ok(self.epoch.fetch_add(1, Relaxed) + 1)
++    pub fn switch_channel(&self, _page_id: Option<String>, _epoch: u64) -> anyhow::Result<u64> {
++        Err(NotSignedIn.into())
+     }
+ 
+     /// YouTube refuses the odd anonymous request (403) too, at random: the same one goes
+@@ -376,7 +234,7 @@ impl Api {
+             let fresh = stale || i == 2;
+             log::debug!("{endpoint}: {last:#}; trying again{}", if fresh { " with a fresh visitor ID" } else { "" });
+             tokio::time::sleep(Duration::from_millis(wait + crate::unix_ms() % 300)).await;
+-            match self.call_once(endpoint, body, None, fresh).await {
++            match self.call_once(endpoint, body, fresh).await {
+                 Err(e) if is_retryable(&e) => last = e,
+                 r => return r,
+             }
+@@ -384,40 +242,8 @@ impl Api {
+         Err(last)
+     }
+ 
+-    /// YouTube refuses the odd signed-in request (403) and takes the same one a moment
+-    /// later. A refused request changed nothing, so it's safe to send again: up to three
+-    /// more times, 0.7, 2 and 4 s apart (a little jitter so parallel ones don't line up),
+-    /// as yt-dlp retries; longer only if they're all being refused (`refused`).
+-    async fn retry_signed_in(&self, endpoint: &str, body: &Value, account: Option<&Session>, e: anyhow::Error) -> anyhow::Result<Value> {
+-        let mut last = e;
+-        for wait in [700, 2_000, 4_000] {
+-            log::debug!("{endpoint}: {last:#}; trying again");
+-            tokio::time::sleep(Duration::from_millis(wait + crate::unix_ms() % 300)).await;
+-            match self.call_once(endpoint, body, account, false).await {
+-                Err(e) if is_refused(&e) => last = e,
+-                r => return r,
+-            }
+-        }
+-        Err(last)
+-    }
+-
+-    async fn call_once(&self, endpoint: &str, body: &Value, account: Option<&Session>, fresh: bool) -> anyhow::Result<Value> {
+-        let mut web = self.web(fresh).await;
+-        if account.is_some() {
+-            self.wait_if_paused().await;
+-            self.take_in_replaced();
+-        }
+-        // The current cookies (another request may have taken new ones since), acting as
+-        // the channel this request was made for.
+-        let current = account.and_then(|a| {
+-            let c = self.account().filter(|c| c.same_login(a))?;
+-            Some(if c.channel() == a.channel() { c } else { Arc::new(c.on_channel(a.channel().map(str::to_owned))) })
+-        });
+-        let account = current.as_deref().or(account);
+-        // Signed in, the account's own visitor ID, as the site sends.
+-        if let Some(v) = account.and_then(|a| a.visitor_data.clone()) {
+-            web.visitor_data = v;
+-        }
++    async fn call_once(&self, endpoint: &str, body: &Value, fresh: bool) -> anyhow::Result<Value> {
++        let web = self.web(fresh).await;
+         anyhow::ensure!(!self.unavailable.load(Relaxed), Unavailable);
+         let mut payload = body.clone();
+         // Settings › Song info, unless the request names its own (`call_in_english`).
+@@ -454,58 +280,7 @@ impl Api {
+         if !web.visitor_data.is_empty() {
+             req = req.header("X-Goog-Visitor-Id", &web.visitor_data);
+         }
+-        req = match account {
+-            Some(a) => a.sign(req, ORIGIN)?,
+-            None => req.header("Cookie", CONSENT),
+-        };
+-        let resp = req.json(&payload).send().await?;
+-        if let Some(a) = account {
+-            self.keep(a, resp.headers().get_all("set-cookie").iter().filter_map(|c| c.to_str().ok()));
+-        }
+-        let status = resp.status();
+-        let text = resp.text().await?;
+-        if status.is_success() {
+-            if account.is_some() {
+-                self.refusals.store(0, Relaxed);
+-            }
+-        } else {
+-            let msg = serde_json::from_str::<Value>(&text).ok().and_then(|v| v["error"]["message"].as_str().map(str::to_owned));
+-            let e = ApiError { status: status.as_u16(), msg: msg.unwrap_or_default() };
+-            if account.is_some() && is_throttled(&e) {
+-                self.refused(endpoint);
+-            }
+-            anyhow::bail!(e);
+-        }
+-        let v: Value = serde_json::from_str(&text)?;
+-        if account.is_some() && logged_out(&v) {
+-            log::warn!("{endpoint}: signed-in request answered as signed out");
+-            self.signed_out.store(true, Relaxed);
+-        }
+-        Ok(v)
+-    }
+-
+-    /// POST `body` to youtube.com's `/youtubei/v1/<endpoint>` as the signed-in account, the
+-    /// way its web client does: for what only youtube.com answers.
+-    pub async fn call_youtube_signed_in(&self, endpoint: &str, mut body: Value) -> anyhow::Result<Value> {
+-        const YOUTUBE: &str = "https://www.youtube.com";
+-        const VERSION: &str = "2.20251120.01.00";
+-        anyhow::ensure!(!self.unavailable.load(Relaxed), Unavailable);
+-        self.wait_if_paused().await;
+-        self.take_in_replaced();
+-        let account = self.account().ok_or_else(|| anyhow::anyhow!("sign in first"))?;
+-        let locale = self.locale();
+-        body["context"] = json!({ "client": { "clientName": "WEB", "clientVersion": VERSION, "hl": locale.hl, "gl": locale.gl } });
+-        let req = crate::proxy::http()
+-            .post(format!("{YOUTUBE}/youtubei/v1/{endpoint}?prettyPrint=false"))
+-            .header("User-Agent", webmusic::UA)
+-            .header("Origin", YOUTUBE)
+-            .header("X-Origin", YOUTUBE)
+-            .header("Referer", format!("{YOUTUBE}/"))
+-            .header("X-YouTube-Client-Name", "1")
+-            .header("X-YouTube-Client-Version", VERSION)
+-            .timeout(Duration::from_secs(15));
+-        let resp = account.sign(req, YOUTUBE)?.json(&body).send().await?;
+-        self.keep(&account, resp.headers().get_all("set-cookie").iter().filter_map(|c| c.to_str().ok()));
++        let resp = req.header("Cookie", CONSENT).json(&payload).send().await?;
+         let status = resp.status();
+         let text = resp.text().await?;
+         if !status.is_success() {
+@@ -514,59 +289,15 @@ impl Api {
+         }
+         Ok(serde_json::from_str(&text)?)
+     }
+-
+-    /// GET `url` as the signed-in account, the way the web player sends its stats pings.
+-    pub async fn get_signed_in(&self, url: &str, query: &[(&str, &str)]) -> anyhow::Result<()> {
+-        let account = self.account().ok_or_else(|| anyhow::anyhow!("sign in first"))?;
+-        let req = crate::proxy::http()
+-            .get(url)
+-            .query(query)
+-            .header("User-Agent", webmusic::UA)
+-            .header("Origin", ORIGIN)
+-            .header("X-Origin", ORIGIN)
+-            .header("Referer", ORIGIN)
+-            .timeout(Duration::from_secs(15));
+-        let resp = account.sign(req, ORIGIN)?.send().await?;
+-        self.keep(&account, resp.headers().get_all("set-cookie").iter().filter_map(|c| c.to_str().ok()));
+-        resp.error_for_status()?;
+-        Ok(())
+-    }
+-
 -    /// Check a signed-in cookie with YouTube and read which account/channel it is for.
 -    pub async fn session_from_cookie(&self, cookie: &str) -> anyhow::Result<Session> {
 -        let resp = crate::proxy::http()
@@ -5734,10 +7883,7 @@ index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..4df69ea5fc53b0deda7a9a23ac7e996c
 -        let mut session = Session::new(cookie.to_owned(), session_index, page_id);
 -        session.visitor_data = between(&html, "\"VISITOR_DATA\":\"", "\"").filter(|v| !v.is_empty()).map(str::to_owned);
 -        Ok(session)
-+    /// The Personal edition leaves Google sessions in the user's browser.
-+    pub async fn session_from_cookie(&self, _cookie: &str) -> anyhow::Result<Session> {
-+        Err(NotSignedIn.into())
-     }
+-    }
  }
  
 -/// youtube.com, loaded with the cookies, didn't show a signed-in page.
@@ -5748,11 +7894,48 @@ index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..4df69ea5fc53b0deda7a9a23ac7e996c
  impl std::fmt::Display for NotSignedIn {
      fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 -        f.write_str("YouTube didn't recognise a signed-in session in those cookies")
-+        f.write_str("Google sign-in is available on the official website")
++        f.write_str(crate::tr!("settings-not-signed-in-desc"))
      }
  }
  
-@@ -704,6 +674,32 @@ fn utc_offset_minutes() -> i32 {
+@@ -632,30 +363,18 @@ pub async fn offered_through(http: &reqwest::Client) -> bool {
+ }
+ 
+ /// The text between `start` and the next `end`.
++pub(crate) fn between<'a>(s: &'a str, start: &str, end: &str) -> Option<&'a str> {
++    let i = s.find(start)? + start.len();
++    let j = s[i..].find(end)?;
++    Some(&s[i..i + j])
++}
++
+ /// The signed-in session itself was turned away (signed out, or refused even after the
+ /// retries): a page anyone can see may still come asked signed out.
+ pub fn session_refused(e: &anyhow::Error) -> bool {
+     e.downcast_ref::<ApiError>().is_some_and(|a| a.status == 401 || a.status == 403)
+ }
+ 
+-fn is_refused(e: &anyhow::Error) -> bool {
+-    e.downcast_ref::<ApiError>().is_some_and(is_throttled)
+-}
+-
+-/// A 403 while YouTube limits requests comes with no message; one that says the caller
+-/// lacks permission (someone else's playlist, say) won't change by waiting.
+-fn is_throttled(e: &ApiError) -> bool {
+-    e.status == 403 && !e.msg.to_ascii_lowercase().contains("permission")
+-}
+-
+-pub fn between<'a>(s: &'a str, start: &str, end: &str) -> Option<&'a str> {
+-    let i = s.find(start)? + start.len();
+-    let j = s[i..].find(end)?;
+-    Some(&s[i..i + j])
+-}
+-
+-/// The system's IANA time zone and current UTC offset, sent with every request the
+-/// way the web client does (YouTube Music uses them for "Today", history and charts).
+ fn local_tz() -> (String, i32) {
+     let name = localzone::get_local_zone().unwrap_or_else(|| "UTC".into());
+     (name, utc_offset_minutes())
+@@ -704,6 +423,35 @@ fn utc_offset_minutes() -> i32 {
  mod tests {
      use super::*;
  
@@ -5761,8 +7944,8 @@ index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..4df69ea5fc53b0deda7a9a23ac7e996c
 +        let dir = std::env::temp_dir().join(format!("ytm-rs-personal-{}", uuid::Uuid::new_v4()));
 +        std::fs::create_dir(&dir).unwrap();
 +        let file = dir.join("account.json");
-+        let saved = serde_json::to_vec(&Session::new("SAPISID=fixture".into(), 0, None)).unwrap();
-+        std::fs::write(&file, &saved).unwrap();
++        let saved = br#"{"cookie":"synthetic fixture"}"#;
++        std::fs::write(&file, saved).unwrap();
 +
 +        let api = Api::new(&dir);
 +        api.sign_out();
@@ -5774,14 +7957,45 @@ index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..4df69ea5fc53b0deda7a9a23ac7e996c
 +    }
 +
 +    #[tokio::test]
-+    async fn personal_build_rejects_google_cookie_sign_in() {
++    async fn personal_build_rejects_account_only_operations() {
 +        let dir = std::env::temp_dir().join(format!("ytm-rs-personal-{}", uuid::Uuid::new_v4()));
 +        let api = Api::new(&dir);
-+        let result = api.session_from_cookie("SAPISID=fixture").await;
-+        assert!(matches!(result, Err(error) if error.is::<NotSignedIn>()));
++        assert!(api.call_signed_in("browse", json!({})).await.unwrap_err().is::<NotSignedIn>());
++        assert!(api.call_youtube_signed_in("browse", json!({})).await.unwrap_err().is::<NotSignedIn>());
++        assert!(api.call_as_google_account("browse", json!({})).await.unwrap_err().is::<NotSignedIn>());
++        assert!(api.get_signed_in("https://example.invalid", &[]).await.unwrap_err().is::<NotSignedIn>());
++        assert!(api.switch_channel(None, api.epoch()).unwrap_err().is::<NotSignedIn>());
 +        assert!(api.account().is_none());
 +    }
 +
      #[test]
      fn session_refusals() {
          let api = |status| anyhow::Error::new(ApiError { status, msg: String::new() });
+@@ -715,27 +463,6 @@ mod tests {
+         assert!(!session_refused(&anyhow::anyhow!("YouTube Music returned an empty artist page")));
+     }
+ 
+-    #[test]
+-    fn stray_refusals_dont_pause_everything() {
+-        let api = Api::new(&std::env::temp_dir().join("ytm-rs-pause-test"));
+-        for _ in 0..5 {
+-            api.refused("search");
+-        }
+-        assert!(!api.limited(), "a few refusals only retry the requests refused");
+-        api.refused("search");
+-        assert!(api.limited(), "a long run pauses them all");
+-        let wait = api.paused_until.load(Relaxed) - crate::unix_ms();
+-        assert!((4_000..=5_000).contains(&wait), "{wait}");
+-        // Nothing past 40 s, however long it goes on.
+-        for _ in 0..10 {
+-            api.refused("search");
+-        }
+-        assert!(api.paused_until.load(Relaxed) - crate::unix_ms() <= 40_000);
+-        // Not permission errors.
+-        assert!(!is_throttled(&ApiError { status: 403, msg: "The caller does not have permission".into() }));
+-        assert!(is_throttled(&ApiError { status: 403, msg: String::new() }));
+-    }
+-
+     #[test]
+     fn between_finds_ytcfg_values() {
+         let html = r#"ytcfg.set({"INNERTUBE_CLIENT_VERSION":"1.20261006.10.00","VISITOR_DATA":"Cgt4eXo%3D"});"#;
