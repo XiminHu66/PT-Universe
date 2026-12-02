@@ -1,0 +1,2770 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..d73955695b7e8063a5b271d0971563f31098965d 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -8088,7 +8088,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "ytm-rs"
+-version = "0.4.0"
++version = "0.4.1"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+diff --git a/Cargo.toml b/Cargo.toml
+index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..62db6d1c7285f94af6756f1339a8e76a4332811a 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "ytm-rs"
+-version = "0.4.0"
++version = "0.4.1"
+ edition = "2024"
+ license = "GPL-3.0-only"
+ repository = "https://github.com/grapedjuice/ytm-rs"
+diff --git a/PRIVACY.md b/PRIVACY.md
+index 1fce360974ba32705d88fa2beae64c9c63d6557e..dda731791c191de17ddee888080a43611572be8b 100644
+--- a/PRIVACY.md
++++ b/PRIVACY.md
+@@ -1,5 +1,7 @@
+ # Privacy
+ 
++YTM RS Personal uses the guest playback path. Its account links open the official site in the default browser. The personal build does not collect or load a Google sign-in cookie. On Windows x64 it checks PT Universe's public GitHub Releases for newer personal builds without an account token. Updates download through the browser after you click Download. The service list below describes upstream behavior. Account features and upstream application updates do not apply to this build.
++
+ ytm-rs has no accounts of its own and collects nothing about you. It only talks to the services below, and only for the features that need them:
+ 
+ - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
+diff --git a/README.md b/README.md
+index 27ec341f11695941bfdc38584b15f5049ed76372..fc1612176fee47b1c1cb68a4bfbb00db3dddb334 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,15 @@
++# YTM RS Personal
++
++基于 ytm-rs `55d2bb2422b820e4654994f9e94fb0c9e856f2cd` 的个人版。桌面端保留原生播放器、主题、迷你窗口和访客模式。资料库打开官方 YouTube Music 网页，评论入口打开该曲对应的 YouTube 视频。Google 登录、个人推荐、歌单、喜欢和历史在浏览器里使用。
++
++个人版没有内嵌 Google 登录、Cookie 导入或 Google OAuth 授权。它会忽略旧桌面端的 Google 凭据，使用独立的数据目录。访客模式仍使用上游的 YouTube Music 接入方式。歌词等可选集成还有各自的数据请求，见 [PRIVACY.md](PRIVACY.md)。Spotify 登录窗口只允许访问 Spotify 自己的登录和播放域名。
++
++在 Windows 上，安装 Rust 和 Visual Studio C++ Build Tools 后，在本目录运行 `cargo build --release --locked`，然后打开 `target\release\ytm-rs.exe`。需要便携模式时，把程序放进单独的文件夹，在旁边创建空的 `portable.txt`。设置和缓存将写入同目录下的 `data-personal`。
++
++在 Windows x64 中，打开「设置 → 关于 → 更新」可手动检查 PT Universe 的个人版发布。默认启动后及每六小时自动检查。浏览器打开新版 ZIP 的下载链接。更新时先退出播放器，将新版全部文件解压到原文件夹，保留 `data-personal`。
++
++下方保留上游的界面介绍及平台依赖说明。下载链接和原版功能说明对应上游。
++
+ <div align="center">
+   <img src="assets/icon/icon.png" alt="ytm-rs app icon" width="96">
+   <h1>ytm-rs</h1>
+diff --git a/locales/ar/details.ftl b/locales/ar/details.ftl
+index c14d51fcabcedf6405fc0b731c7cc9e65b463477..3cba0cb845c5c6e062d666f642be051a45a64fce 100644
+--- a/locales/ar/details.ftl
++++ b/locales/ar/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = استمع مجدداً
+ nav-quick-picks = اختيارات سريعة
+ nav-mood-genres = الحالات المزاجية والأنواع
+ nav-your-mixes = مكساتك
+-login-youtube = سجّل الدخول إلى YouTube Music
+ login-lyrics = جارٍ التحقق من الوصول إلى الكلمات
+-login-failed = فشلت نافذة تسجيل الدخول: { $error }
+ login-spotify-failed = فشلت نافذة تسجيل الدخول Spotify: { $error }
+ backend-error = فشل { $operation }: { $error }
+ backend-unexpected-reply = لم يستجب YouTube بشكل صحيح
+diff --git a/locales/ar/features.ftl b/locales/ar/features.ftl
+index 3637778a5803632bb940be1b112b64fcc340363e..0a3653cf5cd9080338883b395e848574c05bb0b9 100644
+--- a/locales/ar/features.ftl
++++ b/locales/ar/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = جارٍ نشر تعليقك…
+ comment-posting-reply = جارٍ نشر ردك…
+ comment-replies-unavailable = لا يسمح YouTube بالرد على هذا التعليق.
+ comment-unavailable = لا يسمح YouTube بالتعليقات هنا.
+-comment-sign-in-like = سجّل الدخول للإعجاب بالتعليقات.
+ comment-like-unavailable = لا يسمح YouTube بالإعجاب بهذا التعليق.
+ comment-newest = الأحدث
+ comment-top = الأهم
+ comment-empty = لا توجد تعليقات بعد.
+-comment-sign-in = سجّل الدخول للتعليق
+ comment-new = أضف تعليقاً…
+ comment-compose-disabled = التعليق غير متاح هنا
+ comment-reply = رد
+ comment-hide-replies = إخفاء الردود
+ comment-reply-count = الردود ({ $count })
+ comment-new-reply = أضف رداً…
+-comment-sign-in-reply = سجّل الدخول للرد
+ comment-post = نشر
+diff --git a/locales/ar/navigation.ftl b/locales/ar/navigation.ftl
+index a686ba010993dec4f8984232b3589128614a8475..3c6014344922a05558e809226a5b5f3614e7e88b 100644
+--- a/locales/ar/navigation.ftl
++++ b/locales/ar/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = السجل
+ nav-uploads = الملفات المرفوعة
+ nav-listen-together = الاستماع معاً
+ nav-expand-sidebar = توسيع الشريط الجانبي
+-nav-sign-in = تسجيل الدخول
+-nav-sign-in-playlists = سجّل الدخول لعرض قوائم التشغيل الخاصة بك
+ nav-playlists-failed = تعذّر تحميل قوائم التشغيل الخاصة بك
+ nav-load-failed = تعذّر تحميل هذه الصفحة
+ nav-empty = لا يوجد شيء هنا بعد
+@@ -52,7 +50,6 @@ nav-albums-singles = الألبومات والأغاني المنفردة
+ nav-from-library = من مكتبتك
+ nav-featured-on = ظهرت في
+ nav-similar-artists = قد يعجب المعجبون أيضاً
+-nav-library-sign-in = سجّل الدخول لعرض قوائم التشغيل والأغاني التي أعجبتك والسجل.
+ nav-upload-music = رفع موسيقى
+ nav-upload-drop = أو أسقط الملفات الصوتية في أي مكان على النافذة. MP3 وM4A وFLAC وOGG وWMA.
+ nav-no-uploads = لا توجد ملفات مرفوعة بعد
+diff --git a/locales/ar/settings.ftl b/locales/ar/settings.ftl
+index 7fbeb15765795740592f4805aa2f0c05e34a7f7e..efb6eac133db78d8f966734634e722cb54609fee 100644
+--- a/locales/ar/settings.ftl
++++ b/locales/ar/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = تسجيل الخروج
+ settings-channel = القناة
+ settings-channel-desc = يمتلك حساب Google الخاص بك وكل قناة على YouTube يديرها مكتبةً وإعجاباتٍ وسجلًا وتوصياتٍ خاصة بها.
+ settings-not-signed-in = غير مسجّل الدخول
+-settings-not-signed-in-desc = سجّل الدخول للحصول على خلاصتك الرئيسية ومكتبتك وإعجاباتك.
+-settings-sign-in-with-google = تسجيل الدخول باستخدام Google
+ settings-sign-in-finish = أكمل تسجيل الدخول في النافذة التي فُتحت.
+ settings-no-channel = { $name } (بدون قناة)
+ settings-another-channel = قناة أخرى
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = التحديثات
+-settings-updates-dev-build = تعمل التحديثات فقط في التطبيق المثبّت أو النسخة المحمولة (هذه نسخة تطوير).
+ settings-checking-for-updates = جارٍ التحقق من وجود تحديثات…
+ settings-up-to-date = لديك أحدث إصدار ({ $version }).
+ settings-update-downloading = جارٍ تنزيل { $version }… { $percent }%
+diff --git a/locales/de-DE/details.ftl b/locales/de-DE/details.ftl
+index c3c81170fbd2e171b610a6f1a318090408af9bb1..a26396e9ed6502eb550dada3a223ae06dc150313 100644
+--- a/locales/de-DE/details.ftl
++++ b/locales/de-DE/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Erneut anhören
+ nav-quick-picks = Schnellauswahl
+ nav-mood-genres = Stimmungen und Genres
+ nav-your-mixes = Deine Mixe
+-login-youtube = Bei YouTube Music anmelden
+ login-lyrics = Liedtextzugriff wird geprüft
+-login-failed = Anmeldefenster fehlgeschlagen: { $error }
+ login-spotify-failed = Spotify-Anmeldefenster fehlgeschlagen: { $error }
+ backend-error = Fehler bei { $operation }: { $error }
+ backend-unexpected-reply = Unerwartete Antwort von YouTube
+diff --git a/locales/de-DE/features.ftl b/locales/de-DE/features.ftl
+index ca2eb50c4db77070455ef672c65dc3c0a1370bbc..1353bae4e390cf37c6769d28ee6d2e1d6253d181 100644
+--- a/locales/de-DE/features.ftl
++++ b/locales/de-DE/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Kommentar wird gesendet…
+ comment-posting-reply = Antwort wird gesendet…
+ comment-replies-unavailable = YouTube erlaubt keine Antworten auf diesen Kommentar.
+ comment-unavailable = YouTube erlaubt hier keine Kommentare.
+-comment-sign-in-like = Melde dich an, um Kommentare zu liken.
+ comment-like-unavailable = YouTube erlaubt bei diesem Kommentar keine Likes.
+ comment-newest = Neueste
+ comment-top = Top
+ comment-empty = Noch keine Kommentare.
+-comment-sign-in = Zum Kommentieren anmelden
+ comment-new = Kommentar hinzufügen…
+ comment-compose-disabled = Hier sind keine Kommentare möglich
+ comment-reply = Antworten
+ comment-hide-replies = Antworten ausblenden
+ comment-reply-count = Antworten ({ $count })
+ comment-new-reply = Antwort hinzufügen…
+-comment-sign-in-reply = Zum Antworten anmelden
+ comment-post = Senden
+diff --git a/locales/de-DE/navigation.ftl b/locales/de-DE/navigation.ftl
+index 16c2702be551d2bb3b11d85466e5ba0f0ae22270..fa8dbbfe3621eb79bcaf505650b109ebb5cb0742 100644
+--- a/locales/de-DE/navigation.ftl
++++ b/locales/de-DE/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Verlauf
+ nav-uploads = Uploads
+ nav-listen-together = Gemeinsam hören
+ nav-expand-sidebar = Seitenleiste ausklappen
+-nav-sign-in = Anmelden
+-nav-sign-in-playlists = Melde dich an, um deine Playlists zu sehen
+ nav-playlists-failed = Deine Playlists konnten nicht geladen werden
+ nav-load-failed = Diese Seite konnte nicht geladen werden
+ nav-empty = Hier ist noch nichts
+@@ -52,7 +50,6 @@ nav-albums-singles = Alben und Singles
+ nav-from-library = Aus deiner Mediathek
+ nav-featured-on = Zu hören auf
+ nav-similar-artists = Ähnliche Interpreten
+-nav-library-sign-in = Melde dich an, um deine Playlists, Likes und den Verlauf zu sehen.
+ nav-upload-music = Musik hochladen
+ nav-upload-drop = Du kannst Audiodateien auch ins Fenster ziehen. MP3, M4A, FLAC, OGG und WMA.
+ nav-no-uploads = Noch keine Uploads
+diff --git a/locales/de-DE/settings.ftl b/locales/de-DE/settings.ftl
+index a562b1e03cb6028dd8c5d152877fb413933421f9..3ff5cc227741dbf82359f0ca0b9b8e4321feefb6 100644
+--- a/locales/de-DE/settings.ftl
++++ b/locales/de-DE/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Abmelden
+ settings-channel = Kanal
+ settings-channel-desc = Dein Google-Konto und jeder darüber verwaltete YouTube-Kanal haben eine eigene Mediathek, eigene Likes, einen eigenen Verlauf und eigene Empfehlungen.
+ settings-not-signed-in = Nicht angemeldet
+-settings-not-signed-in-desc = Melde dich an, um deine Startseite, Mediathek und Likes zu sehen.
+-settings-sign-in-with-google = Mit Google anmelden
+ settings-sign-in-finish = Schließe die Anmeldung im geöffneten Fenster ab.
+ settings-no-channel = { $name } (kein Kanal)
+ settings-another-channel = Anderer Kanal
+@@ -480,7 +478,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Updates
+-settings-updates-dev-build = Updates funktionieren nur in der installierten oder portablen App. Dies ist ein Entwicklungs-Build.
+ settings-checking-for-updates = Suche nach Updates…
+ settings-up-to-date = Du verwendest die neueste Version ({ $version }).
+ settings-update-downloading = { $version } wird geladen… { $percent } %
+diff --git a/locales/en-US/details.ftl b/locales/en-US/details.ftl
+index 2ad3a0cfb56b1b5a2c75f5566d310a282777ce92..627e80c49e43661a4febf1515a00ebd155d054f5 100644
+--- a/locales/en-US/details.ftl
++++ b/locales/en-US/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Listen again
+ nav-quick-picks = Quick picks
+ nav-mood-genres = Moods & genres
+ nav-your-mixes = Your mixes
+-login-youtube = Sign in to YouTube Music
+ login-lyrics = Verifying lyrics access
+-login-failed = Sign-in window failed: { $error }
+ login-spotify-failed = Spotify sign-in window failed: { $error }
+ backend-error = { $operation } failed: { $error }
+ backend-unexpected-reply = YouTube didn't respond properly
+diff --git a/locales/en-US/features.ftl b/locales/en-US/features.ftl
+index 7aa06660fa2a7a4ed071febb1927a5c1d6eebda7..4465b6ebc02c81f0392ce777f46eb6fb5fb20e7e 100644
+--- a/locales/en-US/features.ftl
++++ b/locales/en-US/features.ftl
+@@ -17,17 +17,17 @@ comment-posting = Posting your comment…
+ comment-posting-reply = Posting your reply…
+ comment-replies-unavailable = YouTube doesn't allow replies to this comment.
+ comment-unavailable = YouTube doesn't allow comments here.
+-comment-sign-in-like = Sign in to like comments.
++comment-sign-in-like = Open YouTube in your browser to like comments.
+ comment-like-unavailable = YouTube doesn't allow liking this comment.
+ comment-newest = Newest
+ comment-top = Top
+ comment-empty = No comments yet.
+-comment-sign-in = Sign in to comment
++comment-sign-in = Comment on YouTube
+ comment-new = Add a comment…
+ comment-compose-disabled = Commenting isn't available here
+ comment-reply = Reply
+ comment-hide-replies = Hide replies
+ comment-reply-count = Replies ({ $count })
+ comment-new-reply = Add a reply…
+-comment-sign-in-reply = Sign in to reply
++comment-sign-in-reply = Reply on YouTube
+ comment-post = Post
+diff --git a/locales/en-US/navigation.ftl b/locales/en-US/navigation.ftl
+index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..08655b9bf04755b8660653854bfebfe55b74598d 100644
+--- a/locales/en-US/navigation.ftl
++++ b/locales/en-US/navigation.ftl
+@@ -14,8 +14,8 @@ nav-uploads = Uploads
+ nav-listen-together = Listen together
+ nav-expand-sidebar = Expand sidebar
+ nav-resize-sidebar = Resize sidebar
+-nav-sign-in = Sign in
+-nav-sign-in-playlists = Sign in to see your playlists
++nav-sign-in = Open in browser
++nav-sign-in-playlists = Your playlists are in the browser.
+ nav-playlists-failed = Couldn't load your playlists
+ nav-load-failed = Couldn't load this page
+ nav-empty = Nothing here yet
+@@ -55,7 +55,7 @@ nav-albums-singles = Albums & singles
+ nav-from-library = From your library
+ nav-featured-on = Featured on
+ nav-similar-artists = Fans might also like
+-nav-library-sign-in = Sign in to see your playlists, liked songs and history.
++nav-library-sign-in = Open YouTube Music in your browser for your playlists, likes and history.
+ nav-upload-music = Upload music
+ nav-upload-drop = Or drop audio files anywhere on the window. MP3, M4A, FLAC, OGG and WMA.
+ nav-no-uploads = No uploads yet
+diff --git a/locales/en-US/settings.ftl b/locales/en-US/settings.ftl
+index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..491b600ec5c6ce9e16e28ccc330138bb700d000b 100644
+--- a/locales/en-US/settings.ftl
++++ b/locales/en-US/settings.ftl
+@@ -42,8 +42,12 @@ settings-sign-out = Sign out
+ settings-channel = Channel
+ settings-channel-desc = Your Google account and each YouTube channel it manages have their own library, likes, history and recommendations.
+ settings-not-signed-in = Not signed in
+-settings-not-signed-in-desc = Sign in to get your home feed, library and likes.
+-settings-sign-in-with-google = Sign in with Google
++settings-guest-mode = Guest mode
++settings-personal-check-automatically = Check automatically
++settings-personal-check-desc = Check PT Universe at startup and every six hours. Download updates in your browser.
++settings-personal-update-available = Personal version { $version } is available.
++settings-not-signed-in-desc = Your Google session stays in your browser. This app plays as a guest.
++settings-sign-in-with-google = Open YouTube Music
+ settings-sign-in-finish = Finish signing in in the window that opened.
+ settings-no-channel = { $name } (No channel)
+ settings-another-channel = Another channel
+@@ -535,7 +539,7 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Updates
+-settings-updates-dev-build = Updates only work in the installed or portable app (this is a development build).
++settings-updates-dev-build = This personal build is updated by rebuilding it from source.
+ settings-checking-for-updates = Checking for updates…
+ settings-up-to-date = You're on the latest version ({ $version }).
+ settings-update-downloading = Downloading { $version }… { $percent }%
+diff --git a/locales/es-ES/details.ftl b/locales/es-ES/details.ftl
+index b48235786572a1ad19b1531e76a5db87b3466034..c82da6786b7e880892d9d1ab90e3c60a98162ae9 100644
+--- a/locales/es-ES/details.ftl
++++ b/locales/es-ES/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Volver a escuchar
+ nav-quick-picks = Selección rápida
+ nav-mood-genres = Estados de ánimo y géneros
+ nav-your-mixes = Tus mezclas
+-login-youtube = Iniciar sesión en YouTube Music
+ login-lyrics = Verificando el acceso a las letras
+-login-failed = Error de inicio de sesión: { $error }
+ login-spotify-failed = Error de inicio de sesión de Spotify: { $error }
+ backend-error = Error en { $operation }: { $error }
+ backend-unexpected-reply = Respuesta inesperada de YouTube
+diff --git a/locales/es-ES/features.ftl b/locales/es-ES/features.ftl
+index d2eca01dc2340f171b7518caeed6a9b38039492a..928c1ab8e007aa11593973e8499f37f530133880 100644
+--- a/locales/es-ES/features.ftl
++++ b/locales/es-ES/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Publicando comentario…
+ comment-posting-reply = Publicando respuesta…
+ comment-replies-unavailable = YouTube no permite responder a este comentario.
+ comment-unavailable = YouTube no permite comentarios aquí.
+-comment-sign-in-like = Inicia sesión para dar «Me gusta» a los comentarios.
+ comment-like-unavailable = YouTube no permite dar «Me gusta» a este comentario.
+ comment-newest = Más recientes
+ comment-top = Destacados
+ comment-empty = Todavía no hay comentarios.
+-comment-sign-in = Inicia sesión para comentar
+ comment-new = Añade un comentario…
+ comment-compose-disabled = Aquí no se puede comentar
+ comment-reply = Responder
+ comment-hide-replies = Ocultar respuestas
+ comment-reply-count = Respuestas ({ $count })
+ comment-new-reply = Añade una respuesta…
+-comment-sign-in-reply = Inicia sesión para responder
+ comment-post = Publicar
+diff --git a/locales/es-ES/navigation.ftl b/locales/es-ES/navigation.ftl
+index f9548db9867b45f05372758981f5b3d73ffebf60..5fc374b5870896400a3ae7dcd2402f6c0b79db55 100644
+--- a/locales/es-ES/navigation.ftl
++++ b/locales/es-ES/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Historial
+ nav-uploads = Subidas
+ nav-listen-together = Escuchar juntos
+ nav-expand-sidebar = Expandir barra lateral
+-nav-sign-in = Iniciar sesión
+-nav-sign-in-playlists = Inicia sesión para ver tus listas
+ nav-playlists-failed = No se pudieron cargar tus listas
+ nav-load-failed = No se pudo cargar esta página
+ nav-empty = Aún no hay nada
+@@ -52,7 +50,6 @@ nav-albums-singles = Álbumes y sencillos
+ nav-from-library = De tu biblioteca
+ nav-featured-on = Aparece en
+ nav-similar-artists = También te puede gustar
+-nav-library-sign-in = Inicia sesión para ver tus listas, canciones que te gustan e historial.
+ nav-upload-music = Subir música
+ nav-upload-drop = También puedes arrastrar archivos de audio a la ventana. MP3, M4A, FLAC, OGG y WMA.
+ nav-no-uploads = Aún no hay subidas
+diff --git a/locales/es-ES/settings.ftl b/locales/es-ES/settings.ftl
+index 7c4fad9ad0f48c0e9f34061ba9a5950cdf6ad594..4341ae396d2ffb45bb76a3bb7bf45c3812fe193a 100644
+--- a/locales/es-ES/settings.ftl
++++ b/locales/es-ES/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Cerrar sesión
+ settings-channel = Canal
+ settings-channel-desc = Tu cuenta de Google y cada canal de YouTube que gestiona tienen su propia biblioteca, Me gusta, historial y recomendaciones.
+ settings-not-signed-in = Sin iniciar sesión
+-settings-not-signed-in-desc = Inicia sesión para obtener tu feed de inicio, biblioteca y Me gusta.
+-settings-sign-in-with-google = Iniciar sesión con Google
+ settings-sign-in-finish = Termina de iniciar sesión en la ventana que se abrió.
+ settings-no-channel = { $name } (Sin canal)
+ settings-another-channel = Otro canal
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Actualizaciones
+-settings-updates-dev-build = Las actualizaciones solo funcionan en la app instalada o portátil (esta es una build de desarrollo).
+ settings-checking-for-updates = Buscando actualizaciones…
+ settings-up-to-date = Estás en la última versión ({ $version }).
+ settings-update-downloading = Descargando { $version }… { $percent }%
+diff --git a/locales/fr-FR/details.ftl b/locales/fr-FR/details.ftl
+index 968e52126a021b475a14d32cf73c1b8c2e764883..b25511d813ccf81cffc0c796f7f400c43fb03302 100644
+--- a/locales/fr-FR/details.ftl
++++ b/locales/fr-FR/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Réécouter
+ nav-quick-picks = Sélection rapide
+ nav-mood-genres = Ambiances et genres
+ nav-your-mixes = Vos mixes
+-login-youtube = Se connecter à YouTube Music
+ login-lyrics = Vérification de l’accès aux paroles
+-login-failed = Échec de la fenêtre de connexion : { $error }
+ login-spotify-failed = Échec de la connexion Spotify : { $error }
+ backend-error = Échec de { $operation } : { $error }
+ backend-unexpected-reply = Réponse inattendue de YouTube
+diff --git a/locales/fr-FR/features.ftl b/locales/fr-FR/features.ftl
+index 52d4b6a70fa335b5efe7d99b9eac8a1c17cd3408..bd79b9414eeed719650eff54688c727e7fb38314 100644
+--- a/locales/fr-FR/features.ftl
++++ b/locales/fr-FR/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Envoi du commentaire…
+ comment-posting-reply = Envoi de la réponse…
+ comment-replies-unavailable = YouTube n’autorise pas les réponses à ce commentaire.
+ comment-unavailable = YouTube n’autorise pas les commentaires ici.
+-comment-sign-in-like = Connectez-vous pour aimer les commentaires.
+ comment-like-unavailable = YouTube ne permet pas d’aimer ce commentaire.
+ comment-newest = Récents
+ comment-top = Populaires
+ comment-empty = Aucun commentaire pour l’instant.
+-comment-sign-in = Connectez-vous pour commenter
+ comment-new = Ajouter un commentaire…
+ comment-compose-disabled = Impossible de commenter ici
+ comment-reply = Répondre
+ comment-hide-replies = Masquer les réponses
+ comment-reply-count = Réponses ({ $count })
+ comment-new-reply = Ajouter une réponse…
+-comment-sign-in-reply = Connectez-vous pour répondre
+ comment-post = Publier
+diff --git a/locales/fr-FR/navigation.ftl b/locales/fr-FR/navigation.ftl
+index d0e6a515101acbc1c99fc856b340df17a06dbd3a..92be6f6bcb5be1955a2ed2bf00c189d593712152 100644
+--- a/locales/fr-FR/navigation.ftl
++++ b/locales/fr-FR/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Historique
+ nav-uploads = Titres importés
+ nav-listen-together = Écoute collective
+ nav-expand-sidebar = Développer la barre latérale
+-nav-sign-in = Se connecter
+-nav-sign-in-playlists = Connectez-vous pour voir vos playlists
+ nav-playlists-failed = Impossible de charger vos playlists
+ nav-load-failed = Impossible de charger cette page
+ nav-empty = Il n’y a encore rien ici
+@@ -52,7 +50,6 @@ nav-albums-singles = Albums et singles
+ nav-from-library = Dans votre bibliothèque
+ nav-featured-on = Présent dans
+ nav-similar-artists = Artistes similaires
+-nav-library-sign-in = Connectez-vous pour retrouver vos playlists, vos titres aimés et votre historique.
+ nav-upload-music = Importer de la musique
+ nav-upload-drop = Vous pouvez aussi déposer des fichiers audio dans la fenêtre. MP3, M4A, FLAC, OGG et WMA.
+ nav-no-uploads = Aucun titre importé
+diff --git a/locales/fr-FR/settings.ftl b/locales/fr-FR/settings.ftl
+index 55c41f9365ef6a1c3ecae3958e607140ddb386c3..ac345002e246d9793b4b35b2e0942b1dfe04aa04 100644
+--- a/locales/fr-FR/settings.ftl
++++ b/locales/fr-FR/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Se déconnecter
+ settings-channel = Chaîne
+ settings-channel-desc = Votre compte Google et chaque chaîne YouTube qu’il gère ont leur propre bibliothèque, leurs « J’aime », leur historique et leurs recommandations.
+ settings-not-signed-in = Non connecté
+-settings-not-signed-in-desc = Connectez-vous pour retrouver votre accueil, votre bibliothèque et vos « J’aime ».
+-settings-sign-in-with-google = Se connecter avec Google
+ settings-sign-in-finish = Terminez la connexion dans la fenêtre qui s’est ouverte.
+ settings-no-channel = { $name } (aucune chaîne)
+ settings-another-channel = Autre chaîne
+@@ -439,7 +437,6 @@ settings-esc = Échap
+ ## Updates
+ 
+ settings-updates = Mises à jour
+-settings-updates-dev-build = Les mises à jour fonctionnent avec l’application installée ou portable. Vous utilisez une version de développement.
+ settings-checking-for-updates = Recherche de mises à jour…
+ settings-up-to-date = Vous utilisez la dernière version ({ $version }).
+ settings-update-downloading = Téléchargement de { $version }… { $percent } %
+diff --git a/locales/hi-IN/details.ftl b/locales/hi-IN/details.ftl
+index 206fa56858de1b9398711d6025d5ee4cf9262a4a..8a5149ff9918920b3b44e182868d6a44d7e63423 100644
+--- a/locales/hi-IN/details.ftl
++++ b/locales/hi-IN/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = फिर से सुनो
+ nav-quick-picks = त्वरित चयन
+ nav-mood-genres = मूड और शैलियाँ
+ nav-your-mixes = आपके मिश्रण
+-login-youtube = YouTube Music में साइन इन करें
+ login-lyrics = गीत के बोल की पहुंच का सत्यापन किया जा रहा है
+-login-failed = साइन-इन विंडो विफल: { $error }
+ login-spotify-failed = Spotify साइन-इन विंडो विफल: { $error }
+ backend-error = { $operation } विफल: { $error }
+ backend-unexpected-reply = YouTube ने ठीक से प्रतिक्रिया नहीं दी
+diff --git a/locales/hi-IN/features.ftl b/locales/hi-IN/features.ftl
+index b8a56c752334e9833f241b8a85d809f1b3b6ffc4..77be212b9c0d13faa844d3abd58bd5780d83a33d 100644
+--- a/locales/hi-IN/features.ftl
++++ b/locales/hi-IN/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = अपनी टिप्पणी पोस्ट कर र
+ comment-posting-reply = अपना उत्तर पोस्ट कर रहा हूं...
+ comment-replies-unavailable = YouTube इस टिप्पणी के उत्तर की अनुमति नहीं देता है।
+ comment-unavailable = YouTube यहां टिप्पणियों की अनुमति नहीं देता है।
+-comment-sign-in-like = टिप्पणियाँ पसंद करने के लिए साइन इन करें।
+ comment-like-unavailable = YouTube इस टिप्पणी को पसंद करने की अनुमति नहीं देता है।
+ comment-newest = नवीनतम
+ comment-top = शीर्ष
+ comment-empty = अभी तक कोई टिप्पणी नहीं।
+-comment-sign-in = टिप्पणी करने के लिए साइन इन करें
+ comment-new = एक टिप्पणी जोड़ें...
+ comment-compose-disabled = टिप्पणी यहां उपलब्ध नहीं है
+ comment-reply = उत्तर दें
+ comment-hide-replies = उत्तर छिपाएँ
+ comment-reply-count = उत्तर ({ $count })
+ comment-new-reply = एक उत्तर जोड़ें...
+-comment-sign-in-reply = उत्तर देने के लिए साइन इन करें
+ comment-post = पोस्ट
+diff --git a/locales/hi-IN/navigation.ftl b/locales/hi-IN/navigation.ftl
+index 46c6bfb0313e7ca9bc6f6a1a289e71862ec11222..8f4f1421a16c6d5b0114af220904e766d9b2729d 100644
+--- a/locales/hi-IN/navigation.ftl
++++ b/locales/hi-IN/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = इतिहास
+ nav-uploads = अपलोड
+ nav-listen-together = एक साथ सुनें
+ nav-expand-sidebar = साइडबार का विस्तार करें
+-nav-sign-in = साइन इन करें
+-nav-sign-in-playlists = अपनी प्लेलिस्ट देखने के लिए साइन इन करें
+ nav-playlists-failed = आपकी प्लेलिस्ट लोड नहीं हो सकीं
+ nav-load-failed = यह पेज लोड नहीं हो सका
+ nav-empty = यहां अभी कुछ भी नहीं है
+@@ -52,7 +50,6 @@ nav-albums-singles = एल्बम और एकल
+ nav-from-library = आपकी लाइब्रेरी से
+ nav-featured-on = पर विशेष रुप से प्रदर्शित
+ nav-similar-artists = प्रशंसकों को भी पसंद आ सकता है
+-nav-library-sign-in = अपनी प्लेलिस्ट, पसंद किए गए गाने और इतिहास देखने के लिए साइन इन करें।
+ nav-upload-music = संगीत अपलोड करें
+ nav-upload-drop = या ऑडियो फ़ाइलों को विंडो पर कहीं भी छोड़ें। MP3, M4A, FLAC, OGG और WMA।
+ nav-no-uploads = अभी तक कोई अपलोड नहीं
+diff --git a/locales/hi-IN/settings.ftl b/locales/hi-IN/settings.ftl
+index 11d9ac0979cbf3143b74e85d12b11e7a4383afb9..64e99d402737b7cad770427b05461eb3dd9af1dc 100644
+--- a/locales/hi-IN/settings.ftl
++++ b/locales/hi-IN/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = साइन आउट करें
+ settings-channel = चैनल
+ settings-channel-desc = आपके Google खाते और उसके द्वारा प्रबंधित प्रत्येक YouTube चैनल की अपनी लाइब्रेरी, पसंद, इतिहास और सिफारिशें हैं।
+ settings-not-signed-in = साइन इन नहीं है
+-settings-not-signed-in-desc = अपना होम फ़ीड, लाइब्रेरी और लाइक पाने के लिए साइन इन करें।
+-settings-sign-in-with-google = Google के साथ साइन इन करें
+ settings-sign-in-finish = खुलने वाली विंडो में साइन इन करना समाप्त करें।
+ settings-no-channel = { $name } (कोई चैनल नहीं)
+ settings-another-channel = एक और चैनल
+@@ -439,7 +437,6 @@ settings-esc = एस्क
+ ## Updates
+ 
+ settings-updates = अद्यतन
+-settings-updates-dev-build = अपडेट केवल इंस्टॉल किए गए या पोर्टेबल ऐप में काम करते हैं (यह एक डेवलपमेंट बिल्ड है)।
+ settings-checking-for-updates = अपडेट की जांच की जा रही है...
+ settings-up-to-date = आप नवीनतम संस्करण ({ $version }) पर हैं।
+ settings-update-downloading = डाउनलोड हो रहा है { $version }… { $percent }%
+diff --git a/locales/id-ID/details.ftl b/locales/id-ID/details.ftl
+index a77e6db9b46dcb7a19803da59b845bb416d18c3a..35368c0a177858f9637df218193911f82abb7c95 100644
+--- a/locales/id-ID/details.ftl
++++ b/locales/id-ID/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Dengarkan lagi
+ nav-quick-picks = Pilihan cepat
+ nav-mood-genres = Suasana hati & genre
+ nav-your-mixes = Mix Anda
+-login-youtube = Masuk ke YouTube Music
+ login-lyrics = Memverifikasi akses lirik
+-login-failed = Gagal membuka jendela masuk: { $error }
+ login-spotify-failed = Gagal membuka jendela masuk Spotify: { $error }
+ backend-error = { $operation } gagal: { $error }
+ backend-unexpected-reply = YouTube tidak merespons dengan benar
+diff --git a/locales/id-ID/features.ftl b/locales/id-ID/features.ftl
+index 908a27e5fb15e2b8f46e34e6f1eaeee9fda9c063..62d8f1a49a4e51f67974f7b66a9543003987671e 100644
+--- a/locales/id-ID/features.ftl
++++ b/locales/id-ID/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Mengirim komentar Anda…
+ comment-posting-reply = Mengirim balasan Anda…
+ comment-replies-unavailable = YouTube tidak mengizinkan balasan untuk komentar ini.
+ comment-unavailable = YouTube tidak mengizinkan komentar di sini.
+-comment-sign-in-like = Masuk untuk menyukai komentar.
+ comment-like-unavailable = YouTube tidak mengizinkan komentar ini disukai.
+ comment-newest = Terbaru
+ comment-top = Teratas
+ comment-empty = Belum ada komentar.
+-comment-sign-in = Masuk untuk berkomentar
+ comment-new = Tambahkan komentar…
+ comment-compose-disabled = Kolom komentar tidak tersedia di sini
+ comment-reply = Balas
+ comment-hide-replies = Sembunyikan balasan
+ comment-reply-count = Balasan ({ $count })
+ comment-new-reply = Tambahkan balasan…
+-comment-sign-in-reply = Masuk untuk membalas
+ comment-post = Kirim
+diff --git a/locales/id-ID/navigation.ftl b/locales/id-ID/navigation.ftl
+index 190d85d792dd7ae4f17dbea011b2885576756708..9256fabb9b906ccdd285aa216cb397a2e5c991ac 100644
+--- a/locales/id-ID/navigation.ftl
++++ b/locales/id-ID/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Riwayat
+ nav-uploads = Unggahan
+ nav-listen-together = Mendengarkan bersama
+ nav-expand-sidebar = Lebarkan bilah samping
+-nav-sign-in = Masuk
+-nav-sign-in-playlists = Masuk untuk melihat playlist Anda
+ nav-playlists-failed = Gagal memuat playlist Anda
+ nav-load-failed = Gagal memuat halaman ini
+ nav-empty = Belum ada apa-apa
+@@ -52,7 +50,6 @@ nav-albums-singles = Album & single
+ nav-from-library = Dari koleksi Anda
+ nav-featured-on = Muncul di
+ nav-similar-artists = Penggemar mungkin juga menyukai
+-nav-library-sign-in = Masuk untuk melihat playlist, lagu yang disukai, dan riwayat Anda.
+ nav-upload-music = Unggah musik
+ nav-upload-drop = Atau seret file audio ke mana saja di jendela. MP3, M4A, FLAC, OGG, dan WMA.
+ nav-no-uploads = Belum ada unggahan
+diff --git a/locales/id-ID/settings.ftl b/locales/id-ID/settings.ftl
+index 839f051c46535461456753228bc220cc813877e9..5d40381023ac0009e7a8262f9fa397f0c3aa523c 100644
+--- a/locales/id-ID/settings.ftl
++++ b/locales/id-ID/settings.ftl
+@@ -43,8 +43,6 @@ settings-sign-out = Keluar
+ settings-channel = Channel
+ settings-channel-desc = Akun Google Anda dan setiap channel YouTube yang dikelolanya memiliki koleksi, lagu yang disukai, riwayat, dan rekomendasi masing-masing.
+ settings-not-signed-in = Belum masuk
+-settings-not-signed-in-desc = Masuk untuk mengakses beranda, koleksi, dan lagu yang Anda sukai.
+-settings-sign-in-with-google = Masuk dengan Google
+ settings-sign-in-finish = Selesaikan proses masuk pada jendela yang baru terbuka.
+ settings-no-channel = { $name } (Tanpa channel)
+ settings-another-channel = Channel lain
+@@ -523,7 +521,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Pembaruan
+-settings-updates-dev-build = Pembaruan hanya berfungsi pada aplikasi yang terpasang atau versi portabel (ini merupakan build pengembangan).
+ settings-checking-for-updates = Lagi ngecek pembaruan…
+ settings-up-to-date = Anda sudah menggunakan versi terbaru ({ $version }).
+ settings-update-downloading = Mengunduh { $version }… { $percent }%
+diff --git a/locales/it-IT/details.ftl b/locales/it-IT/details.ftl
+index 2038c70d7c03e6379eebb7c6a71d3615c4abefdf..432609106039ab4f5110e9c2ba64fe32972de6e5 100644
+--- a/locales/it-IT/details.ftl
++++ b/locales/it-IT/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Ascolta di nuovo
+ nav-quick-picks = Scelte rapide
+ nav-mood-genres = Stati d’animo e generi
+ nav-your-mixes = I tuoi mix
+-login-youtube = Accedi a YouTube Music
+ login-lyrics = Verifica dell’accesso ai testi
+-login-failed = Errore della finestra di accesso: { $error }
+ login-spotify-failed = Errore della finestra di accesso a Spotify: { $error }
+ backend-error = Errore in { $operation }: { $error }
+ backend-unexpected-reply = Risposta imprevista di YouTube
+diff --git a/locales/it-IT/features.ftl b/locales/it-IT/features.ftl
+index 81b06911590f3b7b28e8c6d1c2ecdfa1751072bf..0f974d354c06cdd4bc04f0a85b2a7cc3451d9bc2 100644
+--- a/locales/it-IT/features.ftl
++++ b/locales/it-IT/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Pubblicazione del commento…
+ comment-posting-reply = Pubblicazione della risposta…
+ comment-replies-unavailable = YouTube non consente risposte a questo commento.
+ comment-unavailable = YouTube non consente commenti qui.
+-comment-sign-in-like = Accedi per mettere «Mi piace» ai commenti.
+ comment-like-unavailable = YouTube non consente di mettere «Mi piace» a questo commento.
+ comment-newest = Più recenti
+ comment-top = Principali
+ comment-empty = Ancora nessun commento.
+-comment-sign-in = Accedi per commentare
+ comment-new = Aggiungi un commento…
+ comment-compose-disabled = Qui non puoi commentare
+ comment-reply = Rispondi
+ comment-hide-replies = Nascondi risposte
+ comment-reply-count = Risposte ({ $count })
+ comment-new-reply = Aggiungi una risposta…
+-comment-sign-in-reply = Accedi per rispondere
+ comment-post = Pubblica
+diff --git a/locales/it-IT/navigation.ftl b/locales/it-IT/navigation.ftl
+index a9675397197b3fe4b22fd704580aa671f933cfd8..c0fd8765a465d2e1856aeabb2fabf028801ad34f 100644
+--- a/locales/it-IT/navigation.ftl
++++ b/locales/it-IT/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Cronologia
+ nav-uploads = Caricamenti
+ nav-listen-together = Ascolta insieme
+ nav-expand-sidebar = Espandi la barra laterale
+-nav-sign-in = Accedi
+-nav-sign-in-playlists = Accedi per vedere le tue playlist
+ nav-playlists-failed = Impossibile caricare le tue playlist
+ nav-load-failed = Impossibile caricare questa pagina
+ nav-empty = Qui non c’è ancora nulla
+@@ -52,7 +50,6 @@ nav-albums-singles = Album e singoli
+ nav-from-library = Dalla tua raccolta
+ nav-featured-on = Presente in
+ nav-similar-artists = Artisti simili
+-nav-library-sign-in = Accedi per vedere playlist, brani che ti piacciono e cronologia.
+ nav-upload-music = Carica musica
+ nav-upload-drop = Puoi anche trascinare i file audio nella finestra. MP3, M4A, FLAC, OGG e WMA.
+ nav-no-uploads = Ancora nessun caricamento
+diff --git a/locales/it-IT/settings.ftl b/locales/it-IT/settings.ftl
+index 0175a90f5f75d4a5f886635c94927be162806928..f8db163e33e6ab511de529aecc267ed0e288c4ca 100644
+--- a/locales/it-IT/settings.ftl
++++ b/locales/it-IT/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Esci
+ settings-channel = Canale
+ settings-channel-desc = Il tuo account Google e ogni canale YouTube che gestisce hanno raccolta, «Mi piace», cronologia e suggerimenti propri.
+ settings-not-signed-in = Accesso non eseguito
+-settings-not-signed-in-desc = Accedi per ritrovare il feed della home, la raccolta e i «Mi piace».
+-settings-sign-in-with-google = Accedi con Google
+ settings-sign-in-finish = Completa l’accesso nella finestra che si è aperta.
+ settings-no-channel = { $name } (nessun canale)
+ settings-another-channel = Altro canale
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Aggiornamenti
+-settings-updates-dev-build = Gli aggiornamenti funzionano con l’app installata o portatile. Questa è una build di sviluppo.
+ settings-checking-for-updates = Ricerca di aggiornamenti…
+ settings-up-to-date = Stai usando la versione più recente ({ $version }).
+ settings-update-downloading = Download di { $version }… { $percent }%
+diff --git a/locales/ja-JP/details.ftl b/locales/ja-JP/details.ftl
+index 6c473d8e7db5eb9966d897cb9b144957b984b0a3..60c0efd32822f45ca8bd071949308ace9d8c04dd 100644
+--- a/locales/ja-JP/details.ftl
++++ b/locales/ja-JP/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = もう一度聴く
+ nav-quick-picks = クイック ピック
+ nav-mood-genres = 気分とジャンル
+ nav-your-mixes = あなたのミックス
+-login-youtube = YouTube Music にログイン
+ login-lyrics = 歌詞へのアクセスを確認中
+-login-failed = ログイン ウィンドウのエラー：{ $error }
+ login-spotify-failed = Spotify のログイン ウィンドウのエラー：{ $error }
+ backend-error = { $operation }のエラー：{ $error }
+ backend-unexpected-reply = YouTube の応答が正しくありません
+diff --git a/locales/ja-JP/features.ftl b/locales/ja-JP/features.ftl
+index 31dd2b042713158fed4d6671803a60dd6161e73e..4a8faac0308eb0bebf1b9eb12c2b96b2dbb7f3ea 100644
+--- a/locales/ja-JP/features.ftl
++++ b/locales/ja-JP/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = コメントを投稿中…
+ comment-posting-reply = 返信を投稿中…
+ comment-replies-unavailable = YouTube ではこのコメントに返信できません。
+ comment-unavailable = ここでは YouTube のコメントを投稿できません。
+-comment-sign-in-like = コメントに高評価を付けるにはログインしてください。
+ comment-like-unavailable = YouTube ではこのコメントに高評価を付けられません。
+ comment-newest = 新着順
+ comment-top = 人気順
+ comment-empty = まだコメントがありません。
+-comment-sign-in = コメントするにはログイン
+ comment-new = コメントを追加…
+ comment-compose-disabled = ここではコメントできません
+ comment-reply = 返信
+ comment-hide-replies = 返信を非表示
+ comment-reply-count = 返信（{ $count } 件）
+ comment-new-reply = 返信を追加…
+-comment-sign-in-reply = 返信するにはログイン
+ comment-post = 投稿
+diff --git a/locales/ja-JP/navigation.ftl b/locales/ja-JP/navigation.ftl
+index 5ae5cfd7c1962f15f0dca123fd7865626978053b..20a0d1cf6098b7f00bb1a4e7e01b61dfdc599fe3 100644
+--- a/locales/ja-JP/navigation.ftl
++++ b/locales/ja-JP/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = 履歴
+ nav-uploads = アップロード
+ nav-listen-together = 一緒に聴く
+ nav-expand-sidebar = サイドバーを展開
+-nav-sign-in = ログイン
+-nav-sign-in-playlists = ログインしてプレイリストを表示
+ nav-playlists-failed = プレイリストを読み込めませんでした
+ nav-load-failed = このページを読み込めませんでした
+ nav-empty = まだ何もありません
+@@ -52,7 +50,6 @@ nav-albums-singles = アルバムとシングル
+ nav-from-library = ライブラリから
+ nav-featured-on = 収録先
+ nav-similar-artists = 関連アーティスト
+-nav-library-sign-in = ログインしてプレイリスト、高く評価した曲、履歴を表示します。
+ nav-upload-music = 音楽をアップロード
+ nav-upload-drop = ウィンドウに音声ファイルをドロップすることもできます。MP3、M4A、FLAC、OGG、WMA に対応します。
+ nav-no-uploads = まだアップロードがありません
+diff --git a/locales/ja-JP/settings.ftl b/locales/ja-JP/settings.ftl
+index 97cb3e7be356aae5738e06213d72464601634866..f1855ca28de5f7fac73c8ce61aee860b76093121 100644
+--- a/locales/ja-JP/settings.ftl
++++ b/locales/ja-JP/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = ログアウト
+ settings-channel = チャンネル
+ settings-channel-desc = Google アカウントと、そのアカウントで管理する各 YouTube チャンネルには、それぞれライブラリ、高評価、履歴、おすすめがあります。
+ settings-not-signed-in = 未ログイン
+-settings-not-signed-in-desc = ログインすると、ホーム フィード、ライブラリ、高評価を利用できます。
+-settings-sign-in-with-google = Google でログイン
+ settings-sign-in-finish = 開いたウィンドウでログインを完了してください。
+ settings-no-channel = { $name }（チャンネルなし）
+ settings-another-channel = 別のチャンネル
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = アップデート
+-settings-updates-dev-build = アップデートはインストール版とポータブル版でのみ利用できます。現在は開発ビルドです。
+ settings-checking-for-updates = アップデートを確認中…
+ settings-up-to-date = 最新バージョン（{ $version }）を使用しています。
+ settings-update-downloading = { $version } をダウンロード中… { $percent }%
+diff --git a/locales/ko-KR/details.ftl b/locales/ko-KR/details.ftl
+index 543317b9f83c2df4bb11fbc97d64d74a3222da16..cb209f078a3a2406c0cf32b06be564b099aa4b0c 100644
+--- a/locales/ko-KR/details.ftl
++++ b/locales/ko-KR/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = 다시 들어보세요
+ nav-quick-picks = 빠른 선택
+ nav-mood-genres = 기분 및 장르
+ nav-your-mixes = 내 믹스
+-login-youtube = YouTube Music에 로그인하세요
+ login-lyrics = 가사 접근 확인 중
+-login-failed = 로그인 창 실패: { $error }
+ login-spotify-failed = Spotify 로그인 창 실패: { $error }
+ backend-error = { $operation } 실패: { $error }
+ backend-unexpected-reply = YouTube가 제대로 응답하지 않았습니다.
+diff --git a/locales/ko-KR/features.ftl b/locales/ko-KR/features.ftl
+index d67355f5a2f93962086e474186506281216e1afc..542cdd481ce6d91a5393081039dbfd2f092a07f4 100644
+--- a/locales/ko-KR/features.ftl
++++ b/locales/ko-KR/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = 댓글을 게시하는 중…
+ comment-posting-reply = 답글을 게시하는 중…
+ comment-replies-unavailable = YouTube는 이 댓글에 대한 답변을 허용하지 않습니다.
+ comment-unavailable = YouTube는 여기에 댓글을 허용하지 않습니다.
+-comment-sign-in-like = 댓글에 좋아요를 누르려면 로그인하세요.
+ comment-like-unavailable = YouTube는 이 댓글에 좋아요를 누르는 것을 허용하지 않습니다.
+ comment-newest = 최신
+ comment-top = 상단
+ comment-empty = 아직 댓글이 없습니다.
+-comment-sign-in = 댓글을 달려면 로그인하세요.
+ comment-new = 댓글 추가…
+ comment-compose-disabled = 여기서는 댓글을 달 수 없습니다.
+ comment-reply = 답장하다
+ comment-hide-replies = 답글 숨기기
+ comment-reply-count = 답글 ({ $count })
+ comment-new-reply = 답글 추가…
+-comment-sign-in-reply = 답장하려면 로그인하세요.
+ comment-post = 게시물
+diff --git a/locales/ko-KR/navigation.ftl b/locales/ko-KR/navigation.ftl
+index cd3e6bf4da7c27f048068a6af50bc92d07736bfb..83c695e851f4d37adc7f612a369881903dd58cc0 100644
+--- a/locales/ko-KR/navigation.ftl
++++ b/locales/ko-KR/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = 기록
+ nav-uploads = 업로드
+ nav-listen-together = 함께 들어보세요
+ nav-expand-sidebar = 사이드바 확장
+-nav-sign-in = 로그인
+-nav-sign-in-playlists = 재생 목록을 보려면 로그인하세요.
+ nav-playlists-failed = 재생목록을 로드할 수 없습니다.
+ nav-load-failed = 이 페이지를 로드할 수 없습니다.
+ nav-empty = 아직 아무것도 없습니다
+@@ -52,7 +50,6 @@ nav-albums-singles = 앨범 및 싱글
+ nav-from-library = 내 보관함에서
+ nav-featured-on = 특집
+ nav-similar-artists = 팬들도 좋아할 것 같아요
+-nav-library-sign-in = 재생목록, 좋아요 표시한 노래, 기록을 보려면 로그인하세요.
+ nav-upload-music = 음악 업로드
+ nav-upload-drop = 또는 창의 아무 곳에나 오디오 파일을 놓습니다. MP3, M4A, FLAC, OGG 및 WMA.
+ nav-no-uploads = 아직 업로드가 없습니다
+diff --git a/locales/ko-KR/settings.ftl b/locales/ko-KR/settings.ftl
+index 58e2f7fcc2ed9201af9feb40fa751d2d2a7ae59e..c86246ce785f1a206198fb3119d8a1d6cd21620e 100644
+--- a/locales/ko-KR/settings.ftl
++++ b/locales/ko-KR/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = 로그아웃
+ settings-channel = 채널
+ settings-channel-desc = 귀하의 Google 계정과 이 계정이 관리하는 각 YouTube 채널에는 자체 라이브러리, 좋아요, 기록 및 권장 사항이 있습니다.
+ settings-not-signed-in = 로그인되지 않음
+-settings-not-signed-in-desc = 홈피드, 라이브러리, 좋아요를 받으려면 로그인하세요.
+-settings-sign-in-with-google = Google로 로그인
+ settings-sign-in-finish = 열린 창에서 로그인을 완료하세요.
+ settings-no-channel = { $name }(채널 없음)
+ settings-another-channel = 다른 채널
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = 업데이트
+-settings-updates-dev-build = 업데이트는 설치된 앱이나 휴대용 앱(개발 빌드)에서만 작동합니다.
+ settings-checking-for-updates = 업데이트 확인 중…
+ settings-up-to-date = 최신 버전({ $version })을 사용하고 있습니다.
+ settings-update-downloading = { $version } 다운로드 중… { $percent }%
+diff --git a/locales/nl-NL/details.ftl b/locales/nl-NL/details.ftl
+index b1de58b34fe8065e87209b289e7b3b482ca0cd6d..8d3327a342fef30f377e02b3e69ea1dff6614b8d 100644
+--- a/locales/nl-NL/details.ftl
++++ b/locales/nl-NL/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Opnieuw luisteren
+ nav-quick-picks = Snelle keuzes
+ nav-mood-genres = Stemmingen en genres
+ nav-your-mixes = Jouw mixen
+-login-youtube = Inloggen bij YouTube Music
+ login-lyrics = Toegang tot songteksten controleren
+-login-failed = Aanmeldvenster mislukt: { $error }
+ login-spotify-failed = Spotify-aanmeldvenster mislukt: { $error }
+ backend-error = { $operation } mislukt: { $error }
+ backend-unexpected-reply = Onverwacht antwoord van YouTube
+diff --git a/locales/nl-NL/features.ftl b/locales/nl-NL/features.ftl
+index 97e574e1228aedef2c74d84f4c84272be99f1217..899f3ad9d2b79907fe9746fc9d264c4b12287ecc 100644
+--- a/locales/nl-NL/features.ftl
++++ b/locales/nl-NL/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Reactie plaatsen…
+ comment-posting-reply = Antwoord plaatsen…
+ comment-replies-unavailable = YouTube staat geen antwoorden op deze reactie toe.
+ comment-unavailable = YouTube staat hier geen reacties toe.
+-comment-sign-in-like = Log in om reacties te liken.
+ comment-like-unavailable = YouTube staat liken van deze reactie niet toe.
+ comment-newest = Nieuwste
+ comment-top = Beste
+ comment-empty = Nog geen reacties.
+-comment-sign-in = Log in om te reageren
+ comment-new = Voeg een reactie toe…
+ comment-compose-disabled = Hier kun je niet reageren
+ comment-reply = Antwoorden
+ comment-hide-replies = Antwoorden verbergen
+ comment-reply-count = Antwoorden ({ $count })
+ comment-new-reply = Voeg een antwoord toe…
+-comment-sign-in-reply = Log in om te antwoorden
+ comment-post = Plaatsen
+diff --git a/locales/nl-NL/navigation.ftl b/locales/nl-NL/navigation.ftl
+index 9c30459e702209a81b29e472a3afc08fd577fcaa..3a78d03e34d0409fd4cfcc59ea3057ab64f3c175 100644
+--- a/locales/nl-NL/navigation.ftl
++++ b/locales/nl-NL/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Geschiedenis
+ nav-uploads = Uploads
+ nav-listen-together = Samen luisteren
+ nav-expand-sidebar = Zijbalk uitklappen
+-nav-sign-in = Inloggen
+-nav-sign-in-playlists = Log in om je afspeellijsten te zien
+ nav-playlists-failed = Je afspeellijsten konden niet worden geladen
+ nav-load-failed = Deze pagina kon niet worden geladen
+ nav-empty = Hier staat nog niets
+@@ -52,7 +50,6 @@ nav-albums-singles = Albums en singles
+ nav-from-library = Uit je bibliotheek
+ nav-featured-on = Te horen op
+ nav-similar-artists = Vergelijkbare artiesten
+-nav-library-sign-in = Log in om je afspeellijsten, gelikete nummers en geschiedenis te zien.
+ nav-upload-music = Muziek uploaden
+ nav-upload-drop = Je kunt ook audiobestanden naar het venster slepen. MP3, M4A, FLAC, OGG en WMA.
+ nav-no-uploads = Nog geen uploads
+diff --git a/locales/nl-NL/settings.ftl b/locales/nl-NL/settings.ftl
+index c287cf709fd28430948aaebac517f82d29096f1a..5eee150157fbcce6c62ee4dca2ec88011e391a05 100644
+--- a/locales/nl-NL/settings.ftl
++++ b/locales/nl-NL/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Uitloggen
+ settings-channel = Kanaal
+ settings-channel-desc = Je Google-account en elk YouTube-kanaal dat het beheert, hebben een eigen bibliotheek, likes, geschiedenis en aanbevelingen.
+ settings-not-signed-in = Niet ingelogd
+-settings-not-signed-in-desc = Log in om je startfeed, bibliotheek en likes te zien.
+-settings-sign-in-with-google = Inloggen met Google
+ settings-sign-in-finish = Rond het inloggen af in het geopende venster.
+ settings-no-channel = { $name } (geen kanaal)
+ settings-another-channel = Ander kanaal
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Updates
+-settings-updates-dev-build = Updates werken alleen in de geïnstalleerde of draagbare app. Dit is een ontwikkelbuild.
+ settings-checking-for-updates = Zoeken naar updates…
+ settings-up-to-date = Je gebruikt de nieuwste versie ({ $version }).
+ settings-update-downloading = { $version } downloaden… { $percent }%
+diff --git a/locales/pl-PL/details.ftl b/locales/pl-PL/details.ftl
+index 2625b64259fcee5da9611057f38fce9f0b385bda..62654d25cf6fd9b431759ae62a0ed95dd4628880 100644
+--- a/locales/pl-PL/details.ftl
++++ b/locales/pl-PL/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Posłuchaj ponownie
+ nav-quick-picks = Szybki wybór
+ nav-mood-genres = Nastroje i gatunki
+ nav-your-mixes = Twoje miksy
+-login-youtube = Zaloguj się do YouTube Music
+ login-lyrics = Sprawdzanie dostępu do tekstów
+-login-failed = Błąd okna logowania: { $error }
+ login-spotify-failed = Błąd okna logowania Spotify: { $error }
+ backend-error = Błąd ({ $operation }): { $error }
+ backend-unexpected-reply = Nieoczekiwana odpowiedź YouTube
+diff --git a/locales/pl-PL/features.ftl b/locales/pl-PL/features.ftl
+index f20c8e38206fe81c1f96fd08336e406507b91a29..240782d2ddfacb1099948cad9c9c85917f22321a 100644
+--- a/locales/pl-PL/features.ftl
++++ b/locales/pl-PL/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Publikowanie komentarza…
+ comment-posting-reply = Publikowanie odpowiedzi…
+ comment-replies-unavailable = YouTube nie pozwala odpowiadać na ten komentarz.
+ comment-unavailable = YouTube nie pozwala tu komentować.
+-comment-sign-in-like = Zaloguj się, aby polubić komentarze.
+ comment-like-unavailable = YouTube nie pozwala polubić tego komentarza.
+ comment-newest = Najnowsze
+ comment-top = Najpopularniejsze
+ comment-empty = Nie ma jeszcze komentarzy.
+-comment-sign-in = Zaloguj się, aby komentować
+ comment-new = Dodaj komentarz…
+ comment-compose-disabled = Nie można tu komentować
+ comment-reply = Odpowiedz
+ comment-hide-replies = Ukryj odpowiedzi
+ comment-reply-count = Odpowiedzi ({ $count })
+ comment-new-reply = Dodaj odpowiedź…
+-comment-sign-in-reply = Zaloguj się, aby odpowiedzieć
+ comment-post = Opublikuj
+diff --git a/locales/pl-PL/navigation.ftl b/locales/pl-PL/navigation.ftl
+index 999230d1add9d99634b4ae870b72da64a6d1e86f..901707cd722c8e7368961e1383393bbf9f44ddfb 100644
+--- a/locales/pl-PL/navigation.ftl
++++ b/locales/pl-PL/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Historia
+ nav-uploads = Przesłane
+ nav-listen-together = Słuchaj razem
+ nav-expand-sidebar = Rozwiń panel boczny
+-nav-sign-in = Zaloguj się
+-nav-sign-in-playlists = Zaloguj się, aby zobaczyć playlisty
+ nav-playlists-failed = Nie udało się wczytać playlist
+ nav-load-failed = Nie udało się wczytać strony
+ nav-empty = Na razie nic tu nie ma
+@@ -52,7 +50,6 @@ nav-albums-singles = Albumy i single
+ nav-from-library = Z Twojej biblioteki
+ nav-featured-on = Występuje na
+ nav-similar-artists = Podobni wykonawcy
+-nav-library-sign-in = Zaloguj się, aby zobaczyć playlisty, polubione utwory i historię.
+ nav-upload-music = Prześlij muzykę
+ nav-upload-drop = Możesz też przeciągnąć pliki audio do okna. Obsługiwane są MP3, M4A, FLAC, OGG i WMA.
+ nav-no-uploads = Brak przesłanych utworów
+diff --git a/locales/pl-PL/settings.ftl b/locales/pl-PL/settings.ftl
+index da0c1d884d9cfd9e048b2707e18646caec60506b..d72f0a0cf679712dcbbfa01d4f70a576ff9611f9 100644
+--- a/locales/pl-PL/settings.ftl
++++ b/locales/pl-PL/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Wyloguj się
+ settings-channel = Kanał
+ settings-channel-desc = Konto Google i każdy zarządzany przez nie kanał YouTube mają własną bibliotekę, polubienia, historię i rekomendacje.
+ settings-not-signed-in = Nie zalogowano
+-settings-not-signed-in-desc = Zaloguj się, aby zobaczyć swoją stronę główną, bibliotekę i polubienia.
+-settings-sign-in-with-google = Zaloguj się przez Google
+ settings-sign-in-finish = Dokończ logowanie w otwartym oknie.
+ settings-no-channel = { $name } (brak kanału)
+ settings-another-channel = Inny kanał
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Aktualizacje
+-settings-updates-dev-build = Aktualizacje działają w wersji zainstalowanej lub przenośnej. To kompilacja deweloperska.
+ settings-checking-for-updates = Sprawdzanie aktualizacji…
+ settings-up-to-date = Używasz najnowszej wersji ({ $version }).
+ settings-update-downloading = Pobieranie wersji { $version }… { $percent }%
+diff --git a/locales/pt-BR/details.ftl b/locales/pt-BR/details.ftl
+index 4c79dec527702cd67a1fb1d9b929d42f2b4bcab3..3857de21c7436023cf8c2b5ccc0eafe121860125 100644
+--- a/locales/pt-BR/details.ftl
++++ b/locales/pt-BR/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Ouvir novamente
+ nav-quick-picks = Escolhas rápidas
+ nav-mood-genres = Humores e gêneros
+ nav-your-mixes = Seus mixes
+-login-youtube = Entrar no YouTube Music
+ login-lyrics = Verificando acesso às letras
+-login-failed = Falha na janela de login: { $error }
+ login-spotify-failed = Falha no login do Spotify: { $error }
+ backend-error = Falha em { $operation }: { $error }
+ backend-unexpected-reply = Resposta inesperada do YouTube
+diff --git a/locales/pt-BR/features.ftl b/locales/pt-BR/features.ftl
+index 98944dc9eaf1fe399c029180c732291970ae1906..70a4dbbf6ba4a6fad7f6d46c2d20ce70aee591d0 100644
+--- a/locales/pt-BR/features.ftl
++++ b/locales/pt-BR/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Publicando comentário…
+ comment-posting-reply = Publicando resposta…
+ comment-replies-unavailable = O YouTube não permite respostas a este comentário.
+ comment-unavailable = O YouTube não permite comentários aqui.
+-comment-sign-in-like = Entre para curtir comentários.
+ comment-like-unavailable = O YouTube não permite curtir este comentário.
+ comment-newest = Mais recentes
+ comment-top = Em destaque
+ comment-empty = Ainda não há comentários.
+-comment-sign-in = Entre para comentar
+ comment-new = Adicione um comentário…
+ comment-compose-disabled = Não é possível comentar aqui
+ comment-reply = Responder
+ comment-hide-replies = Ocultar respostas
+ comment-reply-count = Respostas ({ $count })
+ comment-new-reply = Adicione uma resposta…
+-comment-sign-in-reply = Entre para responder
+ comment-post = Publicar
+diff --git a/locales/pt-BR/navigation.ftl b/locales/pt-BR/navigation.ftl
+index b38b6dd5c47e83be242d8bbd35b4f88412099fb2..3ef9c26b9bf3b60d20a23022256b9b3954ecb028 100644
+--- a/locales/pt-BR/navigation.ftl
++++ b/locales/pt-BR/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Histórico
+ nav-uploads = Uploads
+ nav-listen-together = Ouvir juntos
+ nav-expand-sidebar = Expandir barra lateral
+-nav-sign-in = Entrar
+-nav-sign-in-playlists = Entre para ver suas playlists
+ nav-playlists-failed = Não foi possível carregar suas playlists
+ nav-load-failed = Não foi possível carregar esta página
+ nav-empty = Ainda não há nada aqui
+@@ -52,7 +50,6 @@ nav-albums-singles = Álbuns e singles
+ nav-from-library = Da sua biblioteca
+ nav-featured-on = Em destaque em
+ nav-similar-artists = Artistas parecidos
+-nav-library-sign-in = Entre para ver suas playlists, faixas curtidas e histórico.
+ nav-upload-music = Enviar músicas
+ nav-upload-drop = Você também pode soltar arquivos de áudio na janela. MP3, M4A, FLAC, OGG e WMA.
+ nav-no-uploads = Ainda não há uploads
+diff --git a/locales/pt-BR/settings.ftl b/locales/pt-BR/settings.ftl
+index b5b51f2ef1e2d01d98c96b12b5c3ddd828bcde19..e51eea7aa09617f2d4ee8e24c42b72076959453b 100644
+--- a/locales/pt-BR/settings.ftl
++++ b/locales/pt-BR/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Sair
+ settings-channel = Canal
+ settings-channel-desc = Sua conta Google e cada canal do YouTube que ela gerencia têm sua própria biblioteca, curtidas, histórico e recomendações.
+ settings-not-signed-in = Não conectado
+-settings-not-signed-in-desc = Entre para obter seu feed inicial, biblioteca e curtidas.
+-settings-sign-in-with-google = Entrar com o Google
+ settings-sign-in-finish = Conclua o login na janela que abriu.
+ settings-no-channel = { $name } (Sem canal)
+ settings-another-channel = Outro canal
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Atualizações
+-settings-updates-dev-build = Atualizações só funcionam no app instalado ou portátil (esta é uma build de desenvolvimento).
+ settings-checking-for-updates = Verificando atualizações…
+ settings-up-to-date = Você está na versão mais recente ({ $version }).
+ settings-update-downloading = Baixando { $version }… { $percent }%
+diff --git a/locales/pt-PT/details.ftl b/locales/pt-PT/details.ftl
+index 494dc4f10465f1207c3c841d199a48bef8ca8040..6795483e5310cefa4bb5393591afb4d7685090dd 100644
+--- a/locales/pt-PT/details.ftl
++++ b/locales/pt-PT/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Ouvir novamente
+ nav-quick-picks = Escolhas rápidas
+ nav-mood-genres = Humores e gêneros
+ nav-your-mixes = Seus mixes
+-login-youtube = Entrar no YouTube Music
+ login-lyrics = A verificar acesso às letras
+-login-failed = Falha na janela de início de sessão: { $error }
+ login-spotify-failed = Falha no início de sessão do Spotify: { $error }
+ backend-error = Falha em { $operation }: { $error }
+ backend-unexpected-reply = Resposta inesperada do YouTube
+diff --git a/locales/pt-PT/features.ftl b/locales/pt-PT/features.ftl
+index 409dc3e4554783a8c2b449acec98fffe53ce83fb..c8a64777319239be8ad4aa60530a6a63b31b924d 100644
+--- a/locales/pt-PT/features.ftl
++++ b/locales/pt-PT/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = A publicar comentário…
+ comment-posting-reply = A publicar resposta…
+ comment-replies-unavailable = O YouTube não permite respostas a este comentário.
+ comment-unavailable = O YouTube não permite comentários aqui.
+-comment-sign-in-like = Entre para gostar comentários.
+ comment-like-unavailable = O YouTube não permite gostar este comentário.
+ comment-newest = Mais recentes
+ comment-top = Em destaque
+ comment-empty = Ainda não há comentários.
+-comment-sign-in = Entre para comentar
+ comment-new = Adicione um comentário…
+ comment-compose-disabled = Não é possível comentar aqui
+ comment-reply = Responder
+ comment-hide-replies = Ocultar respostas
+ comment-reply-count = Respostas ({ $count })
+ comment-new-reply = Adicione uma resposta…
+-comment-sign-in-reply = Entre para responder
+ comment-post = Publicar
+diff --git a/locales/pt-PT/navigation.ftl b/locales/pt-PT/navigation.ftl
+index a46d7523097cbd5a36f2f66ad6151fddb83f42ff..6e80921d9cdcea54d87b22b4217bfcc003f10796 100644
+--- a/locales/pt-PT/navigation.ftl
++++ b/locales/pt-PT/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Histórico
+ nav-uploads = Uploads
+ nav-listen-together = Ouvir juntos
+ nav-expand-sidebar = Expandir barra lateral
+-nav-sign-in = Entrar
+-nav-sign-in-playlists = Entre para ver as tuas listas de reprodução
+ nav-playlists-failed = Não foi possível carregar as tuas listas de reprodução
+ nav-load-failed = Não foi possível carregar esta página
+ nav-empty = Ainda não há nada aqui
+@@ -52,7 +50,6 @@ nav-albums-singles = Álbuns e singles
+ nav-from-library = Da tua biblioteca
+ nav-featured-on = Em destaque em
+ nav-similar-artists = Artistas parecidos
+-nav-library-sign-in = Entre para ver as tuas listas de reprodução, faixas de que gosta e histórico.
+ nav-upload-music = Enviar músicas
+ nav-upload-drop = Tu também pode soltar ficheiros de áudio na janela. MP3, M4A, FLAC, OGG e WMA.
+ nav-no-uploads = Ainda não há uploads
+diff --git a/locales/pt-PT/settings.ftl b/locales/pt-PT/settings.ftl
+index 02e0a8cb6f7622f057d63f38b4d223a4135d4d46..c810c12337593f94deb55ca51af044024f841bdb 100644
+--- a/locales/pt-PT/settings.ftl
++++ b/locales/pt-PT/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Sair
+ settings-channel = Canal
+ settings-channel-desc = A tua conta Google e cada canal do YouTube que ela gere têm a sua própria biblioteca, gostos, histórico e recomendações.
+ settings-not-signed-in = Sem sessão
+-settings-not-signed-in-desc = Entre para obter o teu feed inicial, biblioteca e gostos.
+-settings-sign-in-with-google = Entrar com o Google
+ settings-sign-in-finish = Conclua o início de sessão na janela que abriu.
+ settings-no-channel = { $name } (Sem canal)
+ settings-another-channel = Outro canal
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Atualizações
+-settings-updates-dev-build = Atualizações só funcionam na aplicação instalado ou portátil (esta é uma build de desenvolvimento).
+ settings-checking-for-updates = A verificar atualizações…
+ settings-up-to-date = Tu está na versão mais recente ({ $version }).
+ settings-update-downloading = A transferir { $version }… { $percent }%
+diff --git a/locales/ru-RU/details.ftl b/locales/ru-RU/details.ftl
+index 877c1c64f81b3a2c1fc469f0ea620ac604b59aea..c88eae67b705e8546fdc3b255055156d1b15eec6 100644
+--- a/locales/ru-RU/details.ftl
++++ b/locales/ru-RU/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Послушать снова
+ nav-quick-picks = Быстрый выбор
+ nav-mood-genres = Настроения и жанры
+ nav-your-mixes = Ваши миксы
+-login-youtube = Войти в YouTube Music
+ login-lyrics = Проверка доступа к текстам
+-login-failed = Ошибка окна входа: { $error }
+ login-spotify-failed = Ошибка окна входа в Spotify: { $error }
+ backend-error = Ошибка ({ $operation }): { $error }
+ backend-unexpected-reply = Неожиданный ответ от YouTube
+diff --git a/locales/ru-RU/features.ftl b/locales/ru-RU/features.ftl
+index 70629bb4fac8dcfc7dd90f1e5c686f0622c71f04..dbb976d38905804d23a997f5966db48ee61f4d0f 100644
+--- a/locales/ru-RU/features.ftl
++++ b/locales/ru-RU/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Отправка комментария…
+ comment-posting-reply = Отправка ответа…
+ comment-replies-unavailable = YouTube не позволяет отвечать на этот комментарий.
+ comment-unavailable = YouTube не разрешает здесь комментировать.
+-comment-sign-in-like = Войдите, чтобы ставить лайки комментариям.
+ comment-like-unavailable = YouTube не позволяет поставить лайк этому комментарию.
+ comment-newest = Сначала новые
+ comment-top = Популярные
+ comment-empty = Комментариев пока нет.
+-comment-sign-in = Войдите, чтобы комментировать
+ comment-new = Добавить комментарий…
+ comment-compose-disabled = Здесь нельзя комментировать
+ comment-reply = Ответить
+ comment-hide-replies = Скрыть ответы
+ comment-reply-count = Ответы ({ $count })
+ comment-new-reply = Добавить ответ…
+-comment-sign-in-reply = Войдите, чтобы ответить
+ comment-post = Отправить
+diff --git a/locales/ru-RU/navigation.ftl b/locales/ru-RU/navigation.ftl
+index a5e1ea7e365bfe2ea7b905fb7918717ee884ee69..6b58e85cdccd0b548a92da0eaf2dd5225adc9e0b 100644
+--- a/locales/ru-RU/navigation.ftl
++++ b/locales/ru-RU/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = История
+ nav-uploads = Загруженное
+ nav-listen-together = Слушать вместе
+ nav-expand-sidebar = Развернуть боковую панель
+-nav-sign-in = Войти
+-nav-sign-in-playlists = Войдите, чтобы увидеть плейлисты
+ nav-playlists-failed = Не удалось загрузить ваши плейлисты
+ nav-load-failed = Не удалось загрузить страницу
+ nav-empty = Здесь пока ничего нет
+@@ -52,7 +50,6 @@ nav-albums-singles = Альбомы и синглы
+ nav-from-library = Из вашей медиатеки
+ nav-featured-on = Участвует в
+ nav-similar-artists = Похожие исполнители
+-nav-library-sign-in = Войдите, чтобы увидеть плейлисты, понравившиеся треки и историю.
+ nav-upload-music = Загрузить музыку
+ nav-upload-drop = Можно перетащить аудиофайлы в окно. Поддерживаются MP3, M4A, FLAC, OGG и WMA.
+ nav-no-uploads = Загруженных треков пока нет
+diff --git a/locales/ru-RU/settings.ftl b/locales/ru-RU/settings.ftl
+index f2e19bd217a0d74aa1befa7a1d8044730ab86f75..b8941fed56c88c69173ecb317c7fb36d79241651 100644
+--- a/locales/ru-RU/settings.ftl
++++ b/locales/ru-RU/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Выйти
+ settings-channel = Канал
+ settings-channel-desc = У аккаунта Google и каждого связанного с ним канала YouTube свои медиатека, лайки, история и рекомендации.
+ settings-not-signed-in = Вход не выполнен
+-settings-not-signed-in-desc = Войдите, чтобы открыть свою ленту, медиатеку и понравившиеся треки.
+-settings-sign-in-with-google = Войти через Google
+ settings-sign-in-finish = Завершите вход в открывшемся окне.
+ settings-no-channel = { $name } (без канала)
+ settings-another-channel = Другой канал
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Обновления
+-settings-updates-dev-build = Обновления доступны в установленной или портативной версии. Сейчас запущена сборка для разработчиков.
+ settings-checking-for-updates = Проверка обновлений…
+ settings-up-to-date = Установлена последняя версия ({ $version }).
+ settings-update-downloading = Загрузка { $version }… { $percent }%
+diff --git a/locales/th-TH/details.ftl b/locales/th-TH/details.ftl
+index a724048b6110fdcca1efe8ea322aed603495a4ad..1eef485e5720f5c2391111d42a00e541a83a17a1 100644
+--- a/locales/th-TH/details.ftl
++++ b/locales/th-TH/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = โปรดฟังอีกครั้ง
+ nav-quick-picks = เลือกด่วน
+ nav-mood-genres = อารมณ์และแนวเพลง
+ nav-your-mixes = มิกซ์ของคุณ
+-login-youtube = ลงชื่อเข้าใช้ YouTube Music
+ login-lyrics = กำลังตรวจสอบการเข้าถึงเนื้อเพลง
+-login-failed = หน้าต่างลงชื่อเข้าใช้ล้มเหลว: { $error }
+ login-spotify-failed = หน้าต่างลงชื่อเข้าใช้ Spotify ล้มเหลว: { $error }
+ backend-error = { $operation } ล้มเหลว: { $error }
+ backend-unexpected-reply = YouTube ไม่ตอบสนองอย่างถูกต้อง
+diff --git a/locales/th-TH/features.ftl b/locales/th-TH/features.ftl
+index 4ef499e44616dc50d97adf24fef12d7a875d1f04..5e1c50106c661a59fbc8e32487dd019e9464a2c4 100644
+--- a/locales/th-TH/features.ftl
++++ b/locales/th-TH/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = กำลังโพสต์ความคิดเห็
+ comment-posting-reply = กำลังโพสต์คำตอบของคุณ...
+ comment-replies-unavailable = YouTube ไม่อนุญาตให้ตอบกลับความคิดเห็นนี้
+ comment-unavailable = YouTube ไม่อนุญาตให้แสดงความคิดเห็นที่นี่
+-comment-sign-in-like = ลงชื่อเข้าใช้เพื่อชอบความคิดเห็น
+ comment-like-unavailable = YouTube ไม่อนุญาตให้กดไลค์ความคิดเห็นนี้
+ comment-newest = ใหม่ล่าสุด
+ comment-top = ด้านบน
+ comment-empty = ยังไม่มีความคิดเห็น
+-comment-sign-in = ลงชื่อเข้าใช้เพื่อแสดงความคิดเห็น
+ comment-new = เพิ่มความคิดเห็น...
+ comment-compose-disabled = ไม่สามารถแสดงความคิดเห็นได้ที่นี่
+ comment-reply = ตอบ
+ comment-hide-replies = ซ่อนการตอบกลับ
+ comment-reply-count = ตอบกลับ ({ $count })
+ comment-new-reply = เพิ่มการตอบกลับ...
+-comment-sign-in-reply = ลงชื่อเข้าใช้เพื่อตอบกลับ
+ comment-post = โพสต์
+diff --git a/locales/th-TH/navigation.ftl b/locales/th-TH/navigation.ftl
+index 7fc0a3fe7a35d155b09a7e697d35f95fdc061538..c396c721f1fe2cf90d5d9fea1c26ff4fd627589e 100644
+--- a/locales/th-TH/navigation.ftl
++++ b/locales/th-TH/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = ประวัติ
+ nav-uploads = อัพโหลด
+ nav-listen-together = ฟังด้วยกัน
+ nav-expand-sidebar = ขยายแถบด้านข้าง
+-nav-sign-in = เข้าสู่ระบบ
+-nav-sign-in-playlists = ลงชื่อเข้าใช้เพื่อดูเพลย์ลิสต์ของคุณ
+ nav-playlists-failed = ไม่สามารถโหลดเพลย์ลิสต์ของคุณได้
+ nav-load-failed = ไม่สามารถโหลดหน้านี้ได้
+ nav-empty = ยังไม่มีสิ่งใดที่นี่
+@@ -52,7 +50,6 @@ nav-albums-singles = อัลบั้มและซิงเกิล
+ nav-from-library = จากคลังเพลงของคุณ
+ nav-featured-on = นำเสนอเมื่อ
+ nav-similar-artists = แฟนๆ อาจจะชอบเช่นกัน
+-nav-library-sign-in = ลงชื่อเข้าใช้เพื่อดูเพลย์ลิสต์ เพลงที่ชอบ และประวัติของคุณ
+ nav-upload-music = อัปโหลดเพลง
+ nav-upload-drop = หรือวางไฟล์เสียงไว้ที่ใดก็ได้บนหน้าต่าง MP3, M4A, FLAC, OGG และ WMA
+ nav-no-uploads = ยังไม่มีการอัปโหลด
+diff --git a/locales/th-TH/settings.ftl b/locales/th-TH/settings.ftl
+index 7e9d9e777b2fa48410a0b25639279da2b8cf7e9a..4cbb1d19f6f41e9520958dc7218c1d34af2552a7 100644
+--- a/locales/th-TH/settings.ftl
++++ b/locales/th-TH/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = ออกจากระบบ
+ settings-channel = ช่อง
+ settings-channel-desc = บัญชี Google ของคุณและแต่ละช่อง YouTube ที่จัดการจะมีไลบรารี การถูกใจ ประวัติ และคำแนะนำเป็นของตัวเอง
+ settings-not-signed-in = ไม่ได้ลงชื่อเข้าใช้
+-settings-not-signed-in-desc = ลงชื่อเข้าใช้เพื่อรับฟีดหน้าแรก ห้องสมุด และรายการที่ชอบ
+-settings-sign-in-with-google = ลงชื่อเข้าใช้ด้วย Google
+ settings-sign-in-finish = ลงชื่อเข้าใช้ให้เสร็จสิ้นในหน้าต่างที่เปิดขึ้นมา
+ settings-no-channel = { $name } (ไม่มีช่อง)
+ settings-another-channel = อีกช่อง
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = อัปเดต
+-settings-updates-dev-build = การอัปเดตใช้งานได้เฉพาะในแอปที่ติดตั้งหรือพกพาเท่านั้น (นี่คือรุ่นการพัฒนา)
+ settings-checking-for-updates = กำลังตรวจสอบการอัปเดต...
+ settings-up-to-date = คุณกำลังใช้เวอร์ชันล่าสุด ({ $version })
+ settings-update-downloading = กำลังดาวน์โหลด { $version }… { $percent }%
+diff --git a/locales/tr-TR/details.ftl b/locales/tr-TR/details.ftl
+index fe613ee4cf769c1b9d6ee426483b20c202d39cc9..14c931fab92e4cd4f88259ccc52255bc07a7a8c5 100644
+--- a/locales/tr-TR/details.ftl
++++ b/locales/tr-TR/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Tekrar dinle
+ nav-quick-picks = Hızlı seçimler
+ nav-mood-genres = Ruh halleri ve türler
+ nav-your-mixes = Mix'leriniz
+-login-youtube = YouTube Music'de oturum açın
+ login-lyrics = Şarkı sözü erişimi doğrulanıyor
+-login-failed = Oturum açma penceresi başarısız oldu: { $error }
+ login-spotify-failed = Spotify oturum açma penceresi başarısız oldu: { $error }
+ backend-error = { $operation } başarısız oldu: { $error }
+ backend-unexpected-reply = YouTube düzgün yanıt vermedi
+diff --git a/locales/tr-TR/features.ftl b/locales/tr-TR/features.ftl
+index 0b12577f21594be6db6f90f48355c64bf11ab5a2..c1c9f7b81cb1d1f605984df9f1c31b78a9506a64 100644
+--- a/locales/tr-TR/features.ftl
++++ b/locales/tr-TR/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Yorumunuz yayınlanıyor…
+ comment-posting-reply = Yanıtınız gönderiliyor…
+ comment-replies-unavailable = YouTube bu yoruma yanıt verilmesine izin vermiyor.
+ comment-unavailable = YouTube burada yorumlara izin vermiyor.
+-comment-sign-in-like = Yorumları beğenmek için oturum açın.
+ comment-like-unavailable = YouTube bu yorumun beğenilmesine izin vermiyor.
+ comment-newest = En Yeni
+ comment-top = Üst
+ comment-empty = Henüz yorum yok.
+-comment-sign-in = Yorum yapmak için oturum açın
+ comment-new = Bir yorum ekleyin…
+ comment-compose-disabled = Burada yorum yapılamaz
+ comment-reply = Yanıtla
+ comment-hide-replies = Yanıtları gizle
+ comment-reply-count = Yanıtlar ({ $count })
+ comment-new-reply = Bir yanıt ekleyin…
+-comment-sign-in-reply = Yanıtlamak için oturum açın
+ comment-post = Gönderi
+diff --git a/locales/tr-TR/navigation.ftl b/locales/tr-TR/navigation.ftl
+index 77fc5f31993f4821363d29a3458b4b3fe703908b..6642d044e96fbe84879ca5a457dcc7cc469aff3c 100644
+--- a/locales/tr-TR/navigation.ftl
++++ b/locales/tr-TR/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Geçmiş
+ nav-uploads = Yüklemeler
+ nav-listen-together = Birlikte dinleyin
+ nav-expand-sidebar = Kenar çubuğunu genişlet
+-nav-sign-in = Oturum aç
+-nav-sign-in-playlists = Çalma listelerinizi görmek için oturum açın
+ nav-playlists-failed = Çalma listeleriniz yüklenemedi
+ nav-load-failed = Bu sayfa yüklenemedi
+ nav-empty = Henüz burada hiçbir şey yok
+@@ -52,7 +50,6 @@ nav-albums-singles = Albümler ve single'lar
+ nav-from-library = Kitaplığınızdan
+ nav-featured-on = Öne Çıkanlar
+ nav-similar-artists = Hayranlar şunu da beğenebilir:
+-nav-library-sign-in = Çalma listelerinizi, beğendiğiniz şarkıları ve geçmişi görmek için oturum açın.
+ nav-upload-music = Müzik yükle
+ nav-upload-drop = Veya ses dosyalarını pencerenin herhangi bir yerine bırakın. MP3, M4A, FLAC, OGG ve WMA.
+ nav-no-uploads = Henüz yükleme yok
+diff --git a/locales/tr-TR/settings.ftl b/locales/tr-TR/settings.ftl
+index 80a786c0e06fb595af9386407f060a7a22e9cd05..30705e08b7adfb6b019123d7e9090f344b8b0aa1 100644
+--- a/locales/tr-TR/settings.ftl
++++ b/locales/tr-TR/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Oturumu kapat
+ settings-channel = Kanal
+ settings-channel-desc = Google hesabınız ve yönettiği her YouTube kanalının kendi kitaplığı, beğenileri, geçmişi ve önerileri vardır.
+ settings-not-signed-in = Oturum açılmadı
+-settings-not-signed-in-desc = Ana sayfa akışınızı, kitaplığınızı ve beğenilerinizi almak için oturum açın.
+-settings-sign-in-with-google = Google ile oturum açın
+ settings-sign-in-finish = Açılan pencerede oturum açmayı tamamlayın.
+ settings-no-channel = { $name } (Kanal yok)
+ settings-another-channel = Başka bir kanal
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Güncellemeler
+-settings-updates-dev-build = Güncellemeler yalnızca yüklü veya taşınabilir uygulamada çalışır (bu bir geliştirme sürümüdür).
+ settings-checking-for-updates = Güncellemeler kontrol ediliyor…
+ settings-up-to-date = En son sürümdesiniz ({ $version }).
+ settings-update-downloading = { $version } indiriliyor… { $percent }%
+diff --git a/locales/uk-UA/details.ftl b/locales/uk-UA/details.ftl
+index 0fdc622923a53bd1f388d555132380e841f40e7c..1c7932fe570e1a5a5e9d03b56db32eff9dca4318 100644
+--- a/locales/uk-UA/details.ftl
++++ b/locales/uk-UA/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Послухати знову
+ nav-quick-picks = Швидкий вибір
+ nav-mood-genres = Настрої й жанри
+ nav-your-mixes = Ваші мікси
+-login-youtube = Увійти в YouTube Music
+ login-lyrics = Перевірка доступу до текстів
+-login-failed = Помилка вікна входу: { $error }
+ login-spotify-failed = Помилка вікна входу в Spotify: { $error }
+ backend-error = Помилка ({ $operation }): { $error }
+ backend-unexpected-reply = Неочікувана відповідь від YouTube
+diff --git a/locales/uk-UA/features.ftl b/locales/uk-UA/features.ftl
+index 291bf469d26037a8e5c1f69cee5605827f94894a..f1ea2928eecb6a460fda11be1261170a4cf6963d 100644
+--- a/locales/uk-UA/features.ftl
++++ b/locales/uk-UA/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Надсилання коментаря…
+ comment-posting-reply = Надсилання відповіді…
+ comment-replies-unavailable = YouTube не дозволяє відповідати на цей коментар.
+ comment-unavailable = YouTube не дозволяє тут коментувати.
+-comment-sign-in-like = Увійдіть, щоб уподобати коментарі.
+ comment-like-unavailable = YouTube не дозволяє вподобати цей коментар.
+ comment-newest = Спочатку нові
+ comment-top = Популярні
+ comment-empty = Коментарів поки немає.
+-comment-sign-in = Увійдіть, щоб коментувати
+ comment-new = Додати коментар…
+ comment-compose-disabled = Тут не можна коментувати
+ comment-reply = Відповісти
+ comment-hide-replies = Приховати відповіді
+ comment-reply-count = Відповіді ({ $count })
+ comment-new-reply = Додати відповідь…
+-comment-sign-in-reply = Увійдіть, щоб відповісти
+ comment-post = Надіслати
+diff --git a/locales/uk-UA/navigation.ftl b/locales/uk-UA/navigation.ftl
+index 537963dce341fb7796934742f1335ac71ae78f44..a5232abf0cb9d87caa6b0fe1ae88248ba214ef13 100644
+--- a/locales/uk-UA/navigation.ftl
++++ b/locales/uk-UA/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Історія
+ nav-uploads = Завантажене
+ nav-listen-together = Слухати разом
+ nav-expand-sidebar = Розгорнути бічну панель
+-nav-sign-in = Увійти
+-nav-sign-in-playlists = Увійдіть, щоб побачити списки відтворення
+ nav-playlists-failed = Не вдалося завантажити ваші списки відтворення
+ nav-load-failed = Не вдалося завантажити сторінку
+ nav-empty = Тут поки нічого немає
+@@ -52,7 +50,6 @@ nav-albums-singles = Альбоми й сингли
+ nav-from-library = З вашої бібліотеки
+ nav-featured-on = Участь у
+ nav-similar-artists = Схожі виконавці
+-nav-library-sign-in = Увійдіть, щоб побачити списки відтворення, вподобані треки й історію.
+ nav-upload-music = Завантажити музику
+ nav-upload-drop = Можна перетягнути аудіофайли у вікно. Підтримуються MP3, M4A, FLAC, OGG і WMA.
+ nav-no-uploads = Завантажених треків поки немає
+diff --git a/locales/uk-UA/settings.ftl b/locales/uk-UA/settings.ftl
+index e4fe8388373dfaf917dcf9284fd55050a418623c..c8fcdbda842171d04a86d17f694f9d7fdad2181a 100644
+--- a/locales/uk-UA/settings.ftl
++++ b/locales/uk-UA/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Вийти
+ settings-channel = Канал
+ settings-channel-desc = Обліковий запис Google і кожен пов’язаний із ним канал YouTube мають власну бібліотеку, вподобайки, історію та рекомендації.
+ settings-not-signed-in = Вхід не виконано
+-settings-not-signed-in-desc = Увійдіть, щоб відкрити свою стрічку, бібліотеку та вподобані треки.
+-settings-sign-in-with-google = Увійти через Google
+ settings-sign-in-finish = Завершіть вхід у відкритому вікні.
+ settings-no-channel = { $name } (без каналу)
+ settings-another-channel = Інший канал
+@@ -439,7 +437,6 @@ settings-esc = Esc
+ ## Updates
+ 
+ settings-updates = Оновлення
+-settings-updates-dev-build = Оновлення доступні у встановленій або портативній версії. Зараз запущено збірку для розробників.
+ settings-checking-for-updates = Перевірка оновлень…
+ settings-up-to-date = Установлено останню версію ({ $version }).
+ settings-update-downloading = Завантаження { $version }… { $percent }%
+diff --git a/locales/vi-VN/details.ftl b/locales/vi-VN/details.ftl
+index 6f155dbe07a560f11eef654aec424946122bc76c..ee7f9e599028821a55845112fff83e3180ec9777 100644
+--- a/locales/vi-VN/details.ftl
++++ b/locales/vi-VN/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = Nghe lại
+ nav-quick-picks = Chọn nhanh
+ nav-mood-genres = Tâm trạng & thể loại
+ nav-your-mixes = Bản phối của bạn
+-login-youtube = Đăng nhập vào YouTube Music
+ login-lyrics = Đang xác minh quyền truy cập lời bài hát
+-login-failed = Cửa sổ đăng nhập không thành công: { $error }
+ login-spotify-failed = Cửa sổ đăng nhập Spotify không thành công: { $error }
+ backend-error = { $operation } không thành công: { $error }
+ backend-unexpected-reply = YouTube không phản hồi chính xác
+diff --git a/locales/vi-VN/features.ftl b/locales/vi-VN/features.ftl
+index 486f6f4bf0a6fb5e7773deb858a25e9eadd4a5f8..c2f220adda4a35717eeb4cf14d444bc9ae331022 100644
+--- a/locales/vi-VN/features.ftl
++++ b/locales/vi-VN/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = Đăng bình luận của bạn…
+ comment-posting-reply = Đang đăng câu trả lời của bạn…
+ comment-replies-unavailable = YouTube không cho phép trả lời bình luận này.
+ comment-unavailable = YouTube không cho phép bình luận ở đây.
+-comment-sign-in-like = Đăng nhập để thích bình luận.
+ comment-like-unavailable = YouTube không cho phép thích bình luận này.
+ comment-newest = Mới nhất
+ comment-top = Hàng đầu
+ comment-empty = Chưa có bình luận nào.
+-comment-sign-in = Đăng nhập để bình luận
+ comment-new = Thêm bình luận…
+ comment-compose-disabled = Tính năng bình luận không có sẵn ở đây
+ comment-reply = đáp lại
+ comment-hide-replies = Ẩn câu trả lời
+ comment-reply-count = Trả lời ({ $count })
+ comment-new-reply = Thêm câu trả lời…
+-comment-sign-in-reply = Đăng nhập để trả lời
+ comment-post = Bài đăng
+diff --git a/locales/vi-VN/navigation.ftl b/locales/vi-VN/navigation.ftl
+index 4aef5c2790f6d0adc5e7019520082d8d750073eb..3ae14fd1ef594970cc8ad4854ffe56deb33d89bc 100644
+--- a/locales/vi-VN/navigation.ftl
++++ b/locales/vi-VN/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = Nhật ký
+ nav-uploads = Tải lên
+ nav-listen-together = Cùng nghe
+ nav-expand-sidebar = Mở rộng thanh bên
+-nav-sign-in = Đăng nhập
+-nav-sign-in-playlists = Đăng nhập để xem danh sách phát của bạn
+ nav-playlists-failed = Không thể tải danh sách phát của bạn
+ nav-load-failed = Không thể tải trang này
+ nav-empty = Chưa có gì ở đây
+@@ -52,7 +50,6 @@ nav-albums-singles = Album và đĩa đơn
+ nav-from-library = Từ thư viện của bạn
+ nav-featured-on = Nổi bật trên
+ nav-similar-artists = Người hâm mộ cũng có thể thích
+-nav-library-sign-in = Đăng nhập để xem danh sách phát, bài hát đã thích và lịch sử của bạn.
+ nav-upload-music = Tải nhạc lên
+ nav-upload-drop = Hoặc thả tệp âm thanh vào bất cứ đâu trên cửa sổ. MP3, M4A, FLAC, OGG và WMA.
+ nav-no-uploads = Chưa có video tải lên nào
+diff --git a/locales/vi-VN/settings.ftl b/locales/vi-VN/settings.ftl
+index 80d970a0faea2b993e627823da058d475122e23f..255f45bca35f3bcf1ef901bee061521640ca262e 100644
+--- a/locales/vi-VN/settings.ftl
++++ b/locales/vi-VN/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = Đăng xuất
+ settings-channel = Kênh
+ settings-channel-desc = Tài khoản Google của bạn và mỗi kênh YouTube mà tài khoản này quản lý đều có thư viện, lượt thích, lịch sử và đề xuất riêng.
+ settings-not-signed-in = Chưa đăng nhập
+-settings-not-signed-in-desc = Đăng nhập để nhận nguồn cấp dữ liệu trang chủ, thư viện và lượt thích của bạn.
+-settings-sign-in-with-google = Đăng nhập bằng Google
+ settings-sign-in-finish = Hoàn tất đăng nhập trong cửa sổ đã mở.
+ settings-no-channel = { $name } (Không có kênh)
+ settings-another-channel = Một kênh khác
+@@ -439,7 +437,6 @@ settings-esc = Thoát
+ ## Updates
+ 
+ settings-updates = Cập nhật
+-settings-updates-dev-build = Các bản cập nhật chỉ hoạt động trong ứng dụng đã cài đặt hoặc ứng dụng di động (đây là bản dựng phát triển).
+ settings-checking-for-updates = Đang kiểm tra cập nhật…
+ settings-up-to-date = Bạn đang sử dụng phiên bản mới nhất ({ $version }).
+ settings-update-downloading = Đang tải xuống { $version }… { $percent }%
+diff --git a/locales/zh-CN/details.ftl b/locales/zh-CN/details.ftl
+index a9e672a25aed43a847ec277157361d3a7567da82..fd5d04a85b416b4def5e5d992b7ffdc7f920bf74 100644
+--- a/locales/zh-CN/details.ftl
++++ b/locales/zh-CN/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = 再听一遍
+ nav-quick-picks = 快速选择
+ nav-mood-genres = 情绪和流派
+ nav-your-mixes = 你的混音
+-login-youtube = 登录 YouTube Music
+ login-lyrics = 验证歌词访问
+-login-failed = 登录窗口失败：{ $error }
+ login-spotify-failed = Spotify 登录窗口失败：{ $error }
+ backend-error = { $operation } 失败：{ $error }
+ backend-unexpected-reply = YouTube 未正确响应
+diff --git a/locales/zh-CN/features.ftl b/locales/zh-CN/features.ftl
+index 098e84589e391822cca43d857275ad4d5973e496..ea7f3d69ebda32369be02cd14c5a62ef5a53ccdd 100644
+--- a/locales/zh-CN/features.ftl
++++ b/locales/zh-CN/features.ftl
+@@ -17,17 +17,17 @@ comment-posting = 发表您的评论...
+ comment-posting-reply = 发布您的回复...
+ comment-replies-unavailable = YouTube 不允许回复此评论。
+ comment-unavailable = YouTube 不允许在此发表评论。
+-comment-sign-in-like = 登录以喜欢评论。
++comment-sign-in-like = 在浏览器打开 YouTube，给评论点赞。
+ comment-like-unavailable = YouTube 不允许点赞此评论。
+ comment-newest = 最新
+ comment-top = 顶部
+ comment-empty = 还没有评论。
+-comment-sign-in = 登录后发表评论
++comment-sign-in = 在 YouTube 发表评论
+ comment-new = 添加评论...
+ comment-compose-disabled = 此处无法发表评论
+ comment-reply = 回复
+ comment-hide-replies = 隐藏回复
+ comment-reply-count = 回复({ $count })
+ comment-new-reply = 添加回复...
+-comment-sign-in-reply = 登录后回复
++comment-sign-in-reply = 在 YouTube 回复
+ comment-post = 帖子
+diff --git a/locales/zh-CN/navigation.ftl b/locales/zh-CN/navigation.ftl
+index 4e8951278e73237a45e1b0c4590ae5acb8fd46e8..e54027c9b7a1550f9607b8af0855915cf52a259c 100644
+--- a/locales/zh-CN/navigation.ftl
++++ b/locales/zh-CN/navigation.ftl
+@@ -13,8 +13,8 @@ nav-history = 播放记录
+ nav-uploads = 上传
+ nav-listen-together = 一起听
+ nav-expand-sidebar = 展开侧边栏
+-nav-sign-in = 登录
+-nav-sign-in-playlists = 登录以查看您的播放列表
++nav-sign-in = 在浏览器打开
++nav-sign-in-playlists = 在浏览器查看你的歌单。
+ nav-playlists-failed = 无法加载您的播放列表
+ nav-load-failed = 无法加载此页面
+ nav-empty = 这里还没有任何内容
+@@ -52,7 +52,7 @@ nav-albums-singles = 专辑和单曲
+ nav-from-library = 来自你的音乐库
+ nav-featured-on = 精选于
+ nav-similar-artists = 粉丝可能还喜欢
+-nav-library-sign-in = 登录即可查看您的播放列表、喜欢的歌曲和历史记录。
++nav-library-sign-in = 在浏览器打开 YouTube Music 查看歌单、喜欢的歌曲和历史记录。
+ nav-upload-music = 上传音乐
+ nav-upload-drop = 或者将音频文件拖放到窗口的任何位置。 MP3、M4A、FLAC、OGG 和 WMA。
+ nav-no-uploads = 尚未上传
+diff --git a/locales/zh-CN/settings.ftl b/locales/zh-CN/settings.ftl
+index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..ec837b8d310f075c5028ab293c02d07bdd402657 100644
+--- a/locales/zh-CN/settings.ftl
++++ b/locales/zh-CN/settings.ftl
+@@ -28,8 +28,12 @@ settings-sign-out = 退出
+ settings-channel = 频道
+ settings-channel-desc = 您的 Google 帐户及其管理的每个 YouTube 频道都有自己的库、喜欢、历史记录和推荐。
+ settings-not-signed-in = 未登录
+-settings-not-signed-in-desc = 登录以获取您的主页、图书馆和点赞。
+-settings-sign-in-with-google = 使用 Google 登录
++settings-guest-mode = 访客模式
++settings-personal-check-automatically = 自动检查更新
++settings-personal-check-desc = 启动后及每六小时检查 PT Universe。更新包在浏览器下载。
++settings-personal-update-available = 个人版 { $version } 已发布。
++settings-not-signed-in-desc = Google 登录会话留在浏览器里。桌面端以访客身份播放。
++settings-sign-in-with-google = 打开 YouTube Music
+ settings-sign-in-finish = 在打开的窗口中完成登录。
+ settings-no-channel = { $name }（无通道）
+ settings-another-channel = 另一个频道
+@@ -442,7 +446,7 @@ settings-esc = 退出
+ ## Updates
+ 
+ settings-updates = 更新
+-settings-updates-dev-build = 更新仅适用于已安装或便携式应用程序（这是开发版本）。
++settings-updates-dev-build = 个人版通过重新构建源码更新。
+ settings-checking-for-updates = 正在检查更新...
+ settings-up-to-date = 您使用的是最新版本 ({ $version })。
+ settings-update-downloading = 正在下载{ $version }…{ $percent }%
+diff --git a/locales/zh-TW/details.ftl b/locales/zh-TW/details.ftl
+index ebe3568c5f99a560a0919e0dbd2b28101dc58087..de85376018a3cb0903f9a066ea8da127ec1b96a7 100644
+--- a/locales/zh-TW/details.ftl
++++ b/locales/zh-TW/details.ftl
+@@ -8,9 +8,7 @@ nav-listen-again = 再聽一遍
+ nav-quick-picks = 快速選擇
+ nav-mood-genres = 情緒與流派
+ nav-your-mixes = 你的混音
+-login-youtube = 登入 YouTube Music
+ login-lyrics = 驗證歌詞訪問
+-login-failed = 登入視窗失敗：{ $error }
+ login-spotify-failed = Spotify 登入視窗失敗：{ $error }
+ backend-error = { $operation } 失敗：{ $error }
+ backend-unexpected-reply = YouTube 未正確回應
+diff --git a/locales/zh-TW/features.ftl b/locales/zh-TW/features.ftl
+index eb910c7620b5e57e8f5a377dff78172998fa6102..eedd9801543742185ff66dc5fe41b248d475702e 100644
+--- a/locales/zh-TW/features.ftl
++++ b/locales/zh-TW/features.ftl
+@@ -17,17 +17,14 @@ comment-posting = 發表您的評論...
+ comment-posting-reply = 發佈您的回覆...
+ comment-replies-unavailable = YouTube 不允許回覆此評論。
+ comment-unavailable = YouTube 不允許在此發表評論。
+-comment-sign-in-like = 登入以按讚評論。
+ comment-like-unavailable = YouTube 不允許按讚此評論。
+ comment-newest = 最新
+ comment-top = 頂部
+ comment-empty = 還沒有評論。
+-comment-sign-in = 登入後發表評論
+ comment-new = 新增評論...
+ comment-compose-disabled = 此處無法發表評論
+ comment-reply = 回复
+ comment-hide-replies = 隱藏回复
+ comment-reply-count = 回覆({ $count })
+ comment-new-reply = 新增回應...
+-comment-sign-in-reply = 登入後回复
+ comment-post = 帖子
+diff --git a/locales/zh-TW/navigation.ftl b/locales/zh-TW/navigation.ftl
+index 057aca700a3d9ddb808ac15aa694ac83369a5844..844ff12a84c163aa61fd58c65b9ca14385188426 100644
+--- a/locales/zh-TW/navigation.ftl
++++ b/locales/zh-TW/navigation.ftl
+@@ -13,8 +13,6 @@ nav-history = 播放記錄
+ nav-uploads = 上傳
+ nav-listen-together = 一起聽
+ nav-expand-sidebar = 展開側邊欄
+-nav-sign-in = 登入
+-nav-sign-in-playlists = 登入以查看您的播放清單
+ nav-playlists-failed = 無法載入您的播放清單
+ nav-load-failed = 無法載入此頁面
+ nav-empty = 這裡還沒有任何內容
+@@ -52,7 +50,6 @@ nav-albums-singles = 專輯與單曲
+ nav-from-library = 來自你的音樂庫
+ nav-featured-on = 精選於
+ nav-similar-artists = 粉絲可能也會喜歡
+-nav-library-sign-in = 登入即可查看您的播放清單、喜歡的歌曲和歷史記錄。
+ nav-upload-music = 上傳音樂
+ nav-upload-drop = 或將音訊檔案拖曳到視窗的任何位置。 MP3、M4A、FLAC、OGG 和 WMA。
+ nav-no-uploads = 尚未上傳
+diff --git a/locales/zh-TW/settings.ftl b/locales/zh-TW/settings.ftl
+index 64dd031bb816b87f0b83f633c42254adbfabe954..00f4af1ff373154d97472be4a7fd3095cdc24c4a 100644
+--- a/locales/zh-TW/settings.ftl
++++ b/locales/zh-TW/settings.ftl
+@@ -28,8 +28,6 @@ settings-sign-out = 退出
+ settings-channel = 頻道
+ settings-channel-desc = 您的 Google 帳戶及其管理的每個 YouTube 頻道都有自己的庫、喜歡、歷史記錄和推薦。
+ settings-not-signed-in = 未登入
+-settings-not-signed-in-desc = 登入以取得您的首頁、圖書館和按讚。
+-settings-sign-in-with-google = 使用 Google 登入
+ settings-sign-in-finish = 在開啟的視窗中完成登入。
+ settings-no-channel = { $name }（無通道）
+ settings-another-channel = 另一個頻道
+@@ -442,7 +440,6 @@ settings-esc = 退出
+ ## Updates
+ 
+ settings-updates = 更新
+-settings-updates-dev-build = 更新僅適用於已安裝或可攜式應用程式（這是開發版本）。
+ settings-checking-for-updates = 正在檢查更新...
+ settings-up-to-date = 您使用的是最新版本 ({ $version })。
+ settings-update-downloading = 正在下載{ $version }…{ $percent }%
+diff --git a/src/autostart.rs b/src/autostart.rs
+index 02381bc5cad2c2627227c17cf8a305fb67d3544a..92ab572614399d006f9a54f51b7f013b42cee9d0 100644
+--- a/src/autostart.rs
++++ b/src/autostart.rs
+@@ -90,7 +90,7 @@ mod imp {
+     use windows::core::{HSTRING, PCWSTR};
+ 
+     const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+-    const NAME: &str = "ytm-rs";
++    const NAME: &str = "ytm-rs-personal";
+ 
+     pub fn set(on: bool, exe: &Path) -> anyhow::Result<()> {
+         let (key, name) = (HSTRING::from(KEY), HSTRING::from(NAME));
+@@ -118,7 +118,7 @@ mod imp {
+             .filter(|p| p.is_absolute())
+             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+             .ok_or_else(|| anyhow::anyhow!("no home folder"))?;
+-        super::write_or_remove(&config.join("autostart").join("ytm-rs.desktop"), on.then(|| super::desktop_entry(exe)))
++        super::write_or_remove(&config.join("autostart").join("ytm-rs-personal.desktop"), on.then(|| super::desktop_entry(exe)))
+     }
+ }
+ 
+@@ -128,7 +128,7 @@ mod imp {
+ 
+     pub fn set(on: bool, exe: &Path) -> anyhow::Result<()> {
+         let home = std::env::var_os("HOME").map(PathBuf::from).ok_or_else(|| anyhow::anyhow!("no home folder"))?;
+-        let file = home.join("Library/LaunchAgents/io.github.grapedjuice.ytm-rs.plist");
++        let file = home.join("Library/LaunchAgents/io.github.grapedjuice.ytm-rs-personal.plist");
+         let args = match crate::update::bundle_of(exe) {
+             // Unmoved out of quarantine, it runs from a random copy that's gone next time.
+             Some(app) if on && app.to_string_lossy().contains("/AppTranslocation/") => {
+@@ -209,7 +209,7 @@ fn launch_agent(args: &[String]) -> String {
+         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+          <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
+          <plist version=\"1.0\">\n<dict>\n\
+-         \t<key>Label</key>\n\t<string>io.github.grapedjuice.ytm-rs</string>\n\
++         \t<key>Label</key>\n\t<string>io.github.grapedjuice.ytm-rs-personal</string>\n\
+          \t<key>ProgramArguments</key>\n\t<array>\n{args}\t</array>\n\
+          \t<key>RunAtLoad</key>\n\t<true/>\n\
+          </dict>\n</plist>\n"
+@@ -251,7 +251,7 @@ mod tests {
+     #[test]
+     fn an_entry_is_written_and_removed() {
+         let dir = std::env::temp_dir().join(format!("ytm-autostart-{}", std::process::id()));
+-        let file = dir.join("autostart/ytm-rs.desktop");
++        let file = dir.join("autostart/ytm-rs-personal.desktop");
+         write_or_remove(&file, Some("x".into())).unwrap();
+         assert_eq!(std::fs::read_to_string(&file).unwrap(), "x");
+         write_or_remove(&file, None).unwrap();
+diff --git a/src/backend.rs b/src/backend.rs
+index 129a62894f0152c0992930032d18d1144f488c8d..ef1ab304edc6ea632bea587b5a69a593cd6f87d3 100644
+--- a/src/backend.rs
++++ b/src/backend.rs
+@@ -155,7 +155,6 @@ pub enum Req {
+     SetCollaboration { info: ytm::Collaboration, change: ytm::CollabChange },
+     SaveCollection { id: String, save: bool },
+     Subscribe { channel_id: String, on: bool },
+-    SetCookie(String),
+     Logout,
+     /// Whether YouTube Music can be reached now, asked while a page says it can't (#366).
+     Reachable,
+@@ -214,7 +213,6 @@ impl Req {
+             Req::SetCollaboration { .. } => crate::tr!("ui-collaborate"),
+             Req::SaveCollection { .. } => crate::tr!("ui-save-library"),
+             Req::Subscribe { .. } => crate::tr!("ui-subscribe"),
+-            Req::SetCookie(_) => crate::tr!("nav-sign-in"),
+             Req::Logout => crate::tr!("settings-sign-out"),
+             Req::Reachable => crate::tr!("settings-network"),
+         }
+@@ -1244,8 +1242,6 @@ impl Backend {
+     async fn forget_session(&self) {
+         self.api.sign_out();
+         *self.premium.lock().await = Err(None);
+-        let profile = self.login_profile();
+-        let _ = tokio::task::spawn_blocking(move || crate::login::forget(&profile)).await;
+     }
+ 
+     pub fn api(&self) -> Arc<ytmapi::Api> {
+@@ -1854,13 +1850,6 @@ impl Backend {
+                     }
+                     Resp::Subscribed { channel_id, on, ok: result.is_ok() }
+                 }
+-                Req::SetCookie(input) => {
+-                    self.set_cookie(&input).await?;
+-                    *self.premium.lock().await = Err(None);
+-                    self.warm_signed_in();
+-                    log::info!("signed in");
+-                    Resp::LoggedIn(true)
+-                }
+                 Req::Logout => {
+                     self.forget_session().await;
+                     Resp::LoggedIn(false)
+@@ -2147,24 +2136,6 @@ impl Backend {
+         None
+     }
+ 
+-    /// Sign in with the youtube.com cookies the Google sign-in window hands over.
+-    async fn set_cookie(&self, cookie: &str) -> anyhow::Result<()> {
+-        let cookie = cookie.trim();
+-        anyhow::ensure!(!cookie.is_empty(), "no youtube.com cookies found");
+-        let session = self.api.session_from_cookie(cookie).await.inspect_err(|e| {
+-            // Names only, never values: enough to see whether SAPISID etc. arrived.
+-            let names: Vec<&str> = cookie.split(';').filter_map(|kv| kv.trim().split('=').next()).take(40).collect();
+-            log::warn!("cookie sign-in rejected: {e:#}; cookie names: {names:?}");
+-        })?;
+-        self.api.sign_in(session);
+-        // The sign-in window's copy of the session would go stale as the app takes new
+-        // cookies, and opening it again would show Google the old ones, which it treats
+-        // as stolen and signs the session out. Keep only the app's copy.
+-        let profile = self.login_profile();
+-        let _ = tokio::task::spawn_blocking(move || crate::login::forget(&profile)).await;
+-        Ok(())
+-    }
+-
+     async fn start_playback(&self, listed: &str, song_of: Option<&Track>, carried: Option<Track>, generation: u64, at: std::time::Duration, report: bool) -> anyhow::Result<()> {
+         let t0 = std::time::Instant::now();
+         // A music video plays as its song when one is found in time (or goes on as the
+@@ -3134,11 +3105,6 @@ impl Backend {
+         }
+     }
+ 
+-    /// Webview profile used by the sign-in window.
+-    pub fn login_profile(&self) -> PathBuf {
+-        self.data_dir.join("webview")
+-    }
+-
+     /// Report an error from outside the request flow (e.g. the sign-in window).
+     pub fn report_error(&self, msg: String) {
+         let _ = self.tx.send(Resp::Error(msg));
+diff --git a/src/deeplink.rs b/src/deeplink.rs
+index 48f940c81c59ec2d9375487388d8e6a62f1a941f..c2975e11e1a0c58af6174847b8bb000c8bfa97cb 100644
+--- a/src/deeplink.rs
++++ b/src/deeplink.rs
+@@ -107,7 +107,7 @@ fn pipe_name() -> String {
+         .chars()
+         .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+         .collect();
+-    format!(r"\\.\pipe\ytm-rs-jam-{user}{}", profile_suffix())
++    format!(r"\\.\pipe\ytm-rs-personal-jam-{user}{}", profile_suffix())
+ }
+ 
+ /// Empty, or `-HASH` of a dev profile's `YTM_DATA_DIR`.
+@@ -131,7 +131,7 @@ fn profile_suffix() -> String {
+ fn runtime_dir(xdg: Option<std::ffi::OsString>, tmp: &std::path::Path, uid: u32) -> std::path::PathBuf {
+     match xdg.map(std::path::PathBuf::from) {
+         Some(dir) if dir.has_root() => dir,
+-        _ => tmp.join(format!("ytm-rs-{uid}")),
++        _ => tmp.join(format!("ytm-rs-personal-{uid}")),
+     }
+ }
+ 
+@@ -190,7 +190,7 @@ mod unix {
+ 
+     /// The socket and its lock file in `dir`.
+     pub(super) fn paths(dir: &Path) -> (PathBuf, PathBuf) {
+-        let name = format!("ytm-rs-jam{}", super::profile_suffix());
++        let name = format!("ytm-rs-personal-jam{}", super::profile_suffix());
+         (dir.join(format!("{name}.sock")), dir.join(format!("{name}.lock")))
+     }
+ 
+@@ -503,7 +503,7 @@ mod tests {
+         assert_eq!(runtime_dir(Some("/run/user/1000".into()), tmp, 1000), std::path::Path::new("/run/user/1000"));
+         // Unset, empty or relative: our own directory in the temp dir, never the working one.
+         for xdg in [None, Some("".into()), Some("run".into())] {
+-            assert_eq!(runtime_dir(xdg, tmp, 1000), std::path::Path::new("/tmp/ytm-rs-1000"));
++            assert_eq!(runtime_dir(xdg, tmp, 1000), std::path::Path::new("/tmp/ytm-rs-personal-1000"));
+         }
+     }
+ 
+diff --git a/src/login.rs b/src/login.rs
+index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5f813a3d8 100644
+--- a/src/login.rs
++++ b/src/login.rs
+@@ -1,10 +1,10 @@
+-//! "Sign in with Google" and "Sign in to Spotify" windows.
++//! Sign in to Spotify for playlist transfers.
+ //!
+ //! Opens the service's normal sign-in page in the system webview (WebView2 on Windows,
+ //! WKWebView on macOS, WebKitGTK on Linux), waits until the flow lands on the app's
+-//! site, then hands the session cookies (HttpOnly ones included) to the app.
++//! site, then hands its Spotify session cookie to the app.
+ //!
+-//! The window runs in a child process (`ytm-rs --login <dir>`): tao and winit crash
++//! The window runs in a child process (`ytm-rs --login-spotify <dir>`): tao and winit crash
+ //! when both pump windows in one process (STATUS_FATAL_USER_CALLBACK_EXCEPTION), and a
+ //! separate process also returns all webview memory to the OS once sign-in ends.
+ 
+@@ -16,56 +16,17 @@ use tao::platform::run_return::EventLoopExtRunReturn;
+ use tao::window::WindowBuilder;
+ use wry::{PageLoadEvent, WebContext, WebViewBuilder};
+ 
+-/// Which sign-in.
+-#[derive(Clone, Copy)]
+-pub enum Site {
+-    /// youtube.com, for YouTube Music.
+-    Google,
+-    /// open.spotify.com, for the Spotify transfer.
+-    Spotify,
+-}
+-
+-impl Site {
+-    fn flag(self) -> &'static str {
+-        match self {
+-            Site::Google => FLAG,
+-            Site::Spotify => SPOTIFY_FLAG,
+-        }
+-    }
+-
+-    fn title(self) -> &'static str {
+-        match self {
+-            Site::Google => crate::tr!("login-youtube"),
+-            Site::Spotify => crate::tr!("transfer-sign-in-spotify"),
+-        }
+-    }
+-
+-    fn start(self) -> &'static str {
+-        match self {
+-            Site::Google => "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F",
+-            Site::Spotify => "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F",
+-        }
+-    }
++const SPOTIFY_HOME: &str = "https://open.spotify.com/";
++const SPOTIFY_LOGIN: &str = "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F";
+ 
+-    /// Where the flow lands once signed in.
+-    fn home(self) -> &'static str {
+-        match self {
+-            Site::Google => "https://music.youtube.com/",
+-            Site::Spotify => "https://open.spotify.com/",
+-        }
+-    }
+-
+-    /// The cookie that only a signed-in session has.
+-    fn session_cookie(self) -> &'static str {
+-        match self {
+-            Site::Google => "SAPISID",
+-            Site::Spotify => "sp_dc",
+-        }
+-    }
++fn spotify_navigation(url: &str) -> bool {
++    url::Url::parse(url).is_ok_and(|url| {
++        url.scheme() == "https" && matches!(url.host_str(), Some("accounts.spotify.com" | "open.spotify.com"))
++    })
+ }
+ 
+ pub enum Outcome {
+-    /// Google: the `Cookie` header value for youtube.com. Spotify: the `sp_dc` cookie's value.
++    /// Spotify's `sp_dc` cookie value.
+     Cookie(String),
+     Cancelled,
+     Failed(String),
+@@ -75,12 +36,11 @@ pub enum Outcome {
+ #[cfg(target_os = "macos")]
+ const SAFARI_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
+ 
+-/// Command-line flags that make the binary run only a sign-in window.
+-pub const FLAG: &str = "--login";
++/// Command-line flag that runs only the Spotify sign-in window.
+ pub const SPOTIFY_FLAG: &str = "--login-spotify";
+ 
+ /// Show the sign-in window in a child process; `done` is called exactly once.
+-pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
++pub fn spawn(profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
+     std::thread::Builder::new()
+         .name("login".into())
+         .spawn(move || {
+@@ -88,7 +48,7 @@ pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send
+                 let mut cmd = std::process::Command::new(exe);
+                 crate::proxy::pass_to(&mut cmd);
+                 webkit_env(&mut cmd);
+-                cmd.arg(site.flag())
++                cmd.arg(SPOTIFY_FLAG)
+                     .arg(&profile_dir)
+                     .arg(crate::i18n::current())
+                     .stdin(std::process::Stdio::null())
+@@ -126,8 +86,8 @@ pub fn webkit_env(cmd: &mut std::process::Command) {
+ }
+ 
+ /// Entry point of the child process: run the window and report on stdout.
+-pub fn child_main(site: Site, profile_dir: PathBuf) {
+-    match run(site, profile_dir) {
++pub fn child_main(profile_dir: PathBuf) {
++    match run(profile_dir) {
+         Ok(Outcome::Cookie(c)) => println!("cookie {c}"),
+         Ok(Outcome::Cancelled) => println!("cancelled"),
+         Ok(Outcome::Failed(e)) => println!("failed {e}"),
+@@ -207,11 +167,11 @@ fn store_id(profile_dir: &std::path::Path) -> [u8; 16] {
+     id
+ }
+ 
+-fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
++fn run(profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+     let mut event_loop = EventLoopBuilder::<()>::with_user_event().build();
+ 
+     let window = WindowBuilder::new()
+-        .with_title(site.title())
++        .with_title(crate::tr!("transfer-sign-in-spotify"))
+         .with_inner_size(tao::dpi::LogicalSize::new(480.0, 720.0))
+         .build(&event_loop)?;
+ 
+@@ -223,20 +183,15 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+     #[cfg(target_os = "macos")]
+     let builder = {
+         use wry::WebViewBuilderExtDarwin;
+-        // WKWebView's own user agent has no "Version/… Safari/…", so YouTube Music takes it
+-        // for an unknown browser and shows "not optimized for your browser" instead of the
+-        // site. Say it's Safari, which is the engine it is.
+         builder.with_data_store_identifier(store).with_user_agent(SAFARI_UA)
+     };
+-    // Google binds a sign-in from a browser that offers device-bound sessions to a key
+-    // only that browser holds (`__Secure-1PSIDRTS`, renewed every 10 minutes), so the
+-    // copy the app takes stops working after some hours. Without them Google signs in
+-    // the way it does Firefox and Safari, and the copy lasts.
+     let webview = build_in(
+-        crate::proxy::webview(builder, matches!(site, Site::Google))
+-            .with_url(site.start())
++        crate::proxy::webview(builder)
++            .with_url(SPOTIFY_LOGIN)
++            .with_navigation_handler(|url| spotify_navigation(&url))
++            .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
+             .with_on_page_load_handler(move |ev, url| {
+-                if matches!(ev, PageLoadEvent::Finished) && url.starts_with(site.home()) {
++                if matches!(ev, PageLoadEvent::Finished) && url.starts_with(SPOTIFY_HOME) {
+                     let _ = proxy.send_event(());
+                 }
+             }),
+@@ -247,15 +202,12 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+     event_loop.run_return(|event, _, flow| {
+         *flow = ControlFlow::Wait;
+         match event {
+-            Event::UserEvent(()) => match cookies_for(&webview, site.home()) {
++            Event::UserEvent(()) => match cookies_for(&webview, SPOTIFY_HOME) {
+                 Ok(cookies) => {
+                     // Landing there while signed out also fires this; only a signed-in
+-                    // session has the session cookie (SAPISID, sp_dc).
+-                    if let Some(c) = cookies.iter().find(|c| c.name() == site.session_cookie()) {
+-                        outcome = Outcome::Cookie(match site {
+-                            Site::Spotify => c.value().to_owned(),
+-                            Site::Google => cookies.iter().map(|c| format!("{}={}", c.name(), c.value())).collect::<Vec<_>>().join("; "),
+-                        });
++                    // session has the Spotify session cookie.
++                    if let Some(c) = cookies.iter().find(|c| c.name() == "sp_dc") {
++                        outcome = Outcome::Cookie(c.value().to_owned());
+                         *flow = ControlFlow::Exit;
+                     }
+                 }
+@@ -274,7 +226,7 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+ 
+ #[cfg(test)]
+ mod tests {
+-    use super::domain_matches;
++    use super::{SPOTIFY_HOME, SPOTIFY_LOGIN, domain_matches, spotify_navigation};
+ 
+     #[test]
+     fn parent_domain_cookies_go_to_subdomains() {
+@@ -285,4 +237,13 @@ mod tests {
+         assert!(!domain_matches("music.youtube.com", "tube.com"));
+         assert!(!domain_matches("evilyoutube.com", ".youtube.com"));
+     }
++
++    #[test]
++    fn spotify_window_stays_on_spotify() {
++        assert!(spotify_navigation(SPOTIFY_LOGIN));
++        assert!(spotify_navigation(SPOTIFY_HOME));
++        assert!(!spotify_navigation("https://accounts.google.com/"));
++        assert!(!spotify_navigation("https://accounts.spotify.com.example.com/"));
++        assert!(!spotify_navigation("http://open.spotify.com/"));
++    }
+ }
+diff --git a/src/main.rs b/src/main.rs
+index ef66a1c0533c14f288e180ea31c37ba643fc2cf6..b43dede53cf2274e9f3742f3921069594c023247 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -91,7 +91,7 @@ fn main() -> eframe::Result {
+         }
+     }
+     // The updater's helper, run from its copy in the updates folder.
+-    if update::apply_main() {
++    if update::UPSTREAM_UPDATES && update::apply_main() {
+         return Ok(());
+     }
+     // A relaunch: let the copy that started this one finish exiting.
+@@ -99,18 +99,14 @@ fn main() -> eframe::Result {
+     // Child-process modes for the webview windows (see login.rs / turnstile.rs).
+     let mut args = std::env::args_os().skip(1);
+     if let (Some(flag), Some(dir)) = (args.next(), args.next()) {
+-        if flag == login::FLAG || flag == login::SPOTIFY_FLAG || flag == turnstile::FLAG {
++        if flag == login::SPOTIFY_FLAG || flag == turnstile::FLAG {
+             // The parent hands its proxy setting down through the environment.
+             proxy::init(std::path::Path::new(""));
+             let language = args.next().and_then(|arg| arg.into_string().ok());
+             i18n::init(language.as_deref());
+         }
+-        if flag == login::FLAG {
+-            login::child_main(login::Site::Google, dir.into());
+-            return Ok(());
+-        }
+         if flag == login::SPOTIFY_FLAG {
+-            login::child_main(login::Site::Spotify, dir.into());
++            login::child_main(dir.into());
+             return Ok(());
+         }
+         if flag == turnstile::FLAG {
+@@ -132,7 +128,9 @@ fn main() -> eframe::Result {
+     init_logging();
+     settle_window_system();
+     trim_heap_periodically();
+-    update::clean_portable();
++    if update::UPSTREAM_UPDATES {
++        update::clean_portable();
++    }
+     stream::init_dev_hooks();
+     proxy::init(&data_dir());
+     rtss::init(&data_dir());
+@@ -142,8 +140,8 @@ fn main() -> eframe::Result {
+     let background = std::env::var_os("YTM_BACKGROUND").is_some();
+     ui::init_titlebar(&data_dir());
+     let mut viewport = egui::ViewportBuilder::default()
+-        .with_title("YT Music")
+-        .with_app_id("ytm-rs")
++        .with_title("YT Music Personal")
++        .with_app_id("ytm-rs-personal")
+         .with_inner_size(DEFAULT_SIZE)
+         .with_min_inner_size(MIN_SIZE)
+         // Windows, and Linux where the desktop draws none: the app draws its own title
+@@ -233,7 +231,7 @@ fn main() -> eframe::Result {
+             notify::look_up();
+             // Keep `ytm-rs:` links pointing at this copy; dev builds leave it alone
+             // (even with YTM_UPDATE_FORCE).
+-            if update::installed() && !cfg!(debug_assertions) {
++            if update::UPSTREAM_UPDATES && update::installed() && !cfg!(debug_assertions) {
+                 deeplink::register_protocol();
+             }
+ 
+@@ -540,9 +538,9 @@ pub fn data_dir() -> std::path::PathBuf {
+         return d.into();
+     }
+     if let Some(dir) = update::portable_dir() {
+-        return dir.join("data");
++        return dir.join("data-personal");
+     }
+-    directories::ProjectDirs::from("", "", "ytm-rs").expect("no home directory").data_dir().to_path_buf()
++    directories::ProjectDirs::from("", "", "ytm-rs-personal").expect("no home directory").data_dir().to_path_buf()
+ }
+ 
+ #[cfg(test)]
+diff --git a/src/notify.rs b/src/notify.rs
+index 81be243a76e1f0badf17bb4a9ab394ac0d613e9e..e0fbff15b8a71895ff1127786deaa252b47320f2 100644
+--- a/src/notify.rs
++++ b/src/notify.rs
+@@ -196,7 +196,7 @@ mod os {
+ 
+     impl Default for Os {
+         fn default() -> Self {
+-            let linked = crate::update::installed() && !cfg!(debug_assertions);
++            let linked = crate::update::UPSTREAM_UPDATES && crate::update::installed() && !cfg!(debug_assertions);
+             Self { launch: linked.then_some("ytm-rs://show") }
+         }
+     }
+diff --git a/src/proxy.rs b/src/proxy.rs
+index be5694e0029eda154c5a2d40d872467442fa2805..0aebd5c9b3667c0ef341462fb403f2e77464a6ab 100644
+--- a/src/proxy.rs
++++ b/src/proxy.rs
+@@ -341,27 +341,23 @@ async fn relay_one(client: &mut TcpStream) -> anyhow::Result<()> {
+ /// custom proxy, or none at all, needs saying. (Chromium takes no password here: an
+ /// authenticated proxy asks for it in the window.) WebKitGTK goes by the desktop's
+ /// proxy settings, which outside GNOME and KDE are usually none: it's told whichever
+-/// proxy is in effect. `unbound`: no device-bound sessions (see `login::run`).
+-pub fn webview(b: wry::WebViewBuilder<'_>, unbound: bool) -> wry::WebViewBuilder<'_> {
++/// proxy is in effect.
++pub fn webview(b: wry::WebViewBuilder<'_>) -> wry::WebViewBuilder<'_> {
+     #[cfg(windows)]
+     {
+         use wry::WebViewBuilderExtWindows;
+         // wry's own defaults, which these arguments replace.
+         const DEFAULT: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
+-        let features = if unbound { format!("{DEFAULT},DeviceBoundSessions,EnableBoundSessionCredentials") } else { DEFAULT.to_owned() };
+         match (active(), active().resolve()) {
+-            (Setting::Off, _) => return b.with_additional_browser_args(format!("{features} --no-proxy-server")),
++            (Setting::Off, _) => return b.with_additional_browser_args(format!("{DEFAULT} --no-proxy-server")),
+             (Setting::Custom(_), Some(p)) => {
+                 let scheme = if p.scheme().starts_with("socks") { "socks5" } else { p.scheme() };
+                 let (host, port) = (p.host_str().unwrap_or_default(), p.port_or_known_default().unwrap_or(8080));
+-                return b.with_additional_browser_args(format!("{features} --proxy-server={scheme}://{host}:{port}"));
++                return b.with_additional_browser_args(format!("{DEFAULT} --proxy-server={scheme}://{host}:{port}"));
+             }
+-            _ if unbound => return b.with_additional_browser_args(features),
+             _ => {}
+         }
+     }
+-    #[cfg(not(windows))]
+-    let _ = unbound;
+     #[cfg(target_os = "linux")]
+     if let Some(p) = webkit_proxy() {
+         let endpoint = wry::ProxyEndpoint { host: p.host_str().unwrap_or_default().to_owned(), port: p.port_or_known_default().unwrap_or(8080).to_string() };
+diff --git a/src/turnstile.rs b/src/turnstile.rs
+index 143b67d233cb8268973cb4a2a8b6a58dae1f00c5..cc2978b56913baa3d30f4d88cceaf3eefbb53f10 100644
+--- a/src/turnstile.rs
++++ b/src/turnstile.rs
+@@ -142,7 +142,7 @@ fn run(profile_dir: PathBuf) -> anyhow::Result<String> {
+     let loaded_proxy = proxy.clone();
+     let mut context = WebContext::new(Some(profile_dir));
+     let webview = crate::login::build_in(
+-        crate::proxy::webview(WebViewBuilder::new_with_web_context(&mut context), false)
++        crate::proxy::webview(WebViewBuilder::new_with_web_context(&mut context))
+             .with_initialization_script(BRIDGE)
+             .with_focused(false)
+             .with_ipc_handler(move |req| {
+diff --git a/src/ui/account.rs b/src/ui/account.rs
+index aaf24abc5fe78c0d6bbf2f68aee8fe4c1f37239c..187bc1dbec287799e2fb4745fe7ef4b175b732ae 100644
+--- a/src/ui/account.rs
++++ b/src/ui/account.rs
+@@ -1,4 +1,4 @@
+-//! The Google and Spotify sign-in windows, and uploading songs to the account.
++//! Browser links, Spotify sign-in and file pickers.
+ 
+ use std::sync::atomic::Ordering;
+ 
+@@ -55,7 +55,7 @@ impl App {
+             return;
+         }
+         let (backend, ctx) = (self.backend.clone(), ctx.clone());
+-        crate::login::spawn(crate::login::Site::Spotify, xfer.spotify_profile(), move |outcome| {
++        crate::login::spawn(xfer.spotify_profile(), move |outcome| {
+             match outcome {
+                 crate::login::Outcome::Cookie(c) => xfer.set_cookie(Some(c), &backend),
+                 crate::login::Outcome::Cancelled => {}
+@@ -65,23 +65,10 @@ impl App {
+             ctx.request_repaint();
+         });
+     }
+-
+-    pub(super) fn start_sign_in(&self, ctx: &egui::Context) {
+-        if self.signing_in.swap(true, Ordering::Relaxed) {
+-            return;
+-        }
+-        let (backend, busy, ctx) = (self.backend.clone(), self.signing_in.clone(), ctx.clone());
+-        crate::login::spawn(crate::login::Site::Google, self.backend.login_profile(), move |outcome| {
+-            match outcome {
+-                crate::login::Outcome::Cookie(c) => backend.request(Req::SetCookie(c)),
+-                crate::login::Outcome::Cancelled => {}
+-                crate::login::Outcome::Failed(e) => backend.report_error(crate::tr!("login-failed", error = e.as_str())),
+-            }
+-            busy.store(false, Ordering::Relaxed);
+-            ctx.request_repaint();
+-        });
+-    }
+ }
+ 
++pub(super) const YOUTUBE_MUSIC_HOME: &str = "https://music.youtube.com/";
++pub(super) const YOUTUBE_MUSIC_LIBRARY: &str = "https://music.youtube.com/library";
++
+ /// File types YouTube Music accepts for upload.
+ const UPLOAD_EXTS: &[&str] = &["mp3", "m4a", "flac", "ogg", "wma"];
+diff --git a/src/ui/comments.rs b/src/ui/comments.rs
+index ccddbaa6d9f79d03ee8f02fe0ab96c3cb7764816..79168bc9097cbac83b4219c2816f5fd3d15e726e 100644
+--- a/src/ui/comments.rs
++++ b/src/ui/comments.rs
+@@ -435,7 +435,11 @@ pub fn panel(app: &mut App, ui: &mut Ui) {
+                 }
+                 None => st.note = Some(crate::tr!("comment-like-unavailable").into()),
+             },
+-            Act::SignIn => app.start_sign_in(ui.ctx()),
++            Act::SignIn => {
++                if let Some(id) = st.video.as_deref().filter(|id| crate::jam::is_video_id(id)) {
++                    ui.ctx().open_url(egui::OpenUrl::new_tab(format!("https://www.youtube.com/watch?v={id}")));
++                }
++            }
+         }
+     }
+ }
+diff --git a/src/ui/integrations.rs b/src/ui/integrations.rs
+index 83bd740c4a24afdc7c09e3d8eb251046816920f5..a1e2d775c37d09aad11f90d0724ca3ae7a2bc439 100644
+--- a/src/ui/integrations.rs
++++ b/src/ui/integrations.rs
+@@ -351,6 +351,9 @@ impl App {
+     /// Automatic update checks: shortly after launch, then every six hours.
+     pub(super) fn tick_updates(&mut self, ctx: &egui::Context, now: f64) {
+         use crate::update::{State, Updater};
++        if !updatable() {
++            return;
++        }
+         if self.updater.is_none() {
+             let c = ctx.clone();
+             self.updater = Some(Updater::new(self.backend.data_dir(), self.update_nightly, move || c.request_repaint()));
+@@ -362,7 +365,7 @@ impl App {
+             _ => self.update_checked.map_or(8.0, |t| t + 6.0 * 3600.0),
+         };
+         let due = now >= next && !matches!(u.state(), State::Ready { .. });
+-        let enabled = self.auto_update && updatable() && dev_var("YTM_BACKGROUND").is_none_or(|_| dev_var("YTM_UPDATE_FORCE").is_some() || dev_var("YTM_UPDATE_FEED").is_some());
++        let enabled = self.auto_update && dev_var("YTM_BACKGROUND").is_none_or(|_| dev_var("YTM_UPDATE_FORCE").is_some() || dev_var("YTM_UPDATE_FEED").is_some());
+         if enabled && due {
+             self.update_checked = Some(now);
+             u.check();
+@@ -379,7 +382,11 @@ impl App {
+             State::Available { version, .. } if !self.update_announced && self.update_seen.as_ref() != Some(&version) => {
+                 self.update_announced = true;
+                 self.update_seen = Some(version.clone());
+-                self.notes_dialog = Some(notes::NotesDialog { version, ready: true });
++                if crate::update::UPSTREAM_UPDATES {
++                    self.notes_dialog = Some(notes::NotesDialog { version, ready: true });
++                } else {
++                    self.toast(crate::tr!("settings-personal-update-available", version = version.as_str()));
++                }
+             }
+             _ => {}
+         }
+diff --git a/src/ui/mod.rs b/src/ui/mod.rs
+index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..25aaa707db33668b8de2c49d9539148e0ad54fe1 100644
+--- a/src/ui/mod.rs
++++ b/src/ui/mod.rs
+@@ -889,7 +889,6 @@ pub struct App {
+     recognizing: recognize::Recognizing,
+     /// Listen together: the room we're in, if any.
+     jam: jam::Session,
+-    signing_in: Arc<AtomicBool>,
+     toast: Option<(String, f64)>,
+     toast_after_unlike: Option<String>,
+     /// What the toast up now can undo.
+@@ -1373,7 +1372,6 @@ impl App {
+             lyric_clock: Default::default(),
+             record_angle: 0.0,
+             logged_in,
+-            signing_in: Default::default(),
+             transfer: transfer_handle,
+             xfer: Default::default(),
+             recognize: crate::recognize::Recognizer::new(),
+@@ -2833,6 +2831,9 @@ fn too_big(size: egui::Vec2, monitor: egui::Vec2) -> bool {
+ /// It can't change while running, and the check touches the disk, so it runs once.
+ fn updatable() -> bool {
+     static UPDATABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    if !crate::update::UPSTREAM_UPDATES {
++        return cfg!(all(windows, target_arch = "x86_64"));
++    }
+     *UPDATABLE.get_or_init(|| crate::update::installed() || crate::update::portable_dir().is_some() || crate::update::packaged())
+ }
+ 
+diff --git a/src/ui/pages.rs b/src/ui/pages.rs
+index d2f4a0738ffe9473fd1e774abaf23634230418f7..3da83d0958a7bcdba5a6c7290bd898c7481338da 100644
+--- a/src/ui/pages.rs
++++ b/src/ui/pages.rs
+@@ -1606,7 +1606,7 @@ fn library(app: &mut App, ui: &mut Ui, tab: LibTab, now: f64) {
+         widgets::note(ui, crate::tr!("nav-library-sign-in"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
+         ui.add_space(12.0);
+         if pill(ui, crate::tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked() {
+-            app.start_sign_in(ui.ctx());
++            ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_LIBRARY));
+         }
+         return;
+     }
+@@ -2380,7 +2380,6 @@ fn settings_search(app: &mut App, ui: &mut Ui) {
+ 
+ /// Settings › Account: signing in and out, and which channel to use.
+ fn settings_account(app: &mut App, ui: &mut Ui) {
+-    let busy = app.signing_in.load(Ordering::Relaxed);
+     let (mut sign_in, mut sign_out) = (false, false);
+     // Asked again now and then while Settings shows: a failed ask, or a channel made since.
+     let now = ui.input(|i| i.time);
+@@ -2403,21 +2402,13 @@ fn settings_account(app: &mut App, ui: &mut Ui) {
+                 });
+             }
+         } else {
+-            setting_row(ui, tr!("settings-not-signed-in"), Some(tr!("settings-not-signed-in-desc")), |ui| {
+-                if busy {
+-                    widgets::loader(ui);
+-                } else {
+-                    sign_in = pill(ui, tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked();
+-                }
++            setting_row(ui, tr!("settings-guest-mode"), Some(tr!("settings-not-signed-in-desc")), |ui| {
++                sign_in = pill(ui, tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked();
+             });
+         }
+     });
+-    if busy && !filtering() {
+-        ui.add_space(6.0);
+-        widgets::note(ui, tr!("settings-sign-in-finish"), theme::regular(12.5), theme::text_dim());
+-    }
+     if sign_in {
+-        app.start_sign_in(ui.ctx());
++        ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_HOME));
+     }
+     if sign_out {
+         app.settle_now();
+@@ -3640,6 +3631,10 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
+ 
+ /// Settings › Updates.
+ fn settings_updates(app: &mut App, ui: &mut Ui) {
++    if !crate::update::UPSTREAM_UPDATES {
++        settings_personal_updates(app, ui);
++        return;
++    }
+     let state = app.updater.as_ref().map(|u| u.state());
+     let installed = super::updatable();
+     let (mut check, mut restart, mut channel) = (false, false, None);
+@@ -3756,6 +3751,51 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
+     }
+ }
+ 
++fn settings_personal_updates(app: &mut App, ui: &mut Ui) {
++    use crate::update::State;
++    let state = app.updater.as_ref().map(|u| u.state());
++    let version = env!("CARGO_PKG_VERSION");
++    let status = match &state {
++        Some(State::Checking) => tr!("settings-checking-for-updates").to_owned(),
++        Some(State::Available { version, .. }) => tr!("settings-personal-update-available", version = version.as_str()),
++        Some(State::UpToDate) => tr!("settings-up-to-date", version = version),
++        Some(State::RateLimited { until }) => {
++            let secs = until.saturating_duration_since(std::time::Instant::now()).as_secs();
++            tr!("settings-update-rate-limited", minutes = secs.div_ceil(60).max(1))
++        }
++        Some(State::Failed(e)) => tr!("settings-update-failed", error = e.as_str()),
++        _ => tr!("settings-version", version = version),
++    };
++    let mut check = false;
++    settings_section(ui, tr!("settings-updates"), None, None, |ui| {
++        setting_row(ui, tr!("settings-personal-check-automatically"), Some(tr!("settings-personal-check-desc")), |ui| {
++            ui.add_enabled_ui(super::updatable(), |ui| {
++                toggle(ui, &mut app.auto_update, tr!("settings-personal-check-automatically"));
++            });
++        });
++        divider(ui);
++        setting_row(ui, tr!("settings-status"), Some(&status), |ui| {
++            if let Some(State::Available { url, .. }) = &state {
++                if pill(ui, tr!("settings-download"), Some(icon::SPARKLES), true).clicked() {
++                    ui.ctx().open_url(egui::OpenUrl::new_tab(url));
++                }
++            }
++            if matches!(&state, Some(State::Checking)) {
++                widgets::loader(ui);
++            } else if let Some(updater) = &app.updater {
++                let ready = !matches!(&state, Some(State::RateLimited { until }) if *until > std::time::Instant::now());
++                check = ui.add_enabled_ui(ready, |ui| pill(ui, tr!("settings-check-now"), None, false)).inner.clicked();
++                if check {
++                    updater.check();
++                }
++            }
++        });
++    });
++    if check {
++        app.update_checked = Some(ui.input(|i| i.time));
++    }
++}
++
+ /// Settings › Keyboard shortcuts.
+ fn settings_shortcuts(ui: &mut Ui) {
+     settings_section(ui, tr!("settings-keyboard-shortcuts"), None, None, |ui| {
+@@ -3857,15 +3897,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
+ /// The last thing on the page: the app icon, its name and its download count.
+ fn settings_sign_off(app: &mut App, ui: &mut Ui) {
+     let downloads = app.updater.as_ref().and_then(|u| u.downloads());
+-    let text = match downloads {
+-        // The number for the language to pick its plural by; shown with its separators.
+-        Some(n) => tr!("settings-downloads-and-counting", count = n, shown = thousands(n)),
+-        None => tr!("settings-counting-downloads").to_owned(),
++    let text = if !crate::update::UPSTREAM_UPDATES {
++        tr!("settings-version", version = env!("CARGO_PKG_VERSION"))
++    } else {
++        match downloads {
++            // The number for the language to pick its plural by; shown with its separators.
++            Some(n) => tr!("settings-downloads-and-counting", count = n, shown = thousands(n)),
++            None => tr!("settings-counting-downloads").to_owned(),
++        }
+     };
+     ui.add_space(40.0);
+     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 96.0), Sense::hover());
+     icon_at(ui, crate::appicon::get(app.app_icon), Rect::from_center_size(pos2(rect.center().x, rect.top() + 22.0), vec2(44.0, 44.0)));
+-    ui.painter().text(pos2(rect.center().x, rect.top() + 58.0), Align2::CENTER_CENTER, "ytm-rs", theme::bold(17.0), theme::text());
++    let title = if crate::update::UPSTREAM_UPDATES { "ytm-rs" } else { "YTM RS Personal" };
++    ui.painter().text(pos2(rect.center().x, rect.top() + 58.0), Align2::CENTER_CENTER, title, theme::bold(17.0), theme::text());
+     ui.painter().text(pos2(rect.center().x, rect.top() + 82.0), Align2::CENTER_CENTER, text, theme::regular(13.0), theme::text_dim());
+ }
+ 
+diff --git a/src/ui/shell.rs b/src/ui/shell.rs
+index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..5c3e55e3472356591362952d5ed82688a4fbc68e 100644
+--- a/src/ui/shell.rs
++++ b/src/ui/shell.rs
+@@ -633,14 +633,14 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
+                     widgets::note(ui, crate::tr!("nav-sign-in-playlists"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
+                     ui.add_space(8.0);
+                     if widgets::pill(ui, crate::tr!("nav-sign-in"), Some(icon::CIRCLE_USER), false).clicked() {
+-                        app.start_sign_in(ui.ctx());
++                        ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_LIBRARY));
+                     }
+                 } else {
+                     ui.multiply_opacity(2.0 * t - 1.0);
+-                    nav(ui, icon::CIRCLE_USER, crate::tr!("nav-sign-in"), Page::Settings, false, &mut go_to);
+-                    if go_to.is_some() {
+-                        app.settings_tab = super::pages::SettingsTab::Account;
+-                        app.settings_page = true;
++                    let mut open_library = None;
++                    nav(ui, icon::CIRCLE_USER, crate::tr!("nav-sign-in"), Page::Settings, false, &mut open_library);
++                    if open_library.is_some() {
++                        ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_LIBRARY));
+                     }
+                 }
+             });
+@@ -793,7 +793,13 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
+                 ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 35.0), Align2::LEFT_CENTER, format!("ytm-rs {v}"), theme::regular(12.0), theme::with_alpha(theme::text(), 0.75 * a));
+             }
+             if resp.clicked() && available {
+-                app.notes_dialog = Some(super::notes::NotesDialog { version: v.clone(), ready: true });
++                if crate::update::UPSTREAM_UPDATES {
++                    app.notes_dialog = Some(super::notes::NotesDialog { version: v.clone(), ready: true });
++                } else {
++                    app.settings_tab = super::pages::SettingsTab::About;
++                    app.settings_page = true;
++                    go_to = Some(Page::Settings);
++                }
+             } else {
+                 restart = resp.clicked();
+             }
+diff --git a/src/update.rs b/src/update.rs
+index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..2c6157e6fb65a51b33ff688efc40ce9cd3d628a5 100644
+--- a/src/update.rs
++++ b/src/update.rs
+@@ -63,8 +63,14 @@ use sha2::{Digest, Sha256};
+ const ALL_RELEASES: &str = "https://api.github.com/repos/grapedjuice/ytm-rs/releases";
+ const BY_TAG: &str = "https://api.github.com/repos/grapedjuice/ytm-rs/releases/tags/v";
+ pub const RELEASES: &str = "https://github.com/grapedjuice/ytm-rs/releases";
++const PERSONAL_API: &str = "https://api.github.com/repos/XiminHu66/PT-Universe/releases?per_page=100";
++pub const PERSONAL_RELEASES: &str = "https://github.com/XiminHu66/PT-Universe/releases";
++const PERSONAL_TAG: &str = "ytm-rs-personal-v";
++const PERSONAL_ASSET: &str = "YTM-RS-Personal-Windows-x64.zip";
+ 
+ /// The first argument of the staged helper (see [`apply_main`]).
++// Upstream releases contain the embedded Google sign-in removed by this fork.
++pub const UPSTREAM_UPDATES: bool = false;
+ const APPLY_FLAG: &str = "--apply-update";
+ /// `--after=<pid>`: wait for that process to exit first (see [`wait_for_predecessor`]).
+ const AFTER_FLAG: &str = "--after=";
+@@ -524,6 +530,53 @@ fn wanted(tag: &str, current: &str, nightly: bool) -> bool {
+     newer(tag, current) || (!nightly && is_nightly(current) && !is_nightly(tag) && !tag.is_empty() && tag.trim_start_matches('v') != current)
+ }
+ 
++fn personal_version(value: &str) -> Option<(u64, u64, u64)> {
++    let mut parts = value.split('.');
++    let mut next = || {
++        let part = parts.next()?;
++        if part.is_empty() || (part.len() > 1 && part.starts_with('0')) || !part.bytes().all(|c| c.is_ascii_digit()) {
++            return None;
++        }
++        part.parse().ok()
++    };
++    let version = (next()?, next()?, next()?);
++    parts.next().is_none().then_some(version)
++}
++
++fn personal_available(feed: &serde_json::Value, current: &str) -> anyhow::Result<State> {
++    let current = personal_version(current).ok_or_else(|| anyhow::anyhow!("invalid Personal version"))?;
++    let releases = feed.as_array().ok_or_else(|| anyhow::anyhow!("expected a GitHub release list"))?;
++    let available = releases
++        .iter()
++        .filter(|r| r["draft"].as_bool() == Some(false) && r["prerelease"].as_bool() == Some(false))
++        .filter_map(|r| {
++            let tag = r["tag_name"].as_str()?;
++            let label = tag.strip_prefix(PERSONAL_TAG)?;
++            let version = personal_version(label)?;
++            let has_zip = r["assets"].as_array()?.iter().any(|a| {
++                a["name"] == PERSONAL_ASSET && a["state"] == "uploaded" && a["size"].as_u64().is_some_and(|size| size > 0)
++            });
++            (version > current && has_zip).then_some((version, tag, label))
++        })
++        .max_by_key(|(version, _, _)| *version);
++    Ok(match available {
++        Some((_, tag, label)) => State::Available {
++            version: label.to_owned(),
++            url: format!("{PERSONAL_RELEASES}/download/{tag}/{PERSONAL_ASSET}"),
++        },
++        None => State::UpToDate,
++    })
++}
++
++async fn check_personal_release(http: &reqwest::Client) -> anyhow::Result<State> {
++    let response = http.get(PERSONAL_API).timeout(Duration::from_secs(20)).send().await?;
++    if let Some(wait) = rate_limit_wait(response.status(), response.headers(), SystemTime::now()) {
++        return Err(RateLimited(Instant::now() + wait).into());
++    }
++    let feed = response.error_for_status()?.json().await?;
++    personal_available(&feed, env!("CARGO_PKG_VERSION"))
++}
++
+ impl Updater {
+     pub fn new(data_dir: &Path, nightly: bool, wake: impl Fn() + Send + Sync + 'static) -> Self {
+         let dir = data_dir.join("updates");
+@@ -570,6 +623,9 @@ impl Updater {
+     /// Release notes (Markdown) for `version`, fetched in the background the first time
+     /// they're asked for; `None` until they arrive, or if the release has none.
+     pub fn notes(&self, version: &str) -> Option<String> {
++        if !UPSTREAM_UPDATES {
++            return None;
++        }
+         let version = version.trim_start_matches('v').to_owned();
+         {
+             let mut notes = self.notes.lock().unwrap();
+@@ -604,6 +660,9 @@ impl Updater {
+     /// count added up (installers, plus the copies the updater fetched). Fetched in the
+     /// background the first time it's asked for; `None` until it arrives.
+     pub fn downloads(&self) -> Option<u64> {
++        if !UPSTREAM_UPDATES {
++            return None;
++        }
+         {
+             let mut d = self.downloads.lock().unwrap();
+             if let Some(n) = *d {
+@@ -676,6 +735,9 @@ impl Updater {
+ 
+     async fn run(&self, nightly: bool) -> anyhow::Result<State> {
+         let http = client()?;
++        if !UPSTREAM_UPDATES {
++            return check_personal_release(&http).await;
++        }
+         // The list, on stable too: GitHub's latest release is the one copies before 2.0.3
+         // read, so it can stay the 2.0.3 that brings 2.0.2 back to 0.x while 0.x goes on.
+         let feed = std::env::var("YTM_UPDATE_FEED").unwrap_or_else(|_| format!("{ALL_RELEASES}?per_page=30"));
+@@ -1082,6 +1144,38 @@ mod tests {
+     use serde_json::json;
+     use std::time::{Duration, UNIX_EPOCH};
+ 
++    #[test]
++    fn personal_update_picks_the_highest_published_version_with_a_portable_zip() {
++        use super::{PERSONAL_ASSET, State, personal_available};
++        let release = |tag: &str, draft, prerelease, name: &str, state: &str, size| json!({
++            "tag_name": tag,
++            "draft": draft,
++            "prerelease": prerelease,
++            "assets": [{
++                "name": name,
++                "state": state,
++                "size": size,
++                "browser_download_url": "https://example.invalid/untrusted.zip"
++            }]
++        });
++        let feed = json!([
++            release("v100.0.0", false, false, PERSONAL_ASSET, "uploaded", 512),
++            release("ytm-rs-personal-v9.0.0", false, true, PERSONAL_ASSET, "uploaded", 512),
++            release("ytm-rs-personal-v8.0.0", true, false, PERSONAL_ASSET, "uploaded", 512),
++            release("ytm-rs-personal-v7.0.0", false, false, PERSONAL_ASSET, "open", 0),
++            release("ytm-rs-personal-v6.0.0", false, false, "source.zip", "uploaded", 512),
++            release("ytm-rs-personal-v5.0.0/other", false, false, PERSONAL_ASSET, "uploaded", 512),
++            release("ytm-rs-personal-v0.4.9", false, false, PERSONAL_ASSET, "uploaded", 512),
++            release("ytm-rs-personal-v0.4.10", false, false, PERSONAL_ASSET, "uploaded", 512)
++        ]);
++        assert_eq!(personal_available(&feed, "0.4.1").unwrap(), State::Available {
++            version: "0.4.10".into(),
++            url: "https://github.com/XiminHu66/PT-Universe/releases/download/ytm-rs-personal-v0.4.10/YTM-RS-Personal-Windows-x64.zip".into(),
++        });
++        assert_eq!(personal_available(&feed, "0.4.10").unwrap(), State::UpToDate);
++        assert!(personal_available(&json!({"message": "Unavailable"}), "0.4.1").is_err());
++    }
++
+     #[test]
+     fn a_rate_limit_ends_when_github_says() {
+         let now = UNIX_EPOCH + Duration::from_secs(1_000_000);
+diff --git a/src/webmusic.rs b/src/webmusic.rs
+index 6d804df2ce5905d36ec98798ec135bd244bfc833..dc44edd68c48b91cdd629fe7c15d8f23def353bc 100644
+--- a/src/webmusic.rs
++++ b/src/webmusic.rs
+@@ -106,6 +106,7 @@ impl Session {
+     }
+ 
+     /// Assign a persistent namespace to sessions saved before offline playlists.
++    #[cfg(test)]
+     fn add_cache_id(&mut self) -> bool {
+         if self.cache_id.is_empty() {
+             self.cache_id = uuid::Uuid::new_v4().to_string();
+@@ -126,6 +127,7 @@ impl Session {
+     }
+ 
+     /// `None` when signed out. A session saved by an older version is carried over.
++    #[cfg(test)]
+     pub fn load(data_dir: &Path) -> Option<Self> {
+         if let Some(mut s) = crate::vault::get(VAULT, data_dir).and_then(|b| serde_json::from_slice::<Self>(&b).ok()) {
+             if s.add_cache_id() {
+diff --git a/src/ytdlp.rs b/src/ytdlp.rs
+index a888a4cd81c81ef617e895a8f7477c417dabc186..6648294358e7cd8fdd1094fdde974a7596fa24fd 100644
+--- a/src/ytdlp.rs
++++ b/src/ytdlp.rs
+@@ -198,8 +198,8 @@ fn run(bin: &Path, runtime: Option<&str>, data_dir: &Path, video_id: &str, cooki
+             "worst[protocol^=m3u8][acodec=mp4a.40.2]"
+         }
+     };
+-    // No colours, even if its own config asks for them: `warnings` reads its stderr.
+-    cmd.args(["--js-runtimes", "node", "--no-playlist", "--no-cache-dir", "--color", "never", "-f", selector, "-j", "--cookies"])
++    // Ambient yt-dlp config can ask for browser cookies; only use explicit arguments.
++    cmd.args(["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-cache-dir", "--color", "never", "-f", selector, "-j", "--cookies"])
+         .arg(&jar)
+         .args(runtime.into_iter().flat_map(|r| ["--js-runtimes", r]))
+         .args(crate::proxy::ytdlp_args())
+diff --git a/src/ytmapi.rs b/src/ytmapi.rs
+index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..3e57f89e2d07a7477021ca18c4b94da8f3a03556 100644
+--- a/src/ytmapi.rs
++++ b/src/ytmapi.rs
+@@ -81,7 +81,9 @@ impl Api {
+         Self {
+             file,
+             web: tokio::sync::Mutex::new(web),
+-            account: RwLock::new(Session::load(data_dir).map(Arc::new)),
++            // The official browser owns the Google session. Even an explicitly reused
++            // data directory must never load an older desktop session.
++            account: RwLock::new(None),
+             epoch: Default::default(),
+             tz: local_tz(),
+             checked: Default::default(),
+@@ -119,20 +121,10 @@ impl Api {
+         self.epoch.load(Relaxed)
+     }
+ 
+-    /// Sign in: save the session and use it. Under the session's lock, like every
+-    /// save, so an older copy can't be saved over it. False when it couldn't be saved.
+-    pub fn sign_in(&self, s: Session) -> bool {
+-        let mut slot = self.account.write().unwrap();
+-        let saved = self.file.parent().is_some_and(|dir| s.save(dir));
+-        *slot = Some(Arc::new(s));
+-        self.epoch.fetch_add(1, Relaxed);
+-        saved
+-    }
+-
+     /// Sign out: forget the session, saved copy included, under its lock.
+     pub fn sign_out(&self) {
+         let mut slot = self.account.write().unwrap();
+-        if let Some(dir) = self.file.parent() {
++        if let Some(dir) = self.file.parent().filter(|_| slot.is_some()) {
+             Session::remove(dir);
+         }
+         *slot = None;
+@@ -704,6 +696,23 @@ fn utc_offset_minutes() -> i32 {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn personal_profile_ignores_a_saved_google_session() {
++        let dir = std::env::temp_dir().join(format!("ytm-rs-personal-{}", uuid::Uuid::new_v4()));
++        std::fs::create_dir(&dir).unwrap();
++        let file = dir.join("account.json");
++        let saved = serde_json::to_vec(&Session::new("SAPISID=fixture".into(), 0, None)).unwrap();
++        std::fs::write(&file, &saved).unwrap();
++
++        let api = Api::new(&dir);
++        api.sign_out();
++        let remained = std::fs::read(file);
++        std::fs::remove_dir_all(dir).unwrap();
++
++        assert!(api.account().is_none());
++        assert_eq!(remained.unwrap(), saved);
++    }
++
+     #[test]
+     fn session_refusals() {
+         let api = |status| anyhow::Error::new(ApiError { status, msg: String::new() });
