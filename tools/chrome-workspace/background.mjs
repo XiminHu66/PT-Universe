@@ -191,16 +191,26 @@ async function arrange(windowId, placement, warnings) {
   }
 }
 
-async function createWindow(context, layoutId, definition, placement, warnings) {
-  // Use a real configured page as the first tab so Chrome never needs a transferable placeholder.
+async function emptyBridge(windowId) {
+  if (windowId == null) return null;
+  const window = await chrome.windows.get(windowId, {populate: true}).catch(() => null);
+  const tab = window?.tabs[0];
+  return window?.tabs.length === 1 && (tab.pendingUrl || tab.url) === 'about:blank' ? tab : null;
+}
+
+async function createWindow(context, layoutId, definition, placement, warnings, bridgeId) {
   const [first, ...rest] = definition.tabs;
-  const window = await chrome.windows.create({url: first.url, focused: false, type: 'normal', ...placement.bounds});
-  if (!window?.id) throw new Error('Chrome 未能打开目标窗口。');
+  const blank = await emptyBridge(bridgeId);
+  const window = blank
+    ? {id: bridgeId}
+    : await chrome.windows.create({url: first.url, focused: false, type: 'normal', ...placement.bounds});
+  if (window?.id == null) throw new Error('Chrome 未能打开目标窗口。');
+  if (blank) await chrome.tabs.update(blank.id, {url: first.url, pinned: first.pinned});
   handles(context, layoutId)[definition.id] = window.id;
   await saveLive(context);
   const [firstTab] = await chrome.tabs.query({windowId: window.id});
   if (!firstTab) throw new Error('目标窗口没有可用标签。');
-  if (first.pinned) await chrome.tabs.update(firstTab.id, {pinned: true});
+  if (first.pinned && !blank) await chrome.tabs.update(firstTab.id, {pinned: true});
   const tabIds = await populate(window.id, rest, warnings);
   tabIds.set(first, firstTab.id);
   await restoreGroups(definition, tabIds, warnings);
@@ -249,79 +259,105 @@ async function activate(context, request) {
   const screenInfo = await displays();
   const previous = context.live.active;
   const old = previous && previous !== layout.id ? layoutOf(context, previous) : null;
-  if (old) {
-    await snapshot(context, old, await normalWindows(), screenInfo);
-    context.db.undo = {layoutId: previous};
-    await saveLocal(context);
-  }
-
   const warnings = [];
-  const placements = planPlacement(definitions, screenInfo);
-  for (const [index, definition] of definitions.entries()) {
-    let windowId = slots[definition.id];
-    if (!windowId) {
-      await createWindow(context, layout.id, definition, placements[index], warnings);
-      continue;
-    }
-    const existing = await chrome.windows.get(windowId, {populate: true});
-    if (request.mode === 'apply') {
-      const missing = missingTabs(existing.tabs, definition.tabs);
-      const tabIds = await populate(windowId, missing, warnings);
-      await restoreGroups(definition, tabIds, warnings);
-    }
-    if (fromTemplate || existing.state === 'minimized' || previous !== layout.id) {
-      await arrange(windowId, placements[index], warnings);
-    }
-  }
-  const target = slots[layout.focus] ?? slots[definitions[0].id];
-  await chrome.windows.update(target, {focused: true});
-  if (old) {
-    for (const windowId of Object.values(handles(context, previous))) {
-      try {
-        await chrome.windows.update(windowId, {state: 'minimized'});
-      } catch {
-        warnings.push('上一布局有窗口未能最小化。');
+  let bridgeId;
+  try {
+    if (old) {
+      const current = await normalWindows();
+      const checkpoints = await checkpoint(context, old, current, screenInfo, request.type !== 'undo');
+      if ([...checkpoints.values()].some(saved => !saved)) {
+        throw new Error('上一布局含有无法保存的窗口。请先检查这些窗口，再重新切换。');
+      }
+      if (checkpoints.size && current.every(window => checkpoints.has(window.id))) {
+        // Keep Chrome running when the previous layout owns every browser window.
+        bridgeId = (await chrome.windows.create({url: 'about:blank', focused: false, type: 'normal'}))?.id;
+        if (bridgeId == null) throw new Error('Chrome 未能打开用于切换的窗口。');
+      }
+      warnings.push(...await closeWindows(context, old.id, checkpoints));
+      if (Object.keys(handles(context, old.id)).length) {
+        throw new Error(warnings.join(' ') || '上一布局仍有窗口打开，请处理后重试。');
       }
     }
-    await chrome.windows.update(target, {focused: true}).catch(() => {});
+
+    context.live.active = layout.id;
+    await saveLive(context);
+    const placements = planPlacement(definitions, screenInfo);
+    for (const [index, definition] of definitions.entries()) {
+      const windowId = slots[definition.id];
+      if (windowId == null) {
+        await createWindow(context, layout.id, definition, placements[index], warnings, bridgeId);
+        bridgeId = undefined;
+        continue;
+      }
+      const existing = await chrome.windows.get(windowId, {populate: true});
+      if (request.mode === 'apply') {
+        const missing = missingTabs(existing.tabs, definition.tabs);
+        const tabIds = await populate(windowId, missing, warnings);
+        await restoreGroups(definition, tabIds, warnings);
+      }
+      if (fromTemplate || existing.state === 'minimized' || previous !== layout.id) {
+        await arrange(windowId, placements[index], warnings);
+      }
+    }
+    const target = slots[layout.focus] ?? slots[definitions[0].id];
+    await chrome.windows.update(target, {focused: true});
+    return {warnings: [...new Set(warnings)]};
+  } finally {
+    // A blank bridge is only kept if it is Chrome's last window, so the popup can still retry.
+    if (await emptyBridge(bridgeId) && (await normalWindows().catch(() => [])).some(window => window.id !== bridgeId)) {
+      await chrome.windows.remove(bridgeId).catch(() => {});
+    }
   }
-  context.live.active = layout.id;
+}
+
+async function checkpoint(context, layout, current, screenInfo, rememberUndo = true) {
+  const checkpoints = await snapshot(context, layout, current, screenInfo);
+  if (rememberUndo) context.db.undo = {layoutId: layout.id};
+  await saveLocal(context);
+  return checkpoints;
+}
+
+async function requestClose(windowId) {
+  const accepted = await chrome.windows.remove(windowId).then(() => true, () => false);
+  // Chromium can acknowledge remove() before the native window finishes closing.
+  const retries = accepted ? 20 : 0;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    if (!await chrome.windows.get(windowId).catch(() => null)) return true;
+    if (attempt < retries) await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  return false;
+}
+
+async function closeWindows(context, layoutId, checkpoints) {
+  const slots = handles(context, layoutId);
+  const warnings = new Set();
+  await Promise.all(Object.entries(slots).map(async ([slot, windowId]) => {
+    if (!checkpoints.has(windowId)) {
+      delete slots[slot];
+      return;
+    }
+    // A manually repurposed window containing only unsupported pages cannot be recovered from a URL snapshot.
+    if (!checkpoints.get(windowId)) {
+      warnings.add('有窗口的页面无法保存，已保留该窗口。');
+      return;
+    }
+    if (await requestClose(windowId)) {
+      delete slots[slot];
+    } else {
+      warnings.add('有窗口仍打开，请检查网页的离开确认后重试。');
+    }
+  }));
+  if (!Object.keys(slots).length && context.live.active === layoutId) context.live.active = null;
   await saveLive(context);
-  return {warnings: [...new Set(warnings)]};
+  return [...warnings];
 }
 
 async function close(context, layoutId) {
   const layout = layoutOf(context, layoutId);
   const slots = layout && handles(context, layoutId);
   if (!slots || !Object.keys(slots).length) throw new Error('这个布局没有已关联的窗口。');
-  const current = await normalWindows();
-  const screenInfo = await displays();
-  const checkpoints = await snapshot(context, layout, current, screenInfo);
-  const targets = Object.entries(slots).filter(([, windowId]) => checkpoints.has(windowId));
-  context.db.undo = {layoutId};
-  await saveLocal(context);
-  const warnings = [];
-  for (const [slot, windowId] of targets) {
-    // A manually repurposed window containing only unsupported pages cannot be recovered from a URL snapshot.
-    if (!checkpoints.get(windowId)) {
-      warnings.push('有窗口的页面无法保存，已保留该窗口。');
-      continue;
-    }
-    try {
-      await chrome.windows.remove(windowId);
-    } catch {
-      warnings.push('有窗口未能关闭。');
-    }
-    if (await chrome.windows.get(windowId).catch(() => null)) {
-      warnings.push('有窗口仍打开，请检查网页的离开确认。');
-    } else {
-      delete slots[slot];
-      await saveLive(context);
-    }
-  }
-  if (!Object.keys(slots).length && context.live.active === layoutId) context.live.active = null;
-  await saveLive(context);
-  return {warnings: [...new Set(warnings)]};
+  const checkpoints = await checkpoint(context, layout, await normalWindows(), await displays());
+  return {warnings: await closeWindows(context, layoutId, checkpoints)};
 }
 
 async function dispatch(request) {

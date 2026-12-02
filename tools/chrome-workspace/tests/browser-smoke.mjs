@@ -50,7 +50,7 @@ try {
     return {a: a.id, outside: outside.id};
   }, {a: url('invest'), extra: url('research'), third: url('reference'), outside: url('outside')});
   const fixture = await eventually(() => Promise.resolve(context.pages().find(page => page.url() === url('invest'))), Boolean);
-  await fixture.locator('#draft').fill('draft should survive a switch');
+  await fixture.locator('#draft').fill('unsaved input');
 
   // Capture an existing window through the management interface.
   await control.locator('#capture').click();
@@ -72,12 +72,16 @@ try {
   await control.locator('#save-apply').click();
   await eventually(() => Promise.resolve(context.pages().some(page => page.url() === url('dev'))), Boolean);
 
-  const popup = await context.newPage();
-  await popup.goto(origin + '/popup.html');
+  const popupReady = context.waitForEvent('page');
+  await control.evaluate(() => chrome.tabs.create({url: chrome.runtime.getURL('popup.html')}));
+  const popup = await popupReady;
+  await popup.waitForURL(origin + '/popup.html');
   const popupLayout = name => popup.locator('.layout-link').filter({hasText: name});
   await popupLayout('投资').click();
   await popupLayout('投资').getByText('使用中', {exact: true}).waitFor();
-  assert.equal(await fixture.locator('#draft').inputValue(), 'draft should survive a switch');
+  assert.ok(fixture.isClosed(), 'switching must close the original live page');
+  const reopenedPage = await eventually(() => Promise.resolve(context.pages().find(page => page.url() === url('invest'))), Boolean);
+  assert.equal(await reopenedPage.locator('#draft').inputValue(), '');
   await popupLayout('投资').click();
   const read = () => control.evaluate(async () => {
     const state = await chrome.runtime.sendMessage({type: 'list'});
@@ -86,12 +90,14 @@ try {
   let observed = await read();
   const activeA = observed.state.active;
   assert.equal(observed.windows.flatMap(window => window.tabs).filter(tab => tab.url === url('invest')).length, 1);
-  assert.equal(observed.windows.find(window => window.tabs.some(tab => tab.url === url('dev'))).state, 'minimized');
+  assert.ok(!observed.windows.some(window => window.tabs.some(tab => tab.url === url('dev'))));
+  const reopened = observed.windows.find(window => window.tabs.some(tab => tab.url === url('invest')));
+  assert.notEqual(reopened.id, fixtures.a);
 
   await popup.locator('#close').click();
   await popup.locator('#close').waitFor({state: 'hidden'});
   observed = await read();
-  assert.ok(!observed.windows.some(window => window.id === fixtures.a));
+  assert.ok(!observed.windows.some(window => window.id === reopened.id));
   assert.ok(observed.windows.some(window => window.id === fixtures.outside));
 
   await popup.locator('#undo').click();
@@ -114,7 +120,7 @@ try {
   observed = await read();
   assert.equal(observed.windows.filter(window => window.tabs.some(tab => tab.url === url('invest'))).length, 1);
   assert.ok(observed.windows.some(window => window.id === restored.id));
-  console.log('PASS: capture, edit, apply, live tab reuse, window isolation, close/undo, groups and window re-association');
+  console.log('PASS: capture, edit, apply, close-before-open switching, window isolation, close/undo, groups and window re-association');
 } finally {
   await context?.close();
   await new Promise(resolve => server.close(resolve));

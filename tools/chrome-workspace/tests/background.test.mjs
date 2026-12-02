@@ -6,8 +6,11 @@ function setup() {
   const listeners = {};
   const windows = new Map();
   const groups = new Map();
+  const events = [];
   let nextId = 1;
   let deniedRemoval = null;
+  let deniedOpen = null;
+  let removalDelay = 0;
   const event = name => ({addListener: listener => { listeners[name] = listener; }});
   const storage = () => {
     const contents = {};
@@ -55,14 +58,24 @@ function setup() {
         if (!windows.has(id)) throw new Error('No such window');
         return clone(windows.get(id));
       },
-      create: async ({url, focused, type, ...bounds}) => ({id: createWindow(url, bounds)}),
+      create: async ({url, focused, type, ...bounds}) => {
+        if (url === deniedOpen) throw new Error('Test: creation denied');
+        const windowId = createWindow(url, bounds);
+        events.push(['open', url]);
+        return {id: windowId};
+      },
       update: async (id, settings) => {
         if (settings.focused) windows.forEach(window => { window.focused = false; });
         return clone(Object.assign(windows.get(id), settings));
       },
       remove: async id => {
         if (id === deniedRemoval) throw new Error('Test: removal denied');
-        windows.delete(id);
+        const finish = () => {
+          windows.delete(id);
+          events.push(['close', id]);
+        };
+        if (removalDelay) setTimeout(finish, removalDelay);
+        else finish();
       },
       onRemoved: event('windowRemoved'), onBoundsChanged: event('bounds'), onFocusChanged: event('focus'),
     },
@@ -72,6 +85,7 @@ function setup() {
       update: async (id, settings) => {
         const tab = allTabs().find(candidate => candidate.id === id);
         if (settings.active) windows.get(tab.windowId).tabs.forEach(other => { other.active = false; });
+        if (settings.url) events.push(['navigate', settings.url]);
         return clone(Object.assign(tab, settings));
       },
       group: async ({tabIds}) => {
@@ -94,74 +108,95 @@ function setup() {
   const request = (type, payload = {}) => new Promise(resolve =>
     listeners.message({type, ...payload}, {id: 'test', url: 'chrome-extension://test/popup.html'}, resolve));
   return {
-    local, session, windows, groups, request, createWindow,
+    local, session, windows, groups, events, request, createWindow,
     addTab: (id, url) => makeTab(id, true, {url}),
     rejectRemoval: id => { deniedRemoval = id; },
+    rejectOpen: url => { deniedOpen = url; },
+    delayRemoval: milliseconds => { removalDelay = milliseconds; },
   };
 }
 
-test('serializes switching, preserves live windows, and only closes the current layout after a durable snapshot', async () => {
-  const env = setup();
-  await import('../background.mjs?integration');
-  const action = async (type, payload) => {
+const page = name => 'https://example.com/' + name;
+const windowAt = (env, name) => [...env.windows.values()].find(window => window.tabs[0].url === page(name));
+
+function actions(env) {
+  return async (type, payload) => {
     const response = await env.request(type, payload);
     assert.equal(response.ok, true, response.error);
     return response.result;
   };
+}
 
-  const a = env.createWindow('https://example.com/invest');
-  const normal = env.createWindow('https://example.com/ordinary');
-  const [captured] = await action('collect', {selected: [a]});
-  const invest = await action('save', {name: '投资', windows: [captured.definition],
-    bindings: [{slot: captured.definition.id, windowId: a}]});
+async function capture(action, name, windowId) {
+  const [captured] = await action('collect', {selected: [windowId]});
+  return action('save', {name, windows: [captured.definition],
+    bindings: [{slot: captured.definition.id, windowId}]});
+}
+
+test('saves and closes the previous layout before opening the next, then restores it without affecting ordinary windows', async () => {
+  const env = setup();
+  await import('../background.mjs?switch');
+  const action = actions(env);
+  const a = env.createWindow(page('invest'));
+  const normal = env.createWindow(page('ordinary'));
+  const invest = await capture(action, '投资', a);
   const devWindow = {...blankWindow(), tabs: [
-    {url: 'https://example.com/dev', pinned: true},
-    {url: 'https://example.com/dev', group: 'research'},
+    {url: page('dev'), pinned: true},
+    {url: page('dev'), group: 'research'},
   ], groups: [{id: 'research', color: 'green', title: 'Research'}]};
-  const devSecond = {...blankWindow(), monitorRole: 'secondary', tabs: [{url: 'https://example.com/github'}]};
+  const devSecond = {...blankWindow(), monitorRole: 'secondary', tabs: [{url: page('github')}]};
   const dev = await action('save', {name: '开发', windows: [devWindow, devSecond]});
+  env.addTab(a, page('one-off'));
+
+  env.local.reject(true);
+  assert.equal((await env.request('activate', {layoutId: dev.layoutId})).ok, false);
+  assert.ok(env.windows.has(a));
+  assert.deepEqual(env.events, []);
+  env.local.reject(false);
+
+  env.rejectRemoval(a);
+  assert.equal((await env.request('activate', {layoutId: dev.layoutId})).ok, false);
+  assert.ok(env.windows.has(a));
+  assert.deepEqual(env.events, []);
+  env.rejectRemoval(null);
+
+  env.delayRemoval(50);
   await Promise.all([
     action('activate', {layoutId: dev.layoutId}),
     action('activate', {layoutId: dev.layoutId}),
   ]);
-  const browserDev = [...env.windows.values()].find(window => window.tabs[0].url.endsWith('/dev'));
-  assert.equal(env.windows.size, 4);
+  env.delayRemoval(0);
+  assert.deepEqual(env.events, [['close', a], ['open', page('dev')], ['open', page('github')]]);
+  const browserDev = windowAt(env, 'dev');
+  const browserSecond = windowAt(env, 'github');
+  assert.equal(env.windows.size, 3);
   assert.equal(browserDev.tabs.length, 2);
-  const browserSecond = [...env.windows.values()].find(window => window.tabs[0].url.endsWith('/github'));
-  assert.ok(browserSecond);
   assert.ok(browserSecond.left > browserDev.left);
-  assert.equal(env.windows.get(a).state, 'minimized');
+  assert.ok(!env.windows.has(a));
   assert.equal(env.windows.get(normal).state, 'normal');
   assert.equal(browserDev.tabs[0].pinned, true);
   assert.equal(env.groups.get(browserDev.tabs[1].groupId).title, 'Research');
 
-  env.addTab(a, 'https://example.com/one-off');
   await action('activate', {layoutId: invest.layoutId});
-  assert.equal(env.windows.get(a).tabs[1].url, 'https://example.com/one-off');
-  assert.equal(env.windows.get(browserSecond.id).state, 'minimized');
+  assert.deepEqual(env.events.slice(-3), [['close', browserDev.id], ['close', browserSecond.id], ['open', page('invest')]]);
+  const reopened = windowAt(env, 'invest');
+  assert.notEqual(reopened.id, a);
+  assert.equal(reopened.tabs[1].url, page('one-off'));
+  assert.equal(env.windows.size, 2);
 
-  env.local.reject(true);
-  const failed = await env.request('close', {layoutId: invest.layoutId});
-  assert.equal(failed.ok, false);
-  assert.ok(env.windows.has(a));
-  assert.ok(env.windows.has(normal));
-  env.local.reject(false);
-
-  env.rejectRemoval(a);
+  env.rejectRemoval(reopened.id);
   const partial = await action('close', {layoutId: invest.layoutId});
   assert.ok(partial.warnings.length > 0);
-  assert.ok(env.windows.has(a));
+  assert.ok(env.windows.has(reopened.id));
   assert.equal((await action('list')).opened[invest.layoutId], 1);
   env.rejectRemoval(null);
 
   await action('close', {layoutId: invest.layoutId});
-  assert.ok(!env.windows.has(a));
-  assert.ok(env.windows.has(browserDev.id));
+  assert.ok(!env.windows.has(reopened.id));
   assert.ok(env.windows.has(normal));
   await action('undo');
-  const restored = [...env.windows.values()].find(window => window.tabs[0].url.endsWith('/invest'));
-  assert.ok(restored);
-  assert.equal(restored.tabs[1].url, 'https://example.com/one-off');
+  const restored = windowAt(env, 'invest');
+  assert.equal(restored.tabs[1].url, page('one-off'));
 
   env.session.clear();
   const prompt = await action('activate', {layoutId: invest.layoutId});
@@ -173,6 +208,48 @@ test('serializes switching, preserves live windows, and only closes the current 
   await action('activate', {
     layoutId: invest.layoutId, matchPolicy: 'select', selected: {[prompt.conflicts[0].slot]: restored.id},
   });
-  assert.equal(env.windows.size, 4);
+  assert.equal(env.windows.size, 2);
   assert.equal((await action('list')).active, invest.layoutId);
+});
+
+test('uses an empty bridge when switching would otherwise close every Chrome window', async () => {
+  const env = setup();
+  await import('../background.mjs?bridge');
+  const action = actions(env);
+  const a = env.createWindow(page('invest'));
+  const invest = await capture(action, '投资', a);
+  const dev = await action('save', {name: '开发', windows: [{...blankWindow(), tabs: [{url: page('dev')}]}]});
+
+  env.rejectOpen('about:blank');
+  assert.equal((await env.request('activate', {layoutId: dev.layoutId})).ok, false);
+  assert.ok(env.windows.has(a));
+  env.rejectOpen(null);
+
+  await action('activate', {layoutId: dev.layoutId});
+  assert.deepEqual(env.events, [['open', 'about:blank'], ['close', a], ['navigate', page('dev')]]);
+  const browserDev = windowAt(env, 'dev');
+  assert.equal(env.windows.size, 1);
+  await action('undo');
+  assert.deepEqual(env.events.slice(-3), [['open', 'about:blank'], ['close', browserDev.id], ['navigate', page('invest')]]);
+  assert.notEqual(windowAt(env, 'invest').id, a);
+  assert.equal((await action('list')).active, invest.layoutId);
+});
+
+test('undo can recover the saved layout if opening the target fails after close', async () => {
+  const env = setup();
+  await import('../background.mjs?failed-open');
+  const action = actions(env);
+  const a = env.createWindow(page('invest'));
+  const normal = env.createWindow(page('ordinary'));
+  const invest = await capture(action, '投资', a);
+  const dev = await action('save', {name: '开发', windows: [{...blankWindow(), tabs: [{url: page('dev')}]}]});
+  env.rejectOpen(page('dev'));
+  assert.equal((await env.request('activate', {layoutId: dev.layoutId})).ok, false);
+  assert.deepEqual(env.events, [['close', a]]);
+  const failed = await action('list');
+  assert.equal(failed.active, null);
+  assert.equal(failed.undo, true);
+  await action('undo');
+  assert.equal((await action('list')).active, invest.layoutId);
+  assert.ok(env.windows.has(normal));
 });

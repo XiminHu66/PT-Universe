@@ -27,7 +27,7 @@ async function render() {
     const count = layout.windows.length;
     const running = current.opened[layout.id];
     const active = current.active === layout.id;
-    const link = button('', () => run(() => activate('activate', {layoutId: layout.id}), '正在打开布局…'), 'layout-link');
+    const link = button('', () => run(() => activate('activate', {layoutId: layout.id}), current.active && !active ? '正在保存并切换…' : '正在打开布局…'), 'layout-link');
     link.append(element('strong', {text: layout.name}), element('small', {text: count + ' 扇窗口'}));
     if (active) link.append(element('span', {className: 'badge', text: '使用中'}));
     else if (running) link.append(element('span', {className: 'badge parked', text: '已打开'}));
