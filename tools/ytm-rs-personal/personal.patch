@@ -1,28 +1,111 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..12a1b5efbb8c3c9a230ca4d60155ba12e1069bc5 100644
+index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..83efd1d188bc5cfddda181dc9241cba8c6e44d11 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
+@@ -843,9 +843,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "clipboard-win"
+-version = "5.4.1"
++version = "5.4.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bde03770d3df201d4fb868f2c9c59e66a3e4e2bd06692a0fe701e7103c7e84d4"
++checksum = "052af7878466feccda12ba7a6a67d019d712f296809559b47c12c8cc196d3a9a"
+ dependencies = [
+  "error-code",
+ ]
+@@ -2134,9 +2134,9 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
+ 
+ [[package]]
+ name = "form_urlencoded"
+-version = "1.2.2"
++version = "1.2.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
++checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
+ dependencies = [
+  "percent-encoding",
+ ]
+@@ -4752,9 +4752,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "pin-project-lite"
+-version = "0.2.17"
++version = "0.2.19"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
++checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+ 
+ [[package]]
+ name = "piper"
+@@ -6351,9 +6351,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+ 
+ [[package]]
+ name = "tokio"
+-version = "1.53.2"
++version = "1.53.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e95f91fcc7a621e8b030f6aa23c71fe9838ae2fb4d8118b75602a328f5144044"
++checksum = "ce3335fa71841cda333a58d7615b03901380ecf09d59b3296d21f8bbac0dde4e"
+ dependencies = [
+  "bytes",
+  "libc",
+@@ -6799,9 +6799,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "url"
+-version = "2.5.8"
++version = "2.5.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
++checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
+ dependencies = [
+  "form_urlencoded",
+  "idna",
 @@ -8088,7 +8088,7 @@ dependencies = [
  
  [[package]]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.3"
++version = "0.4.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
 diff --git a/Cargo.toml b/Cargo.toml
-index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..d62de981e9d4d135bb644aba75dbb7f5d57dd035 100644
+index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..433ca5a46a2ae87b38997496a5fbfc3b1051178b 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -1,6 +1,6 @@
  [package]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.3"
++version = "0.4.4"
  edition = "2024"
  license = "GPL-3.0-only"
  repository = "https://github.com/grapedjuice/ytm-rs"
+@@ -37,11 +37,11 @@ hmac = "0.12.1"
+ serde_json = "1.0.151"
+ souvlaki = "0.8.3"
+ tao = "0.37.1"
+-tokio = { version = "1.53.2", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
++tokio = { version = "1.53.3", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+ wry = "0.57.0"
+ rfd = "0.17.2"
+ tray-icon = "0.26.1"
+-url = "2.5.8"
++url = "2.5.9"
+ # The opt-in renderer: Vulkan, Metal on macOS (renderer.rs).
+ wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal"] }
+ tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "native-tls"] }
+@@ -135,7 +135,7 @@ opt-level = 2
+ [dev-dependencies]
+ egui_system_font_provider = "0.37.0"
+ # Paused time: a stalled download's 20 s pass at once in tests.
+-tokio = { version = "1.53.2", features = ["test-util"] }
++tokio = { version = "1.53.3", features = ["test-util"] }
+ 
+ [build-dependencies]
+ winresource = "0.1.31"
 diff --git a/PRIVACY.md b/PRIVACY.md
 index 1fce360974ba32705d88fa2beae64c9c63d6557e..72e2681add32617af8c1aef608e630f449ba947c 100644
 --- a/PRIVACY.md
@@ -36,13 +119,13 @@ index 1fce360974ba32705d88fa2beae64c9c63d6557e..72e2681add32617af8c1aef608e630f4
  
  - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
 diff --git a/README.md b/README.md
-index 27ec341f11695941bfdc38584b15f5049ed76372..beb85cdef71bc6987c382dcd164c952a06b125d2 100644
+index 27ec341f11695941bfdc38584b15f5049ed76372..34906609b890502c2400b567f83820926fd87c3e 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,3 +1,15 @@
 +# YTM RS Personal
 +
-+基于 ytm-rs `55d2bb2422b820e4654994f9e94fb0c9e856f2cd` 的个人版。桌面端保留原生播放器、主题、迷你窗口和访客模式。资料库打开官方 YouTube Music 网页，评论入口打开该曲对应的 YouTube 视频。Google 登录、个人推荐、歌单、喜欢和历史在浏览器里使用。
++基于 ytm-rs `55d2bb2422b820e4654994f9e94fb0c9e856f2cd` 的个人版。桌面端保留原生播放器、主题、迷你窗口和访客模式。侧栏的「下载」显示本机曲目。设置的账号页可以打开官方 YouTube Music 网页，评论入口打开对应的 YouTube 视频。Google 登录和个人歌单在浏览器里使用。
 +
 +个人版没有内嵌 Google 登录、Cookie 导入或 Google OAuth 授权。它会忽略旧桌面端的 Google 凭据，使用独立的数据目录。访客模式仍使用上游的 YouTube Music 接入方式。歌词等可选集成还有各自的数据请求，见 [PRIVACY.md](PRIVACY.md)。Spotify 登录窗口只允许访问 Spotify 自己的登录和播放域名。
 +
@@ -251,31 +334,29 @@ index 7aa06660fa2a7a4ed071febb1927a5c1d6eebda7..4465b6ebc02c81f0392ce777f46eb6fb
 +comment-sign-in-reply = Reply on YouTube
  comment-post = Post
 diff --git a/locales/en-US/navigation.ftl b/locales/en-US/navigation.ftl
-index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..08655b9bf04755b8660653854bfebfe55b74598d 100644
+index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..fcc29dea820b56386cbd2fdba6bd811ed0e74f84 100644
 --- a/locales/en-US/navigation.ftl
 +++ b/locales/en-US/navigation.ftl
-@@ -14,8 +14,8 @@ nav-uploads = Uploads
+@@ -14,8 +14,7 @@ nav-uploads = Uploads
  nav-listen-together = Listen together
  nav-expand-sidebar = Expand sidebar
  nav-resize-sidebar = Resize sidebar
 -nav-sign-in = Sign in
 -nav-sign-in-playlists = Sign in to see your playlists
 +nav-sign-in = Open in browser
-+nav-sign-in-playlists = Your playlists are in the browser.
  nav-playlists-failed = Couldn't load your playlists
  nav-load-failed = Couldn't load this page
  nav-empty = Nothing here yet
-@@ -55,7 +55,7 @@ nav-albums-singles = Albums & singles
+@@ -55,7 +54,6 @@ nav-albums-singles = Albums & singles
  nav-from-library = From your library
  nav-featured-on = Featured on
  nav-similar-artists = Fans might also like
 -nav-library-sign-in = Sign in to see your playlists, liked songs and history.
-+nav-library-sign-in = Open YouTube Music in your browser for your playlists, likes and history.
  nav-upload-music = Upload music
  nav-upload-drop = Or drop audio files anywhere on the window. MP3, M4A, FLAC, OGG and WMA.
  nav-no-uploads = No uploads yet
 diff --git a/locales/en-US/settings.ftl b/locales/en-US/settings.ftl
-index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..c6ead8c402c591e733006b6ca90d470240ff548c 100644
+index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..4c79d01dfcf8478424dfe15b521c95b0f1f92895 100644
 --- a/locales/en-US/settings.ftl
 +++ b/locales/en-US/settings.ftl
 @@ -42,8 +42,10 @@ settings-sign-out = Sign out
@@ -287,7 +368,7 @@ index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..c6ead8c402c591e733006b6ca90d4702
 +settings-guest-mode = Guest mode
 +settings-personal-update-available = Personal version { $version } is available.
 +settings-not-signed-in-desc = Your Google session stays in your browser. This app plays as a guest.
-+settings-sign-in-with-google = Open YouTube Music
++settings-open-youtube-music-website = Open YouTube Music website
  settings-sign-in-finish = Finish signing in in the window that opened.
  settings-no-channel = { $name } (No channel)
  settings-another-channel = Another channel
@@ -1588,31 +1669,29 @@ index 098e84589e391822cca43d857275ad4d5973e496..ea7f3d69ebda32369be02cd14c5a62ef
 +comment-sign-in-reply = 在 YouTube 回复
  comment-post = 帖子
 diff --git a/locales/zh-CN/navigation.ftl b/locales/zh-CN/navigation.ftl
-index 4e8951278e73237a45e1b0c4590ae5acb8fd46e8..e54027c9b7a1550f9607b8af0855915cf52a259c 100644
+index 4e8951278e73237a45e1b0c4590ae5acb8fd46e8..2df6acf6e69a56ae20d7f96cb9828d05d4075d8a 100644
 --- a/locales/zh-CN/navigation.ftl
 +++ b/locales/zh-CN/navigation.ftl
-@@ -13,8 +13,8 @@ nav-history = 播放记录
+@@ -13,8 +13,7 @@ nav-history = 播放记录
  nav-uploads = 上传
  nav-listen-together = 一起听
  nav-expand-sidebar = 展开侧边栏
 -nav-sign-in = 登录
 -nav-sign-in-playlists = 登录以查看您的播放列表
 +nav-sign-in = 在浏览器打开
-+nav-sign-in-playlists = 在浏览器查看你的歌单。
  nav-playlists-failed = 无法加载您的播放列表
  nav-load-failed = 无法加载此页面
  nav-empty = 这里还没有任何内容
-@@ -52,7 +52,7 @@ nav-albums-singles = 专辑和单曲
+@@ -52,7 +51,6 @@ nav-albums-singles = 专辑和单曲
  nav-from-library = 来自你的音乐库
  nav-featured-on = 精选于
  nav-similar-artists = 粉丝可能还喜欢
 -nav-library-sign-in = 登录即可查看您的播放列表、喜欢的歌曲和历史记录。
-+nav-library-sign-in = 在浏览器打开 YouTube Music 查看歌单、喜欢的歌曲和历史记录。
  nav-upload-music = 上传音乐
  nav-upload-drop = 或者将音频文件拖放到窗口的任何位置。 MP3、M4A、FLAC、OGG 和 WMA。
  nav-no-uploads = 尚未上传
 diff --git a/locales/zh-CN/settings.ftl b/locales/zh-CN/settings.ftl
-index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..f9bf4eb98bfa7bb9643606f376b9019bce394eb0 100644
+index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..b8ad9b4e9c1c01f0343fc738fae6c71c40892985 100644
 --- a/locales/zh-CN/settings.ftl
 +++ b/locales/zh-CN/settings.ftl
 @@ -28,8 +28,10 @@ settings-sign-out = 退出
@@ -1624,7 +1703,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..f9bf4eb98bfa7bb9643606f376b9019b
 +settings-guest-mode = 访客模式
 +settings-personal-update-available = 个人版 { $version } 已发布。
 +settings-not-signed-in-desc = Google 登录会话留在浏览器里。桌面端以访客身份播放。
-+settings-sign-in-with-google = 打开 YouTube Music
++settings-open-youtube-music-website = 打开 YouTube Music 官网
  settings-sign-in-finish = 在打开的窗口中完成登录。
  settings-no-channel = { $name }（无通道）
  settings-another-channel = 另一个频道
@@ -1885,7 +1964,7 @@ index 48f940c81c59ec2d9375487388d8e6a62f1a941f..c2975e11e1a0c58af6174847b8bb000c
      }
  
 diff --git a/src/login.rs b/src/login.rs
-index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5f813a3d8 100644
+index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..401f6eb4eac86024ba02306d41e5535fa58ea0cb 100644
 --- a/src/login.rs
 +++ b/src/login.rs
 @@ -1,10 +1,10 @@
@@ -1902,7 +1981,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
  //! when both pump windows in one process (STATUS_FATAL_USER_CALLBACK_EXCEPTION), and a
  //! separate process also returns all webview memory to the OS once sign-in ends.
  
-@@ -16,56 +16,17 @@ use tao::platform::run_return::EventLoopExtRunReturn;
+@@ -16,56 +16,21 @@ use tao::platform::run_return::EventLoopExtRunReturn;
  use tao::window::WindowBuilder;
  use wry::{PageLoadEvent, WebContext, WebViewBuilder};
  
@@ -1936,9 +2015,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
 -            Site::Spotify => "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F",
 -        }
 -    }
-+const SPOTIFY_HOME: &str = "https://open.spotify.com/";
-+const SPOTIFY_LOGIN: &str = "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F";
- 
+-
 -    /// Where the flow lands once signed in.
 -    fn home(self) -> &'static str {
 -        match self {
@@ -1954,9 +2031,16 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
 -            Site::Spotify => "sp_dc",
 -        }
 -    }
++const SPOTIFY_HOME: &str = "https://open.spotify.com/";
++const SPOTIFY_LOGIN: &str = "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F";
++
 +fn spotify_navigation(url: &str) -> bool {
 +    url::Url::parse(url).is_ok_and(|url| {
-+        url.scheme() == "https" && matches!(url.host_str(), Some("accounts.spotify.com" | "open.spotify.com"))
++        url.scheme() == "https"
++            && matches!(url.host_str(), Some("accounts.spotify.com" | "open.spotify.com"))
++            && url.port().is_none()
++            && url.username().is_empty()
++            && url.password().is_none()
 +    })
  }
  
@@ -1966,7 +2050,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
      Cookie(String),
      Cancelled,
      Failed(String),
-@@ -75,12 +36,11 @@ pub enum Outcome {
+@@ -75,12 +40,11 @@ pub enum Outcome {
  #[cfg(target_os = "macos")]
  const SAFARI_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
  
@@ -1981,7 +2065,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
      std::thread::Builder::new()
          .name("login".into())
          .spawn(move || {
-@@ -88,7 +48,7 @@ pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send
+@@ -88,7 +52,7 @@ pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send
                  let mut cmd = std::process::Command::new(exe);
                  crate::proxy::pass_to(&mut cmd);
                  webkit_env(&mut cmd);
@@ -1990,7 +2074,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
                      .arg(&profile_dir)
                      .arg(crate::i18n::current())
                      .stdin(std::process::Stdio::null())
-@@ -126,8 +86,8 @@ pub fn webkit_env(cmd: &mut std::process::Command) {
+@@ -126,8 +90,8 @@ pub fn webkit_env(cmd: &mut std::process::Command) {
  }
  
  /// Entry point of the child process: run the window and report on stdout.
@@ -2001,7 +2085,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
          Ok(Outcome::Cookie(c)) => println!("cookie {c}"),
          Ok(Outcome::Cancelled) => println!("cancelled"),
          Ok(Outcome::Failed(e)) => println!("failed {e}"),
-@@ -207,11 +167,11 @@ fn store_id(profile_dir: &std::path::Path) -> [u8; 16] {
+@@ -207,11 +171,11 @@ fn store_id(profile_dir: &std::path::Path) -> [u8; 16] {
      id
  }
  
@@ -2015,7 +2099,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
          .with_inner_size(tao::dpi::LogicalSize::new(480.0, 720.0))
          .build(&event_loop)?;
  
-@@ -223,20 +183,15 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+@@ -223,20 +187,15 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
      #[cfg(target_os = "macos")]
      let builder = {
          use wry::WebViewBuilderExtDarwin;
@@ -2041,7 +2125,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
                      let _ = proxy.send_event(());
                  }
              }),
-@@ -247,15 +202,12 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+@@ -247,15 +206,12 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
      event_loop.run_return(|event, _, flow| {
          *flow = ControlFlow::Wait;
          match event {
@@ -2061,7 +2145,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
                          *flow = ControlFlow::Exit;
                      }
                  }
-@@ -274,7 +226,7 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+@@ -274,7 +230,7 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
  
  #[cfg(test)]
  mod tests {
@@ -2070,7 +2154,7 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
  
      #[test]
      fn parent_domain_cookies_go_to_subdomains() {
-@@ -285,4 +237,13 @@ mod tests {
+@@ -285,4 +241,15 @@ mod tests {
          assert!(!domain_matches("music.youtube.com", "tube.com"));
          assert!(!domain_matches("evilyoutube.com", ".youtube.com"));
      }
@@ -2080,6 +2164,8 @@ index 73420c5759ca4d833c3ba09f4976fbe1d6ef201e..8372e819c6142ea5c01c7cde9d3312e5
 +        assert!(spotify_navigation(SPOTIFY_LOGIN));
 +        assert!(spotify_navigation(SPOTIFY_HOME));
 +        assert!(!spotify_navigation("https://accounts.google.com/"));
++        assert!(!spotify_navigation("https://accounts.spotify.com:8443/"));
++        assert!(!spotify_navigation("https://name:password@open.spotify.com/"));
 +        assert!(!spotify_navigation("https://accounts.spotify.com.example.com/"));
 +        assert!(!spotify_navigation("http://open.spotify.com/"));
 +    }
@@ -2224,7 +2310,7 @@ index 143b67d233cb8268973cb4a2a8b6a58dae1f00c5..cc2978b56913baa3d30f4d88cceaf3ee
              .with_focused(false)
              .with_ipc_handler(move |req| {
 diff --git a/src/ui/account.rs b/src/ui/account.rs
-index aaf24abc5fe78c0d6bbf2f68aee8fe4c1f37239c..187bc1dbec287799e2fb4745fe7ef4b175b732ae 100644
+index aaf24abc5fe78c0d6bbf2f68aee8fe4c1f37239c..ce1cd69f343ded3f4d478bebc6cc76a96a301f7b 100644
 --- a/src/ui/account.rs
 +++ b/src/ui/account.rs
 @@ -1,4 +1,4 @@
@@ -2242,7 +2328,7 @@ index aaf24abc5fe78c0d6bbf2f68aee8fe4c1f37239c..187bc1dbec287799e2fb4745fe7ef4b1
              match outcome {
                  crate::login::Outcome::Cookie(c) => xfer.set_cookie(Some(c), &backend),
                  crate::login::Outcome::Cancelled => {}
-@@ -65,23 +65,10 @@ impl App {
+@@ -65,23 +65,9 @@ impl App {
              ctx.request_repaint();
          });
      }
@@ -2265,7 +2351,6 @@ index aaf24abc5fe78c0d6bbf2f68aee8fe4c1f37239c..187bc1dbec287799e2fb4745fe7ef4b1
  }
  
 +pub(super) const YOUTUBE_MUSIC_HOME: &str = "https://music.youtube.com/";
-+pub(super) const YOUTUBE_MUSIC_LIBRARY: &str = "https://music.youtube.com/library";
 +
  /// File types YouTube Music accepts for upload.
  const UPLOAD_EXTS: &[&str] = &["mp3", "m4a", "flac", "ogg", "wma"];
@@ -2321,7 +2406,7 @@ index 83bd740c4a24afdc7c09e3d8eb251046816920f5..70e720410f8675fb2a8de98cc8717ea4
              self.update_checked = Some(now);
              u.check();
 diff --git a/src/ui/mod.rs b/src/ui/mod.rs
-index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..25aaa707db33668b8de2c49d9539148e0ad54fe1 100644
+index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..8b28d7dec4fd314f70b0508bc45edbf3d8f9df32 100644
 --- a/src/ui/mod.rs
 +++ b/src/ui/mod.rs
 @@ -889,7 +889,6 @@ pub struct App {
@@ -2340,7 +2425,15 @@ index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..25aaa707db33668b8de2c49d9539148e
              transfer: transfer_handle,
              xfer: Default::default(),
              recognize: crate::recognize::Recognizer::new(),
-@@ -2833,6 +2831,9 @@ fn too_big(size: egui::Vec2, monitor: egui::Vec2) -> bool {
+@@ -1514,6 +1512,7 @@ impl App {
+         // An episode's show stands where a song's artist does; it opens as the playlist it is.
+         let page = match page {
+             Page::Artist(id) if crate::ytm::list_id(&id) != id => Page::Playlist(id),
++            Page::Library(_) if !self.logged_in => Page::Library(LibTab::Downloads),
+             p => p,
+         };
+         self.np_open = false;
+@@ -2833,6 +2832,9 @@ fn too_big(size: egui::Vec2, monitor: egui::Vec2) -> bool {
  /// It can't change while running, and the check touches the disk, so it runs once.
  fn updatable() -> bool {
      static UPDATABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -2351,27 +2444,73 @@ index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..25aaa707db33668b8de2c49d9539148e
  }
  
 diff --git a/src/ui/pages.rs b/src/ui/pages.rs
-index d2f4a0738ffe9473fd1e774abaf23634230418f7..509e2436dc5dc88171c9237e114d6f6a32f3f1f9 100644
+index d2f4a0738ffe9473fd1e774abaf23634230418f7..00322fef6cc894cfe498a31b06d8b1acfa4c5ee1 100644
 --- a/src/ui/pages.rs
 +++ b/src/ui/pages.rs
-@@ -1606,7 +1606,7 @@ fn library(app: &mut App, ui: &mut Ui, tab: LibTab, now: f64) {
-         widgets::note(ui, crate::tr!("nav-library-sign-in"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
-         ui.add_space(12.0);
-         if pill(ui, crate::tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked() {
+@@ -1582,34 +1582,27 @@ fn artist(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
+ // ------------------------------------------------------------------ library
+ 
+ fn library(app: &mut App, ui: &mut Ui, tab: LibTab, now: f64) {
+-    page_title(ui, tr!("nav-library"));
+-    ui.add_space(12.0);
+-    ui.horizontal_wrapped(|ui| {
+-        ui.spacing_mut().item_spacing.x = 10.0;
+-        let podcasts = app.show_podcasts;
+-        for t in LibTab::ALL.into_iter().filter(|t| podcasts || *t != LibTab::Podcasts) {
+-            if chip(ui, t.label(), tab == t).clicked() {
+-                // Tabs swap in place (no history entry); the current one refreshes.
+-                if tab == t {
+-                    app.refresh();
+-                } else {
+-                    app.page = Page::Library(t);
+-                    app.page_loaded();
++    let tab = if app.logged_in { tab } else { LibTab::Downloads };
++    page_title(ui, if app.logged_in { tr!("nav-library") } else { tab.label() });
++    if app.logged_in {
++        ui.add_space(12.0);
++        ui.horizontal_wrapped(|ui| {
++            ui.spacing_mut().item_spacing.x = 10.0;
++            let podcasts = app.show_podcasts;
++            for t in LibTab::ALL.into_iter().filter(|t| podcasts || *t != LibTab::Podcasts) {
++                if chip(ui, t.label(), tab == t).clicked() {
++                    // Tabs swap in place (no history entry); the current one refreshes.
++                    if tab == t {
++                        app.refresh();
++                    } else {
++                        app.page = Page::Library(t);
++                        app.page_loaded();
++                    }
+                 }
+             }
+-        }
+-    });
+-    ui.add_space(12.0);
+-    // Downloads are on this computer; the rest is the account's.
+-    if !app.logged_in && tab != LibTab::Downloads {
+-        ui.add_space(10.0);
+-        widgets::note(ui, crate::tr!("nav-library-sign-in"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
+-        ui.add_space(12.0);
+-        if pill(ui, crate::tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked() {
 -            app.start_sign_in(ui.ctx());
-+            ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_LIBRARY));
-         }
-         return;
+-        }
+-        return;
++        });
      }
-@@ -2380,7 +2380,6 @@ fn settings_search(app: &mut App, ui: &mut Ui) {
++    ui.add_space(12.0);
+     // `pinned`: on Library › Playlists, where playlists are pinned.
+     let grid = |ui: &mut Ui, cards: &[Card], order: &[usize], pinned: Option<&[String]>, acts: &mut Vec<Action>| {
+         let g = arrive::group(ui, "library-grid");
+@@ -2380,8 +2373,7 @@ fn settings_search(app: &mut App, ui: &mut Ui) {
  
  /// Settings › Account: signing in and out, and which channel to use.
  fn settings_account(app: &mut App, ui: &mut Ui) {
 -    let busy = app.signing_in.load(Ordering::Relaxed);
-     let (mut sign_in, mut sign_out) = (false, false);
+-    let (mut sign_in, mut sign_out) = (false, false);
++    let (mut open_website, mut sign_out) = (false, false);
      // Asked again now and then while Settings shows: a failed ask, or a channel made since.
      let now = ui.input(|i| i.time);
-@@ -2403,21 +2402,13 @@ fn settings_account(app: &mut App, ui: &mut Ui) {
+     if app.logged_in && app.channels_asked.is_none_or(|at| now - at > 60.0) {
+@@ -2403,21 +2395,13 @@ fn settings_account(app: &mut App, ui: &mut Ui) {
                  });
              }
          } else {
@@ -2382,7 +2521,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..509e2436dc5dc88171c9237e114d6f6a
 -                    sign_in = pill(ui, tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked();
 -                }
 +            setting_row(ui, tr!("settings-guest-mode"), Some(tr!("settings-not-signed-in-desc")), |ui| {
-+                sign_in = pill(ui, tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked();
++                open_website = pill(ui, tr!("settings-open-youtube-music-website"), Some(icon::CIRCLE_USER), true).clicked();
              });
          }
      });
@@ -2390,13 +2529,14 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..509e2436dc5dc88171c9237e114d6f6a
 -        ui.add_space(6.0);
 -        widgets::note(ui, tr!("settings-sign-in-finish"), theme::regular(12.5), theme::text_dim());
 -    }
-     if sign_in {
+-    if sign_in {
 -        app.start_sign_in(ui.ctx());
++    if open_website {
 +        ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_HOME));
      }
      if sign_out {
          app.settle_now();
-@@ -3640,6 +3631,10 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
+@@ -3640,6 +3624,10 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
  
  /// Settings › Updates.
  fn settings_updates(app: &mut App, ui: &mut Ui) {
@@ -2407,7 +2547,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..509e2436dc5dc88171c9237e114d6f6a
      let state = app.updater.as_ref().map(|u| u.state());
      let installed = super::updatable();
      let (mut check, mut restart, mut channel) = (false, false, None);
-@@ -3756,6 +3751,46 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
+@@ -3756,6 +3744,46 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
      }
  }
  
@@ -2454,7 +2594,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..509e2436dc5dc88171c9237e114d6f6a
  /// Settings › Keyboard shortcuts.
  fn settings_shortcuts(ui: &mut Ui) {
      settings_section(ui, tr!("settings-keyboard-shortcuts"), None, None, |ui| {
-@@ -3857,15 +3892,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
+@@ -3857,15 +3885,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
  /// The last thing on the page: the app icon, its name and its download count.
  fn settings_sign_off(app: &mut App, ui: &mut Ui) {
      let downloads = app.updater.as_ref().and_then(|u| u.downloads());
@@ -2481,30 +2621,52 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..509e2436dc5dc88171c9237e114d6f6a
  }
  
 diff --git a/src/ui/shell.rs b/src/ui/shell.rs
-index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..5c3e55e3472356591362952d5ed82688a4fbc68e 100644
+index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..86ebdaceadae6d2f1fcc59cc7d5ccecb8b9ebf3b 100644
 --- a/src/ui/shell.rs
 +++ b/src/ui/shell.rs
-@@ -633,14 +633,14 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
-                     widgets::note(ui, crate::tr!("nav-sign-in-playlists"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
-                     ui.add_space(8.0);
-                     if widgets::pill(ui, crate::tr!("nav-sign-in"), Some(icon::CIRCLE_USER), false).clicked() {
+@@ -592,7 +592,12 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
+     };
+     nav(ui, icon::HOUSE, crate::tr!("settings-home"), Page::Home, p == Page::Home, &mut go_to);
+     nav(ui, icon::COMPASS, crate::tr!("nav-explore"), Page::Explore, matches!(p, Page::Explore | Page::Mood(_)), &mut go_to);
+-    nav(ui, icon::LIBRARY, crate::tr!("nav-library"), Page::Library(LibTab::Playlists), matches!(p, Page::Library(_)), &mut go_to);
++    let (library_label, library_tab) = if logged_in {
++        (crate::tr!("nav-library"), LibTab::Playlists)
++    } else {
++        (LibTab::Downloads.label(), LibTab::Downloads)
++    };
++    nav(ui, icon::LIBRARY, library_label, Page::Library(library_tab), matches!(p, Page::Library(_)), &mut go_to);
+     let jam_label = match app.jam.member_count() {
+         n if app.jam.active() && n > 0 => crate::tr!("jam-listening-count", count = n),
+         _ => crate::tr!("nav-listen-together").to_owned(),
+@@ -623,27 +628,6 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
+     let bars = if t > 0.0 { egui::scroll_area::ScrollBarVisibility::AlwaysHidden } else { egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded };
+     ui.allocate_ui(vec2(ui.available_width(), list_h), |ui| {
+         if !app.logged_in {
+-            // In a low window it scrolls, as the playlists do, rather than run under Settings: no
+-            // taller than the room left (a scroll area is 64 pt at least, unless told otherwise).
+-            // The note and the rail's icon scroll apart: the note's offset would clip the icon.
+-            egui::ScrollArea::vertical().id_salt(("sidebar-sign-in", t < 0.5)).auto_shrink(false).min_scrolled_height(0.0).scroll_bar_visibility(bars).show(ui, |ui| {
+-                // Too wide to squeeze: cross-fade the message and the rail's icon.
+-                if t < 0.5 {
+-                    ui.multiply_opacity(1.0 - 2.0 * t);
+-                    widgets::note(ui, crate::tr!("nav-sign-in-playlists"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
+-                    ui.add_space(8.0);
+-                    if widgets::pill(ui, crate::tr!("nav-sign-in"), Some(icon::CIRCLE_USER), false).clicked() {
 -                        app.start_sign_in(ui.ctx());
-+                        ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_LIBRARY));
-                     }
-                 } else {
-                     ui.multiply_opacity(2.0 * t - 1.0);
+-                    }
+-                } else {
+-                    ui.multiply_opacity(2.0 * t - 1.0);
 -                    nav(ui, icon::CIRCLE_USER, crate::tr!("nav-sign-in"), Page::Settings, false, &mut go_to);
 -                    if go_to.is_some() {
 -                        app.settings_tab = super::pages::SettingsTab::Account;
 -                        app.settings_page = true;
-+                    let mut open_library = None;
-+                    nav(ui, icon::CIRCLE_USER, crate::tr!("nav-sign-in"), Page::Settings, false, &mut open_library);
-+                    if open_library.is_some() {
-+                        ui.ctx().open_url(egui::OpenUrl::new_tab(super::account::YOUTUBE_MUSIC_LIBRARY));
-                     }
-                 }
-             });
-@@ -793,7 +793,13 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
+-                    }
+-                }
+-            });
+             return;
+         }
+         // No room for the heading either: nothing, rather than a heading under Settings.
+@@ -793,7 +777,13 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
                  ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 35.0), Align2::LEFT_CENTER, format!("ytm-rs {v}"), theme::regular(12.0), theme::with_alpha(theme::text(), 0.75 * a));
              }
              if resp.clicked() && available {
@@ -2694,10 +2856,18 @@ index a3379afcd7bb60a2e9da9deb5a2f4fdcca3c469e..810594ccc68ef6ea45097a1841c5f8fd
      fn a_rate_limit_ends_when_github_says() {
          let now = UNIX_EPOCH + Duration::from_secs(1_000_000);
 diff --git a/src/webmusic.rs b/src/webmusic.rs
-index 6d804df2ce5905d36ec98798ec135bd244bfc833..dc44edd68c48b91cdd629fe7c15d8f23def353bc 100644
+index 6d804df2ce5905d36ec98798ec135bd244bfc833..e0f8be050e330ec93a7fbdb982d45d0919f08d92 100644
 --- a/src/webmusic.rs
 +++ b/src/webmusic.rs
-@@ -106,6 +106,7 @@ impl Session {
+@@ -97,6 +97,7 @@ const FILE: &str = "account.json";
+ const LEGACY: &str = "rustypipe_cache.json";
+ 
+ impl Session {
++    #[cfg(test)]
+     pub fn new(cookie: String, session_index: u32, page_id: Option<String>) -> Self {
+         Self { cookie, session_index, page_id, cache_id: uuid::Uuid::new_v4().to_string(), visitor_data: None, replaced: Default::default(), login: new_login() }
+     }
+@@ -106,6 +107,7 @@ impl Session {
      }
  
      /// Assign a persistent namespace to sessions saved before offline playlists.
@@ -2705,7 +2875,7 @@ index 6d804df2ce5905d36ec98798ec135bd244bfc833..dc44edd68c48b91cdd629fe7c15d8f23
      fn add_cache_id(&mut self) -> bool {
          if self.cache_id.is_empty() {
              self.cache_id = uuid::Uuid::new_v4().to_string();
-@@ -126,6 +127,7 @@ impl Session {
+@@ -126,6 +128,7 @@ impl Session {
      }
  
      /// `None` when signed out. A session saved by an older version is carried over.
@@ -2729,7 +2899,7 @@ index a888a4cd81c81ef617e895a8f7477c417dabc186..6648294358e7cd8fdd1094fdde974a75
          .args(runtime.into_iter().flat_map(|r| ["--js-runtimes", r]))
          .args(crate::proxy::ytdlp_args())
 diff --git a/src/ytmapi.rs b/src/ytmapi.rs
-index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..3e57f89e2d07a7477021ca18c4b94da8f3a03556 100644
+index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..4df69ea5fc53b0deda7a9a23ac7e996c1aaacb79 100644
 --- a/src/ytmapi.rs
 +++ b/src/ytmapi.rs
 @@ -81,7 +81,9 @@ impl Api {
@@ -2765,7 +2935,54 @@ index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..3e57f89e2d07a7477021ca18c4b94da8
              Session::remove(dir);
          }
          *slot = None;
-@@ -704,6 +696,23 @@ fn utc_offset_minutes() -> i32 {
+@@ -532,41 +524,19 @@ impl Api {
+         Ok(())
+     }
+ 
+-    /// Check a signed-in cookie with YouTube and read which account/channel it is for.
+-    pub async fn session_from_cookie(&self, cookie: &str) -> anyhow::Result<Session> {
+-        let resp = crate::proxy::http()
+-            .get("https://www.youtube.com/results?search_query=")
+-            .header("User-Agent", webmusic::UA)
+-            .header("Cookie", cookie)
+-            .timeout(Duration::from_secs(15))
+-            .send()
+-            .await?;
+-        // Checking the current session: keep what Google replaced while answering.
+-        if let Some(a) = self.account().filter(|a| a.cookie == cookie) {
+-            self.keep(&a, resp.headers().get_all("set-cookie").iter().filter_map(|c| c.to_str().ok()));
+-        }
+-        let html = resp.error_for_status()?.text().await?;
+-        anyhow::ensure!(html.contains("\"USER_SESSION_ID\":\""), NotSignedIn);
+-        // `datasyncId` is "<page>||<user>" for a brand channel and "<user>||" for the
+-        // account's own channel; requests for a brand channel name it in X-Goog-PageId.
+-        let page_id = between(&html, "\"datasyncId\":\"", "\"").and_then(|d| {
+-            let (page, user) = d.split_once("||")?;
+-            (!user.is_empty()).then(|| page.to_owned())
+-        });
+-        let session_index = between(&html, "\"SESSION_INDEX\":\"", "\"").and_then(|s| s.parse().ok()).unwrap_or(0);
+-        let mut session = Session::new(cookie.to_owned(), session_index, page_id);
+-        session.visitor_data = between(&html, "\"VISITOR_DATA\":\"", "\"").filter(|v| !v.is_empty()).map(str::to_owned);
+-        Ok(session)
++    /// The Personal edition leaves Google sessions in the user's browser.
++    pub async fn session_from_cookie(&self, _cookie: &str) -> anyhow::Result<Session> {
++        Err(NotSignedIn.into())
+     }
+ }
+ 
+-/// youtube.com, loaded with the cookies, didn't show a signed-in page.
++/// The desktop player does not have a Google account session.
+ #[derive(Debug)]
+ pub struct NotSignedIn;
+ 
+ impl std::fmt::Display for NotSignedIn {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+-        f.write_str("YouTube didn't recognise a signed-in session in those cookies")
++        f.write_str("Google sign-in is available on the official website")
+     }
+ }
+ 
+@@ -704,6 +674,32 @@ fn utc_offset_minutes() -> i32 {
  mod tests {
      use super::*;
  
@@ -2784,6 +3001,15 @@ index 02c2610126401229bf38e6a3db7bb5c82b4be1e3..3e57f89e2d07a7477021ca18c4b94da8
 +
 +        assert!(api.account().is_none());
 +        assert_eq!(remained.unwrap(), saved);
++    }
++
++    #[tokio::test]
++    async fn personal_build_rejects_google_cookie_sign_in() {
++        let dir = std::env::temp_dir().join(format!("ytm-rs-personal-{}", uuid::Uuid::new_v4()));
++        let api = Api::new(&dir);
++        let result = api.session_from_cookie("SAPISID=fixture").await;
++        assert!(matches!(result, Err(error) if error.is::<NotSignedIn>()));
++        assert!(api.account().is_none());
 +    }
 +
      #[test]
