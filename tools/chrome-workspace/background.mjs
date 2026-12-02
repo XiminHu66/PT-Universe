@@ -1,4 +1,4 @@
-import {blankWindow, capturePlacement, cleanWindows, id, missingTabs, planPlacement, webUrl} from './model.mjs';
+import {MAX_WINDOW_TABS, blankWindow, capturePlacement, cleanWindows, id, missingTabs, planPlacement, webUrl} from './model.mjs';
 
 const LOCAL_KEY = 'chromeWorkspaceV1';
 const SESSION_KEY = 'chromeWorkspaceLiveV1';
@@ -54,6 +54,12 @@ async function captureWindow(window, screenInfo, previous) {
     return [{url, title: tab.title, pinned: tab.pinned, active: tab.active, group: groups.has(group) ? group : null}];
   });
   if (!tabs.length) return null;
+  if (!tabs.some(tab => tab.active) && previous) {
+    const prior = previous.tabs.findIndex(tab => tab.active);
+    const priorUrl = previous.tabs[prior]?.url;
+    const match = tabs[prior]?.url === priorUrl ? tabs[prior] : tabs.find(tab => tab.url === priorUrl);
+    if (match) match.active = true;
+  }
   return cleanWindows([{
     id: previous?.id ?? id(), ...capturePlacement(window, screenInfo, previous), tabs, groups: descriptors,
   }])[0];
@@ -101,7 +107,9 @@ async function list(context) {
   const screenInfo = await displays();
   return {
     layouts: context.db.layouts,
-    main: context.db.main ? {id: MAIN_ID, windowCount: context.db.main.windows.length} : null,
+    main: context.db.main ? {
+      id: MAIN_ID, windowCount: context.db.main.windows.length, pendingPages: context.db.main.inbox?.length ?? 0,
+    } : null,
     active: context.live.active,
     opened: Object.fromEntries(Object.entries(context.live.windows).map(([key, slots]) => [key, Object.keys(slots).length])),
     undo: Boolean(context.db.undo),
@@ -163,7 +171,7 @@ async function resetMain(context, windowId) {
   const previous = context.db.main?.windows.find(definition => handles(context, MAIN_ID)[definition.id] === windowId);
   const definition = await captureWindow(window, screenInfo, previous);
   if (!definition) throw new Error('当前窗口没有可保存的网页。');
-  context.db.main = {id: MAIN_ID, windows: [definition], focus: definition.id};
+  context.db.main = {id: MAIN_ID, windows: [definition], focus: definition.id, inbox: context.db.main?.inbox ?? []};
   await saveLocal(context);
 
   if (formerLayout) {
@@ -190,22 +198,70 @@ function ensureMainCanClose(context, windows) {
   }
 }
 
-async function collect(context, selected, layoutId) {
-  if (!Array.isArray(selected) || !selected.length || new Set(selected).size !== selected.length) {
-    throw new Error('请选择要保存的窗口。');
+async function collect(context, selected) {
+  if (!Array.isArray(selected) || !selected.length || selected.length > 30
+      || new Set(selected).size !== selected.length) {
+    throw new Error('请选择 1 到 30 扇要复制到新布局的窗口。');
   }
   const screenInfo = await displays();
   return Promise.all(selected.map(async windowId => {
     const candidate = context.windows.find(window => window.id === windowId);
+    if (!candidate?.tabs.some(tabUrl)) throw new Error('窗口列表已变化，请刷新后重新选择。');
     const owner = owned(context, windowId);
-    if (!candidate?.tabs.some(tabUrl) || (owner && owner !== layoutId)) {
-      throw new Error('窗口列表已变化，请刷新后重新选择。');
-    }
-    const definition = layoutOf(context, layoutId);
-    const slot = definition && Object.keys(handles(context, layoutId)).find(key => handles(context, layoutId)[key] === windowId);
-    const previous = ([...(definition?.recent ?? []), ...(definition?.windows ?? [])]).find(window => window.id === slot);
-    return {windowId, definition: await captureWindow(candidate, screenInfo, previous)};
+    const slot = owner && Object.keys(context.live.windows[owner]).find(key => context.live.windows[owner][key] === windowId);
+    const layout = owner && layoutOf(context, owner);
+    const baseline = layout && (layout.recent ?? layout.windows).find(window => window.id === slot);
+    const definition = await captureWindow(candidate, screenInfo, baseline);
+    return {...definition, id: id()};
   }));
+}
+
+function branchPages(context, layoutId = context.live.active) {
+  if (!context.db.main) throw new Error('请先设置主空间。');
+  if (!layoutId || layoutId === MAIN_ID || layoutId !== context.live.active) {
+    throw new Error('请先打开一个旁支布局。');
+  }
+  const tracked = new Set(Object.values(context.live.windows[layoutId] ?? {}));
+  return {
+    layoutId,
+    windows: context.windows.filter(window => tracked.has(window.id)).map(window => ({
+      id: window.id,
+      tabs: window.tabs.flatMap(tab => {
+        const url = tabUrl(tab);
+        return url ? [{id: tab.id, title: tab.title, url, active: tab.active}] : [];
+      }),
+    })).filter(window => window.tabs.length),
+  };
+}
+
+async function sendPagesToMain(context, request) {
+  if (typeof request.layoutId !== 'string') throw new Error('请重新打开选页。');
+  const source = branchPages(context, request.layoutId);
+  const tabs = new Map(source.windows.flatMap(window => window.tabs.map(tab => [tab.id, tab])));
+  const selection = request.pages;
+  if (!Array.isArray(selection) || !selection.length) throw new Error('请选择要送回主空间的页面。');
+  const ids = selection.map(tab => tab?.id);
+  if (new Set(ids).size !== ids.length || selection.some(tab => typeof tab?.url !== 'string' || tabs.get(tab.id)?.url !== tab.url)) {
+    throw new Error('标签已变化，请重新选择。');
+  }
+  const main = context.db.main;
+  const inbox = main.inbox ?? [];
+  const knownUrls = new Set([...inbox, ...main.windows.flatMap(window => window.tabs)].map(tab => tab.url));
+  const added = [];
+  for (const tabId of ids) {
+    const {url, title} = tabs.get(tabId);
+    if (knownUrls.has(url)) continue;
+    added.push({url, title: String(title ?? '').slice(0, 300)});
+    knownUrls.add(url);
+  }
+  if (inbox.length + added.length > MAX_WINDOW_TABS) {
+    throw new Error('待接收列表已满，请先回到主空间接收页面。');
+  }
+  if (added.length) {
+    main.inbox = [...inbox, ...added];
+    await saveLocal(context);
+  }
+  return {added: added.length, skipped: ids.length - added.length};
 }
 
 async function save(context, request) {
@@ -216,14 +272,6 @@ async function save(context, request) {
   if (!name) throw new Error('请填写布局名称。');
   const windows = cleanWindows(request.windows);
   const layout = {id: existing?.id ?? id(), name, windows, recent: null, focus: existing?.focus ?? null};
-  if (request.bindings?.length) {
-    const bindings = await collect(context, request.bindings.map(binding => binding.windowId), existing?.id);
-    for (const binding of request.bindings) {
-      if (!windows.some(window => window.id === binding.slot) || !bindings.some(row => row.windowId === binding.windowId)) {
-        throw new Error('采集窗口与编辑内容不一致，请重新采集。');
-      }
-    }
-  }
   if (existing) {
     const previous = new Map(existing.recent?.map(window => [window.id, window]) ?? []);
     layout.recent = windows.map(definition => {
@@ -235,18 +283,13 @@ async function save(context, request) {
     context.db.layouts.push(layout);
   }
   await saveLocal(context);
-  const newSlots = handles(context, layout.id);
-  for (const slot of Object.keys(newSlots)) {
-    if (!windows.some(window => window.id === slot)) delete newSlots[slot];
-  }
-  for (const binding of request.bindings ?? []) {
-    for (const key of Object.keys(newSlots)) {
-      if (newSlots[key] === binding.windowId) delete newSlots[key];
+  const liveSlots = context.live.windows[layout.id];
+  if (liveSlots) {
+    for (const slot of Object.keys(liveSlots)) {
+      if (!windows.some(window => window.id === slot)) delete liveSlots[slot];
     }
-    newSlots[binding.slot] = binding.windowId;
+    await saveLive(context);
   }
-  if (!context.live.active && Object.keys(newSlots).length) context.live.active = layout.id;
-  await saveLive(context);
   return {layoutId: layout.id};
 }
 
@@ -320,6 +363,34 @@ async function createWindow(context, layoutId, definition, placement, warnings, 
   return window.id;
 }
 
+async function deliverMainPages(context, layout, target, screenInfo, warnings) {
+  if (!layout.inbox?.length) return;
+  const slots = new Set(Object.values(handles(context, MAIN_ID)));
+  const windows = (await normalWindows()).filter(window => slots.has(window.id));
+  windows.sort((a, b) => Number(b.id === target) - Number(a.id === target));
+  const urls = new Set(windows.flatMap(window => window.tabs.map(tabUrl)));
+  const pending = [];
+  for (const tab of layout.inbox) {
+    if (urls.has(tab.url)) continue;
+    const destination = windows.find(window => window.tabs.length < MAX_WINDOW_TABS);
+    if (!destination) {
+      pending.push(tab);
+      continue;
+    }
+    try {
+      const created = await chrome.tabs.create({windowId: destination.id, url: tab.url, active: false});
+      destination.tabs.push({...created, pendingUrl: tab.url});
+      urls.add(tab.url);
+    } catch {
+      pending.push(tab);
+    }
+  }
+  await snapshot(context, layout, windows, screenInfo);
+  layout.inbox = pending;
+  await saveLocal(context);
+  if (pending.length) warnings.push(pending.length + ' 个页面待接收，稍后可再点「回到主空间」。');
+}
+
 async function activate(context, request) {
   const layout = layoutOf(context, request.layoutId);
   if (!layout) throw new Error('找不到要打开的空间或布局。');
@@ -383,6 +454,7 @@ async function activate(context, request) {
       }
     }
     const target = slots[layout.focus] ?? slots[definitions[0].id];
+    if (layout.id === MAIN_ID) await deliverMainPages(context, layout, target, screenInfo, warnings);
     await chrome.windows.update(target, {focused: true});
     return {warnings: [...new Set(warnings)]};
   } finally {
@@ -457,7 +529,11 @@ async function dispatch(request) {
     case 'reset-main':
       return resetMain(context, request.windowId);
     case 'collect':
-      return collect(context, request.selected, request.layoutId);
+      return collect(context, request.selected);
+    case 'branch-pages':
+      return branchPages(context);
+    case 'send-to-main':
+      return sendPagesToMain(context, request);
     case 'save':
       return save(context, request);
     case 'activate':

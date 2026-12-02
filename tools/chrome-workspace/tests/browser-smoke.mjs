@@ -52,17 +52,19 @@ try {
   const fixture = await eventually(() => Promise.resolve(context.pages().find(page => page.url() === url('invest'))), Boolean);
   await fixture.locator('#draft').fill('unsaved input');
 
-  // Capture an existing window through the management interface.
+  // Capture a main-space window as an independent branch through the management interface.
+  const mainSetup = await control.evaluate(windowId => chrome.runtime.sendMessage({type: 'attach-main', windowId}), fixtures.a);
+  assert.ok(mainSetup.ok);
   await control.locator('#capture').click();
   const candidates = control.locator('#capture-list input');
   await candidates.first().waitFor();
-  for (const control of await candidates.all()) {
-    await control.setChecked(await control.getAttribute('value') === String(fixtures.a));
-  }
-  await control.locator('#collect').click();
-  await control.locator('#name').fill('投资');
-  await control.getByRole('button', {name: '保存', exact: true}).click();
+  const mainCandidate = control.locator('#capture-list input[value="' + fixtures.a + '"]');
+  assert.ok(await mainCandidate.isChecked());
+  assert.ok(await control.locator('#capture-list input[value="' + fixtures.outside + '"]').count());
+  await control.locator('#capture-name').fill('投资');
+  await control.locator('#capture-open').click();
   await control.getByText('已保存布局。', {exact: true}).waitFor();
+  assert.ok(fixture.isClosed());
 
   // Create a second layout using the page editor and apply it.
   await control.locator('#new').click();
@@ -119,25 +121,28 @@ try {
   assert.equal(observed.windows.filter(window => window.tabs.some(tab => tab.url === url('invest'))).length, 2);
   assert.ok(observed.windows.some(window => window.id === restored.id));
   assert.equal(await popup.getByRole('dialog').count(), 0);
-  const mainPopupReady = context.waitForEvent('page');
-  await control.evaluate(windowId => chrome.tabs.create({windowId, url: chrome.runtime.getURL('popup.html')}), fixtures.outside);
-  const mainPopup = await mainPopupReady;
-  await mainPopup.getByRole('button', {name: '设当前窗口为主空间'}).click();
-  await mainPopup.getByRole('button', {name: /回到主空间/}).click();
-  await mainPopup.locator('#main-state').getByText('使用中').waitFor();
-  await popup.reload();
-  await popupLayout('开发').click();
-  await popupLayout('开发').getByText('使用中', {exact: true}).waitFor();
-  assert.ok(mainPopup.isClosed(), 'the original main window should be closed while another layout is active');
+  const liveBranch = observed.state.candidates.find(window => window.owner === observed.state.active);
+  await control.evaluate(({windowId, url}) => chrome.tabs.create({windowId, url, active: false}),
+    {windowId: liveBranch.id, url: url('send-back')});
+  await eventually(() => read(), result =>
+    result.windows.find(window => window.id === liveBranch.id)?.tabs.some(tab => tab.url === url('send-back')));
+  await popup.locator('#send-main').click();
+  const choices = popup.locator('#send-pages input');
+  for (const choice of await choices.all()) await choice.setChecked(false);
+  const sendBack = popup.locator('.send-tab').filter({has: popup.locator('[title="' + url('send-back') + '"]')});
+  await sendBack.getByRole('checkbox').check();
+  await popup.locator('#send-confirm').click();
+  await popup.locator('#main-state').getByText('1 页待收').waitFor();
   await popup.getByRole('button', {name: /回到主空间/}).click();
   await popup.locator('#main-state').getByText('使用中').waitFor();
   observed = await read();
-  const restoredMain = observed.windows.find(window => window.tabs.some(tab => tab.url === url('outside')));
-  assert.ok(restoredMain);
-  assert.notEqual(restoredMain.id, fixtures.outside);
-  assert.ok(!observed.windows.some(window => window.tabs.some(tab => tab.url === url('dev'))));
+  const owned = observed.state.candidates.find(window => window.owner === observed.state.main.id);
+  const restoredMain = observed.windows.find(window => window.id === owned.id);
+  assert.ok(restoredMain.tabs.some(tab => tab.url === url('send-back')));
+  assert.ok(!observed.windows.some(window => window.id === liveBranch.id));
+  assert.ok(observed.windows.some(window => window.id === fixtures.outside));
 
-  console.log('PASS: capture, edit, apply, close-before-open switching, window isolation, close/undo, groups and main space');
+  console.log('PASS: capture, edit, apply, close-before-open switching, window isolation, close/undo, groups, independent fork and send-to-main');
 } finally {
   await context?.close();
   await new Promise(resolve => server.close(resolve));

@@ -4,6 +4,7 @@ let current;
 let popupWindowId;
 let working = false;
 let openMenu;
+let sendSource;
 
 function closeMenu() {
   if (!openMenu) return;
@@ -68,7 +69,11 @@ async function render() {
   byId('main-action').disabled = false;
   byId('main-label').textContent = current.main ? '回到主空间' : '设当前窗口为主空间';
   byId('main-state').hidden = !current.main;
-  byId('main-state').textContent = isMain ? '使用中' : current.main ? current.main.windowCount + ' 窗口' : '';
+  let mainState = '';
+  if (isMain) mainState = '使用中';
+  else if (current.main?.pendingPages) mainState = current.main.pendingPages + ' 页待收';
+  else if (current.main) mainState = current.main.windowCount + ' 窗口';
+  byId('main-state').textContent = mainState;
   byId('main-more').hidden = !current.main;
   const save = byId('main-save');
   save.disabled = !current.opened[current.main?.id];
@@ -78,6 +83,7 @@ async function render() {
   byId('close').hidden = !current.active;
   byId('close').textContent = isMain ? '关闭主空间' : '关闭布局';
   byId('undo').hidden = !current.undo;
+  byId('send-main').hidden = !current.main || !current.active || isMain;
   byId('layouts').replaceChildren(...current.layouts.map(renderLayout));
 }
 
@@ -113,7 +119,65 @@ resetDialog.addEventListener('close', () => {
     });
   }
 });
-byId('capture').onclick = () => openManager({mode: 'capture'});
+const sendDialog = byId('send-dialog');
+const sendList = byId('send-pages');
+const sendError = byId('send-error');
+const sendConfirm = byId('send-confirm');
+let sending = false;
+
+function selectedPages() {
+  return [...sendList.querySelectorAll('input:checked')].map(input => Number(input.value));
+}
+
+byId('send-main').onclick = () => run(async () => {
+  sendSource = await api('branch-pages');
+  if (!sendSource.windows.length) throw new Error('当前布局没有可以发送的网页。');
+  const currentWindow = sendSource.windows.find(window => window.id === popupWindowId) ?? sendSource.windows[0];
+  const preselected = currentWindow.tabs.find(tab => tab.active) ?? currentWindow.tabs[0];
+  sendList.replaceChildren(...sendSource.windows.map((window, index) => {
+    const tabs = window.tabs.map(tab => {
+      const input = element('input', {type: 'checkbox', value: tab.id, checked: tab.id === preselected.id});
+      const title = element('span', {className: 'send-tab-name', text: tab.title || tab.url, title: tab.url});
+      return element('label', {className: 'send-tab'}, [input, title]);
+    });
+    return element('fieldset', {}, [element('legend', {text: '窗口 ' + (index + 1)}), ...tabs]);
+  }));
+  sendError.hidden = true;
+  sendConfirm.disabled = false;
+  sendDialog.showModal();
+});
+sendList.onchange = () => { sendConfirm.disabled = sending || !selectedPages().length; };
+byId('send-cancel').onclick = () => sendDialog.close();
+byId('send-form').onsubmit = async event => {
+  event.preventDefault();
+  if (sending || !sendSource) return;
+  sending = true;
+  sendConfirm.disabled = true;
+  sendError.hidden = true;
+  try {
+    const selected = new Set(selectedPages());
+    const pages = sendSource.windows.flatMap(window => window.tabs)
+      .filter(tab => selected.has(tab.id)).map(({id, url}) => ({id, url}));
+    const {added, skipped} = await api('send-to-main', {layoutId: sendSource.layoutId, pages});
+    sendDialog.close();
+    await render();
+    const notes = [];
+    if (added) notes.push(added + ' 个页面将随主空间打开。');
+    if (skipped) notes.push(skipped + ' 个页面已在主空间或待接收列表。');
+    status(notes.join(' '));
+  } catch (error) {
+    if (!sendDialog.open) status(error.message, true);
+    else {
+      sendError.textContent = error.message;
+      sendError.hidden = false;
+    }
+  } finally {
+    sending = false;
+    sendConfirm.disabled = !selectedPages().length;
+  }
+};
+
+byId('capture').onclick = () => openManager({mode: 'capture', window: popupWindowId ?? ''});
 byId('new').onclick = () => openManager({mode: 'new'});
 byId('manage').onclick = () => openManager();
 byId('close').onclick = () => run(() => api('close', {layoutId: current.active}), '正在保存并关闭…');

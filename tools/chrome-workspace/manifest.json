@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chrome 布局",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "保存多窗口和双屏布局，从 Chrome 工具栏一键打开、切换或关闭。",
   "minimum_chrome_version": "120",
   "permissions": [

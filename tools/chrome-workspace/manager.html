@@ -13,7 +13,7 @@
       <div class="mark" aria-hidden="true"><i></i><i></i></div>
       <h1>Chrome 布局</h1>
       <div class="actions">
-        <button type="button" id="capture" class="primary">保存当前布局</button>
+        <button type="button" id="capture" class="primary">保存布局</button>
         <button type="button" id="new" class="secondary">＋ 新建布局</button>
       </div>
     </header>
@@ -27,19 +27,20 @@
       </div>
     </aside>
     <main class="workspace">
-      <p id="welcome" class="empty" hidden>选一个布局开始编辑，或摆好窗口后保存当前布局。</p>
+      <p id="welcome" class="empty" hidden>选一个布局开始编辑，或摆好窗口后保存布局。</p>
       <section id="capture-panel" class="panel" hidden>
         <div class="section-header">
-          <h2>保存当前布局</h2>
+          <h2>保存布局</h2>
           <button type="button" id="refresh" class="quiet">刷新窗口</button>
         </div>
-        <label class="stack target">保存到 <select id="capture-target"></select></label>
+        <label class="stack name-field">新布局名称 <input id="capture-name" maxlength="60" required placeholder="例如：投资"></label>
         <fieldset>
-          <legend>选择要纳入的 Chrome 窗口</legend>
+          <legend>选择要复制到新布局的窗口</legend>
           <div id="capture-list" class="capture-list"></div>
         </fieldset>
         <div class="actions">
-          <button type="button" id="collect" class="primary">继续编辑</button>
+          <button type="button" id="capture-open" class="primary">保存并打开</button>
+          <button type="button" id="collect" class="secondary">继续编辑</button>
           <button type="button" id="cancel-capture" class="quiet">取消</button>
         </div>
       </section>
@@ -47,7 +48,7 @@
         <div class="editor-header">
           <label class="stack name-field">布局名称 <input id="name" maxlength="60" required placeholder="例如：投资"></label>
           <div class="actions">
-            <button type="submit" class="secondary">保存</button>
+            <button type="submit" id="save-only" class="secondary">保存</button>
             <button type="submit" id="save-apply" class="primary">保存并应用</button>
           </div>
         </div>

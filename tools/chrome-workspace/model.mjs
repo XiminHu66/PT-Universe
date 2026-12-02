@@ -1,3 +1,4 @@
+export const MAX_WINDOW_TABS = 200;
 export const colors = ['grey', 'blue', 'red', 'yellow', 'green', 'pink', 'purple', 'cyan', 'orange'];
 export const presets = {
   '整屏': [0, 0, 1, 1],
@@ -47,7 +48,7 @@ export function cleanWindows(input) {
       collapsed: Boolean(g.collapsed),
     }));
     const groupIds = new Set(groups.map(g => g.id));
-    if (!Array.isArray(window.tabs) || !window.tabs.length || window.tabs.length > 200) {
+    if (!Array.isArray(window.tabs) || !window.tabs.length || window.tabs.length > MAX_WINDOW_TABS) {
       throw new Error('每扇窗口需要 1 到 200 个标签。');
     }
     const tabs = window.tabs.map(tab => {

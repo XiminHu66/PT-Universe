@@ -32,6 +32,7 @@
       <button type="button" id="capture" class="quiet">保存布局</button>
       <button type="button" id="new" class="quiet">新建</button>
       <button type="button" id="close" class="quiet" hidden>关闭布局</button>
+      <button type="button" id="send-main" class="quiet" hidden>送回主空间</button>
       <button type="button" id="undo" class="quiet" hidden>撤销</button>
     </footer>
   </main>
@@ -41,6 +42,15 @@
     <form method="dialog" class="actions">
       <button type="submit" class="secondary" value="cancel" autofocus>取消</button>
       <button type="submit" class="primary" value="reset">重设</button>
+    </form>
+  </dialog>
+  <dialog id="send-dialog" aria-labelledby="send-title">
+    <h2 id="send-title">送回主空间</h2>
+    <div id="send-pages" class="send-pages"></div>
+    <p id="send-error" class="error" role="alert" hidden></p>
+    <form id="send-form" class="actions">
+      <button type="button" id="send-cancel" class="secondary">取消</button>
+      <button type="submit" id="send-confirm" class="primary">发送</button>
     </form>
   </dialog>
 </body>

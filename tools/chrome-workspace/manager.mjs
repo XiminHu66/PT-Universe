@@ -10,6 +10,7 @@ let state;
 let draft;
 let dirty = false;
 let working = false;
+let captureWindowId;
 const percent = value => String(Number((value * 100).toFixed(2)));
 const label = (text, control) => element('label', {className: 'stack'}, [text, control]);
 const option = (value, text) => element('option', {value, text});
@@ -105,7 +106,7 @@ function renderList() {
 }
 
 function choose(layout) {
-  draft = layout ? structuredClone({id: layout.id, name: layout.name, windows: layout.windows, bindings: []}) : null;
+  draft = layout ? structuredClone({id: layout.id, name: layout.name, windows: layout.windows}) : null;
   dirty = false;
   byId('capture-panel').hidden = true;
   byId('welcome').hidden = Boolean(draft);
@@ -114,29 +115,47 @@ function choose(layout) {
   if (draft) renderEditor();
 }
 
-function captureList(target = '') {
-  const picker = byId('capture-target');
-  picker.replaceChildren(option('', '另存为新布局'), ...state.layouts.map(layout => option(layout.id, layout.name)));
-  picker.value = target;
-  const candidates = state.candidates.filter(window => !window.owner || window.owner === target);
-  byId('capture-list').replaceChildren(...candidates.map((window, index) => {
+function captureList(selection) {
+  const candidates = [...state.candidates].sort((a, b) => Number(b.monitorRole === 'primary') - Number(a.monitorRole === 'primary'));
+  const origin = candidates.find(window => window.id === captureWindowId);
+  const owner = origin ? origin.owner : state.active;
+  const defaults = owner
+    ? candidates.filter(window => window.owner === owner).map(window => window.id)
+    : [origin?.id ?? candidates.find(window => window.focused)?.id ?? candidates[0]?.id];
+  const checked = new Set(selection ?? defaults);
+  const list = byId('capture-list');
+  list.replaceChildren(...candidates.map(window => {
     const screen = state.monitors.find(monitor => monitor.id === window.monitorId);
-    const check = element('input', {type: 'checkbox', value: window.id, checked: target ? window.owner === target : index === 0});
-    const summary = (screen ? displayName(screen) : '当前屏幕') + ' · ' + window.count + ' 个网页'
-      + (window.skipped ? ' · 跳过 ' + window.skipped + ' 个受限标签' : '');
+    const check = element('input', {type: 'checkbox', value: window.id, checked: checked.has(window.id)});
+    const source = window.owner === state.main?.id ? '主空间' : state.layouts.find(layout => layout.id === window.owner)?.name;
+    const parts = [screen ? displayName(screen) : '当前屏幕', window.count + ' 个网页'];
+    if (source) parts.push(source);
+    if (window.skipped) parts.push('跳过 ' + window.skipped + ' 个受限标签');
     return element('label', {className: 'candidate'}, [check, element('span', {}, [
-      element('strong', {text: window.title}), element('small', {text: summary}),
+      element('strong', {text: window.title}), element('small', {text: parts.join(' · ')}),
     ])]);
   }));
-  byId('collect').disabled = candidates.length === 0;
-  if (!candidates.length) byId('capture-list').append(element('p', {text: '没有可采集的网页窗口。已有布局的窗口可通过上方选择对应布局来更新。'}));
+  if (!candidates.length) list.append(element('p', {text: '没有可保存的网页窗口。'}));
+  updateCaptureControls();
+}
+
+function captureSelection() {
+  return [...byId('capture-list').querySelectorAll('input:checked')].map(node => Number(node.value));
+}
+
+function updateCaptureControls() {
+  const disabled = !captureSelection().length;
+  byId('collect').disabled = disabled;
+  byId('capture-open').disabled = disabled;
 }
 
 function showCapture() {
   byId('welcome').hidden = true;
   byId('editor').hidden = true;
   byId('capture-panel').hidden = false;
+  byId('capture-name').value = '';
   captureList();
+  byId('capture-name').focus();
 }
 
 function renderMap() {
@@ -282,6 +301,8 @@ function tabEditor(window, tab, index) {
 
 function renderEditor() {
   byId('name').value = draft.name;
+  byId('save-only').textContent = draft.captured ? '仅保存' : '保存';
+  byId('save-apply').textContent = draft.captured ? '保存并打开' : '保存并应用';
   byId('windows').replaceChildren(...draft.windows.map(windowEditor));
   renderMap();
 }
@@ -290,22 +311,31 @@ byId('name').oninput = event => { draft.name = event.target.value; dirty = true;
 byId('capture').onclick = () => {
   if (allowDiscard()) run(async () => { await load(); showCapture(); });
 };
-byId('capture-target').onchange = event => captureList(event.target.value);
-byId('refresh').onclick = () => run(async () => { await load(); captureList(byId('capture-target').value); });
+byId('capture-list').onchange = updateCaptureControls;
+byId('refresh').onclick = () => run(async () => {
+  const selection = captureSelection();
+  await load();
+  captureList(selection.length ? selection : undefined);
+});
 byId('cancel-capture').onclick = () => {
   byId('capture-panel').hidden = true;
   byId('editor').hidden = !draft;
   byId('welcome').hidden = Boolean(draft);
 };
+byId('capture-open').onclick = () => {
+  const name = byId('capture-name');
+  if (!name.reportValidity()) return;
+  run(async () => {
+    const windows = await api('collect', {selected: captureSelection()});
+    await saveLayout({name: name.value, windows}, true);
+  }, '正在保存布局…');
+};
+byId('capture-name').onkeydown = event => {
+  if (event.key === 'Enter' && !event.isComposing) byId('capture-open').click();
+};
 byId('collect').onclick = () => run(async () => {
-  const layoutId = byId('capture-target').value || null;
-  const selected = [...byId('capture-list').querySelectorAll('input:checked')].map(node => Number(node.value));
-  const result = await api('collect', {selected, layoutId});
-  draft = {
-    id: layoutId, name: state.layouts.find(layout => layout.id === layoutId)?.name ?? '',
-    windows: result.map(row => row.definition),
-    bindings: result.map(row => ({slot: row.definition.id, windowId: row.windowId})),
-  };
+  const windows = await api('collect', {selected: captureSelection()});
+  draft = {id: null, name: byId('capture-name').value, windows, captured: true};
   dirty = true;
   byId('capture-panel').hidden = true;
   byId('editor').hidden = false;
@@ -320,17 +350,20 @@ byId('new').onclick = () => {
   }
 };
 byId('add-window').onclick = () => change(() => draft.windows.push(blankWindow()));
+async function saveLayout({id: layoutIdToUpdate, name, windows}, apply) {
+  const {layoutId} = await api('save', {layoutId: layoutIdToUpdate, name, windows});
+  dirty = false;
+  await load();
+  choose(state.layouts.find(layout => layout.id === layoutId));
+  const result = apply ? await api('activate', {layoutId, mode: 'apply'}) : null;
+  status(['已保存布局。', ...(result?.warnings ?? [])].join(' '));
+  if (apply) await load();
+}
+
 byId('editor').onsubmit = event => {
   event.preventDefault();
-  const apply = event.submitter?.id === 'save-apply';
-  run(async () => {
-    const {layoutId} = await api('save', {...draft, layoutId: draft.id});
-    await load();
-    choose(state.layouts.find(layout => layout.id === layoutId));
-    const result = apply ? await api('activate', {layoutId, mode: 'apply'}) : null;
-    status(['已保存布局。', ...(result?.warnings ?? [])].join(' '));
-    if (apply) await load();
-  }, '正在保存…');
+  const apply = event.submitter?.id === 'save-apply' || (draft.captured && !event.submitter);
+  run(() => saveLayout(draft, apply), '正在保存…');
 };
 byId('import').onclick = () => byId('import-file').click();
 byId('import-file').onchange = event => run(async () => {
@@ -363,6 +396,7 @@ window.addEventListener('beforeunload', event => {
 run(async () => {
   await load();
   const params = new URLSearchParams(location.search);
+  captureWindowId = Number(params.get('window')) || (await chrome.windows.getCurrent().catch(() => null))?.id;
   if (params.get('mode') === 'capture') showCapture();
   else if (params.get('mode') === 'new') byId('new').click();
   else choose(state.layouts.find(layout => layout.id === params.get('layout')) ?? state.layouts[0] ?? null);

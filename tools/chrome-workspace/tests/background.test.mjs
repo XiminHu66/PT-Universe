@@ -10,6 +10,9 @@ function setup() {
   let nextId = 1;
   let deniedRemoval = null;
   let deniedOpen = null;
+  let deniedTab = null;
+  const primary = {left: 0, top: 0, width: 1920, height: 1080};
+  const displayInfo = [{id: 'main', isPrimary: true, bounds: primary, workArea: primary}];
   let removalDelay = 0;
   const event = name => ({addListener: listener => { listeners[name] = listener; }});
   const storage = () => {
@@ -48,10 +51,7 @@ function setup() {
   globalThis.chrome = {
     runtime: {id: 'test', getURL: path => 'chrome-extension://test/' + path, onMessage: event('message')},
     storage: {local, session},
-    system: {display: {getInfo: async () => {
-      const bounds = {left: 0, top: 0, width: 1920, height: 1080};
-      return [{id: 'main', isPrimary: true, bounds, workArea: bounds}];
-    }}},
+    system: {display: {getInfo: async () => clone(displayInfo)}},
     windows: {
       getAll: async () => clone([...windows.values()]),
       get: async id => {
@@ -81,7 +81,10 @@ function setup() {
     },
     tabs: {
       query: async ({windowId}) => clone(windows.get(windowId).tabs),
-      create: async ({windowId, ...params}) => clone(makeTab(windowId, true, params)),
+      create: async ({windowId, ...params}) => {
+        if (params.url === deniedTab) throw new Error('Test: tab creation denied');
+        return clone(makeTab(windowId, true, params));
+      },
       update: async (id, settings) => {
         const tab = allTabs().find(candidate => candidate.id === id);
         if (settings.active) windows.get(tab.windowId).tabs.forEach(other => { other.active = false; });
@@ -109,6 +112,8 @@ function setup() {
     listeners.message({type, ...payload}, {id: 'test', url: 'chrome-extension://test/popup.html'}, resolve));
   return {
     local, session, windows, groups, events, request, createWindow,
+    addDisplay: display => displayInfo.push(display),
+    rejectTab: url => { deniedTab = url; },
     addTab: (id, url) => makeTab(id, true, {url}),
     rejectRemoval: id => { deniedRemoval = id; },
     rejectOpen: url => { deniedOpen = url; },
@@ -128,19 +133,20 @@ function actions(env) {
   };
 }
 
-async function capture(action, name, windowId) {
-  const [captured] = await action('collect', {selected: [windowId]});
-  return action('save', {name, windows: [captured.definition],
-    bindings: [{slot: captured.definition.id, windowId}]});
+async function openNamed(action, name, url) {
+  const saved = await action('save', {name, windows: [{...blankWindow(), tabs: [{url}]}]});
+  await action('activate', {layoutId: saved.layoutId});
+  return saved;
 }
 
 test('saves and closes the previous layout before opening the next, then restores it without affecting ordinary windows', async () => {
   const env = setup();
   await import('../background.mjs?switch');
   const action = actions(env);
-  const a = env.createWindow(page('invest'));
   const normal = env.createWindow(page('ordinary'));
-  const invest = await capture(action, '投资', a);
+  const invest = await openNamed(action, '投资', page('invest'));
+  const a = windowAt(env, 'invest').id;
+  env.events.length = 0;
   const devWindow = {...blankWindow(), tabs: [
     {url: page('dev'), pinned: true},
     {url: page('dev'), group: 'research'},
@@ -214,8 +220,9 @@ test('uses an empty bridge when switching would otherwise close every Chrome win
   const env = setup();
   await import('../background.mjs?bridge');
   const action = actions(env);
-  const a = env.createWindow(page('invest'));
-  const invest = await capture(action, '投资', a);
+  const invest = await openNamed(action, '投资', page('invest'));
+  const a = windowAt(env, 'invest').id;
+  env.events.length = 0;
   const dev = await action('save', {name: '开发', windows: [{...blankWindow(), tabs: [{url: page('dev')}]}]});
 
   env.rejectOpen('about:blank');
@@ -237,9 +244,10 @@ test('undo can recover the saved layout if opening the target fails after close'
   const env = setup();
   await import('../background.mjs?failed-open');
   const action = actions(env);
-  const a = env.createWindow(page('invest'));
   const normal = env.createWindow(page('ordinary'));
-  const invest = await capture(action, '投资', a);
+  const invest = await openNamed(action, '投资', page('invest'));
+  const a = windowAt(env, 'invest').id;
+  env.events.length = 0;
   const dev = await action('save', {name: '开发', windows: [{...blankWindow(), tabs: [{url: page('dev')}]}]});
   env.rejectOpen(page('dev'));
   assert.equal((await env.request('activate', {layoutId: dev.layoutId})).ok, false);
@@ -366,9 +374,9 @@ test('main snapshot can be saved immediately and reset explicitly without closin
   await import('../background.mjs?main-save-reset');
   const action = actions(env);
   const home = env.createWindow(page('main'));
-  const work = env.createWindow(page('project'));
   const extra = env.createWindow(page('extra-main'));
-  const workLayout = await capture(action, '开发', work);
+  const workLayout = await openNamed(action, '开发', page('project'));
+  const work = windowAt(env, 'project').id;
   await action('reset-main', {windowId: home});
   await action('attach-main', {windowId: extra});
   const mainId = (await action('list')).main.id;
@@ -402,4 +410,99 @@ test('main snapshot can be saved immediately and reset explicitly without closin
   assert.ok(env.windows.has(restoredHome.id));
   assert.ok(env.windows.has(restoredExtra.id));
   assert.equal(windowAt(env, 'project').tabs[1].url, page('work-tab-to-keep'));
+});
+
+test('a fork captures both managed main windows and keeps the main checkpoint and source ownership separate', async () => {
+  const env = setup();
+  await import('../background.mjs?fork-from-main');
+  const action = actions(env);
+  const right = {left: 1920, top: 0, width: 1280, height: 900};
+  env.addDisplay({id: 'right', isPrimary: false, bounds: right, workArea: right});
+  const work = env.createWindow(page('main-focus'));
+  const reference = env.createWindow(page('main-reference'), {left: 1920, width: 640, height: 900});
+  const priorActive = env.addTab(work, page('main-active'));
+  env.windows.get(work).tabs[0].active = false;
+  priorActive.active = true;
+  await action('attach-main', {windowId: work});
+  await action('attach-main', {windowId: reference});
+  const mainId = (await action('list')).main.id;
+  const manager = env.addTab(work, 'chrome-extension://test/manager.html');
+  priorActive.active = false;
+  manager.active = true;
+  const checkpoint = await action('collect', {selected: [work, reference]});
+  assert.deepEqual(checkpoint.map(window => window.monitorRole), ['primary', 'secondary']);
+  const saved = await action('save', {name: '旁支', windows: checkpoint});
+  assert.equal((await action('list')).active, mainId);
+  assert.ok(env.windows.has(work) && env.windows.has(reference));
+
+  env.addTab(work, page('main-change-before-switch'));
+  await action('activate', {layoutId: saved.layoutId});
+  assert.ok(!env.windows.has(work) && !env.windows.has(reference));
+  const branch = windowAt(env, 'main-focus');
+  assert.equal(branch.tabs.length, 2);
+  assert.equal(branch.tabs.find(tab => tab.active).url, page('main-active'));
+  env.addTab(branch.id, page('branch-only'));
+  const nestedWindows = await action('collect', {selected: [branch.id]});
+  const nested = await action('save', {name: '第二个旁支', windows: nestedWindows});
+  await action('activate', {layoutId: nested.layoutId});
+  assert.equal(windowAt(env, 'main-focus').tabs[2].url, page('branch-only'));
+
+  await action('activate', {layoutId: mainId});
+  assert.deepEqual(windowAt(env, 'main-focus').tabs.map(tab => tab.url),
+    [page('main-focus'), page('main-active'), page('main-change-before-switch')]);
+  assert.equal(windowAt(env, 'main-focus').tabs.find(tab => tab.active).url, page('main-active'));
+  assert.deepEqual(windowAt(env, 'main-reference').tabs.map(tab => tab.url), [page('main-reference')]);
+});
+
+test('sends only selected branch pages to main, dedupes, and retries pages whose opening failed', async () => {
+  const env = setup();
+  await import('../background.mjs?branch-send');
+  const action = actions(env);
+  const main = env.createWindow(page('home'));
+  const ordinary = env.createWindow(page('ordinary'));
+  await action('attach-main', {windowId: main});
+  const mainId = (await action('list')).main.id;
+  const branch = await openNamed(action, '旁支', page('research'));
+  const work = windowAt(env, 'research');
+  const unselected = env.addTab(work.id, page('unselected'));
+  const first = env.addTab(work.id, page('first-result'));
+  const second = env.addTab(work.id, page('second-result'));
+  const existing = env.addTab(work.id, page('home'));
+
+  const picker = await action('branch-pages');
+  assert.equal(picker.layoutId, branch.layoutId);
+  assert.deepEqual(picker.windows.map(window => window.id), [work.id]);
+  assert.ok(picker.windows[0].tabs.find(tab => tab.id === unselected.id));
+  const picked = ({id, url}) => ({id, url});
+  const send = tabs => action('send-to-main', {layoutId: picker.layoutId, pages: tabs.map(picked)});
+  const unowned = await env.request('send-to-main', {
+    layoutId: picker.layoutId, pages: [picked(env.windows.get(ordinary).tabs[0])],
+  });
+  assert.equal(unowned.ok, false);
+  const stale = await env.request('send-to-main', {
+    layoutId: picker.layoutId, pages: [{id: first.id, url: page('before-navigation')}],
+  });
+  assert.equal(stale.ok, false);
+
+  env.local.reject(true);
+  assert.equal((await env.request('send-to-main', {layoutId: picker.layoutId, pages: [picked(first)]})).ok, false);
+  env.local.reject(false);
+  assert.equal((await action('list')).main.pendingPages, 0);
+  assert.deepEqual(await send([first, second, existing]), {added: 2, skipped: 1});
+  assert.deepEqual(await send([first]), {added: 0, skipped: 1});
+  assert.equal((await action('list')).main.pendingPages, 2);
+  assert.equal(work.tabs.length, 5);
+  assert.equal(env.windows.size, 2);
+
+  env.rejectTab(page('second-result'));
+  const restored = await action('activate', {layoutId: mainId});
+  assert.ok(restored.warnings.length);
+  assert.equal((await action('list')).main.pendingPages, 1);
+  assert.deepEqual(windowAt(env, 'home').tabs.map(tab => tab.url), [page('home'), page('first-result')]);
+  env.rejectTab(null);
+  await action('activate', {layoutId: mainId});
+  assert.equal((await action('list')).main.pendingPages, 0);
+  assert.deepEqual(windowAt(env, 'home').tabs.map(tab => tab.url),
+    [page('home'), page('first-result'), page('second-result')]);
+  assert.ok(env.windows.has(ordinary));
 });
