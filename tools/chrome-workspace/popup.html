@@ -10,38 +10,37 @@
 <body class="popup">
   <main class="popup-shell">
     <header class="popup-header">
-      <div class="mark" aria-hidden="true"><i></i><i></i></div>
+      <img src="icons/layout-32.png" width="20" height="20" alt="">
       <h1>Chrome 布局</h1>
       <button type="button" id="manage" class="quiet">管理</button>
     </header>
     <section class="main-space" aria-label="主空间">
-      <div class="main-space-title">
-        <h2>主空间</h2>
-        <span id="main-state" class="main-space-state"></span>
-      </div>
-      <div class="main-space-actions">
-        <button type="button" id="main-action" class="primary" disabled>设为主空间</button>
-        <button type="button" id="main-add" class="quiet" hidden>加入当前窗口</button>
+      <button type="button" id="main-action" class="main-action" disabled>
+        <span id="main-label">设当前窗口为主空间</span>
+        <small id="main-state" hidden></small>
+      </button>
+      <button type="button" id="main-more" class="more" aria-label="主空间操作" aria-controls="main-menu" aria-expanded="false" hidden>⋯</button>
+      <div id="main-menu" class="popup-menu" hidden>
+        <button type="button" id="main-save" class="quiet">保存快照</button>
+        <button type="button" id="main-add" class="quiet">加入当前窗口</button>
+        <button type="button" id="main-reset" class="quiet">用当前窗口重设</button>
       </div>
     </section>
-    <p id="empty" class="empty" hidden>摆好 Chrome 窗口后，保存成你的第一个布局。</p>
     <ul id="layouts" class="layout-list" aria-label="已保存的布局"></ul>
     <p id="status" class="status" role="status"></p>
     <footer class="popup-actions">
-      <button type="button" id="capture" class="secondary">保存当前布局</button>
-      <button type="button" id="new" class="secondary">＋ 新建</button>
-      <button type="button" id="close" class="quiet" hidden>关闭当前布局</button>
+      <button type="button" id="capture" class="quiet">保存布局</button>
+      <button type="button" id="new" class="quiet">新建</button>
+      <button type="button" id="close" class="quiet" hidden>关闭布局</button>
       <button type="button" id="undo" class="quiet" hidden>撤销</button>
     </footer>
   </main>
-  <dialog id="matches" aria-labelledby="match-title">
-    <h2 id="match-title">发现可能属于这个布局的窗口</h2>
-    <p>关联后，此布局可以切换和关闭你选中的窗口。</p>
-    <div id="match-list" class="stack"></div>
-    <p id="match-error" class="error" role="alert"></p>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">用当前窗口重设主空间？</h2>
+    <p>将用这个窗口替换原主空间的快照。原先的窗口保持打开。</p>
     <form method="dialog" class="actions">
-      <button class="secondary" value="cancel">取消</button>
-      <button class="primary" type="button" id="match-confirm">应用</button>
+      <button type="submit" class="secondary" value="cancel" autofocus>取消</button>
+      <button type="submit" class="primary" value="reset">重设</button>
     </form>
   </dialog>
 </body>

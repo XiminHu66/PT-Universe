@@ -1,5 +1,5 @@
-import {blankWindow, colors, id, presets} from './model.mjs';
-import {activate, api, button, byId, element, status} from './ui.mjs';
+import {blankWindow, colors, id, isFullArea, presets} from './model.mjs';
+import {api, button, byId, element, status} from './ui.mjs';
 
 const palette = {
   grey: '灰色', blue: '蓝色', red: '红色', yellow: '黄色', green: '绿色',
@@ -189,13 +189,23 @@ function windowEditor(window, index) {
   const presetEntries = Object.entries(presets);
   const currentPreset = presetEntries.find(([, rect]) => rect.every((part, i) => Math.abs(part - window.rect[i]) < .0001))?.[0] ?? '';
   const layout = select([['', '自定义'], ...presetEntries.map(([name]) => [name, name])], currentPreset, value => {
-    if (value) change(() => { window.rect = [...presets[value]]; });
+    if (value) change(() => {
+      window.rect = [...presets[value]];
+      window.state = value === '整屏' ? 'maximized' : 'normal';
+    });
   });
-  const maximize = checkbox('最大化', window.state === 'maximized', value => { window.state = value ? 'maximized' : 'normal'; });
+  const maximize = checkbox('最大化', window.state === 'maximized' || isFullArea(window.rect),
+    value => { window.state = value ? 'maximized' : 'normal'; });
+  const maximizeInput = maximize.querySelector('input');
+  maximizeInput.disabled = isFullArea(window.rect);
   const controls = element('div', {className: 'window-controls'}, [label('显示器', screen), label('位置预设', layout), maximize]);
   const rect = element('div', {className: 'rect'}, ['左边距 %', '上边距 %', '宽度 %', '高度 %'].map((name, i) =>
     label(name, textInput(percent(window.rect[i]), value => {
+      const usedFullArea = isFullArea(window.rect);
       window.rect[i] = value === '' ? NaN : Number(value) / 100;
+      if (usedFullArea && !isFullArea(window.rect)) window.state = 'normal';
+      maximizeInput.disabled = isFullArea(window.rect);
+      maximizeInput.checked = maximizeInput.disabled || window.state === 'maximized';
       layout.value = '';
       renderMap();
     }, {type: 'number', min: i < 2 ? 0 : 5, max: 100, step: 'any', required: true}))));
@@ -317,7 +327,7 @@ byId('editor').onsubmit = event => {
     const {layoutId} = await api('save', {...draft, layoutId: draft.id});
     await load();
     choose(state.layouts.find(layout => layout.id === layoutId));
-    const result = apply ? await activate('activate', {layoutId, mode: 'apply'}) : null;
+    const result = apply ? await api('activate', {layoutId, mode: 'apply'}) : null;
     status(['已保存布局。', ...(result?.warnings ?? [])].join(' '));
     if (apply) await load();
   }, '正在保存…');

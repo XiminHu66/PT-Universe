@@ -1,4 +1,4 @@
-import {blankWindow, capturePlacement, cleanWindows, id, missingTabs, planPlacement, sameTabs, webUrl} from './model.mjs';
+import {blankWindow, capturePlacement, cleanWindows, id, missingTabs, planPlacement, webUrl} from './model.mjs';
 
 const LOCAL_KEY = 'chromeWorkspaceV1';
 const SESSION_KEY = 'chromeWorkspaceLiveV1';
@@ -137,6 +137,42 @@ async function attachMainWindow(context, windowId) {
   await saveLocal(context);
   handles(context, MAIN_ID)[definition.id] = windowId;
   if (!context.live.active) context.live.active = MAIN_ID;
+  await saveLive(context);
+  return {};
+}
+
+async function saveMain(context) {
+  const main = context.db.main;
+  const slots = context.live.windows[MAIN_ID];
+  if (!main || !slots || !Object.keys(slots).length) {
+    throw new Error('请先回到主空间，再保存快照。');
+  }
+  await snapshot(context, main, context.windows, await displays());
+  await saveLocal(context);
+  if (context.closedMainSlots.size) await saveLive(context);
+  return {};
+}
+
+async function resetMain(context, windowId) {
+  const window = context.windows.find(candidate => candidate.id === windowId);
+  if (!window) throw new Error('请在要设为主空间的普通 Chrome 窗口中操作。');
+  const screenInfo = await displays();
+  const owner = owned(context, windowId);
+  const formerLayout = owner && owner !== MAIN_ID ? layoutOf(context, owner) : null;
+  if (formerLayout) await snapshot(context, formerLayout, context.windows, screenInfo);
+  const previous = context.db.main?.windows.find(definition => handles(context, MAIN_ID)[definition.id] === windowId);
+  const definition = await captureWindow(window, screenInfo, previous);
+  if (!definition) throw new Error('当前窗口没有可保存的网页。');
+  context.db.main = {id: MAIN_ID, windows: [definition], focus: definition.id};
+  await saveLocal(context);
+
+  if (formerLayout) {
+    const slots = handles(context, owner);
+    const assigned = Object.keys(slots).find(slot => slots[slot] === windowId);
+    delete slots[assigned];
+  }
+  context.live.windows[MAIN_ID] = {[definition.id]: windowId};
+  context.live.active = MAIN_ID;
   await saveLive(context);
   return {};
 }
@@ -284,16 +320,6 @@ async function createWindow(context, layoutId, definition, placement, warnings, 
   return window.id;
 }
 
-function possibleMatches(context, definitions, slots) {
-  return definitions.filter(definition => !slots[definition.id]).flatMap(definition => {
-    const candidates = context.windows.filter(window => !owned(context, window.id) && sameTabs(window, definition));
-    if (!candidates.length) return [];
-    return [{slot: definition.id, matches: candidates.map(window => ({
-      id: window.id, title: window.tabs.find(tab => tab.active)?.title || definition.tabs[0].title || definition.tabs[0].url,
-    }))}];
-  });
-}
-
 async function activate(context, request) {
   const layout = layoutOf(context, request.layoutId);
   if (!layout) throw new Error('找不到要打开的空间或布局。');
@@ -313,18 +339,6 @@ async function activate(context, request) {
     const template = templates.get(window.id) ?? window;
     return {...template, tabs: window.tabs, groups: window.groups};
   });
-  const matches = possibleMatches(context, definitions, slots);
-  if (matches.length && !request.matchPolicy) return {conflicts: matches};
-  if (request.matchPolicy === 'select') {
-    for (const [slot, windowId] of Object.entries(request.selected ?? {})) {
-      if (owned(context, windowId) || !matches.find(row => row.slot === slot)?.matches.some(row => row.id === windowId)) {
-        throw new Error('窗口关联已变化，请重新打开布局。');
-      }
-      slots[slot] = windowId;
-    }
-    await saveLive(context);
-  }
-
   const previous = context.live.active;
   const old = previous && previous !== layout.id ? layoutOf(context, previous) : null;
   const warnings = [];
@@ -424,7 +438,7 @@ async function closeWindows(context, layoutId, checkpoints) {
 async function close(context, layoutId) {
   const layout = layoutOf(context, layoutId);
   const slots = layout && handles(context, layoutId);
-  if (!slots || !Object.keys(slots).length) throw new Error('这个布局没有已关联的窗口。');
+  if (!slots || !Object.keys(slots).length) throw new Error('这个布局目前没有打开的窗口。');
   const current = await normalWindows();
   if (layoutId === MAIN_ID) ensureMainCanClose(context, current);
   const checkpoints = await checkpoint(context, layout, current, await displays());
@@ -438,6 +452,10 @@ async function dispatch(request) {
       return list(context);
     case 'attach-main':
       return attachMainWindow(context, request.windowId);
+    case 'save-main':
+      return saveMain(context);
+    case 'reset-main':
+      return resetMain(context, request.windowId);
     case 'collect':
       return collect(context, request.selected, request.layoutId);
     case 'save':
@@ -449,10 +467,8 @@ async function dispatch(request) {
     case 'undo': {
       if (!context.db.undo) throw new Error('没有可撤销的布局操作。');
       const result = await activate(context, {...request, layoutId: context.db.undo.layoutId});
-      if (!result.conflicts) {
-        context.db.undo = null;
-        await saveLocal(context);
-      }
+      context.db.undo = null;
+      await saveLocal(context);
       return result;
     }
     case 'duplicate': {

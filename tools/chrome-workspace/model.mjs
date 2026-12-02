@@ -88,6 +88,10 @@ const intersection = (a, b) => Math.max(0, Math.min(a.left + a.width, b.left + b
   * Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+export function isFullArea(rect) {
+  return presets['整屏'].every((part, index) => Math.abs(rect[index] - part) < .0001);
+}
+
 export function capturePlacement(window, displays, previous) {
   if (window.state === 'minimized' && previous) {
     const {monitorId, monitorRole, rect, state} = previous;
@@ -98,13 +102,21 @@ export function capturePlacement(window, displays, previous) {
     return {monitorId: null, monitorRole: 'primary', rect: [...presets['整屏']], state: 'normal'};
   }
   const area = display.workArea;
+  // Window frames can straddle the work area edges by a few logical pixels.
+  const relativeEdges = [window.left - area.left, window.top - area.top,
+    window.left + window.width - (area.left + area.width),
+    window.top + window.height - (area.top + area.height)];
+  if (window.state === 'maximized' || relativeEdges.every(gap => Math.abs(gap) <= 12)) {
+    return {monitorId: display.id, monitorRole: display.isPrimary ? 'primary' : 'secondary',
+      rect: [...presets['整屏']], state: 'maximized'};
+  }
   const width = clamp(window.width / area.width, .05, 1);
   const height = clamp(window.height / area.height, .05, 1);
   return {
     monitorId: display.id, monitorRole: display.isPrimary ? 'primary' : 'secondary',
     rect: [clamp((window.left - area.left) / area.width, 0, 1 - width),
       clamp((window.top - area.top) / area.height, 0, 1 - height), width, height],
-    state: window.state === 'maximized' ? 'maximized' : 'normal',
+    state: 'normal',
   };
 }
 
@@ -115,11 +127,16 @@ export function planPlacement(windows, displays) {
   return windows.map((window, index) => {
     const display = displays.find(d => d.id === window.monitorId)
       ?? (window.monitorRole === 'secondary' ? secondary : primary) ?? primary;
-    if (!display) return { bounds: {}, state: window.state };
+    const maximize = window.state === 'maximized' || isFullArea(window.rect);
+    if (!display) return {bounds: {}, state: maximize ? 'maximized' : 'normal'};
     const area = display.workArea;
     const slots = Math.min(windows.length, area.width >= 1550 ? 3 : 2);
     const rect = singleMonitor ? [(index % slots) / slots, 0, 1 / slots, 1] : window.rect;
     const [x, y, w, h] = rect;
+    // Older saved layouts may include a small margin around a work-area-sized window.
+    const closeToFullArea = [x * area.width, y * area.height, (1 - x - w) * area.width,
+      (1 - y - h) * area.height].every(gap => Math.abs(gap) <= 12);
+    if (!singleMonitor && (maximize || closeToFullArea)) return {bounds: {...area}, state: 'maximized'};
     const width = clamp(Math.round(w * area.width), Math.min(480, area.width), area.width);
     const height = clamp(Math.round(h * area.height), Math.min(300, area.height), area.height);
     return {
@@ -127,7 +144,7 @@ export function planPlacement(windows, displays) {
         left: area.left + clamp(Math.round(x * area.width), 0, area.width - width),
         top: area.top + clamp(Math.round(y * area.height), 0, area.height - height), width, height,
       },
-      state: singleMonitor ? 'normal' : window.state,
+      state: 'normal',
     };
   });
 }
@@ -144,9 +161,4 @@ export function missingTabs(actual, desired) {
     count.set(tab.url, available - 1);
     return false;
   });
-}
-
-export function sameTabs(window, desired) {
-  const actual = window.tabs.map(tab => webUrl(tab.pendingUrl || tab.url)).filter(Boolean);
-  return actual.length === desired.tabs.length && actual.every((url, index) => url === desired.tabs[index].url);
 }
