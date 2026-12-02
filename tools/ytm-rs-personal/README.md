@@ -1,6 +1,6 @@
 # YTM RS Personal
 
-Windows x64 免安装播放器，保留 ytm-rs 的原生界面、主题和访客播放。账号入口打开默认浏览器里的官方 YouTube Music。Google 会话留在浏览器中。
+Windows x64 免安装播放器，保留 ytm-rs 的原生界面、主题和访客播放。侧栏的「下载」显示本机曲目。设置的账号页打开默认浏览器里的官方 YouTube Music，Google 会话留在浏览器中。
 
 ## 下载和更新
 
