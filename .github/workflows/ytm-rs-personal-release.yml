@@ -1,0 +1,88 @@
+name: Release YTM RS Personal
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: ytm-rs-personal-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'XiminHu66/PT-Universe' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare pinned sources
+        run: python tools/ytm-rs-personal/prepare.py "$env:RUNNER_TEMP/ytm-rs-personal"
+      - name: Build and check
+        working-directory: ${{ runner.temp }}/ytm-rs-personal
+        env:
+          CARGO_PROFILE_RELEASE_LTO: 'false'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+        run: |
+          rustup update stable --no-self-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo +stable test --release --locked personal_update_picks_the_highest_published_version_with_a_portable_zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo +stable build --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package portable files and corresponding source
+        id: package
+        working-directory: ${{ runner.temp }}/ytm-rs-personal
+        run: |
+          $version = (cargo +stable metadata --no-deps --format-version 1 | ConvertFrom-Json).packages.Where({$_.name -eq 'ytm-rs'}).version
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw "Invalid build version" }
+          $output = Join-Path $env:RUNNER_TEMP 'ytm-personal-release'
+          $stage = Join-Path $env:RUNNER_TEMP 'YTM-RS-Personal-Windows-x64'
+          New-Item -ItemType Directory $output, $stage | Out-Null
+          Copy-Item 'target/release/ytm-rs.exe' (Join-Path $stage 'ytm-rs-personal.exe')
+          Copy-Item LICENSE, README.md, PRIVACY.md $stage
+          New-Item -ItemType File (Join-Path $stage 'portable.txt') | Out-Null
+          Compress-Archive -Path $stage -DestinationPath (Join-Path $output 'YTM-RS-Personal-Windows-x64.zip')
+          $tree = git write-tree
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git archive --format=zip --prefix=YTM-RS-Personal/ -o "$output/YTM-RS-Personal-Source.zip" $tree
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem $output -Filter '*.zip' | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content (Join-Path $output 'SHA256SUMS.txt')
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ytm-rs-personal-release
+          path: ${{ runner.temp }}/ytm-personal-release/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ytm-rs-personal-release
+          path: release
+      - name: Publish PT Universe release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create "ytm-rs-personal-v$VERSION" \
+            YTM-RS-Personal-Windows-x64.zip YTM-RS-Personal-Source.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "YTM RS Personal $VERSION (Windows x64)" \
+            --notes 'Windows x64 portable build. Extract the complete ZIP and run ytm-rs-personal.exe. Keep data-personal when upgrading.' \
+            --latest=false
