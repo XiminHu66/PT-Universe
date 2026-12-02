@@ -47,7 +47,7 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP 'YTM-RS-Personal-Windows-x64'
           New-Item -ItemType Directory $output, $stage | Out-Null
           Copy-Item 'target/release/ytm-rs.exe' (Join-Path $stage 'ytm-rs-personal.exe')
-          Copy-Item LICENSE, README.md, PRIVACY.md $stage
+          Copy-Item LICENSE, README.md, PRIVACY.md, assets/fonts/NotoSansSC-OFL.txt $stage
           New-Item -ItemType File (Join-Path $stage 'portable.txt') | Out-Null
           Compress-Archive -Path $stage -DestinationPath (Join-Path $output 'YTM-RS-Personal-Windows-x64.zip')
           $tree = git write-tree
