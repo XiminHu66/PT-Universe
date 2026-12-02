@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..3d30ee4c97e5426dc8f285c5de134401bd868bb5 100644
+index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..6e745d66dc9bcbf6105a49bad0ad57a2e7d05e98 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -843,9 +843,9 @@ dependencies = [
@@ -67,19 +67,19 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..3d30ee4c97e5426dc8f285c5de134401
  [[package]]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.6"
++version = "0.4.7"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
 diff --git a/Cargo.toml b/Cargo.toml
-index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..68f96fb1dce39fcfaf732618594a76cf737b00be 100644
+index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..8ca3d78267eacab11492f250e98741e3d62aeaa3 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -1,6 +1,6 @@
  [package]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.6"
++version = "0.4.7"
  edition = "2024"
  license = "GPL-3.0-only"
  repository = "https://github.com/grapedjuice/ytm-rs"
@@ -119,7 +119,7 @@ index 1fce360974ba32705d88fa2beae64c9c63d6557e..8c7ecb7bfa16aae8557ac4372815c11d
  
  - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
 diff --git a/README.md b/README.md
-index 27ec341f11695941bfdc38584b15f5049ed76372..6746baab79d1b231d93563baa7bc65cef0969f6b 100644
+index 27ec341f11695941bfdc38584b15f5049ed76372..11eefe069e187dceb3f2c52d49470b8b5475c4f0 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,3 +1,17 @@
@@ -129,7 +129,7 @@ index 27ec341f11695941bfdc38584b15f5049ed76372..6746baab79d1b231d93563baa7bc65ce
 +
 +个人版没有内嵌 Google 登录、Cookie 导入或 Google OAuth 授权。它会忽略旧桌面端的 Google 凭据，使用独立的数据目录。访客模式仍使用上游的 YouTube Music 接入方式。歌词等可选集成还有各自的数据请求，见 [PRIVACY.md](PRIVACY.md)。Spotify 登录窗口只允许访问 Spotify 自己的登录和播放域名。
 +
-+简体中文界面内置 Noto Sans SC，用于主题字体缺少的中文字符。字体采用 SIL Open Font License 1.1，详见 [字体许可证](assets/fonts/NotoSansSC-OFL.txt)。
++简体中文界面默认使用内置的 Noto Sans SC。「设置 → 外观 → 界面字体」可以实时预览并更换界面和歌词字体。内置的 [Noto Sans SC](assets/fonts/NotoSansSC-OFL.txt)、[Noto Serif SC](assets/fonts/NotoSerifSC-OFL.txt) 和 [霞鹜文楷轻便版](assets/fonts/LXGWWenKaiLite-OFL.txt) 均采用 SIL Open Font License 1.1。
 +
 +在 Windows 上，安装 Rust 和 Visual Studio C++ Build Tools 后，在本目录运行 `cargo build --release --locked`，然后打开 `target\release\ytm-rs.exe`。需要便携模式时，把程序放进单独的文件夹，在旁边创建空的 `portable.txt`。设置和缓存将写入同目录下的 `data-personal`。
 +
@@ -140,6 +140,19 @@ index 27ec341f11695941bfdc38584b15f5049ed76372..6746baab79d1b231d93563baa7bc65ce
  <div align="center">
    <img src="assets/icon/icon.png" alt="ytm-rs app icon" width="96">
    <h1>ytm-rs</h1>
+diff --git a/build.rs b/build.rs
+index 6b27e74e6ce77f3e7e8f04fad5469bfa546766c4..9ef43e6b55474e6bbdaddf16e7d6c5f78cd83c4a 100644
+--- a/build.rs
++++ b/build.rs
+@@ -29,6 +29,8 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
+   <application xmlns="urn:schemas-microsoft-com:asm.v3">
+     <windowsSettings>
+       <heapType xmlns="http://schemas.microsoft.com/SMI/2020/WindowsSettings">SegmentHeap</heapType>
++      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
++      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+     </windowsSettings>
+   </application>
+ </assembly>
 diff --git a/locales/ar/details.ftl b/locales/ar/details.ftl
 index c14d51fcabcedf6405fc0b731c7cc9e65b463477..3cba0cb845c5c6e062d666f642be051a45a64fce 100644
 --- a/locales/ar/details.ftl
@@ -372,7 +385,7 @@ index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..fcc29dea820b56386cbd2fdba6bd811e
  nav-upload-drop = Or drop audio files anywhere on the window. MP3, M4A, FLAC, OGG and WMA.
  nav-no-uploads = No uploads yet
 diff --git a/locales/en-US/settings.ftl b/locales/en-US/settings.ftl
-index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..81091b0f8a9ea19cd57f83fde20bdc5063a3d820 100644
+index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..530a4391dee3e24c4e2ae638c1acca89f81df824 100644
 --- a/locales/en-US/settings.ftl
 +++ b/locales/en-US/settings.ftl
 @@ -42,8 +42,15 @@ settings-sign-out = Sign out
@@ -393,7 +406,31 @@ index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..81091b0f8a9ea19cd57f83fde20bdc50
  settings-sign-in-finish = Finish signing in in the window that opened.
  settings-no-channel = { $name } (No channel)
  settings-another-channel = Another channel
-@@ -535,7 +542,7 @@ settings-esc = Esc
+@@ -286,8 +293,21 @@ settings-visualizer = Visualizer
+ settings-visualizer-desc = Bars along the bottom of Now playing move with the music, in the accent color.
+ settings-dim-bright-covers = Dim bright covers
+ settings-dim-bright-covers-desc = Darkens the background when the album art is bright, so the lyrics and titles over it stay easy to read. Dark covers are left as they are.
+-settings-font = Font
+-settings-font-desc = For the whole app and the lyrics. Any font installed on this PC works, e.g. one made for your language.
++settings-font = Interface font
++settings-font-desc = Applies to menus and lyrics. Only Chinese font choices change Chinese characters.
++settings-fonts-heading = Typography
++settings-font-default-zh = Default (Noto Sans SC)
++settings-font-noto-sans = Noto Sans SC
++settings-font-noto-serif = Noto Serif SC
++settings-font-wenkai = LXGW WenKai Lite
++settings-font-yahei-ui = Microsoft YaHei UI
++settings-font-dengxian = DengXian
++settings-fonts-chinese = Built-in Chinese fonts
++settings-fonts-latin = Built-in Latin fonts
++settings-fonts-system = Recommended system fonts
++settings-font-search = Search fonts
++settings-font-preview-title = Now playing · 现在播放
++settings-font-preview-sample = Album · 专辑与歌单 · 01:23
+ settings-themes = Themes
+ settings-themes-note = Ported from the Better Lyrics community themes. Each one restyles the background, lyrics, cover, player bar and the rest of the app, and every setting above works in all of them.
+ settings-zoom = Zoom
+@@ -535,7 +555,7 @@ settings-esc = Esc
  ## Updates
  
  settings-updates = Updates
@@ -402,12 +439,12 @@ index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..81091b0f8a9ea19cd57f83fde20bdc50
  settings-checking-for-updates = Checking for updates…
  settings-up-to-date = You're on the latest version ({ $version }).
  settings-update-downloading = Downloading { $version }… { $percent }%
-@@ -579,7 +586,7 @@ settings-about-themes-credit = Adapted from the Better Lyrics theme store; each
+@@ -579,7 +599,7 @@ settings-about-themes-credit = Adapted from the Better Lyrics theme store; each
  settings-background = Background
  settings-about-background-credit = A port of Kawarp, MIT © Better Lyrics
  settings-fonts-and-icons = Fonts and icons
 -settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-+settings-about-fonts-credit = Noto Sans SC, Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
++settings-about-fonts-credit = Noto Sans SC, Noto Serif SC, LXGW WenKai Lite, Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
  # { $shown } is { $count } written with its thousands separators.
  settings-downloads-and-counting = { $count ->
      [one] { $shown } download and counting
@@ -2429,7 +2466,7 @@ index aff6175214361cd41a3e94dc60141b397d7e2f37..8a8f415454061104e4a9eedba1b4702a
 +extra-shortcut-app-conflict = 该快捷键可能已被其他应用占用
  extra-reset = 重置
 diff --git a/locales/zh-CN/settings.ftl b/locales/zh-CN/settings.ftl
-index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932dc6d502c 100644
+index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..c4a7485cd14dd1a590599245461ed67f8c9ac651 100644
 --- a/locales/zh-CN/settings.ftl
 +++ b/locales/zh-CN/settings.ftl
 @@ -15,6 +15,15 @@ settings-account = 账号
@@ -2785,7 +2822,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
  settings-background-speed = 背景速度
  settings-background-speed-desc = 在背景会动的主题里，背景漂移有多快。100% 是主题自己的速度。
  settings-faster = 更快
-@@ -224,84 +268,101 @@ settings-background-brightness = 背景亮度
+@@ -224,84 +268,114 @@ settings-background-brightness = 背景亮度
  settings-background-brightness-desc = 让正在播放和各页面后面的封面更亮或更暗。100% 是主题自己的亮度。
  settings-brighter = 更亮
  settings-darker = 更暗
@@ -2812,9 +2849,23 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
 -settings-dim-bright-covers = 昏暗明亮的封面
 +settings-dim-bright-covers = 调暗过亮的封面
  settings-dim-bright-covers-desc = 当专辑封面明亮时使背景变暗，以便其上的歌词和标题易于阅读。深色封面保持原样。
- settings-font = 字体
+-settings-font = 字体
 -settings-font-desc = 对于整个应用程序和歌词。此电脑上安装的任何字体都可以使用，例如专为您的语言而设计的。
-+settings-font-desc = 可选择已安装的字体。简体中文会优先使用所选字体支持的字形，其余用内置的 Noto Sans SC 补齐。
++settings-font = 界面字体
++settings-font-desc = 选择后立即应用到界面和歌词。想更换中文字形，请选择支持中文的字体。
++settings-fonts-heading = 字体
++settings-font-default-zh = 默认（Noto Sans SC）
++settings-font-noto-sans = Noto Sans SC（黑体）
++settings-font-noto-serif = Noto Serif SC（宋体）
++settings-font-wenkai = 霞鹜文楷（轻便版）
++settings-font-yahei-ui = 微软雅黑 UI
++settings-font-dengxian = 等线
++settings-fonts-chinese = 内置中文字体
++settings-fonts-latin = 内置西文字体
++settings-fonts-system = 常用系统字体
++settings-font-search = 搜索字体
++settings-font-preview-title = 正在播放 · Now playing
++settings-font-preview-sample = 专辑与歌单 · 春风与海 · 01:23
  settings-themes = 主题
 -settings-themes-note = 从 Better Lyrics 社区主题移植。每一个都重新设计了背景、歌词、封面、播放器栏和应用程序的其余部分，上面的每一个设置都适用于所有这些。
 +settings-themes-note = 这些主题改编自 Better Lyrics 社区，可改变背景、歌词、封面和播放器的外观。
@@ -2923,7 +2974,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
  settings-restart-to-apply = 重启后应用
  settings-language-restart-desc = 下次打开应用时将使用新的语言。
  
-@@ -309,30 +370,41 @@ settings-language-restart-desc = 下次打开应用时将使用新的语言。
+@@ -309,30 +383,41 @@ settings-language-restart-desc = 下次打开应用时将使用新的语言。
  
  settings-song-info = 歌曲信息
  settings-song-info-language = 歌曲信息语言
@@ -2979,7 +3030,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
  settings-disable-rtss = 禁用 RTSS 悬浮窗
  settings-disable-rtss-desc = 阻止 RivaTuner Statistics Server 在此窗口上显示 FPS 和硬件监控悬浮窗。
  settings-rtss-restart-desc = RTSS 悬浮窗设置将在下次启动时生效。
-@@ -340,16 +412,16 @@ settings-rtss-restart-desc = RTSS 悬浮窗设置将在下次启动时生效。
+@@ -340,16 +425,16 @@ settings-rtss-restart-desc = RTSS 悬浮窗设置将在下次启动时生效。
  ## Downloads
  
  settings-downloads = 下载
@@ -3002,7 +3053,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
  settings-file-lyrics-synced = 带时间轴
  settings-file-lyrics-plain = 仅歌词
  settings-file-lyrics-off = 无
-@@ -365,10 +437,10 @@ settings-no-opus-skip = 跳过
+@@ -365,10 +450,10 @@ settings-no-opus-skip = 跳过
  ## Network
  
  settings-network = 网络
@@ -3016,7 +3067,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
  settings-local-network-hint = 防火墙可能会询问是否放行此应用
  settings-airplay-searching = 正在寻找音箱…
  settings-speakers-searching-more = 正在继续寻找…
-@@ -382,12 +454,12 @@ settings-proxy = 代理
+@@ -382,12 +467,12 @@ settings-proxy = 代理
  settings-proxy-use-system = 使用 Windows 设置
  settings-proxy-use-system-system = 使用系统设置
  settings-proxy-off = 不使用代理
@@ -3033,7 +3084,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
  settings-system-proxy = 系统代理
  settings-proxy-address = 代理地址
  settings-address = 地址
-@@ -399,82 +471,102 @@ settings-checking = 正在检查……
+@@ -399,82 +484,102 @@ settings-checking = 正在检查……
  settings-proxy-test-desc = 检查 YouTube Music 是否通过此设置应答。
  settings-test-connection = 测试连接
  settings-test = 测试
@@ -3160,7 +3211,7 @@ index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..445309f0ae5e059587c86ae41a03a932
 +settings-about-background-credit = Kawarp 移植版，MIT 许可证 © Better Lyrics
  settings-fonts-and-icons = 字体和图标
 -settings-about-fonts-credit = Inter、DM Sans、Google Sans Flex、Figtree、Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-+settings-about-fonts-credit = Noto Sans SC、Inter、DM Sans、Google Sans Flex、Figtree、Instrument Sans（SIL OFL 1.1）及 Lucide（ISC）
++settings-about-fonts-credit = Noto Sans SC、Noto Serif SC、霞鹜文楷、Inter、DM Sans、Google Sans Flex、Figtree、Instrument Sans（SIL OFL 1.1）及 Lucide（ISC）
  # { $shown } is { $count } written with its thousands separators.
  settings-downloads-and-counting = 截至目前已下载 { $shown } 次
 -settings-counting-downloads = 正在计算下载量...
@@ -4093,16 +4144,75 @@ index be5694e0029eda154c5a2d40d872467442fa2805..0aebd5c9b3667c0ef341462fb403f2e7
      if let Some(p) = webkit_proxy() {
          let endpoint = wry::ProxyEndpoint { host: p.host_str().unwrap_or_default().to_owned(), port: p.port_or_known_default().unwrap_or(8080).to_string() };
 diff --git a/src/theme.rs b/src/theme.rs
-index 38d8c2872c601d8fbd73dbc8e39e481d8ff9564d..b1a34419bb7ea4fb193441da336c16d952b8f9a0 100644
+index 38d8c2872c601d8fbd73dbc8e39e481d8ff9564d..109e4041ad0499569898feb475df63430e7f8852 100644
 --- a/src/theme.rs
 +++ b/src/theme.rs
-@@ -1493,11 +1493,15 @@ fn font_data(face: Face, y_offset_factor: f32) -> FontData {
+@@ -1057,7 +1057,8 @@ const LYRIC_FONTS: &[(&str, [&[u8]; 5])] = &[
+ ];
+ 
+ /// The bundled faces, by the names the font setting shows and stores.
+-pub const BUNDLED_FONTS: &[&str] = &["Inter", "DM Sans", "Figtree", "Google Sans Flex", "Instrument Sans"];
++pub const BUNDLED_CJK_FONTS: &[&str] = &["Noto Sans SC", "Noto Serif SC", "LXGW WenKai Lite"];
++pub const BUNDLED_LATIN_FONTS: &[&str] = &["Inter", "DM Sans", "Figtree", "Google Sans Flex", "Instrument Sans"];
+ 
+ /// The bundled font a preset font name refers to. Fonts that can't be bundled (SF Pro,
+ /// Spotify's) map to the closest open one; unknown names to Inter.
+@@ -1067,6 +1068,9 @@ fn lyric_key(name: &str) -> Option<&'static str> {
+         "googlesansflex" | "googlesans" => "googlesansflex",
+         "figtree" | "spotifymixuititle" | "spotifymix" | "circular" => "figtree",
+         "switzer" | "instrumentsans" => "instrumentsans",
++        "notosanssc" => "notosanssc",
++        "notoserifsc" => "notoserifsc",
++        "lxgwwenkailite" => "lxgwwenkailite",
+         _ => return None,
+     })
+ }
+@@ -1151,6 +1155,12 @@ fn font_key(name: &str) -> &'static str {
+     EXTRAS.read().unwrap().iter().position(named).map_or("inter", |i| EXTRA_KEYS[i])
+ }
+ 
++/// A consistent default for Simplified Chinese UI copy. The explicit font setting
++/// still applies to both the interface and lyrics.
++fn interface_font_key(theme_font: &str, simplified: bool) -> &'static str {
++    if simplified && font_choice_is("") { "notosanssc" } else { font_key(theme_font) }
++}
++
+ fn family(key: &str, weight: crate::preset::Weight, size: f32) -> FontId {
+     use crate::preset::Weight;
+     let w = match weight {
+@@ -1484,6 +1494,18 @@ fn em_metrics(bytes: &[u8], index: u32) -> Option<(f32, f32)> {
+ 
+ fn font_data(face: Face, y_offset_factor: f32) -> FontData {
+     let mut tweak = egui::FontTweak { y_offset_factor, ..Default::default() };
++    if [SIMPLIFIED_CHINESE, CHINESE_SERIF, WENKAI_REGULAR, WENKAI_MEDIUM]
++        .iter().any(|&font| std::ptr::eq(font, face.bytes))
++    {
++        use egui::epaint::text::{HintingTarget, SmoothHinting};
++        // Allow horizontal grid fitting for the dense strokes at small UI sizes.
++        // Shaping still uses the font's original advances.
++        tweak.hinting_target = HintingTarget::Smooth(SmoothHinting {
++            preserve_linear_metrics: false,
++            symmetric_rendering: false,
++            ..Default::default()
++        });
++    }
+     if let Some(w) = face.wght {
+         tweak.coords.push(b"wght", w);
+     }
+@@ -1493,11 +1515,22 @@ fn font_data(face: Face, y_offset_factor: f32) -> FontData {
      FontData { index: face.index, ..FontData::from_static(face.bytes) }.tweak(tweak)
  }
  
 +// The regional face travels with the app so a Windows language pack is optional.
-+const SIMPLIFIED_CHINESE: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-VF.ttf");
-+const CHINESE_WEIGHTS: [f32; 5] = [400.0, 600.0, 700.0, 500.0, 300.0];
++static SIMPLIFIED_CHINESE: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-VF.ttf");
++static CHINESE_SERIF: &[u8] = include_bytes!("../assets/fonts/NotoSerifSC-VF.ttf");
++static WENKAI_REGULAR: &[u8] = include_bytes!("../assets/fonts/LXGWWenKaiLite-Regular.ttf");
++static WENKAI_MEDIUM: &[u8] = include_bytes!("../assets/fonts/LXGWWenKaiLite-Medium.ttf");
++const CHINESE_WEIGHTS: [f32; 5] = [400.0, 550.0, 680.0, 500.0, 350.0];
++
++fn weighted_cjk(bytes: &'static [u8], weight: f32) -> Face {
++    Face { wght: Some(weight), ..Face::of(bytes) }
++}
 +
  /// Install fonts. `ui_font` is the theme's font name for all interface text ("inter"
  /// or one of the bundled lyric fonts); the listener's font setting wins over it.
@@ -4114,23 +4224,43 @@ index 38d8c2872c601d8fbd73dbc8e39e481d8ff9564d..b1a34419bb7ea4fb193441da336c16d9
  ///
  /// egui places a fallback font's glyphs by centring its line height on the primary
  /// font's, not by sharing a baseline, so CJK glyphs (Yu Gothic, Microsoft YaHei, …)
-@@ -1508,6 +1512,7 @@ fn font_data(face: Face, y_offset_factor: f32) -> FontData {
+@@ -1507,7 +1540,8 @@ fn font_data(face: Face, y_offset_factor: f32) -> FontData {
+ /// `others`: what else the theme names, beyond what's bundled and `ui_font`.
  pub fn install_fonts(ctx: &egui::Context, ui_font: &str, others: &[&str]) {
      load_choice(ui_font, others);
-     let ui_key = font_key(ui_font);
+-    let ui_key = font_key(ui_font);
 +    let simplified = crate::i18n::current() == "zh-CN";
++    let ui_key = interface_font_key(ui_font, simplified);
      // Installing rebuilds the font atlas; most themes share a UI font, so skip repeats.
      static INSTALLED: std::sync::Mutex<Option<(&'static str, String, Vec<String>)>> = std::sync::Mutex::new(None);
      let loaded = CHOICE.read().unwrap().as_ref().map(|c| c.name.clone()).unwrap_or_default();
-@@ -1561,7 +1566,11 @@ pub fn install_fonts(ctx: &egui::Context, ui_font: &str, others: &[&str]) {
+@@ -1550,18 +1584,27 @@ pub fn install_fonts(ctx: &egui::Context, ui_font: &str, others: &[&str]) {
+     });
+     // Primary fonts: Inter, each lyric font, and the installed fonts in use, these with
+     // their own 800.
+-    let mut groups: Vec<(&str, [Face; 5], Option<Face>)> = vec![("inter", INTER.map(Face::of), None)];
++    let regular = Face::of(WENKAI_REGULAR);
++    let medium = Face::of(WENKAI_MEDIUM);
++    let mut groups: Vec<(&str, [Face; 5], Option<Face>)> = vec![
++        ("inter", INTER.map(Face::of), None),
++        ("notosanssc", CHINESE_WEIGHTS.map(|w| weighted_cjk(SIMPLIFIED_CHINESE, w)), Some(weighted_cjk(SIMPLIFIED_CHINESE, 760.0))),
++        ("notoserifsc", CHINESE_WEIGHTS.map(|w| weighted_cjk(CHINESE_SERIF, w)), Some(weighted_cjk(CHINESE_SERIF, 760.0))),
++        ("lxgwwenkailite", [regular, medium, medium, medium, regular], None),
++    ];
+     groups.extend(LYRIC_FONTS.iter().map(|(k, w)| (*k, w.map(Face::of), None)));
+     groups.extend(CHOICE.read().unwrap().as_ref().map(|c| ("choice", c.faces, Some(c.extra_bold))));
+     groups.extend(EXTRAS.read().unwrap().iter().zip(EXTRA_KEYS).map(|(c, key)| (key, c.faces, Some(c.extra_bold))));
+     for (key, faces, _) in &groups {
+-        let (asc_p, h_p) = em_metrics(faces[0].bytes, faces[0].index).unwrap_or((0.97, 1.21));
+         for (w, face) in faces.iter().enumerate() {
++            let (asc_p, h_p) = em_metrics(face.bytes, face.index).unwrap_or((0.97, 1.21));
+             let name = format!("{key}-{w}");
              defs.font_data.insert(name.clone(), Arc::new(font_data(*face, 0.0)));
              let mut chain = vec![name.clone()];
              let inter = (*key != "inter").then(|| ("inter".to_owned(), Face::of(INTER[w])));
 -            for (fallback, f) in inter.iter().chain(&system[fallback_w(w)]) {
-+            let chinese = simplified.then(|| ("noto-sans-sc".to_owned(), Face {
-+                wght: Some(CHINESE_WEIGHTS[w]),
-+                ..Face::of(SIMPLIFIED_CHINESE)
-+            }));
++            let chinese = (*key != "notosanssc" && (simplified || matches!(*key, "notoserifsc" | "lxgwwenkailite")))
++                .then(|| ("noto-sans-sc".to_owned(), weighted_cjk(SIMPLIFIED_CHINESE, CHINESE_WEIGHTS[w])));
 +            for (fallback, f) in inter.iter().chain(&chinese).chain(&system[fallback_w(w)]) {
                  let Some((asc_f, h_f)) = em_metrics(f.bytes, f.index) else { continue };
                  let shift = asc_p - (asc_f + 0.5 * (h_p - h_f));
@@ -4301,7 +4431,7 @@ index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..c00e3b7d5b7d08e13e7e827c5cedadb4
  }
  
 diff --git a/src/ui/pages.rs b/src/ui/pages.rs
-index d2f4a0738ffe9473fd1e774abaf23634230418f7..442c34006bc7ffb6e65ad9abd23b9354691731ce 100644
+index d2f4a0738ffe9473fd1e774abaf23634230418f7..f78ee84048262697530518a13a91a40ca60488b7 100644
 --- a/src/ui/pages.rs
 +++ b/src/ui/pages.rs
 @@ -560,26 +560,23 @@ fn home(app: &mut App, ui: &mut Ui, now: f64) {
@@ -4467,7 +4597,57 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..442c34006bc7ffb6e65ad9abd23b9354
      }
      if sign_out {
          app.settle_now();
-@@ -3640,6 +3647,10 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
+@@ -3116,6 +3123,34 @@ fn settings_themes(app: &mut App, ui: &mut Ui) {
+ 
+ /// Settings › Appearance: the background, the window and the type.
+ fn settings_appearance(app: &mut App, ui: &mut Ui) {
++    settings_section(ui, tr!("settings-fonts-heading"), None, None, |ui| {
++        let title = tr!("settings-font");
++        let description = tr!("settings-font-desc");
++        let mut select = |ui: &mut Ui| {
++            if let Some(name) = font_picker(ui) {
++                theme::set_font_choice(&name);
++                // The next frame applies the selection through the normal theme path.
++                app.chrome_applied = Some(String::new());
++            }
++        };
++        if ui.available_width() >= 490.0 {
++            setting_row_wide(ui, title, Some(description), 248.0, select);
++        } else if filter_show(ui, &format!("{title} {description}")) {
++            ui.add_space(10.0);
++            widgets::note(ui, title, theme::semibold(15.0), theme::text());
++            widgets::note(ui, description, theme::regular(13.0), theme::text_dim());
++            select(ui);
++            ui.add_space(10.0);
++        }
++        if !filtering() {
++            divider(ui);
++            ui.add_space(10.0);
++            widgets::note(ui, tr!("settings-font-preview-title"), theme::semibold(16.0), theme::text());
++            ui.add_space(4.0);
++            widgets::note(ui, tr!("settings-font-preview-sample"), theme::regular(14.0), theme::text_dim());
++            ui.add_space(12.0);
++        }
++    });
+     settings_section(ui, tr!("settings-appearance"), None, None, |ui| {
+         setting_row(ui, tr!("settings-always-show-seek-knob"), Some(tr!("settings-always-show-seek-knob-desc")), |ui| {
+             toggle(ui, &mut app.seek_knob_always, tr!("settings-always-show-seek-knob"));
+@@ -3180,14 +3215,6 @@ fn settings_appearance(app: &mut App, ui: &mut Ui) {
+             toggle(ui, &mut app.dim_bright, tr!("settings-dim-bright-covers"));
+         });
+         divider(ui);
+-        setting_row(ui, tr!("settings-font"), Some(tr!("settings-font-desc")), |ui| {
+-            if let Some(name) = font_picker(ui) {
+-                theme::set_font_choice(&name);
+-                // Applied again next frame. Not None: that's the first frame, which adds a texture loader.
+-                app.chrome_applied = Some(String::new());
+-            }
+-        });
+-        divider(ui);
+         settings_zoom(ui);
+         divider(ui);
+         setting_row(ui, tr!("settings-animation-speed"), Some(tr!("settings-animation-speed-desc")), |ui| {
+@@ -3640,6 +3667,10 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
  
  /// Settings › Updates.
  fn settings_updates(app: &mut App, ui: &mut Ui) {
@@ -4478,7 +4658,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..442c34006bc7ffb6e65ad9abd23b9354
      let state = app.updater.as_ref().map(|u| u.state());
      let installed = super::updatable();
      let (mut check, mut restart, mut channel) = (false, false, None);
-@@ -3756,6 +3767,61 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
+@@ -3756,6 +3787,61 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
      }
  }
  
@@ -4540,7 +4720,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..442c34006bc7ffb6e65ad9abd23b9354
  /// Settings › Keyboard shortcuts.
  fn settings_shortcuts(ui: &mut Ui) {
      settings_section(ui, tr!("settings-keyboard-shortcuts"), None, None, |ui| {
-@@ -3857,15 +3923,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
+@@ -3857,15 +3943,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
  /// The last thing on the page: the app icon, its name and its download count.
  fn settings_sign_off(app: &mut App, ui: &mut Ui) {
      let downloads = app.updater.as_ref().and_then(|u| u.downloads());
@@ -4566,6 +4746,140 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..442c34006bc7ffb6e65ad9abd23b9354
      ui.painter().text(pos2(rect.center().x, rect.top() + 82.0), Align2::CENTER_CENTER, text, theme::regular(13.0), theme::text_dim());
  }
  
+@@ -4076,50 +4167,90 @@ fn icon_at(ui: &Ui, v: &crate::appicon::Variant, rect: Rect) {
+     egui::Image::from_bytes(format!("bytes://app-icon/{}-{}.png", v.id, png.len()), png).paint_at(ui, rect);
+ }
+ 
+-/// The font setting: the theme's own, a bundled face, or one installed on this PC.
+-/// Returns the new choice ("" for the theme's).
++fn font_label(name: &str) -> &str {
++    match name {
++        "" if crate::i18n::current() == "zh-CN" => tr!("settings-font-default-zh"),
++        "" => tr!("settings-themes-font"),
++        "Noto Sans SC" => tr!("settings-font-noto-sans"),
++        "Noto Serif SC" => tr!("settings-font-noto-serif"),
++        "LXGW WenKai Lite" => tr!("settings-font-wenkai"),
++        "Microsoft YaHei UI" => tr!("settings-font-yahei-ui"),
++        "DengXian" => tr!("settings-font-dengxian"),
++        _ => name,
++    }
++}
++
++/// The font setting keeps the same stored names for existing selections.
+ fn font_picker(ui: &mut Ui) -> Option<String> {
++    let width = ui.available_width().min(248.0);
++    const RECOMMENDED: &[&str] = &["Microsoft YaHei UI", "DengXian", "Segoe UI Variable", "Segoe UI"];
+     let current = theme::font_choice();
+-    let btn = dropdown_button(ui, if current.is_empty() { tr!("settings-themes-font") } else { &current }, 220.0, tr!("settings-font"));
+-    let just_opened = btn.clicked();
++    let btn = dropdown_button(ui, font_label(&current), width, tr!("settings-font"));
++    let search_id = btn.id.with("font-search");
++    if btn.clicked() {
++        ui.ctx().data_mut(|d| d.remove::<String>(search_id));
++    }
+     let mut picked = None;
+     widgets::menu_popup(&btn).show(|ui| {
+-        widgets::menu_body(ui, 220.0);
+-        dropdown_list(ui, 360.0, |ui| {
+-            let mut row = |ui: &mut Ui, label: &str, value: &str| {
+-                let on = current.eq_ignore_ascii_case(value);
+-                let r = option_row(ui, label, on);
+-                if on && just_opened {
+-                    r.scroll_to_me(Some(egui::Align::Center));
+-                }
+-                if r.clicked() {
++        widgets::menu_body(ui, width);
++        let mut query = ui.data(|d| d.get_temp::<String>(search_id)).unwrap_or_default();
++        if ui.add_sized([width, 28.0], egui::TextEdit::singleline(&mut query).hint_text(tr!("settings-font-search"))).changed() {
++            ui.data_mut(|d| d.insert_temp(search_id, query.clone()));
++        }
++        let query = query.trim().to_lowercase();
++        let matches = |name: &str| name.to_lowercase().contains(&query) || font_label(name).to_lowercase().contains(&query);
++        let heading = |ui: &mut Ui, title: &str| {
++            ui.add_space(6.0);
++            ui.horizontal(|ui| {
++                ui.add_space(12.0);
++                widgets::note(ui, title, theme::semibold(12.0), theme::text_dim());
++            });
++            ui.add_space(4.0);
++        };
++        dropdown_list(ui, 338.0, |ui| {
++            let mut row = |ui: &mut Ui, value: &str| {
++                if option_row(ui, font_label(value), current.eq_ignore_ascii_case(value)).clicked() {
+                     picked = Some(value.to_owned());
+                     ui.close();
+                 }
+             };
+-            row(ui, tr!("settings-themes-font"), "");
+-            for name in theme::BUNDLED_FONTS {
+-                row(ui, name, name);
++            if matches("") {
++                row(ui, "");
++            }
++            for (title, names) in [
++                (tr!("settings-fonts-chinese"), theme::BUNDLED_CJK_FONTS),
++                (tr!("settings-fonts-latin"), theme::BUNDLED_LATIN_FONTS),
++            ] {
++                if names.iter().any(|name| matches(name)) {
++                    heading(ui, title);
++                    for name in names.iter().filter(|name| matches(name)) {
++                        row(ui, name);
++                    }
++                }
+             }
+-            ui.add_space(8.0);
+-            ui.horizontal(|ui| {
+-                ui.add_space(12.0);
+-                widgets::note(ui, tr!("settings-installed-on-this-pc"), theme::semibold(12.0), theme::text_faint());
+-            });
+-            ui.add_space(4.0);
+             let ctx = ui.ctx().clone();
+-            match theme::installed_fonts(move || ctx.request_repaint()) {
+-                Some(fonts) => {
+-                    for f in fonts {
+-                        row(ui, &f.name, &f.name);
++            if let Some(fonts) = theme::installed_fonts(move || ctx.request_repaint()) {
++                let mut recommended = RECOMMENDED.iter()
++                    .filter_map(|name| fonts.iter().find(|f| f.name.eq_ignore_ascii_case(name)))
++                    .filter(|f| matches(&f.name))
++                    .peekable();
++                if recommended.peek().is_some() {
++                    heading(ui, tr!("settings-fonts-system"));
++                    for f in recommended {
++                        row(ui, &f.name);
+                     }
+                 }
+-                None => {
+-                    ui.horizontal(|ui| {
+-                        ui.add_space(12.0);
+-                        widgets::note(ui, tr!("settings-looking-for-fonts"), theme::regular(13.0), theme::text_dim());
+-                    });
++                let mut other = fonts.iter()
++                    .filter(|f| matches(&f.name) && !RECOMMENDED.iter().any(|n| f.name.eq_ignore_ascii_case(n)))
++                    .peekable();
++                if other.peek().is_some() {
++                    heading(ui, tr!("settings-installed-on-this-pc"));
++                    for f in other {
++                        row(ui, &f.name);
++                    }
+                 }
++            } else {
++                heading(ui, tr!("settings-looking-for-fonts"));
+             }
+         });
+     });
+@@ -4764,9 +4895,9 @@ fn setting_row_response(ui: &mut Ui, title: &str, desc: Option<&str>, control_w:
+     let control_w = control_w.max(ui.data(|d| d.get_temp::<f32>(drawn)).unwrap_or(0.0));
+     let text_w = (w - control_w - 20.0).max(200.0);
+     let base = widgets::ui_base();
+-    let title_g = widgets::galley_based(ui, title, theme::semibold(14.5), theme::text(), text_w, base);
++    let title_g = widgets::galley_based(ui, title, theme::semibold(15.0), theme::text(), text_w, base);
+     // Up to three lines, and as many again for each line the description starts itself.
+-    let desc_g = desc.map(|d| widgets::galley_wrapped_based(ui, d, theme::regular(12.5), theme::text_dim(), text_w, 3 * (1 + d.matches('\n').count()), base));
++    let desc_g = desc.map(|d| widgets::galley_wrapped_based(ui, d, theme::regular(13.0), theme::text_dim(), text_w, 3 * (1 + d.matches('\n').count()), base));
+     let text_h = title_g.size().y + desc_g.as_ref().map_or(0.0, |g| g.size().y + 3.0);
+     let h = (text_h + 26.0).max(58.0);
+     let (rect, row) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
 diff --git a/src/ui/shell.rs b/src/ui/shell.rs
 index 42ac0b3164a1f29db41815179f8a37e37e5c5da4..762baf2abcf97b25704505fa8ba7440ef0106732 100644
 --- a/src/ui/shell.rs
