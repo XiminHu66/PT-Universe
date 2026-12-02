@@ -1,0 +1,420 @@
+import {blankWindow, capturePlacement, cleanWindows, id, missingTabs, planPlacement, sameTabs, webUrl} from './model.mjs';
+
+const LOCAL_KEY = 'chromeWorkspaceV1';
+const SESSION_KEY = 'chromeWorkspaceLiveV1';
+let pending = Promise.resolve();
+let refreshTimer;
+
+function queue(work) {
+  const result = pending.then(work);
+  pending = result.catch(() => {});
+  return result;
+}
+
+const normalWindows = async () => (await chrome.windows.getAll({windowTypes: ['normal'], populate: true}))
+  .filter(window => !window.incognito);
+const displays = () => chrome.system.display.getInfo();
+const layoutOf = (context, layoutId) => context.db.layouts.find(layout => layout.id === layoutId);
+const handles = (context, layoutId) => context.live.windows[layoutId] ??= {};
+const owned = (context, windowId) => Object.entries(context.live.windows)
+  .find(([, slots]) => Object.values(slots).includes(windowId))?.[0];
+const saveLocal = context => chrome.storage.local.set({[LOCAL_KEY]: context.db});
+const saveLive = context => chrome.storage.session.set({[SESSION_KEY]: context.live});
+const tabUrl = tab => webUrl(tab.pendingUrl || tab.url);
+
+async function load() {
+  const [local, session, windows] = await Promise.all([
+    chrome.storage.local.get(LOCAL_KEY), chrome.storage.session.get(SESSION_KEY), normalWindows(),
+  ]);
+  const db = local[LOCAL_KEY] ?? {layouts: [], undo: null};
+  const live = session[SESSION_KEY] ?? {windows: {}, active: null};
+  const real = new Set(windows.map(window => window.id));
+  for (const [layoutId, slots] of Object.entries(live.windows)) {
+    const knownSlots = new Set(db.layouts.find(layout => layout.id === layoutId)?.windows.map(window => window.id));
+    for (const [slot, windowId] of Object.entries(slots)) {
+      if (!real.has(windowId) || !knownSlots.has(slot)) delete slots[slot];
+    }
+    if (!Object.keys(slots).length) delete live.windows[layoutId];
+  }
+  if (!live.windows[live.active]) live.active = null;
+  return {db, live, windows};
+}
+
+async function captureWindow(window, screenInfo, previous) {
+  const descriptors = (await chrome.tabGroups.query({windowId: window.id}))
+    .map(group => ({id: String(group.id), title: group.title ?? '', color: group.color, collapsed: group.collapsed}));
+  const groups = new Set(descriptors.map(group => group.id));
+  const tabs = window.tabs.flatMap(tab => {
+    const url = tabUrl(tab);
+    if (!url) return [];
+    const group = String(tab.groupId);
+    return [{url, title: tab.title, pinned: tab.pinned, active: tab.active, group: groups.has(group) ? group : null}];
+  });
+  if (!tabs.length) return null;
+  return cleanWindows([{
+    id: previous?.id ?? id(), ...capturePlacement(window, screenInfo, previous), tabs, groups: descriptors,
+  }])[0];
+}
+
+async function snapshot(context, layout, windows, screenInfo) {
+  const slots = handles(context, layout.id);
+  const previous = new Map((layout.recent ?? layout.windows).map(window => [window.id, window]));
+  const checkpoints = new Map();
+  for (const template of layout.windows) {
+    const window = windows.find(candidate => candidate.id === slots[template.id]);
+    const baseline = previous.get(template.id) ?? template;
+    const saved = window ? await captureWindow(window, screenInfo, baseline) : null;
+    if (window) checkpoints.set(window.id, saved);
+    previous.set(template.id, saved ?? baseline);
+    if (window?.focused) layout.focus = template.id;
+  }
+  layout.recent = layout.windows.map(template => previous.get(template.id));
+  return checkpoints;
+}
+
+async function list(context) {
+  const screenInfo = await displays();
+  return {
+    layouts: context.db.layouts,
+    active: context.live.active,
+    opened: Object.fromEntries(Object.entries(context.live.windows).map(([key, slots]) => [key, Object.keys(slots).length])),
+    undo: Boolean(context.db.undo),
+    monitors: screenInfo.map(({id, name, isPrimary, bounds, workArea}) => ({id, name, isPrimary, bounds, workArea})),
+    candidates: context.windows.filter(window => window.tabs.some(tabUrl))
+      .sort((a, b) => Number(b.focused) - Number(a.focused))
+      .map(window => ({
+        id: window.id, focused: window.focused, owner: owned(context, window.id) ?? null,
+        title: window.tabs.find(tab => tab.active && tabUrl(tab))?.title ?? window.tabs.find(tabUrl).title,
+        count: window.tabs.filter(tabUrl).length, skipped: window.tabs.length - window.tabs.filter(tabUrl).length,
+        ...capturePlacement(window, screenInfo),
+      })),
+  };
+}
+
+async function collect(context, selected, layoutId) {
+  if (!Array.isArray(selected) || !selected.length || new Set(selected).size !== selected.length) {
+    throw new Error('请选择要保存的窗口。');
+  }
+  const screenInfo = await displays();
+  return Promise.all(selected.map(async windowId => {
+    const candidate = context.windows.find(window => window.id === windowId);
+    const owner = owned(context, windowId);
+    if (!candidate?.tabs.some(tabUrl) || (owner && owner !== layoutId)) {
+      throw new Error('窗口列表已变化，请刷新后重新选择。');
+    }
+    const definition = layoutOf(context, layoutId);
+    const slot = definition && Object.keys(handles(context, layoutId)).find(key => handles(context, layoutId)[key] === windowId);
+    const previous = ([...(definition?.recent ?? []), ...(definition?.windows ?? [])]).find(window => window.id === slot);
+    return {windowId, definition: await captureWindow(candidate, screenInfo, previous)};
+  }));
+}
+
+async function save(context, request) {
+  const existing = layoutOf(context, request.layoutId);
+  if (request.layoutId && !existing) throw new Error('该布局已删除，请刷新管理页。');
+  const name = String(request.name ?? '').trim().slice(0, 60);
+  if (!name) throw new Error('请填写布局名称。');
+  const windows = cleanWindows(request.windows);
+  const layout = {id: existing?.id ?? id(), name, windows, recent: null, focus: existing?.focus ?? null};
+  if (request.bindings?.length) {
+    const bindings = await collect(context, request.bindings.map(binding => binding.windowId), existing?.id);
+    for (const binding of request.bindings) {
+      if (!windows.some(window => window.id === binding.slot) || !bindings.some(row => row.windowId === binding.windowId)) {
+        throw new Error('采集窗口与编辑内容不一致，请重新采集。');
+      }
+    }
+  }
+  if (existing) {
+    const previous = new Map(existing.recent?.map(window => [window.id, window]) ?? []);
+    layout.recent = windows.map(definition => {
+      const recent = previous.get(definition.id);
+      return recent ? {...definition, tabs: recent.tabs, groups: recent.groups} : definition;
+    });
+    context.db.layouts[context.db.layouts.indexOf(existing)] = layout;
+  } else {
+    context.db.layouts.push(layout);
+  }
+  await saveLocal(context);
+  const newSlots = handles(context, layout.id);
+  for (const slot of Object.keys(newSlots)) {
+    if (!windows.some(window => window.id === slot)) delete newSlots[slot];
+  }
+  for (const binding of request.bindings ?? []) {
+    for (const key of Object.keys(newSlots)) {
+      if (newSlots[key] === binding.windowId) delete newSlots[key];
+    }
+    newSlots[binding.slot] = binding.windowId;
+  }
+  if (!context.live.active && Object.keys(newSlots).length) context.live.active = layout.id;
+  await saveLive(context);
+  return {layoutId: layout.id};
+}
+
+async function populate(windowId, definitions, warnings) {
+  const tabIds = new Map();
+  for (const tab of definitions) {
+    try {
+      const created = await chrome.tabs.create({windowId, url: tab.url, pinned: tab.pinned, active: false});
+      tabIds.set(tab, created.id);
+    } catch {
+      warnings.push('有标签未能打开。');
+    }
+  }
+  return tabIds;
+}
+
+async function restoreGroups(definition, tabIds, warnings) {
+  for (const group of definition.groups) {
+    const ids = definition.tabs.filter(tab => tab.group === group.id && tabIds.has(tab)).map(tab => tabIds.get(tab));
+    if (!ids.length) continue;
+    try {
+      const groupId = await chrome.tabs.group({tabIds: ids});
+      await chrome.tabGroups.update(groupId, {title: group.title, color: group.color, collapsed: group.collapsed});
+    } catch {
+      warnings.push('有标签组未能恢复。');
+    }
+  }
+}
+
+async function arrange(windowId, placement, warnings) {
+  try {
+    await chrome.windows.update(windowId, {state: 'normal'});
+    if (Object.keys(placement.bounds).length) {
+      const placed = await chrome.windows.update(windowId, placement.bounds);
+      if (Object.entries(placement.bounds).some(([key, value]) => Math.abs(placed[key] - value) > 48)) {
+        warnings.push('系统调整了部分窗口的实际位置或尺寸。');
+      }
+    }
+    if (placement.state !== 'normal') await chrome.windows.update(windowId, {state: placement.state});
+  } catch {
+    warnings.push('有窗口未能按保存的位置排列。');
+  }
+}
+
+async function createWindow(context, layoutId, definition, placement, warnings) {
+  // Use a real configured page as the first tab so Chrome never needs a transferable placeholder.
+  const [first, ...rest] = definition.tabs;
+  const window = await chrome.windows.create({url: first.url, focused: false, type: 'normal', ...placement.bounds});
+  if (!window?.id) throw new Error('Chrome 未能打开目标窗口。');
+  handles(context, layoutId)[definition.id] = window.id;
+  await saveLive(context);
+  const [firstTab] = await chrome.tabs.query({windowId: window.id});
+  if (!firstTab) throw new Error('目标窗口没有可用标签。');
+  if (first.pinned) await chrome.tabs.update(firstTab.id, {pinned: true});
+  const tabIds = await populate(window.id, rest, warnings);
+  tabIds.set(first, firstTab.id);
+  await restoreGroups(definition, tabIds, warnings);
+  const activeTabId = tabIds.get(definition.tabs.find(tab => tab.active)) ?? firstTab.id;
+  await chrome.tabs.update(activeTabId, {active: true});
+  await arrange(window.id, placement, warnings);
+  return window.id;
+}
+
+function possibleMatches(context, definitions, slots) {
+  return definitions.filter(definition => !slots[definition.id]).flatMap(definition => {
+    const candidates = context.windows.filter(window => !owned(context, window.id) && sameTabs(window, definition));
+    if (!candidates.length) return [];
+    return [{slot: definition.id, matches: candidates.map(window => ({
+      id: window.id, title: window.tabs.find(tab => tab.active)?.title || definition.tabs[0].title || definition.tabs[0].url,
+    }))}];
+  });
+}
+
+async function activate(context, request) {
+  const layout = layoutOf(context, request.layoutId);
+  if (!layout) throw new Error('该布局已删除。');
+  const slots = handles(context, layout.id);
+  if (request.mode === 'template' && Object.keys(slots).length) {
+    throw new Error('请先关闭这个布局，再从模板打开。');
+  }
+  const fromTemplate = ['apply', 'arrange', 'template'].includes(request.mode);
+  const source = fromTemplate ? layout.windows : (layout.recent ?? layout.windows);
+  const templates = new Map(layout.windows.map(window => [window.id, window]));
+  const definitions = source.map(window => {
+    const template = templates.get(window.id) ?? window;
+    return {...template, tabs: window.tabs, groups: window.groups};
+  });
+  const matches = possibleMatches(context, definitions, slots);
+  if (matches.length && !request.matchPolicy) return {conflicts: matches};
+  if (request.matchPolicy === 'select') {
+    for (const [slot, windowId] of Object.entries(request.selected ?? {})) {
+      if (owned(context, windowId) || !matches.find(row => row.slot === slot)?.matches.some(row => row.id === windowId)) {
+        throw new Error('窗口关联已变化，请重新打开布局。');
+      }
+      slots[slot] = windowId;
+    }
+    await saveLive(context);
+  }
+
+  const screenInfo = await displays();
+  const previous = context.live.active;
+  const old = previous && previous !== layout.id ? layoutOf(context, previous) : null;
+  if (old) {
+    await snapshot(context, old, await normalWindows(), screenInfo);
+    context.db.undo = {layoutId: previous};
+    await saveLocal(context);
+  }
+
+  const warnings = [];
+  const placements = planPlacement(definitions, screenInfo);
+  for (const [index, definition] of definitions.entries()) {
+    let windowId = slots[definition.id];
+    if (!windowId) {
+      await createWindow(context, layout.id, definition, placements[index], warnings);
+      continue;
+    }
+    const existing = await chrome.windows.get(windowId, {populate: true});
+    if (request.mode === 'apply') {
+      const missing = missingTabs(existing.tabs, definition.tabs);
+      const tabIds = await populate(windowId, missing, warnings);
+      await restoreGroups(definition, tabIds, warnings);
+    }
+    if (fromTemplate || existing.state === 'minimized' || previous !== layout.id) {
+      await arrange(windowId, placements[index], warnings);
+    }
+  }
+  const target = slots[layout.focus] ?? slots[definitions[0].id];
+  await chrome.windows.update(target, {focused: true});
+  if (old) {
+    for (const windowId of Object.values(handles(context, previous))) {
+      try {
+        await chrome.windows.update(windowId, {state: 'minimized'});
+      } catch {
+        warnings.push('上一布局有窗口未能最小化。');
+      }
+    }
+    await chrome.windows.update(target, {focused: true}).catch(() => {});
+  }
+  context.live.active = layout.id;
+  await saveLive(context);
+  return {warnings: [...new Set(warnings)]};
+}
+
+async function close(context, layoutId) {
+  const layout = layoutOf(context, layoutId);
+  const slots = layout && handles(context, layoutId);
+  if (!slots || !Object.keys(slots).length) throw new Error('这个布局没有已关联的窗口。');
+  const current = await normalWindows();
+  const screenInfo = await displays();
+  const checkpoints = await snapshot(context, layout, current, screenInfo);
+  const targets = Object.entries(slots).filter(([, windowId]) => checkpoints.has(windowId));
+  context.db.undo = {layoutId};
+  await saveLocal(context);
+  const warnings = [];
+  for (const [slot, windowId] of targets) {
+    // A manually repurposed window containing only unsupported pages cannot be recovered from a URL snapshot.
+    if (!checkpoints.get(windowId)) {
+      warnings.push('有窗口的页面无法保存，已保留该窗口。');
+      continue;
+    }
+    try {
+      await chrome.windows.remove(windowId);
+    } catch {
+      warnings.push('有窗口未能关闭。');
+    }
+    if (await chrome.windows.get(windowId).catch(() => null)) {
+      warnings.push('有窗口仍打开，请检查网页的离开确认。');
+    } else {
+      delete slots[slot];
+      await saveLive(context);
+    }
+  }
+  if (!Object.keys(slots).length && context.live.active === layoutId) context.live.active = null;
+  await saveLive(context);
+  return {warnings: [...new Set(warnings)]};
+}
+
+async function dispatch(request) {
+  const context = await load();
+  switch (request.type) {
+    case 'list':
+      return list(context);
+    case 'collect':
+      return collect(context, request.selected, request.layoutId);
+    case 'save':
+      return save(context, request);
+    case 'activate':
+      return activate(context, request);
+    case 'close':
+      return close(context, request.layoutId);
+    case 'undo': {
+      if (!context.db.undo) throw new Error('没有可撤销的布局操作。');
+      const result = await activate(context, {...request, layoutId: context.db.undo.layoutId});
+      if (!result.conflicts) {
+        context.db.undo = null;
+        await saveLocal(context);
+      }
+      return result;
+    }
+    case 'duplicate': {
+      const original = layoutOf(context, request.layoutId);
+      if (!original) throw new Error('该布局已删除。');
+      const copy = {...original, id: id(), name: (original.name + '（副本）').slice(0, 60), recent: null};
+      context.db.layouts.push(copy);
+      await saveLocal(context);
+      return {layoutId: copy.id};
+    }
+    case 'delete':
+      context.db.layouts = context.db.layouts.filter(layout => layout.id !== request.layoutId);
+      if (context.db.undo?.layoutId === request.layoutId) context.db.undo = null;
+      delete context.live.windows[request.layoutId];
+      if (context.live.active === request.layoutId) context.live.active = null;
+      await saveLocal(context);
+      await saveLive(context);
+      return {};
+    case 'reorder': {
+      const index = context.db.layouts.findIndex(layout => layout.id === request.layoutId);
+      const next = index + (request.direction === -1 ? -1 : 1);
+      if (index >= 0 && next >= 0 && next < context.db.layouts.length) {
+        [context.db.layouts[index], context.db.layouts[next]] = [context.db.layouts[next], context.db.layouts[index]];
+        await saveLocal(context);
+      }
+      return {};
+    }
+    case 'import': {
+      if (request.document?.version !== 1 || !Array.isArray(request.document.layouts)
+          || request.document.layouts.length > 50) throw new Error('此文件不是受支持的布局备份。');
+      const layouts = request.document.layouts.map(layout => ({
+        id: id(), name: String(layout.name || '导入布局').slice(0, 60),
+        windows: cleanWindows(layout.windows), recent: null, focus: null,
+      }));
+      context.db.layouts.push(...layouts);
+      await saveLocal(context);
+      return {count: layouts.length};
+    }
+    default:
+      throw new Error('无法识别此操作。');
+  }
+}
+
+chrome.runtime.onMessage.addListener((request, sender, respond) => {
+  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL(''))) return false;
+  queue(() => dispatch(request)).then(result => respond({ok: true, result}), error => respond({ok: false, error: error.message}));
+  return true;
+});
+
+function refresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    queue(async () => {
+      const context = await load();
+      const screenInfo = await displays();
+      const layouts = context.db.layouts.filter(layout => Object.keys(context.live.windows[layout.id] ?? {}).length);
+      const previous = JSON.stringify(layouts);
+      for (const layout of layouts) await snapshot(context, layout, context.windows, screenInfo);
+      if (previous !== JSON.stringify(layouts)) await saveLocal(context);
+    }).catch(error => console.warn('Chrome 布局：保存现场失败', error));
+  }, 400);
+}
+
+for (const event of [
+  chrome.tabs.onCreated, chrome.tabs.onRemoved, chrome.tabs.onMoved, chrome.tabs.onActivated,
+  chrome.tabs.onAttached, chrome.tabs.onDetached, chrome.tabs.onReplaced, chrome.windows.onRemoved,
+  chrome.windows.onBoundsChanged, chrome.windows.onFocusChanged, chrome.tabGroups.onCreated,
+  chrome.tabGroups.onMoved, chrome.tabGroups.onRemoved, chrome.tabGroups.onUpdated,
+]) {
+  event.addListener(refresh);
+}
+chrome.tabs.onUpdated.addListener((_id, change) => {
+  if (change.url || change.status === 'complete' || change.pinned !== undefined || change.groupId !== undefined) refresh();
+});

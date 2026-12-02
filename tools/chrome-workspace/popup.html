@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chrome 布局</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="popup.mjs"></script>
+</head>
+<body class="popup">
+  <main class="popup-shell">
+    <header class="popup-header">
+      <div class="mark" aria-hidden="true"><i></i><i></i></div>
+      <h1>Chrome 布局</h1>
+      <button type="button" id="manage" class="quiet">管理</button>
+    </header>
+    <p id="empty" class="empty" hidden>摆好 Chrome 窗口后，保存成你的第一个布局。</p>
+    <ul id="layouts" class="layout-list" aria-label="已保存的布局"></ul>
+    <p id="status" class="status" role="status"></p>
+    <footer class="popup-actions">
+      <button type="button" id="capture" class="primary">保存当前布局</button>
+      <button type="button" id="new" class="secondary">＋ 新建</button>
+      <button type="button" id="close" class="quiet" hidden>关闭当前布局</button>
+      <button type="button" id="undo" class="quiet" hidden>撤销</button>
+    </footer>
+  </main>
+  <dialog id="matches" aria-labelledby="match-title">
+    <h2 id="match-title">发现可能属于这个布局的窗口</h2>
+    <p>关联后，此布局可以切换和关闭你选中的窗口。</p>
+    <div id="match-list" class="stack"></div>
+    <p id="match-error" class="error" role="alert"></p>
+    <form method="dialog" class="actions">
+      <button class="secondary" value="cancel">取消</button>
+      <button class="primary" type="button" id="match-confirm">应用</button>
+    </form>
+  </dialog>
+</body>
+</html>
