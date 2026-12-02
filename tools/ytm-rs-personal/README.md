@@ -6,7 +6,7 @@ Windows x64 免安装播放器，保留 ytm-rs 的原生界面、主题和访客
 
 在 [PT Universe Releases](https://github.com/XiminHu66/PT-Universe/releases) 找到最新的 `ytm-rs-personal-v*` 正式发布。解压整个 `YTM-RS-Personal-Windows-x64.zip`，打开 `ytm-rs-personal.exe`。同目录下的 `portable.txt` 启用便携模式，数据在 `data-personal`。
 
-打开「设置 → 关于 → 更新」可手动检查。自动检查默认在启动后及运行期间每六小时执行一次。发现新版后，点击下载，在退出播放器后将新版解压到原目录，保留已有的 `data-personal`。客户端先发现个人版的版本标签，再确认对应的正式发布有 Windows x64 ZIP。GitHub 请求无需账户令牌，下载在浏览器里执行。
+打开「设置 → 关于 → 更新」，点击「立即检查」。发现新版后，点击下载，在退出播放器后将新版解压到原目录，保留已有的 `data-personal`。客户端先发现个人版的版本标签，再确认对应的正式发布有 Windows x64 ZIP。GitHub 请求无需账户令牌，下载在浏览器里执行。
 
 ## 开发和发布
 

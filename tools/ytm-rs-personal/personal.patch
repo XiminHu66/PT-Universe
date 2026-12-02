@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..9fa0dcabb3340c724a0579b6b04417477918acd1 100644
+index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..12a1b5efbb8c3c9a230ca4d60155ba12e1069bc5 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -8088,7 +8088,7 @@ dependencies = [
@@ -7,36 +7,36 @@ index 0c6ec0ad841b106f59ded2c390f775cfc2c54d96..9fa0dcabb3340c724a0579b6b0441747
  [[package]]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.2"
++version = "0.4.3"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
 diff --git a/Cargo.toml b/Cargo.toml
-index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..f89f5fd33c4a56fedb33c02e175215800a969356 100644
+index 78fcd402ba8e5614d20a06ab108753c57d5a7b1a..d62de981e9d4d135bb644aba75dbb7f5d57dd035 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -1,6 +1,6 @@
  [package]
  name = "ytm-rs"
 -version = "0.4.0"
-+version = "0.4.2"
++version = "0.4.3"
  edition = "2024"
  license = "GPL-3.0-only"
  repository = "https://github.com/grapedjuice/ytm-rs"
 diff --git a/PRIVACY.md b/PRIVACY.md
-index 1fce360974ba32705d88fa2beae64c9c63d6557e..dda731791c191de17ddee888080a43611572be8b 100644
+index 1fce360974ba32705d88fa2beae64c9c63d6557e..72e2681add32617af8c1aef608e630f449ba947c 100644
 --- a/PRIVACY.md
 +++ b/PRIVACY.md
 @@ -1,5 +1,7 @@
  # Privacy
  
-+YTM RS Personal uses the guest playback path. Its account links open the official site in the default browser. The personal build does not collect or load a Google sign-in cookie. On Windows x64 it checks PT Universe's public GitHub Releases for newer personal builds without an account token. Updates download through the browser after you click Download. The service list below describes upstream behavior. Account features and upstream application updates do not apply to this build.
++YTM RS Personal uses the guest playback path. Its account links open the official site in the default browser. The personal build does not collect or load a Google sign-in cookie. Clicking Check now on Windows x64 queries PT Universe's public GitHub Releases without an account token. Updates download through the browser after you click Download. The service list below describes upstream behavior. Account features and upstream application updates do not apply to this build.
 +
  ytm-rs has no accounts of its own and collects nothing about you. It only talks to the services below, and only for the features that need them:
  
  - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
 diff --git a/README.md b/README.md
-index 27ec341f11695941bfdc38584b15f5049ed76372..fc1612176fee47b1c1cb68a4bfbb00db3dddb334 100644
+index 27ec341f11695941bfdc38584b15f5049ed76372..beb85cdef71bc6987c382dcd164c952a06b125d2 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,3 +1,15 @@
@@ -48,7 +48,7 @@ index 27ec341f11695941bfdc38584b15f5049ed76372..fc1612176fee47b1c1cb68a4bfbb00db
 +
 +在 Windows 上，安装 Rust 和 Visual Studio C++ Build Tools 后，在本目录运行 `cargo build --release --locked`，然后打开 `target\release\ytm-rs.exe`。需要便携模式时，把程序放进单独的文件夹，在旁边创建空的 `portable.txt`。设置和缓存将写入同目录下的 `data-personal`。
 +
-+在 Windows x64 中，打开「设置 → 关于 → 更新」可手动检查 PT Universe 的个人版发布。默认启动后及每六小时自动检查。浏览器打开新版 ZIP 的下载链接。更新时先退出播放器，将新版全部文件解压到原文件夹，保留 `data-personal`。
++在 Windows x64 中，打开「设置 → 关于 → 更新」，点击「立即检查」可查看 PT Universe 的个人版发布。新版 ZIP 通过浏览器下载。更新时先退出播放器，将新版全部文件解压到原文件夹，保留 `data-personal`。
 +
 +下方保留上游的界面介绍及平台依赖说明。下载链接和原版功能说明对应上游。
 +
@@ -275,25 +275,23 @@ index a33d87a9b20febe659e0f875d3dc5cd19ffbb909..08655b9bf04755b8660653854bfebfe5
  nav-upload-drop = Or drop audio files anywhere on the window. MP3, M4A, FLAC, OGG and WMA.
  nav-no-uploads = No uploads yet
 diff --git a/locales/en-US/settings.ftl b/locales/en-US/settings.ftl
-index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..491b600ec5c6ce9e16e28ccc330138bb700d000b 100644
+index 0be8563337fa564f0d6b134ed2b5f7b00ad35d6f..c6ead8c402c591e733006b6ca90d470240ff548c 100644
 --- a/locales/en-US/settings.ftl
 +++ b/locales/en-US/settings.ftl
-@@ -42,8 +42,12 @@ settings-sign-out = Sign out
+@@ -42,8 +42,10 @@ settings-sign-out = Sign out
  settings-channel = Channel
  settings-channel-desc = Your Google account and each YouTube channel it manages have their own library, likes, history and recommendations.
  settings-not-signed-in = Not signed in
 -settings-not-signed-in-desc = Sign in to get your home feed, library and likes.
 -settings-sign-in-with-google = Sign in with Google
 +settings-guest-mode = Guest mode
-+settings-personal-check-automatically = Check automatically
-+settings-personal-check-desc = Check PT Universe at startup and every six hours. Download updates in your browser.
 +settings-personal-update-available = Personal version { $version } is available.
 +settings-not-signed-in-desc = Your Google session stays in your browser. This app plays as a guest.
 +settings-sign-in-with-google = Open YouTube Music
  settings-sign-in-finish = Finish signing in in the window that opened.
  settings-no-channel = { $name } (No channel)
  settings-another-channel = Another channel
-@@ -535,7 +539,7 @@ settings-esc = Esc
+@@ -535,7 +537,7 @@ settings-esc = Esc
  ## Updates
  
  settings-updates = Updates
@@ -1614,25 +1612,23 @@ index 4e8951278e73237a45e1b0c4590ae5acb8fd46e8..e54027c9b7a1550f9607b8af0855915c
  nav-upload-drop = 或者将音频文件拖放到窗口的任何位置。 MP3、M4A、FLAC、OGG 和 WMA。
  nav-no-uploads = 尚未上传
 diff --git a/locales/zh-CN/settings.ftl b/locales/zh-CN/settings.ftl
-index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..ec837b8d310f075c5028ab293c02d07bdd402657 100644
+index 569bbfe97d1c5f4d6d90ec829c52227ee3d5328b..f9bf4eb98bfa7bb9643606f376b9019bce394eb0 100644
 --- a/locales/zh-CN/settings.ftl
 +++ b/locales/zh-CN/settings.ftl
-@@ -28,8 +28,12 @@ settings-sign-out = 退出
+@@ -28,8 +28,10 @@ settings-sign-out = 退出
  settings-channel = 频道
  settings-channel-desc = 您的 Google 帐户及其管理的每个 YouTube 频道都有自己的库、喜欢、历史记录和推荐。
  settings-not-signed-in = 未登录
 -settings-not-signed-in-desc = 登录以获取您的主页、图书馆和点赞。
 -settings-sign-in-with-google = 使用 Google 登录
 +settings-guest-mode = 访客模式
-+settings-personal-check-automatically = 自动检查更新
-+settings-personal-check-desc = 启动后及每六小时检查 PT Universe。更新包在浏览器下载。
 +settings-personal-update-available = 个人版 { $version } 已发布。
 +settings-not-signed-in-desc = Google 登录会话留在浏览器里。桌面端以访客身份播放。
 +settings-sign-in-with-google = 打开 YouTube Music
  settings-sign-in-finish = 在打开的窗口中完成登录。
  settings-no-channel = { $name }（无通道）
  settings-another-channel = 另一个频道
-@@ -442,7 +446,7 @@ settings-esc = 退出
+@@ -442,7 +444,7 @@ settings-esc = 退出
  ## Updates
  
  settings-updates = 更新
@@ -2291,11 +2287,15 @@ index ccddbaa6d9f79d03ee8f02fe0ab96c3cb7764816..79168bc9097cbac83b4219c2816f5fd3
      }
  }
 diff --git a/src/ui/integrations.rs b/src/ui/integrations.rs
-index 83bd740c4a24afdc7c09e3d8eb251046816920f5..a1e2d775c37d09aad11f90d0724ca3ae7a2bc439 100644
+index 83bd740c4a24afdc7c09e3d8eb251046816920f5..70e720410f8675fb2a8de98cc8717ea44d657362 100644
 --- a/src/ui/integrations.rs
 +++ b/src/ui/integrations.rs
-@@ -351,6 +351,9 @@ impl App {
-     /// Automatic update checks: shortly after launch, then every six hours.
+@@ -348,13 +348,19 @@ impl App {
+         log::info!("app icon: {id}");
+     }
+ 
+-    /// Automatic update checks: shortly after launch, then every six hours.
++    /// Set up the update checker. Only the upstream edition schedules checks.
      pub(super) fn tick_updates(&mut self, ctx: &egui::Context, now: f64) {
          use crate::update::{State, Updater};
 +        if !updatable() {
@@ -2304,7 +2304,14 @@ index 83bd740c4a24afdc7c09e3d8eb251046816920f5..a1e2d775c37d09aad11f90d0724ca3ae
          if self.updater.is_none() {
              let c = ctx.clone();
              self.updater = Some(Updater::new(self.backend.data_dir(), self.update_nightly, move || c.request_repaint()));
-@@ -362,7 +365,7 @@ impl App {
+         }
++        if !crate::update::UPSTREAM_UPDATES {
++            return;
++        }
+         let Some(u) = self.updater.clone() else { return };
+         // After a check GitHub turned down for its rate limit (a manual one too), again when the limit ends.
+         let next = match u.state() {
+@@ -362,7 +368,7 @@ impl App {
              _ => self.update_checked.map_or(8.0, |t| t + 6.0 * 3600.0),
          };
          let due = now >= next && !matches!(u.state(), State::Ready { .. });
@@ -2313,19 +2320,6 @@ index 83bd740c4a24afdc7c09e3d8eb251046816920f5..a1e2d775c37d09aad11f90d0724ca3ae
          if enabled && due {
              self.update_checked = Some(now);
              u.check();
-@@ -379,7 +382,11 @@ impl App {
-             State::Available { version, .. } if !self.update_announced && self.update_seen.as_ref() != Some(&version) => {
-                 self.update_announced = true;
-                 self.update_seen = Some(version.clone());
--                self.notes_dialog = Some(notes::NotesDialog { version, ready: true });
-+                if crate::update::UPSTREAM_UPDATES {
-+                    self.notes_dialog = Some(notes::NotesDialog { version, ready: true });
-+                } else {
-+                    self.toast(crate::tr!("settings-personal-update-available", version = version.as_str()));
-+                }
-             }
-             _ => {}
-         }
 diff --git a/src/ui/mod.rs b/src/ui/mod.rs
 index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..25aaa707db33668b8de2c49d9539148e0ad54fe1 100644
 --- a/src/ui/mod.rs
@@ -2357,7 +2351,7 @@ index 36b77b3db5d32c69e63ba6b02b826ecfacd685eb..25aaa707db33668b8de2c49d9539148e
  }
  
 diff --git a/src/ui/pages.rs b/src/ui/pages.rs
-index d2f4a0738ffe9473fd1e774abaf23634230418f7..3da83d0958a7bcdba5a6c7290bd898c7481338da 100644
+index d2f4a0738ffe9473fd1e774abaf23634230418f7..509e2436dc5dc88171c9237e114d6f6a32f3f1f9 100644
 --- a/src/ui/pages.rs
 +++ b/src/ui/pages.rs
 @@ -1606,7 +1606,7 @@ fn library(app: &mut App, ui: &mut Ui, tab: LibTab, now: f64) {
@@ -2413,7 +2407,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..3da83d0958a7bcdba5a6c7290bd898c7
      let state = app.updater.as_ref().map(|u| u.state());
      let installed = super::updatable();
      let (mut check, mut restart, mut channel) = (false, false, None);
-@@ -3756,6 +3751,51 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
+@@ -3756,6 +3751,46 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
      }
  }
  
@@ -2432,14 +2426,7 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..3da83d0958a7bcdba5a6c7290bd898c7
 +        Some(State::Failed(e)) => tr!("settings-update-failed", error = e.as_str()),
 +        _ => tr!("settings-version", version = version),
 +    };
-+    let mut check = false;
 +    settings_section(ui, tr!("settings-updates"), None, None, |ui| {
-+        setting_row(ui, tr!("settings-personal-check-automatically"), Some(tr!("settings-personal-check-desc")), |ui| {
-+            ui.add_enabled_ui(super::updatable(), |ui| {
-+                toggle(ui, &mut app.auto_update, tr!("settings-personal-check-automatically"));
-+            });
-+        });
-+        divider(ui);
 +        setting_row(ui, tr!("settings-status"), Some(&status), |ui| {
 +            if let Some(State::Available { url, .. }) = &state {
 +                if pill(ui, tr!("settings-download"), Some(icon::SPARKLES), true).clicked() {
@@ -2449,23 +2436,25 @@ index d2f4a0738ffe9473fd1e774abaf23634230418f7..3da83d0958a7bcdba5a6c7290bd898c7
 +            if matches!(&state, Some(State::Checking)) {
 +                widgets::loader(ui);
 +            } else if let Some(updater) = &app.updater {
-+                let ready = !matches!(&state, Some(State::RateLimited { until }) if *until > std::time::Instant::now());
-+                check = ui.add_enabled_ui(ready, |ui| pill(ui, tr!("settings-check-now"), None, false)).inner.clicked();
-+                if check {
++                let wait = match &state {
++                    Some(State::RateLimited { until }) => until.saturating_duration_since(std::time::Instant::now()),
++                    _ => std::time::Duration::ZERO,
++                };
++                if !wait.is_zero() {
++                    ui.ctx().request_repaint_after(wait);
++                }
++                if ui.add_enabled_ui(wait.is_zero(), |ui| pill(ui, tr!("settings-check-now"), None, false)).inner.clicked() {
 +                    updater.check();
 +                }
 +            }
 +        });
 +    });
-+    if check {
-+        app.update_checked = Some(ui.input(|i| i.time));
-+    }
 +}
 +
  /// Settings › Keyboard shortcuts.
  fn settings_shortcuts(ui: &mut Ui) {
      settings_section(ui, tr!("settings-keyboard-shortcuts"), None, None, |ui| {
-@@ -3857,15 +3897,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
+@@ -3857,15 +3892,20 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
  /// The last thing on the page: the app icon, its name and its download count.
  fn settings_sign_off(app: &mut App, ui: &mut Ui) {
      let downloads = app.updater.as_ref().and_then(|u| u.downloads());
