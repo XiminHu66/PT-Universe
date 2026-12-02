@@ -14,11 +14,21 @@
       <h1>Chrome 布局</h1>
       <button type="button" id="manage" class="quiet">管理</button>
     </header>
+    <section class="main-space" aria-label="主空间">
+      <div class="main-space-title">
+        <h2>主空间</h2>
+        <span id="main-state" class="main-space-state"></span>
+      </div>
+      <div class="main-space-actions">
+        <button type="button" id="main-action" class="primary" disabled>设为主空间</button>
+        <button type="button" id="main-add" class="quiet" hidden>加入当前窗口</button>
+      </div>
+    </section>
     <p id="empty" class="empty" hidden>摆好 Chrome 窗口后，保存成你的第一个布局。</p>
     <ul id="layouts" class="layout-list" aria-label="已保存的布局"></ul>
     <p id="status" class="status" role="status"></p>
     <footer class="popup-actions">
-      <button type="button" id="capture" class="primary">保存当前布局</button>
+      <button type="button" id="capture" class="secondary">保存当前布局</button>
       <button type="button" id="new" class="secondary">＋ 新建</button>
       <button type="button" id="close" class="quiet" hidden>关闭当前布局</button>
       <button type="button" id="undo" class="quiet" hidden>撤销</button>

@@ -113,6 +113,7 @@ function setup() {
     rejectRemoval: id => { deniedRemoval = id; },
     rejectOpen: url => { deniedOpen = url; },
     delayRemoval: milliseconds => { removalDelay = milliseconds; },
+    emit: (name, ...args) => listeners[name](...args),
   };
 }
 
@@ -252,4 +253,112 @@ test('undo can recover the saved layout if opening the target fails after close'
   await action('undo');
   assert.equal((await action('list')).active, invest.layoutId);
   assert.ok(env.windows.has(normal));
+});
+
+test('main space restores its latest tabs and bounds after switching through other layouts', async () => {
+  const env = setup();
+  await import('../background.mjs?main-multiple-switches');
+  const action = actions(env);
+  const ordinary = env.createWindow(page('unrelated'));
+  const mainWindow = env.createWindow(page('main'));
+  const secondMain = env.createWindow(page('second-main'));
+  assert.equal((await action('list')).main, null);
+  await action('attach-main', {windowId: mainWindow});
+  await action('attach-main', {windowId: secondMain});
+  const start = await action('list');
+  const mainId = start.main.id;
+  assert.equal(start.active, mainId);
+  assert.equal(start.main.windowCount, 2);
+  assert.deepEqual(start.layouts, []);
+
+  env.addTab(mainWindow, page('new-main-tab'));
+  env.windows.get(mainWindow).left = 180;
+  const b = await action('save', {name: '研究', windows: [{...blankWindow(), tabs: [{url: page('research')}]}]});
+  const c = await action('save', {name: '投资', windows: [{...blankWindow(), tabs: [{url: page('stocks')}]}]});
+  await action('activate', {layoutId: b.layoutId});
+  assert.deepEqual(env.events.slice(0, 3), [['close', mainWindow], ['close', secondMain], ['open', page('research')]]);
+  env.addTab(windowAt(env, 'research').id, page('only-in-research'));
+  await action('activate', {layoutId: c.layoutId});
+  assert.equal((await action('list')).active, c.layoutId);
+  assert.equal((await env.request('attach-main', {windowId: ordinary})).ok, false);
+  assert.equal((await env.request('duplicate', {layoutId: mainId})).ok, false);
+  assert.equal((await env.request('delete', {layoutId: mainId})).ok, false);
+
+  await action('activate', {layoutId: mainId});
+  const returned = await action('list');
+  assert.equal(returned.active, mainId);
+  assert.equal(returned.main.windowCount, 2);
+  assert.ok(env.windows.has(ordinary));
+  const reopened = windowAt(env, 'main');
+  assert.deepEqual(reopened.tabs.map(tab => tab.url), [page('main'), page('new-main-tab')]);
+  assert.equal(reopened.left, 180);
+  assert.ok(windowAt(env, 'second-main'));
+  assert.ok(!windowAt(env, 'stocks'));
+
+  await action('activate', {layoutId: b.layoutId});
+  assert.deepEqual(windowAt(env, 'research').tabs.map(tab => tab.url), [page('research'), page('only-in-research')]);
+});
+
+test('automatically saves main tabs and forgets a manually closed secondary window when the primary survives', async () => {
+  const env = setup();
+  await import('../background.mjs?main-refresh');
+  const action = actions(env);
+  const a = env.createWindow(page('main'));
+  const b = env.createWindow(page('second'));
+  await action('attach-main', {windowId: a});
+  await action('attach-main', {windowId: b});
+  const mainId = (await action('list')).main.id;
+  const added = env.addTab(a, page('new-tab'));
+  env.emit('tabCreated', added);
+  env.windows.delete(b);
+  env.emit('windowRemoved', b);
+  await new Promise(resolve => setTimeout(resolve, 450));
+  assert.equal((await action('list')).main.windowCount, 1);
+
+  // A new browser session has no trusted runtime IDs, but the snapshot lives on disk.
+  env.windows.delete(a);
+  env.session.clear();
+  await action('activate', {layoutId: mainId});
+  assert.equal(env.windows.size, 1);
+  assert.deepEqual(windowAt(env, 'main').tabs.map(tab => tab.url), [page('main'), page('new-tab')]);
+
+  // A manual close of the last window keeps the latest snapshot available.
+  const last = windowAt(env, 'main').id;
+  env.windows.delete(last);
+  env.emit('windowRemoved', last);
+  await new Promise(resolve => setTimeout(resolve, 450));
+  await action('activate', {layoutId: mainId});
+  assert.equal(windowAt(env, 'main').tabs.length, 2);
+});
+
+test('returning main space asks before adopting Chrome-restored windows and protects unsupported tabs', async () => {
+  const env = setup();
+  await import('../background.mjs?main-reassociate');
+  const action = actions(env);
+  const a = env.createWindow(page('main'));
+  await action('attach-main', {windowId: a});
+  const mainId = (await action('list')).main.id;
+  const work = await action('save', {name: '研究', windows: [{...blankWindow(), tabs: [{url: page('research')}]}]});
+  env.session.clear();
+  const conflict = await action('activate', {layoutId: mainId});
+  assert.equal(conflict.conflicts[0].matches[0].id, a);
+  await action('activate', {layoutId: mainId, matchPolicy: 'select', selected: {[conflict.conflicts[0].slot]: a}});
+  assert.equal(env.windows.size, 1);
+
+  const unsupported = env.addTab(a, 'file:///private/draft.pdf');
+  const blocked = await env.request('activate', {layoutId: work.layoutId});
+  assert.equal(blocked.ok, false);
+  assert.match(blocked.error, /无法恢复/);
+  assert.deepEqual(env.events, []);
+  assert.ok(env.windows.has(a));
+
+  env.windows.get(a).tabs = env.windows.get(a).tabs.filter(tab => tab.id !== unsupported.id);
+  env.addTab(a, 'chrome://newtab/');
+  env.local.reject(true);
+  assert.equal((await env.request('activate', {layoutId: work.layoutId})).ok, false);
+  assert.deepEqual(env.events, []);
+  env.local.reject(false);
+  await action('activate', {layoutId: work.layoutId});
+  assert.ok(!env.windows.has(a));
+  assert.ok(windowAt(env, 'research'));
 });

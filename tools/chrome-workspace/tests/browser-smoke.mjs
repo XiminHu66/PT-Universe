@@ -120,7 +120,25 @@ try {
   observed = await read();
   assert.equal(observed.windows.filter(window => window.tabs.some(tab => tab.url === url('invest'))).length, 1);
   assert.ok(observed.windows.some(window => window.id === restored.id));
-  console.log('PASS: capture, edit, apply, close-before-open switching, window isolation, close/undo, groups and window re-association');
+  const mainPopupReady = context.waitForEvent('page');
+  await control.evaluate(windowId => chrome.tabs.create({windowId, url: chrome.runtime.getURL('popup.html')}), fixtures.outside);
+  const mainPopup = await mainPopupReady;
+  await mainPopup.getByRole('button', {name: '设当前窗口为主空间'}).click();
+  await mainPopup.getByRole('button', {name: '回到主空间'}).click();
+  await mainPopup.locator('#main-state').getByText('使用中').waitFor();
+  await popup.reload();
+  await popupLayout('开发').click();
+  await popupLayout('开发').getByText('使用中', {exact: true}).waitFor();
+  assert.ok(mainPopup.isClosed(), 'the original main window should be closed while another layout is active');
+  await popup.getByRole('button', {name: '回到主空间'}).click();
+  await popup.locator('#main-state').getByText('使用中').waitFor();
+  observed = await read();
+  const restoredMain = observed.windows.find(window => window.tabs.some(tab => tab.url === url('outside')));
+  assert.ok(restoredMain);
+  assert.notEqual(restoredMain.id, fixtures.outside);
+  assert.ok(!observed.windows.some(window => window.tabs.some(tab => tab.url === url('dev'))));
+
+  console.log('PASS: capture, edit, apply, close-before-open switching, window isolation, close/undo, groups and main space');
 } finally {
   await context?.close();
   await new Promise(resolve => server.close(resolve));

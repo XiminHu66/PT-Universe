@@ -2,6 +2,7 @@ import {blankWindow, capturePlacement, cleanWindows, id, missingTabs, planPlacem
 
 const LOCAL_KEY = 'chromeWorkspaceV1';
 const SESSION_KEY = 'chromeWorkspaceLiveV1';
+const MAIN_ID = 'main-space';
 let pending = Promise.resolve();
 let refreshTimer;
 
@@ -14,7 +15,7 @@ function queue(work) {
 const normalWindows = async () => (await chrome.windows.getAll({windowTypes: ['normal'], populate: true}))
   .filter(window => !window.incognito);
 const displays = () => chrome.system.display.getInfo();
-const layoutOf = (context, layoutId) => context.db.layouts.find(layout => layout.id === layoutId);
+const layoutOf = ({db}, layoutId) => layoutId === MAIN_ID ? db.main : db.layouts.find(layout => layout.id === layoutId);
 const handles = (context, layoutId) => context.live.windows[layoutId] ??= {};
 const owned = (context, windowId) => Object.entries(context.live.windows)
   .find(([, slots]) => Object.values(slots).includes(windowId))?.[0];
@@ -29,15 +30,17 @@ async function load() {
   const db = local[LOCAL_KEY] ?? {layouts: [], undo: null};
   const live = session[SESSION_KEY] ?? {windows: {}, active: null};
   const real = new Set(windows.map(window => window.id));
+  const closedMainSlots = new Set();
   for (const [layoutId, slots] of Object.entries(live.windows)) {
-    const knownSlots = new Set(db.layouts.find(layout => layout.id === layoutId)?.windows.map(window => window.id));
+    const knownSlots = new Set(layoutOf({db}, layoutId)?.windows.map(window => window.id));
     for (const [slot, windowId] of Object.entries(slots)) {
+      if (!real.has(windowId) && layoutId === MAIN_ID && knownSlots.has(slot)) closedMainSlots.add(slot);
       if (!real.has(windowId) || !knownSlots.has(slot)) delete slots[slot];
     }
     if (!Object.keys(slots).length) delete live.windows[layoutId];
   }
   if (!live.windows[live.active]) live.active = null;
-  return {db, live, windows};
+  return {db, live, windows, closedMainSlots};
 }
 
 async function captureWindow(window, screenInfo, previous) {
@@ -64,11 +67,33 @@ async function snapshot(context, layout, windows, screenInfo) {
     const window = windows.find(candidate => candidate.id === slots[template.id]);
     const baseline = previous.get(template.id) ?? template;
     const saved = window ? await captureWindow(window, screenInfo, baseline) : null;
-    if (window) checkpoints.set(window.id, saved);
+    if (window) checkpoints.set(window.id, saved ?? (layout.id === MAIN_ID ? baseline : null));
+    if (saved && layout.id === MAIN_ID && baseline.monitorRole === 'secondary'
+        && !screenInfo.some(display => !display.isPrimary)) {
+      const {monitorId, monitorRole, rect, state} = baseline;
+      Object.assign(saved, {monitorId, monitorRole, rect, state});
+    }
     previous.set(template.id, saved ?? baseline);
     if (window?.focused) layout.focus = template.id;
   }
-  layout.recent = layout.windows.map(template => previous.get(template.id));
+  if (layout.id === MAIN_ID) {
+    // Known live IDs disappear when the user closes windows. Preserve the last full snapshot
+    // if none survive, so closing Chrome does not erase the main space.
+    const closed = context.closedMainSlots;
+    if (checkpoints.size) {
+      for (const [slot, windowId] of Object.entries(slots)) {
+        if (!checkpoints.has(windowId)) {
+          closed.add(slot);
+          delete slots[slot];
+        }
+      }
+      layout.windows = layout.windows.filter(window => !closed.has(window.id));
+      if (!layout.windows.some(window => window.id === layout.focus)) layout.focus = null;
+    }
+    layout.windows = layout.windows.map(window => previous.get(window.id));
+  } else {
+    layout.recent = layout.windows.map(template => previous.get(template.id));
+  }
   return checkpoints;
 }
 
@@ -76,6 +101,7 @@ async function list(context) {
   const screenInfo = await displays();
   return {
     layouts: context.db.layouts,
+    main: context.db.main ? {id: MAIN_ID, windowCount: context.db.main.windows.length} : null,
     active: context.live.active,
     opened: Object.fromEntries(Object.entries(context.live.windows).map(([key, slots]) => [key, Object.keys(slots).length])),
     undo: Boolean(context.db.undo),
@@ -89,6 +115,43 @@ async function list(context) {
         ...capturePlacement(window, screenInfo),
       })),
   };
+}
+
+async function attachMainWindow(context, windowId) {
+  const main = context.db.main;
+  const window = context.windows.find(candidate => candidate.id === windowId);
+  const owner = owned(context, windowId);
+  if (owner === MAIN_ID) return {};
+  if (!window || owner) throw new Error('请在未加入其他布局的普通 Chrome 窗口中操作。');
+  if (main && context.live.active !== MAIN_ID) throw new Error('请先回到主空间，再添加窗口。');
+
+  const screenInfo = await displays();
+  if (main) await snapshot(context, main, context.windows, screenInfo);
+  if (main?.windows.length >= 30) throw new Error('主空间最多可加入 30 扇窗口。');
+  const definition = await captureWindow(window, screenInfo);
+  if (!definition) throw new Error('请先在这个窗口打开一个普通网页。');
+  const layout = main ?? {id: MAIN_ID, windows: [], focus: null};
+  layout.windows.push(definition);
+  layout.focus = definition.id;
+  context.db.main = layout;
+  await saveLocal(context);
+  handles(context, MAIN_ID)[definition.id] = windowId;
+  if (!context.live.active) context.live.active = MAIN_ID;
+  await saveLive(context);
+  return {};
+}
+
+function ensureMainCanClose(context, windows) {
+  const mainIds = new Set(Object.values(handles(context, MAIN_ID)));
+  const ownUrl = chrome.runtime.getURL('');
+  const hasUnsupported = windows.some(window => mainIds.has(window.id) && window.tabs.some(tab => {
+    const url = tab.pendingUrl || tab.url;
+    return !tabUrl(tab) && url !== 'about:blank' && !/^chrome:\/\/newtab\/?$/.test(url ?? '')
+      && !url?.startsWith(ownUrl);
+  }));
+  if (hasUnsupported) {
+    throw new Error('主空间有无法恢复的页面。请先把这些标签移到其他窗口，或自行关闭后再切换。');
+  }
 }
 
 async function collect(context, selected, layoutId) {
@@ -110,6 +173,7 @@ async function collect(context, selected, layoutId) {
 }
 
 async function save(context, request) {
+  if (request.layoutId === MAIN_ID) throw new Error('主空间会自动保存。');
   const existing = layoutOf(context, request.layoutId);
   if (request.layoutId && !existing) throw new Error('该布局已删除，请刷新管理页。');
   const name = String(request.name ?? '').trim().slice(0, 60);
@@ -232,12 +296,17 @@ function possibleMatches(context, definitions, slots) {
 
 async function activate(context, request) {
   const layout = layoutOf(context, request.layoutId);
-  if (!layout) throw new Error('该布局已删除。');
+  if (!layout) throw new Error('找不到要打开的空间或布局。');
   const slots = handles(context, layout.id);
+  const screenInfo = await displays();
+  if (layout.id === MAIN_ID && context.live.active === MAIN_ID) {
+    await snapshot(context, layout, context.windows, screenInfo);
+    await saveLocal(context);
+  }
   if (request.mode === 'template' && Object.keys(slots).length) {
     throw new Error('请先关闭这个布局，再从模板打开。');
   }
-  const fromTemplate = ['apply', 'arrange', 'template'].includes(request.mode);
+  const fromTemplate = layout.id !== MAIN_ID && ['apply', 'arrange', 'template'].includes(request.mode);
   const source = fromTemplate ? layout.windows : (layout.recent ?? layout.windows);
   const templates = new Map(layout.windows.map(window => [window.id, window]));
   const definitions = source.map(window => {
@@ -256,7 +325,6 @@ async function activate(context, request) {
     await saveLive(context);
   }
 
-  const screenInfo = await displays();
   const previous = context.live.active;
   const old = previous && previous !== layout.id ? layoutOf(context, previous) : null;
   const warnings = [];
@@ -264,6 +332,7 @@ async function activate(context, request) {
   try {
     if (old) {
       const current = await normalWindows();
+      if (old.id === MAIN_ID) ensureMainCanClose(context, current);
       const checkpoints = await checkpoint(context, old, current, screenInfo, request.type !== 'undo');
       if ([...checkpoints.values()].some(saved => !saved)) {
         throw new Error('上一布局含有无法保存的窗口。请先检查这些窗口，再重新切换。');
@@ -290,7 +359,7 @@ async function activate(context, request) {
         continue;
       }
       const existing = await chrome.windows.get(windowId, {populate: true});
-      if (request.mode === 'apply') {
+      if (fromTemplate && request.mode === 'apply') {
         const missing = missingTabs(existing.tabs, definition.tabs);
         const tabIds = await populate(windowId, missing, warnings);
         await restoreGroups(definition, tabIds, warnings);
@@ -356,7 +425,9 @@ async function close(context, layoutId) {
   const layout = layoutOf(context, layoutId);
   const slots = layout && handles(context, layoutId);
   if (!slots || !Object.keys(slots).length) throw new Error('这个布局没有已关联的窗口。');
-  const checkpoints = await checkpoint(context, layout, await normalWindows(), await displays());
+  const current = await normalWindows();
+  if (layoutId === MAIN_ID) ensureMainCanClose(context, current);
+  const checkpoints = await checkpoint(context, layout, current, await displays());
   return {warnings: await closeWindows(context, layoutId, checkpoints)};
 }
 
@@ -365,6 +436,8 @@ async function dispatch(request) {
   switch (request.type) {
     case 'list':
       return list(context);
+    case 'attach-main':
+      return attachMainWindow(context, request.windowId);
     case 'collect':
       return collect(context, request.selected, request.layoutId);
     case 'save':
@@ -384,13 +457,14 @@ async function dispatch(request) {
     }
     case 'duplicate': {
       const original = layoutOf(context, request.layoutId);
-      if (!original) throw new Error('该布局已删除。');
+      if (!original || original.id === MAIN_ID) throw new Error('找不到可复制的布局。');
       const copy = {...original, id: id(), name: (original.name + '（副本）').slice(0, 60), recent: null};
       context.db.layouts.push(copy);
       await saveLocal(context);
       return {layoutId: copy.id};
     }
     case 'delete':
+      if (request.layoutId === MAIN_ID) throw new Error('主空间独立于已保存布局。');
       context.db.layouts = context.db.layouts.filter(layout => layout.id !== request.layoutId);
       if (context.db.undo?.layoutId === request.layoutId) context.db.undo = null;
       delete context.live.windows[request.layoutId];
@@ -434,11 +508,14 @@ function refresh() {
   refreshTimer = setTimeout(() => {
     queue(async () => {
       const context = await load();
+      const layouts = [...context.db.layouts, context.db.main]
+        .filter(layout => layout && Object.keys(context.live.windows[layout.id] ?? {}).length);
+      if (!layouts.length) return;
       const screenInfo = await displays();
-      const layouts = context.db.layouts.filter(layout => Object.keys(context.live.windows[layout.id] ?? {}).length);
       const previous = JSON.stringify(layouts);
       for (const layout of layouts) await snapshot(context, layout, context.windows, screenInfo);
       if (previous !== JSON.stringify(layouts)) await saveLocal(context);
+      if (context.closedMainSlots.size) await saveLive(context);
     }).catch(error => console.warn('Chrome 布局：保存现场失败', error));
   }, 400);
 }
