@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Chrome 布局",
+  "version": "0.3.0",
+  "description": "保存多窗口和双屏布局，从 Chrome 工具栏一键打开、切换或关闭。",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "tabs",
+    "tabGroups",
+    "system.display"
+  ],
+  "incognito": "not_allowed",
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Chrome 布局",
+    "default_popup": "popup.html",
+    "default_icon": "icons/layout-32.png"
+  },
+  "options_ui": {
+    "page": "manager.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "32": "icons/layout-32.png",
+    "128": "icons/layout-128.png"
+  }
+}
