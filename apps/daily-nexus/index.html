@@ -448,7 +448,7 @@
     @media(max-width:1050px){.nexus-grid,.countdown-columns{grid-template-columns:1fr}.countdown-form,.maintenance-form{grid-template-columns:repeat(2,minmax(0,1fr))}.countdown-form .nexus-form-actions{grid-column:1/-1}.traffic-view-layout{display:block;position:relative}.route-live-drawer{position:absolute;z-index:30;inset:0 0 0 auto;width:min(560px,100%);transform:translateX(102%);border-left:1px solid var(--line);background:var(--panel)}.traffic-view-layout.live-open .route-live-drawer{transform:none}.route-live-shell{min-width:0}}
     @media(max-width:740px){.nexus-workspace{padding:12px}.nexus-pagehead{align-items:stretch;flex-direction:column}.nexus-pagehead .pillbtn{align-self:flex-start}.nexus-stat-row,.countdown-stats{grid-template-columns:1fr 1fr}.nexus-grid{display:block}.nexus-grid>.nexus-panel{margin-bottom:12px}.countdown-form,.maintenance-form{grid-template-columns:1fr}.countdown-form .nexus-form-actions{grid-column:auto}.nexus-panel{padding:14px}.route-eta{font-size:23px}.countdown-value{font-size:17px}}
 
-    /* Idea Pad keeps the existing project document mounted beside notes. */
+    /* Keep each Idea Pad subpage mounted after it is first opened. */
     #view-todo{grid-template-rows:42px minmax(0,1fr);gap:8px}#view-todo.active{display:grid}.idea-subnav{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);padding:0 12px}.idea-subnav button{padding:9px 17px;border:0;background:transparent;color:var(--muted);border-radius:9px 9px 0 0;font-size:14px}.idea-subnav button[aria-selected=true]{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--text);box-shadow:inset 0 -2px var(--accent)}.idea-pane[hidden]{display:none!important}
     #view-home>.dashboard{grid-template-columns:1.3fr 1fr;grid-template-rows:minmax(285px,1.16fr) minmax(220px,.84fr) 46px}
     #view-home .discover{grid-column:1/-1;grid-row:3;display:block;min-height:46px;padding:12px 16px;align-self:start;overflow:visible}
@@ -459,7 +459,7 @@
   </style>
   <link rel="stylesheet" href="home-tools.css?v=20261007-10">
   <link rel="stylesheet" href="../../pt-bridge.css?v=20260827-1">
-<link rel="stylesheet" href="boox-connector.css?v=20261021-1"><link rel="stylesheet" href="vps-tab.css?v=20261203-projects"><script type="module" src="vps-tab.js?v=20261203-projects"></script><link rel="stylesheet" href="streamline.css?v=20261112-personal-calendar"><link rel="stylesheet" href="monitor-tab.css?v=20261104-2"><script type="module" src="monitor-tab.js?v=20261125-activity"></script></head>
+<link rel="stylesheet" href="boox-connector.css?v=20261021-1"><link rel="stylesheet" href="vps-tab.css?v=20261203-projects"><script type="module" src="vps-tab.js?v=20261203-idea-tracker"></script><link rel="stylesheet" href="streamline.css?v=20261112-personal-calendar"><link rel="stylesheet" href="monitor-tab.css?v=20261104-2"><script type="module" src="monitor-tab.js?v=20261125-activity"></script></head>
 <body data-nexus-view="home">
 <div id="themeBg"></div><div class="bgShade"></div>
 <div class="app">
@@ -582,12 +582,20 @@
     </div></section>
 
     <section class="view" id="view-todo" aria-label="Idea Pad">
-      <nav class="idea-subnav" role="tablist" aria-label="Idea Pad 子板块"><button id="idea-project-tab" role="tab" aria-controls="idea-project-pane" aria-selected="true" data-idea-tab="projects">项目管理</button><button id="idea-notes-tab" role="tab" aria-controls="idea-notes-pane" aria-selected="false" data-idea-tab="notes">随手记</button></nav>
+      <nav class="idea-subnav" role="tablist" aria-label="Idea Pad 子板块">
+        <button id="idea-project-tab" type="button" role="tab" aria-controls="idea-project-pane" aria-selected="true" data-idea-tab="projects" data-idea-frame="todo">项目管理</button>
+        <button id="idea-notes-tab" type="button" role="tab" aria-controls="idea-notes-pane" aria-selected="false" tabindex="-1" data-idea-tab="notes" data-idea-frame="notes">随手记</button>
+        <button id="idea-tracker-tab" type="button" role="tab" aria-controls="idea-tracker-pane" aria-selected="false" tabindex="-1" data-idea-tab="tracker" data-idea-frame="projectTracker">项目追踪</button>
+      </nav>
       <div class="embed-frame-wrap idea-pane" id="idea-project-pane" role="tabpanel" aria-labelledby="idea-project-tab">
         <div class="embed-loading" id="todoLoading"><div><b>项目管理</b><span>正在读取项目与待办…</span></div></div>
         <iframe class="embed-frame" id="todoFrame" title="Idea Pad · 项目管理" loading="lazy" data-src="../pt-todo-dashboard/?embedded=nexus&v=20261112-review" allow="clipboard-write"></iframe>
       </div>
       <div class="embed-frame-wrap idea-pane" id="idea-notes-pane" role="tabpanel" aria-labelledby="idea-notes-tab" hidden><div class="embed-loading" id="notesLoading"><div><b>随手记</b><span>正在读取页面与笔记…</span></div></div><iframe class="embed-frame" id="notesFrame" title="Idea Pad · 随手记" loading="lazy" data-src="../idea-pad/?embedded=nexus&v=20261112-review" allow="clipboard-write"></iframe></div>
+      <div class="embed-frame-wrap idea-pane" id="idea-tracker-pane" role="tabpanel" aria-labelledby="idea-tracker-tab" hidden>
+        <div class="embed-loading" id="projectTrackerLoading"><div><b>项目追踪</b><span>正在读取项目记录…</span></div></div>
+        <iframe class="embed-frame" id="projectTrackerFrame" title="Idea Pad · 项目追踪" loading="lazy" data-src="./project-tracker/?embedded=nexus&v=20261203-idea"></iframe>
+      </div>
     </section>
 
     <section class="view" id="view-board">
@@ -710,7 +718,7 @@
   </div>
   <div class="vps-timestamps"><span id="vpsSample">采样时间 —</span><span id="vpsUptime">运行时间 —</span><span id="vpsFetched">读取时间 —</span></div>
   <p class="vps-footnote">只读监控；文件与设置在工具中心操作。离开此页或切到后台时暂停刷新。</p></aside>
-  <section class="vps-tools-section"><div class="vps-tools-heading"><h3>工具工作台</h3><span id="vpsToolCount"></span></div><div class="workspace-tool-groups"><section class="workspace-tool-group"><h4>VPS 工具 <span id="vpsPrimaryCount">15</span></h4><div id="vpsTools" class="vps-tool-grid"></div></section><section class="workspace-tool-group"><h4>其他工具 <span id="vpsOtherCount">9</span></h4><div id="otherTools" class="vps-tool-grid"></div></section></div></section>
+  <section class="vps-tools-section"><div class="vps-tools-heading"><h3>工具工作台</h3><span id="vpsToolCount"></span></div><div class="workspace-tool-groups"><section class="workspace-tool-group"><h4>VPS 工具 <span id="vpsPrimaryCount">15</span></h4><div id="vpsTools" class="vps-tool-grid"></div></section><section class="workspace-tool-group"><h4>其他工具 <span id="vpsOtherCount">8</span></h4><div id="otherTools" class="vps-tool-grid"></div></section></div></section>
  </div>
 
  </div>
@@ -2483,6 +2491,7 @@ function switchNexusView(view){
   // Keep the URL aligned with the visible tab, including retired view links.
   const url=new URL(location.href);
   url.searchParams.delete('tab');
+  if(view!=='todo')url.searchParams.delete('idea');
   if(view==='home')url.searchParams.delete('view');else url.searchParams.set('view',view);
   if(url.href!==location.href)history.replaceState(history.state,'',url.href);
   $$('.navbtn[data-view]').forEach(button=>{
@@ -2500,7 +2509,7 @@ function switchNexusView(view){
   if(view==='investment')ensureEmbeddedSite('investment');
   if(view==='meal')ensureEmbeddedSite('meal');
   if(view==='media-log')ensureEmbeddedSite('mediaLog');
-  if(view==='todo')switchIdeaTab(store.get('ideaTab','projects'));
+  if(view==='todo')switchIdeaTab(url.searchParams.get('idea')||store.get('ideaTab','projects'));
   dispatchEvent(new CustomEvent('nexus-view-change',{detail:{view}}));
   if(view==='focus')renderFocusTasks();
   resetNexusViewScroll(target);
@@ -2765,15 +2774,36 @@ function ensureEmbeddedSite(name){
 }
 
 
+const ideaTabs=[...document.querySelectorAll('[data-idea-tab]')];
 function switchIdeaTab(tab){
-  tab=tab==='notes'?'notes':'projects';store.set('ideaTab',tab);
-  document.querySelectorAll('[data-idea-tab]').forEach(b=>{const active=b.dataset.ideaTab===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1});
-  $('#idea-project-pane').hidden=tab!=='projects';$('#idea-notes-pane').hidden=tab!=='notes';ensureEmbeddedSite(tab==='notes'?'notes':'todo');
+  const selected=ideaTabs.find(button=>button.dataset.ideaTab===tab)||ideaTabs[0];
+  if(!selected)return;
+  store.set('ideaTab',selected.dataset.ideaTab);
+  const url=new URL(location.href);
+  if(url.searchParams.get('view')==='todo'&&url.searchParams.get('idea')!==selected.dataset.ideaTab){
+    url.searchParams.set('idea',selected.dataset.ideaTab);
+    history.replaceState(history.state,'',url.href);
+  }
+  for(const button of ideaTabs){
+    const active=button===selected;
+    button.setAttribute('aria-selected',String(active));
+    button.tabIndex=active?0:-1;
+    document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+  }
+  ensureEmbeddedSite(selected.dataset.ideaFrame);
 }
-for(const button of document.querySelectorAll('[data-idea-tab]')){
+ideaTabs.forEach((button,index)=>{
   button.onclick=()=>switchIdeaTab(button.dataset.ideaTab);
-  button.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const tab=e.key==='Home'?'projects':e.key==='End'?'notes':button.dataset.ideaTab==='projects'?'notes':'projects';switchIdeaTab(tab);document.querySelector('[data-idea-tab="'+tab+'"]').focus()}};
-}
+  button.onkeydown=event=>{
+    const last=ideaTabs.length-1;
+    const positions={ArrowLeft:index===0?last:index-1,ArrowRight:index===last?0:index+1,Home:0,End:last};
+    const next=ideaTabs[positions[event.key]];
+    if(!next)return;
+    event.preventDefault();
+    switchIdeaTab(next.dataset.ideaTab);
+    next.focus();
+  };
+});
 
 const DESKBOARD_LINK_KEY='deskboard_extra_links_v1'; // legacy migration source
 const NEXUS_LINK_KEY='daily_nexus_links_v2';
