@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>项目追踪 · Daily Nexus</title>
+  <link rel="icon" href="../../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script type="module" src="./app.mjs?v=1"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <nav aria-label="当前位置"><a href="../?view=vps">‹ Daily Nexus</a><span>VPS</span><span>其他工具</span></nav>
+      <button id="workspace" type="button" class="quiet">导入 / 导出</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1>项目追踪</h1><p id="overview" class="muted"></p></div>
+      <button id="add" class="primary" type="button"><span aria-hidden="true">＋</span> 新增项目</button>
+    </div>
+    <p id="banner" class="banner" role="status" hidden></p>
+    <section class="toolbar" aria-label="项目筛选">
+      <div class="filters" id="categories" aria-label="按分类筛选"></div>
+      <div class="tools">
+        <label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">搜索项目</span><input id="query" type="search" placeholder="搜索项目、成果、下一步"></label>
+        <label><span class="sr-only">按状态筛选</span><select id="status"><option value="">全部状态</option></select></label>
+        <label><span class="sr-only">项目排序</span><select id="order"><option value="recent">最近更新</option><option value="name">项目名称</option></select></label>
+      </div>
+    </section>
+    <p id="result" class="sr-only" aria-live="polite"></p>
+    <section id="cards" class="cards" aria-label="项目列表"></section>
+    <section id="empty" class="empty" hidden>
+      <h2 id="emptyTitle"></h2><p id="emptyText" class="muted"></p>
+      <button id="emptyAction" type="button"></button>
+    </section>
+  </main>
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <div class="dialog-head"><div><p class="detail-type" id="detailCategory"></p><h2 id="detailTitle"></h2></div><form method="dialog"><button class="icon" aria-label="关闭详情">×</button></form></div>
+    <div class="dialog-body" id="detailBody"></div>
+    <div class="dialog-foot"><button id="edit" class="primary" type="button">编辑项目</button></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="projectForm">
+      <div class="dialog-head"><h2 id="editorTitle">编辑项目</h2><button class="icon" data-close type="button" aria-label="关闭编辑">×</button></div>
+      <div class="dialog-body editor-body" id="editorFields"></div>
+      <div class="dialog-foot"><p id="formError" role="alert"></p><button data-close type="button">取消</button><button id="save" class="primary" type="submit">保存项目</button></div>
+    </form>
+  </dialog>
+  <dialog id="workspaceDialog" aria-labelledby="workspaceTitle">
+    <div class="dialog-head"><h2 id="workspaceTitle">项目工作区</h2><form method="dialog"><button class="icon" aria-label="关闭工作区设置">×</button></form></div>
+    <div class="dialog-body settings">
+      <p class="muted">项目保存在这个浏览器。用 JSON 备份迁移到另一设备，或交给 Agent 更新。</p>
+      <div class="actions">
+        <button id="importButton" type="button" class="primary">选择备份</button>
+        <input id="import" class="sr-only" type="file" accept=".json,application/json" tabindex="-1">
+        <button id="export" type="button">导出备份</button>
+      </div>
+      <div id="importPreview" class="import-preview" hidden>
+        <p id="importSummary"></p>
+        <button id="applyImport" type="button" class="primary">应用导入</button>
+      </div>
+      <p id="settingsMessage" role="status"></p>
+    </div>
+  </dialog>
+</body>
+</html>
