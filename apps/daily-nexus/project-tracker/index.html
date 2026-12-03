@@ -7,20 +7,23 @@
   <meta name="referrer" content="no-referrer">
   <title>项目追踪 · Daily Nexus</title>
   <link rel="icon" href="../../../icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=1">
+  <script src="../embedded.js?v=20261203-idea" data-module="project-tracker"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
   <script type="module" src="./app.mjs?v=1"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-inner">
-      <nav aria-label="当前位置"><a href="../?view=vps">‹ Daily Nexus</a><span>VPS</span><span>其他工具</span></nav>
-      <button id="workspace" type="button" class="quiet">导入 / 导出</button>
+      <nav aria-label="当前位置"><a href="../?view=todo&amp;idea=tracker">‹ Daily Nexus</a><span>点子</span></nav>
     </div>
   </header>
   <main class="wrap">
     <div class="heading">
       <div><h1>项目追踪</h1><p id="overview" class="muted"></p></div>
-      <button id="add" class="primary" type="button"><span aria-hidden="true">＋</span> 新增项目</button>
+      <div class="heading-actions">
+        <button id="workspace" type="button" class="quiet">导入 / 导出</button>
+        <button id="add" class="primary" type="button"><span aria-hidden="true">＋</span> 新增项目</button>
+      </div>
     </div>
     <p id="banner" class="banner" role="status" hidden></p>
     <section class="toolbar" aria-label="项目筛选">

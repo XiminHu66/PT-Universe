@@ -26,7 +26,7 @@ let browser;
  for(const [width,height] of sizes){
   await page.setViewportSize({width,height});
   const geometry=await page.locator('#view-vps').evaluate(el=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};const grid=el.querySelector('.workspace-tool-groups');return {monitor:rect(el.querySelector('.vps-monitor-panel')),tools:rect(el.querySelector('.vps-tools-section')),cards:[...grid.querySelectorAll('.vps-tool')].map(rect),grid:{client:grid.clientHeight,scroll:grid.scrollHeight},view:{client:el.clientHeight,scroll:el.scrollHeight},viewport:innerHeight,rail:rect(document.querySelector('.sidebar')),fonts:{name:parseFloat(getComputedStyle(el.querySelector('.vps-tool-title b')).fontSize),description:parseFloat(getComputedStyle(el.querySelector('.vps-tool p')).fontSize),navigation:parseFloat(getComputedStyle(document.querySelector('.sidebar .navbtn span')).fontSize)},overflow:document.documentElement.scrollWidth-innerWidth};});
-  assert.equal(geometry.cards.length,21);assert.ok(geometry.overflow<=2,JSON.stringify({width,geometry}));
+  assert.equal(geometry.cards.length,20);assert.ok(geometry.overflow<=2,JSON.stringify({width,geometry}));
   if(width>=1000){assert.ok(geometry.fonts.name>=16&&geometry.fonts.description>=13&&geometry.fonts.navigation>=13,'Keep readable tool text and compact rail labels');assert.equal(geometry.rail.width,84,'Restore the original sidebar width');assert.ok(geometry.monitor.right<geometry.tools.x);assert.ok(geometry.cards.every(c=>c.y>=0&&c.bottom<=height-5),'all tools fit without scrolling '+JSON.stringify({width,height,geometry}));assert.ok(geometry.grid.scroll<=geometry.grid.client+2,JSON.stringify({width,geometry}));assert.ok(geometry.view.scroll<=geometry.view.client+2);}
   else{assert.ok(geometry.monitor.bottom<geometry.tools.y);assert.ok(geometry.cards[0].x<geometry.cards[1].x&&Math.abs(geometry.cards[0].y-geometry.cards[1].y)<2);}
   report.push({width,height,...geometry});
@@ -34,12 +34,53 @@ let browser;
   await page.screenshot({path:`/tmp/pt-nexus-vps-${width}x${height}.png`});
  }
  await page.setViewportSize({width:1750,height:749});
- assert.equal(await page.locator('#vpsTools .vps-tool').count(),12);assert.equal(await page.locator('#otherTools .vps-tool').count(),9);assert.equal(await page.locator('[data-tool=karakeep]').count(),1);
- const tracker=page.locator('#otherTools #projectTrackerEntry');assert.equal(await tracker.getAttribute('href'),'./project-tracker/');
- await tracker.click();await page.getByRole('heading',{name:'项目追踪',exact:true}).waitFor();await page.getByRole('link',{name:'‹ Daily Nexus'}).click();await page.locator('#vpsState[data-state=online]').waitFor();
+ assert.equal(await page.locator('#vpsTools .vps-tool').count(),12);assert.equal(await page.locator('#otherTools .vps-tool').count(),8);assert.equal(await page.locator('[data-tool=karakeep]').count(),1);
+ assert.equal(await page.locator('#otherTools #projectTrackerEntry').count(),0);
  const loadsBeforeRefresh=shellLoads;await page.locator('#vpsRefresh').click();await page.locator('#vpsState[data-state=online]').waitFor();assert.equal(shellLoads,loadsBeforeRefresh,'manual metric refresh stays inside its tab');
  await page.locator('#vpsDisconnect').click();await page.reload();await page.locator('#vpsConnect').waitFor();assert.equal(grants,1,'explicit disconnect remains paused');await page.locator('#vpsConnect').click();await page.locator('#vpsState[data-state=online]').waitFor();assert.equal(grants,2);
  await page.evaluate(()=>{const key='pt.resources.session.v1',parts=sessionStorage.getItem(key).split('.'),data=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));data.exp=Math.floor(Date.now()/1000)-1;parts[1]=btoa(JSON.stringify(data));sessionStorage.setItem(key,parts.join('.'));});await page.reload();await page.locator('#vpsState[data-state=online]').waitFor();assert.equal(grants,3,'expired sessions renew automatically');
- fs.writeFileSync('/tmp/pt-nexus-vps-report.json',JSON.stringify({grants,metrics,sizes:report},null,2));console.log('PASS VPS: automatic connect, cache reuse, nonce return, URL cleanup, pause/retry, expiry renewal, 21 tools in two visible groups, desktop fit at four sizes and mobile overflow.');
+ // Open the old standalone address to verify that the migrated tab reads the same browser data.
+ await page.goto(new URL('./project-tracker/',base).href);
+ await page.locator('#add').click();
+ await page.getByLabel('项目名称',{exact:true}).fill('迁移前保存的项目');
+ await page.getByLabel('下一步',{exact:true}).fill('核对项目追踪入口');
+ await page.locator('#save').click();
+ await page.locator('#detailTitle').getByText('迁移前保存的项目',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'关闭详情'}).click();
+ await page.getByRole('link',{name:'‹ Daily Nexus'}).click();
+ const tabList=page.locator('.idea-subnav');
+ const tab=tabList.getByRole('tab',{name:'项目追踪',exact:true});
+ await tab.waitFor();
+ assert.deepEqual(await tabList.getByRole('tab').allTextContents(),['项目管理','随手记','项目追踪']);
+ assert.equal(await tab.getAttribute('aria-selected'),'true');
+ assert.equal(await page.locator('#todoFrame').getAttribute('src'),null);
+ assert.equal(await page.locator('#notesFrame').getAttribute('src'),null);
+ const board=page.frameLocator('#projectTrackerFrame');
+ const card=board.getByRole('button',{name:'迁移前保存的项目'});
+ await card.click();
+ assert.equal(await board.locator('.top').isVisible(),false,'embedded view uses the Nexus subnavigation');
+ await board.getByRole('heading',{name:'更新历史'}).waitFor();
+ await board.getByRole('button',{name:'编辑项目'}).click();
+ await board.getByLabel('下一步',{exact:true}).fill('新入口已验证');
+ await board.locator('#save').click();
+ await board.locator('#detailBody').getByText('新入口已验证',{exact:true}).waitFor();
+ await board.getByRole('button',{name:'关闭详情'}).click();
+ await tab.press('ArrowRight');
+ assert.equal(await tabList.getByRole('tab',{name:'项目管理'}).getAttribute('aria-selected'),'true');
+ await tabList.getByRole('tab',{name:'项目管理'}).press('ArrowRight');
+ const notesTab=tabList.getByRole('tab',{name:'随手记'});
+ assert.equal(await notesTab.getAttribute('aria-selected'),'true');
+ await notesTab.press('End');
+ assert.equal(await tab.getAttribute('aria-selected'),'true');
+ await page.reload();
+ await card.click();
+ await board.locator('#detailBody').getByText('新入口已验证',{exact:true}).waitFor();
+ await board.getByRole('button',{name:'关闭详情'}).click();
+ for(const width of [390,320]){
+  await page.setViewportSize({width,height:844});
+  assert.ok(await page.locator('#projectTrackerFrame').evaluate(frame=>frame.contentDocument.documentElement.scrollWidth<=frame.contentWindow.innerWidth));
+ }
+ console.log('PASS Idea Pad migration: third tab, lazy loading, deep link, standalone data compatibility, editing, keyboard navigation, refresh and mobile layout.');
+ fs.writeFileSync('/tmp/pt-nexus-vps-report.json',JSON.stringify({grants,metrics,sizes:report},null,2));console.log('PASS VPS: automatic connect, cache reuse, nonce return, URL cleanup, pause/retry, expiry renewal, 20 tools in two visible groups, desktop fit at four sizes and mobile overflow.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server.close();});
 
