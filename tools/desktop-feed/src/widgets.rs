@@ -345,6 +345,7 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
         }
     });
     let width = ((ui.available_width() - 18.) / 7.).floor();
+    let cell_height = (17. + (ui.ctx().content_rect().height() - 800.).max(0.) / 20.).min(32.);
     ui.scope(|ui| {
         ui.spacing_mut().item_spacing.y = 1.;
         egui::Grid::new(if full {
@@ -391,7 +392,7 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
                     } else {
                         Color32::from_rgb(237, 239, 251)
                     });
-                    let cell = ui.add_sized([width, 17.], button);
+                    let cell = ui.add_sized([width, cell_height], button);
                     if events > 0 {
                         ui.painter().circle_filled(
                             cell.rect.center() + egui::vec2(10., 0.),
@@ -408,7 +409,7 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
                         app.calendar_day = date;
                     }
                 } else {
-                    ui.allocate_space(egui::vec2(width, 17.));
+                    ui.allocate_space(egui::vec2(width, cell_height));
                 }
                 if i % 7 == 6 {
                     ui.end_row();
@@ -429,10 +430,13 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
             11.,
             MUTED,
         ));
-        if full && action(ui, "＋ 添加").clicked() {
+        if action(ui, "＋ 添加")
+            .on_hover_text("给选中日期添加提醒")
+            .clicked()
+        {
             app.task = TaskEditor::new(None);
             app.task.day = selected.to_string();
-            app.task.return_to = Some(Page::Calendar);
+            app.task.return_to = Some(if full { Page::Calendar } else { Page::Home });
             app.page = Page::EditTask;
         }
     });
