@@ -6,7 +6,7 @@ use crate::{
     },
     net, platform,
 };
-use chrono::{DateTime, Local, NaiveDate, NaiveTime, TimeDelta, Utc};
+use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveTime, TimeDelta, Utc};
 use eframe::egui::{self, Align, Color32, FontFamily, FontId, Layout, RichText, Stroke};
 use std::{path::PathBuf, time::Instant};
 
@@ -17,12 +17,12 @@ mod chrome;
 mod widgets;
 pub use widgets::{WeatherEditor, month_start};
 
-const CANVAS: Color32 = Color32::from_rgb(238, 243, 250);
+const CANVAS: Color32 = Color32::from_rgb(238, 241, 247);
 const WHITE: Color32 = Color32::WHITE;
-const INK: Color32 = Color32::from_rgb(24, 38, 58);
-const MUTED: Color32 = Color32::from_rgb(83, 103, 127);
-const LINE: Color32 = Color32::from_rgb(223, 232, 244);
-const BLUE: Color32 = Color32::from_rgb(32, 81, 175);
+const INK: Color32 = Color32::from_rgb(37, 44, 67);
+const MUTED: Color32 = Color32::from_rgb(84, 96, 119);
+const LINE: Color32 = Color32::from_rgb(216, 222, 235);
+const BLUE: Color32 = Color32::from_rgb(68, 82, 145);
 const GREEN: Color32 = Color32::from_rgb(34, 118, 78);
 const RED: Color32 = Color32::from_rgb(185, 35, 53);
 const AMBER: Color32 = Color32::from_rgb(138, 85, 0);
@@ -98,6 +98,7 @@ impl RuleEditor {
     }
 }
 pub fn install_theme(ctx: &egui::Context) {
+    ctx.set_theme(egui::Theme::Light);
     let mut style = (*ctx.style()).clone();
     style.visuals = egui::Visuals::light();
     style.visuals.override_text_color = Some(INK);
@@ -136,6 +137,24 @@ pub fn install_theme(ctx: &egui::Context) {
         .text_styles
         .insert(egui::TextStyle::Small, FontId::proportional(11.));
     ctx.set_style(style);
+    // The font parser can borrow a process-lifetime slice directly. Passing an owned
+    // buffer makes epaint clone the entire system CJK collection during initialization.
+    static CJK: std::sync::OnceLock<Option<(Vec<u8>, u32)>> = std::sync::OnceLock::new();
+    if let Some((data, index)) = CJK.get_or_init(load_system_font) {
+        let mut defs = egui::FontDefinitions::default();
+        let mut font = egui::FontData::from_static(data);
+        font.index = *index;
+        defs.font_data.insert("local-cjk".into(), font.into());
+        for family in [FontFamily::Proportional, FontFamily::Monospace] {
+            defs.families
+                .entry(family)
+                .or_default()
+                .push("local-cjk".into());
+        }
+        ctx.set_fonts(defs);
+    }
+}
+fn load_system_font() -> Option<(Vec<u8>, u32)> {
     let candidates: Vec<(PathBuf, u32)> = if cfg!(windows) {
         let root = std::env::var_os("WINDIR")
             .map(PathBuf::from)
@@ -151,29 +170,86 @@ pub fn install_theme(ctx: &egui::Context) {
             2,
         )]
     };
-    if let Some((data, index)) = candidates
+    candidates
         .into_iter()
-        .find_map(|(p, index)| std::fs::read(p).ok().map(|data| (data, index)))
-    {
-        let mut defs = egui::FontDefinitions::default();
-        let mut font = egui::FontData::from_owned(data);
-        font.index = index;
-        defs.font_data.insert("local-cjk".into(), font.into());
-        for family in [FontFamily::Proportional, FontFamily::Monospace] {
-            defs.families
-                .entry(family)
-                .or_default()
-                .push("local-cjk".into());
-        }
-        ctx.set_fonts(defs);
-    }
+        .find_map(|(path, index)| std::fs::read(path).ok().map(|bytes| (bytes, index)))
 }
+
 fn text(s: impl Into<String>, size: f32, color: Color32) -> RichText {
     RichText::new(s).size(size).color(color)
 }
 fn section(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
     ui.horizontal(|ui| {
-        ui.label(text(title, 15., INK).strong());
+        if title == "今日提醒" {
+            let now = Local::now();
+            let (tile, _) = ui.allocate_exact_size(egui::vec2(38., 35.), egui::Sense::hover());
+            ui.painter()
+                .rect_filled(tile, 9., Color32::from_rgb(228, 231, 251));
+            ui.painter().text(
+                tile.center_top() + egui::vec2(0., 2.),
+                egui::Align2::CENTER_TOP,
+                format!("{} 月", now.month()),
+                FontId::proportional(9.),
+                BLUE,
+            );
+            ui.painter().text(
+                tile.center_bottom() - egui::vec2(0., 1.),
+                egui::Align2::CENTER_BOTTOM,
+                format!("{:02}", now.day()),
+                FontId::proportional(19.),
+                INK,
+            );
+        } else {
+            let (icon, _) = ui.allocate_exact_size(egui::vec2(23., 23.), egui::Sense::hover());
+            let painter = ui.painter();
+            let (tint, ink) = match title {
+                "天气" => (
+                    Color32::from_rgb(224, 239, 250),
+                    Color32::from_rgb(56, 105, 144),
+                ),
+                "日历" => (
+                    Color32::from_rgb(240, 233, 249),
+                    Color32::from_rgb(114, 77, 141),
+                ),
+                _ => (Color32::from_rgb(230, 235, 251), BLUE),
+            };
+            painter.rect_filled(icon, 8., tint);
+            let at = |x, y| icon.center() + egui::vec2(x, y);
+            let stroke = Stroke::new(1.5_f32, ink);
+            match title {
+                "自选行情" => {
+                    for (x, h) in [(-4., 4.), (0., 8.), (4., 11.)] {
+                        painter.line_segment([at(x, 5.), at(x, 5. - h)], stroke);
+                    }
+                }
+                "日历" => {
+                    painter.rect_stroke(
+                        egui::Rect::from_two_pos(at(-6., -5.), at(6., 6.)),
+                        2.,
+                        stroke,
+                        egui::StrokeKind::Inside,
+                    );
+                    painter.line_segment([at(-5., -1.), at(5., -1.)], stroke);
+                }
+                "天气" => {
+                    painter.circle_stroke(icon.center(), 3., stroke);
+                    for i in 0..8 {
+                        let angle = i as f32 * std::f32::consts::FRAC_PI_4;
+                        let v = egui::vec2(angle.cos(), angle.sin());
+                        painter.line_segment(
+                            [icon.center() + v * 5., icon.center() + v * 6.5],
+                            stroke,
+                        );
+                    }
+                }
+                _ => {
+                    painter.circle_stroke(icon.center(), 6., stroke);
+                    painter.line_segment([at(0., -3.5), at(0., 0.)], stroke);
+                    painter.line_segment([at(0., 0.), at(3., 1.5)], stroke);
+                }
+            }
+        }
+        ui.label(text(title, 16., INK).strong());
         ui.with_layout(Layout::right_to_left(Align::Center), right);
     });
 }
@@ -213,73 +289,70 @@ fn request_refresh(app: &mut App) {
         app.quote_at = Instant::now();
     }
 }
+pub(super) fn feed_status(app: &App) -> (String, Color32) {
+    let err = app.errors.len() + usize::from(app.weather_issue.is_some());
+    let busy = !app.pending.is_empty() || app.weather_busy;
+    let latest = app
+        .cache
+        .quotes
+        .values()
+        .map(|q| q.received)
+        .chain(app.weather_snapshot().map(|w| w.updated))
+        .max();
+    let label = if app.preview {
+        "演示模式".into()
+    } else if err > 0 {
+        format!("{err} 项异常 · 已保留可用快照")
+    } else if busy {
+        "正在读取数据".into()
+    } else if let Some(time) = latest {
+        format!("最近读取 {}", local_stamp(Some(time)))
+    } else {
+        "等待数据".into()
+    };
+    (label, if err > 0 || app.preview { AMBER } else { MUTED })
+}
+
 pub fn render(app: &mut App, ctx: &egui::Context) {
-    chrome::toolbar(app, ctx);
-    egui::TopBottomPanel::bottom("status")
-        .exact_height(31.)
-        .show_separator_line(false)
-        .frame(
-            egui::Frame::new()
-                .fill(WHITE)
-                .stroke(Stroke::new(1_f32, LINE))
-                .inner_margin(egui::Margin {
-                    left: 12,
-                    right: 17,
-                    top: 1,
-                    bottom: 4,
-                }),
-        )
-        .show(ctx, |ui| {
-            ui.horizontal_centered(|ui| {
-                let err = app.errors.len() + usize::from(app.weather_issue.is_some());
-                let busy = !app.pending.is_empty() || app.weather_busy;
-                let latest = app
-                    .cache
-                    .quotes
-                    .values()
-                    .map(|q| q.received)
-                    .chain(app.weather_snapshot().map(|w| w.updated))
-                    .max();
-                let label = if app.preview {
-                    "演示模式".into()
-                } else if err > 0 {
-                    format!("{err} 项异常 · 已保留可用快照")
-                } else if busy {
-                    "正在读取数据".into()
-                } else if let Some(time) = latest {
-                    format!("最近读取 {}", local_stamp(Some(time)))
-                } else {
-                    "等待数据".into()
-                };
-                let color = if err > 0 || app.preview { AMBER } else { MUTED };
-                let (dot, _) = ui.allocate_exact_size(egui::vec2(6., 8.), egui::Sense::hover());
-                ui.painter().circle_filled(
-                    dot.center(),
-                    2.6,
-                    if err > 0 {
-                        AMBER
-                    } else if latest.is_some() {
-                        BLUE
-                    } else {
-                        MUTED
-                    },
-                );
-                if ui
-                    .add(
-                        egui::Label::new(text(label, 11., color))
-                            .truncate()
-                            .sense(egui::Sense::click()),
-                    )
-                    .on_hover_text("查看数据来源与状态")
-                    .clicked()
-                {
-                    app.page = Page::Sources;
-                }
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    chrome::placement_button(app, ui);
+    let sidebar = app.page == Page::Home && ctx.content_rect().width() < 640.;
+    chrome::toolbar(app, ctx, sidebar);
+    if !sidebar {
+        egui::TopBottomPanel::bottom("status")
+            .exact_height(31.)
+            .show_separator_line(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(WHITE)
+                    .stroke(Stroke::new(1_f32, LINE))
+                    .inner_margin(egui::Margin {
+                        left: 12,
+                        right: 17,
+                        top: 1,
+                        bottom: 4,
+                    }),
+            )
+            .show(ctx, |ui| {
+                ui.horizontal_centered(|ui| {
+                    let (label, color) = feed_status(app);
+                    let (dot, _) = ui.allocate_exact_size(egui::vec2(6., 8.), egui::Sense::hover());
+                    ui.painter().circle_filled(dot.center(), 2.6, color);
+                    if ui
+                        .add(
+                            egui::Label::new(text(label, 11., color))
+                                .truncate()
+                                .sense(egui::Sense::click()),
+                        )
+                        .on_hover_text("查看数据来源与状态")
+                        .clicked()
+                    {
+                        app.page = Page::Sources;
+                    }
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        chrome::placement_button(app, ui);
+                    });
                 });
             });
-        });
+    }
     egui::CentralPanel::default()
         .frame(
             egui::Frame::new()
@@ -391,7 +464,13 @@ fn card(ui: &mut egui::Ui, fill: Color32, contents: impl FnOnce(&mut egui::Ui)) 
     egui::Frame::new()
         .fill(fill)
         .stroke(Stroke::new(1_f32, LINE))
-        .corner_radius(11)
+        .corner_radius(14)
+        .shadow(egui::epaint::Shadow {
+            offset: [0, 2],
+            blur: 5,
+            spread: 0,
+            color: Color32::from_black_alpha(14),
+        })
         .inner_margin(egui::Margin::symmetric(9, 6))
         .show(ui, |ui| {
             ui.set_min_width(ui.available_width());
@@ -407,13 +486,15 @@ fn home(app: &mut App, ui: &mut egui::Ui) {
         .auto_shrink([false, false])
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 6.;
-            card(ui, Color32::from_rgb(240, 246, 255), |ui| {
+            card(ui, Color32::from_rgb(248, 248, 255), |ui| {
                 tasks(app, ui, true, shown)
             });
             if ui.available_width() >= 640. && !app.cfg.compact {
                 ui.columns(2, |columns| {
                     card(&mut columns[0], WHITE, |ui| stocks(app, ui));
-                    card(&mut columns[1], WHITE, |ui| widgets::weather(app, ui));
+                    card(&mut columns[1], Color32::from_rgb(244, 249, 254), |ui| {
+                        widgets::weather(app, ui)
+                    });
                     card(&mut columns[1], WHITE, |ui| {
                         widgets::calendar(app, ui, false)
                     });
@@ -421,7 +502,9 @@ fn home(app: &mut App, ui: &mut egui::Ui) {
             } else {
                 card(ui, WHITE, |ui| stocks(app, ui));
                 if !app.cfg.compact {
-                    card(ui, WHITE, |ui| widgets::weather(app, ui));
+                    card(ui, Color32::from_rgb(244, 249, 254), |ui| {
+                        widgets::weather(app, ui)
+                    });
                     card(ui, WHITE, |ui| widgets::calendar(app, ui, false));
                 }
             }
@@ -431,6 +514,8 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
     let now = Utc::now();
     let eastern = now.with_timezone(&chrono_tz::America::New_York);
     let open = regular_session(now);
+    let after_close =
+        !open && market_close(eastern.date_naive()).is_some_and(|end| eastern.time() > end);
     let label = if app.preview {
         "行情样例"
     } else if open {
@@ -451,24 +536,40 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
     } else {
         app.cfg.provider.label()
     };
-    ui.horizontal(|ui| {
+    let last_refresh = app
+        .cfg
+        .stocks
+        .iter()
+        .filter_map(|symbol| app.cache.quotes.get(symbol))
+        .filter(|q| q.provider == app.cfg.provider)
+        .map(|q| q.received)
+        .max();
+    let summary = last_refresh
+        .map(|t| format!("最近刷新 {}", local_stamp(Some(t))))
+        .unwrap_or_else(|| "尚无成功刷新".to_owned());
+    ui.horizontal_wrapped(|ui| {
+        egui::Frame::new()
+            .fill(Color32::from_rgb(236, 239, 252))
+            .corner_radius(5)
+            .inner_margin(egui::Margin::symmetric(6, 2))
+            .show(ui, |ui| ui.label(text(summary, 12., BLUE).strong()))
+            .inner
+            .on_hover_text(
+                "当前来源、自选股中最近一次成功读取的本地时间。单只股票的报价与读取时间见详情。",
+            );
         ui.label(text(label, 11., MUTED));
-        if open
-            && !app.preview
-            && app.cfg.stock_on
-            && let Some((young, old)) = quote_range(app, now)
-        {
-            let age = if young == old {
-                format!("样本 {old} 分钟前")
-            } else {
-                format!("样本 {young}–{old} 分钟前")
-            };
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.label(text(age, 10., if old >= 15 { AMBER } else { MUTED }))
-                    .on_hover_text("当前自选报价时间距现在的范围");
-            });
-        }
     });
+    if open
+        && !app.preview
+        && app.cfg.stock_on
+        && let Some((young, old)) = quote_range(app, now)
+    {
+        ui.label(text(
+            format!("报价距今 {young}–{old} 分钟"),
+            10.5,
+            if old >= 15 { AMBER } else { MUTED },
+        ));
+    }
     if app.cfg.stocks.is_empty() {
         ui.label(text("在设置中添加自选代码", 12., MUTED));
         return;
@@ -480,7 +581,7 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
             ui.allocate_exact_size(egui::vec2(width, 23.), egui::Sense::hover());
         header_response.on_hover_text("美股常规盘开盘价 / 最新报价 / 相对上一交易日收盘的涨跌幅");
         let header_painter = ui.painter();
-        header_painter.rect_filled(header, 5., Color32::from_rgb(237, 243, 251));
+        header_painter.rect_filled(header, 5., Color32::from_rgb(244, 246, 250));
         for (col, title) in ["代码", "开盘价", "现价", "涨跌幅"].into_iter().enumerate() {
             let cell = quote_column(header, col);
             paint_quote_cell(
@@ -493,7 +594,7 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
             );
         }
 
-        for symbol in &app.cfg.stocks {
+        for (index, symbol) in app.cfg.stocks.iter().enumerate() {
             let quote = app.cache.quotes.get(symbol);
             let (row, response) =
                 ui.allocate_exact_size(egui::vec2(width, 22.), egui::Sense::click());
@@ -505,9 +606,7 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
                         || app.errors.contains_key(symbol)
                         || q.stamp.is_none()
                         || (open && q.stamp.is_some_and(|t| (now - t).num_minutes() > 22))
-                        || (!open
-                            && market_close(eastern.date_naive())
-                                .is_some_and(|end| eastern.time() > end)
+                        || (after_close
                             && q.stamp.is_some_and(|t| {
                                 t.with_timezone(&chrono_tz::America::New_York).date_naive()
                                     != eastern.date_naive()
@@ -536,16 +635,27 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
                 }
                 _ => MUTED,
             };
-            let fill = if response.hovered() {
-                Color32::from_rgb(234, 241, 253)
-            } else {
-                WHITE
-            };
             let painter = ui.painter();
-            painter.rect_filled(row, 5., fill);
-            painter.hline(row.x_range(), row.bottom(), Stroke::new(1_f32, LINE));
+            if response.hovered() {
+                painter.rect_filled(row, 4., Color32::from_rgb(232, 237, 250));
+            } else if index % 2 == 1 {
+                painter.rect_filled(row, 4., Color32::from_rgb(248, 249, 252));
+            }
             if response.has_focus() {
                 painter.rect_stroke(row, 3., Stroke::new(1_f32, BLUE), egui::StrokeKind::Inside);
+            }
+            let mut change_cell = quote_column(row, 3).shrink2(egui::vec2(1., 2.));
+            change_cell.min.x = change_cell.min.x.max(change_cell.max.x - 63.);
+            if color == GREEN || color == RED {
+                painter.rect_filled(
+                    change_cell,
+                    6.,
+                    if color == GREEN {
+                        Color32::from_rgb(231, 245, 237)
+                    } else {
+                        Color32::from_rgb(255, 237, 237)
+                    },
+                );
             }
             let symbol_label = if stale {
                 format!("{symbol} · 旧")
@@ -557,7 +667,7 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
                 quote_column(row, 0),
                 true,
                 &symbol_label,
-                FontId::proportional(12.5),
+                FontId::proportional(13.5),
                 INK,
             );
             paint_quote_cell(
@@ -591,12 +701,19 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
                 .map(|e| e.label())
                 .unwrap_or(if stale { "旧报价" } else { "报价时间" });
             let information =
-                format!("{symbol} · 开盘 {opening} · 现价 {price} · 涨跌幅 {change_text}");
+                || format!("{symbol} · 开盘 {opening} · 现价 {price} · 涨跌幅 {change_text}");
             response.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &information)
+                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, information())
             });
             if response
-                .on_hover_text(format!("{information}\n{status} {}", local_stamp(dated)))
+                .on_hover_ui(|ui| {
+                    ui.label(information());
+                    ui.label(format!(
+                        "{status} {}\n最近刷新 {}",
+                        local_stamp(dated),
+                        local_stamp(quote.map(|q| q.received))
+                    ));
+                })
                 .clicked()
             {
                 app.quote_selected = Some(symbol.clone());
@@ -645,12 +762,18 @@ fn quote_money(amount: Option<f64>) -> String {
 
 fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
     let now = Local::now();
-    let due_count = app
+    let mut entries: Vec<_> = app
         .cfg
         .reminders
         .iter()
-        .filter(|r| r.due(now).is_some_and(|(_, due)| due <= now.to_utc()))
+        .enumerate()
+        .filter_map(|(i, r)| r.due(now).map(|(day, due)| (i, day, due)))
+        .collect();
+    let due_count = entries
+        .iter()
+        .filter(|(_, _, due)| *due <= now.to_utc())
         .count();
+
     section(
         ui,
         if compact {
@@ -671,12 +794,6 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
             }
         },
     );
-    let mut entries: Vec<_> = app
-        .cfg
-        .reminders
-        .iter()
-        .filter_map(|r| r.due(now).map(|(day, due)| (r, day, due)))
-        .collect();
     entries.retain(|(_, _, due)| {
         !compact || due.with_timezone(&Local).date_naive() <= now.date_naive()
     });
@@ -684,7 +801,7 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
     let shown: Vec<_> = entries
         .iter()
         .take(count)
-        .map(|(r, day, t)| ((*r).clone(), *day, *t))
+        .map(|(i, day, t)| (app.cfg.reminders[*i].clone(), *day, *t))
         .collect();
     if shown.is_empty() {
         ui.label(text(
@@ -700,7 +817,38 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
     for (reminder, day, due) in shown {
         let local = due.with_timezone(&Local);
         ui.horizontal(|ui| {
-            if ui.small_button("✓").on_hover_text("完成").clicked() {
+            let (hit, complete) =
+                ui.allocate_exact_size(egui::vec2(21., 19.), egui::Sense::click());
+            complete.widget_info(|| {
+                egui::WidgetInfo::labeled(
+                    egui::WidgetType::Button,
+                    true,
+                    format!("完成：{}", reminder.title),
+                )
+            });
+            let center = hit.center();
+            let active = complete.hovered() || complete.has_focus();
+            ui.painter().circle(
+                center,
+                6.,
+                if active { BLUE } else { WHITE },
+                Stroke::new(1.2_f32, if active { BLUE } else { MUTED }),
+            );
+            if active {
+                ui.painter().line_segment(
+                    [center - egui::vec2(3., 0.), center + egui::vec2(-1., 2.)],
+                    Stroke::new(1.2_f32, WHITE),
+                );
+                ui.painter().line_segment(
+                    [center + egui::vec2(-1., 2.), center + egui::vec2(3., -2.)],
+                    Stroke::new(1.2_f32, WHITE),
+                );
+            }
+            if complete
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .on_hover_text("标记完成")
+                .clicked()
+            {
                 if let Some(r) = app.cfg.reminders.iter_mut().find(|r| r.id == reminder.id) {
                     r.complete(day);
                 }
@@ -1398,6 +1546,9 @@ mod tests {
         }
         let ctx = egui::Context::default();
         let mut app = App::new(&ctx, true);
+        // May 2027 occupies all six calendar rows, including May 31 in the last one.
+        app.calendar_day = NaiveDate::from_ymd_opt(2027, 5, 31).unwrap();
+        app.calendar_month = month_start(app.calendar_day);
         let output = ctx.run(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -1441,6 +1592,30 @@ mod tests {
             assert!(visible(part).is_some(), "{part}; {rows:?}");
         }
         assert!(rows.iter().all(|(s, _, _)| !s.contains("全球要闻")));
+    }
+    #[test]
+    fn docked_home_shows_six_weeks_and_selected_day_summary_without_scrolling() {
+        for width in [300., 348., 374.] {
+            let rows = layout(width, 784.);
+            for part in [
+                "31",
+                "05-31 · 0 项提醒",
+                "2027.05",
+                "今天",
+                "日程",
+                "降水 28%",
+                "降水 75%",
+                "降水 45%",
+            ] {
+                assert!(
+                    rows.iter().any(|(label, rect, clip)| label == part
+                        && clip.expand(1.).contains_rect(*rect)
+                        && rect.right() <= width
+                        && rect.bottom() < 784.),
+                    "{width}: {part}"
+                );
+            }
+        }
     }
     #[test]
     fn narrow_quotes_have_separate_aligned_numeric_columns() {
