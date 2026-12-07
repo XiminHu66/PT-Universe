@@ -179,9 +179,16 @@ fn text(s: impl Into<String>, size: f32, color: Color32) -> RichText {
     RichText::new(s).size(size).color(color)
 }
 fn section(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
+    section_heading(ui, title, None, right);
+}
+fn section_heading(
+    ui: &mut egui::Ui,
+    title: &str,
+    day: Option<NaiveDate>,
+    right: impl FnOnce(&mut egui::Ui),
+) {
     ui.horizontal(|ui| {
-        if title == "今日提醒" {
-            let now = Local::now();
+        if let Some(now) = day {
             let (tile, _) = ui.allocate_exact_size(egui::vec2(38., 35.), egui::Sense::hover());
             ui.painter()
                 .rect_filled(tile, 9., Color32::from_rgb(228, 231, 251));
@@ -203,6 +210,7 @@ fn section(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
             let (icon, _) = ui.allocate_exact_size(egui::vec2(23., 23.), egui::Sense::hover());
             let painter = ui.painter();
             let (tint, ink) = match title {
+                "常驻便签" => (Color32::from_rgb(250, 232, 187), AMBER),
                 "天气" => (
                     Color32::from_rgb(224, 239, 250),
                     Color32::from_rgb(56, 105, 144),
@@ -217,6 +225,17 @@ fn section(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
             let at = |x, y| icon.center() + egui::vec2(x, y);
             let stroke = Stroke::new(1.5_f32, ink);
             match title {
+                "常驻便签" => {
+                    painter.rect_stroke(
+                        egui::Rect::from_two_pos(at(-5., -6.), at(5., 6.)),
+                        2.,
+                        stroke,
+                        egui::StrokeKind::Inside,
+                    );
+                    for y in [-2., 1.5] {
+                        painter.line_segment([at(-2.5, y), at(2.5, y)], stroke);
+                    }
+                }
                 "自选行情" => {
                     for (x, h) in [(-4., 4.), (0., 8.), (4., 11.)] {
                         painter.line_segment([at(x, 5.), at(x, 5. - h)], stroke);
@@ -480,14 +499,24 @@ fn card(ui: &mut egui::Ui, fill: Color32, contents: impl FnOnce(&mut egui::Ui)) 
 }
 
 fn home(app: &mut App, ui: &mut egui::Ui) {
-    let shown = if ui.available_height() < 600. { 2 } else { 3 };
+    let viewport_height = ui.available_height();
+    let shown = if viewport_height < 600. { 1 } else { 3 };
+    let measure = ui.id().with("home-fixed-height");
+    let fixed = ui
+        .data(|data| data.get_temp::<f32>(measure))
+        .unwrap_or(735.);
+    let note_height = (viewport_height - fixed).clamp(22., 460.);
     egui::ScrollArea::vertical()
         .id_salt("dashboards")
         .auto_shrink([false, false])
         .show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 6.;
+            let top = ui.cursor().top();
+            ui.spacing_mut().item_spacing.y = if viewport_height > 830. { 9. } else { 5. };
             card(ui, Color32::from_rgb(248, 248, 255), |ui| {
                 tasks(app, ui, true, shown)
+            });
+            card(ui, Color32::from_rgb(255, 250, 236), |ui| {
+                memo(app, ui, note_height)
             });
             if ui.available_width() >= 640. && !app.cfg.compact {
                 ui.columns(2, |columns| {
@@ -507,6 +536,50 @@ fn home(app: &mut App, ui: &mut egui::Ui) {
                     });
                     card(ui, WHITE, |ui| widgets::calendar(app, ui, false));
                 }
+            }
+            let fixed_height = ui.min_rect().bottom() - top - note_height;
+            if (fixed - fixed_height).abs() > 0.5 {
+                ui.data_mut(|data| data.insert_temp(measure, fixed_height));
+                ui.ctx().request_repaint();
+            }
+        });
+}
+
+fn memo(app: &mut App, ui: &mut egui::Ui, height: f32) {
+    section(ui, "常驻便签", |ui| {
+        if app.memo_save_at.is_some() {
+            ui.label(text("待保存", 11., MUTED));
+        }
+    });
+    egui::ScrollArea::vertical()
+        .id_salt("memo-text-scroll")
+        .max_height(height)
+        .min_scrolled_height(height)
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            let response = ui.add(
+                egui::TextEdit::multiline(&mut app.cfg.memo)
+                    .id_source("persistent-memo")
+                    .frame(false)
+                    .desired_width(f32::INFINITY)
+                    .desired_rows(1)
+                    .min_size(egui::vec2(0., height))
+                    .char_limit(32000)
+                    .hint_text("点这里写便签…"),
+            );
+            if app.cfg.memo.is_empty() {
+                let mut y = response.rect.top() + 26.;
+                while y < response.rect.bottom() - 4. {
+                    ui.painter().hline(
+                        response.rect.shrink(4.).x_range(),
+                        y,
+                        Stroke::new(1_f32, Color32::from_rgb(237, 227, 201)),
+                    );
+                    y += 23.;
+                }
+            }
+            if response.changed() {
+                app.memo_save_at = Some(Instant::now() + std::time::Duration::from_millis(650));
             }
         });
 }
@@ -596,8 +669,13 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
 
         for (index, symbol) in app.cfg.stocks.iter().enumerate() {
             let quote = app.cache.quotes.get(symbol);
-            let (row, response) =
-                ui.allocate_exact_size(egui::vec2(width, 22.), egui::Sense::click());
+            let (row, response) = ui.allocate_exact_size(
+                egui::vec2(
+                    width,
+                    (22. + (ui.ctx().content_rect().height() - 800.).max(0.) / 36.).min(30.),
+                ),
+                egui::Sense::click(),
+            );
             let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
             let dated = quote.and_then(|q| q.stamp);
             let stale = quote.is_some_and(|q| {
@@ -762,41 +840,70 @@ fn quote_money(amount: Option<f64>) -> String {
 
 fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
     let now = Local::now();
+    let selected = app.calendar_day;
     let mut entries: Vec<_> = app
         .cfg
         .reminders
         .iter()
         .enumerate()
-        .filter_map(|(i, r)| r.due(now).map(|(day, due)| (i, day, due)))
+        .filter_map(|(i, r)| {
+            let (day, due) = if compact {
+                if !r.shown_on(selected) {
+                    return None;
+                }
+                if let Some(snooze) = r
+                    .snooze
+                    .filter(|s| s.with_timezone(&Local).date_naive() == selected)
+                {
+                    (r.snoozed_day.unwrap_or(selected), snooze)
+                } else {
+                    (
+                        selected,
+                        crate::model::local_time(selected.and_time(r.time))?,
+                    )
+                }
+            } else {
+                r.due(now)?
+            };
+            Some((i, day, due))
+        })
         .collect();
     let due_count = entries
         .iter()
         .filter(|(_, _, due)| *due <= now.to_utc())
         .count();
 
-    section(
+    section_heading(
         ui,
         if compact {
-            "今日提醒"
+            "日期提醒"
         } else {
             "全部提醒"
         },
+        compact.then_some(selected),
         |ui| {
             if action(ui, "＋ 添加").clicked() {
                 app.task = TaskEditor::new(None);
+                if compact {
+                    app.task.day = selected.to_string();
+                    app.task.return_to = Some(Page::Home);
+                }
                 app.page = Page::EditTask;
             }
-            if compact && action(ui, "全部").clicked() {
-                app.page = Page::Tasks;
+            if compact {
+                if entries.len() > count {
+                    if action(ui, &format!("共 {} 项", entries.len())).clicked() {
+                        app.page = Page::Calendar;
+                    }
+                } else if action(ui, "全部").clicked() {
+                    app.page = Page::Tasks;
+                }
             }
             if compact && due_count > 0 {
-                ui.label(text(format!("{due_count} 项到时"), 11., AMBER).strong());
+                ui.label(text(format!("{due_count} 项到时"), 11., AMBER));
             }
         },
     );
-    entries.retain(|(_, _, due)| {
-        !compact || due.with_timezone(&Local).date_naive() <= now.date_naive()
-    });
     entries.sort_by_key(|(_, _, due)| *due);
     let shown: Vec<_> = entries
         .iter()
@@ -806,7 +913,7 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
     if shown.is_empty() {
         ui.label(text(
             if compact {
-                "今天没有待办"
+                "这一天没有提醒"
             } else {
                 "没有待处理提醒"
             },
@@ -817,8 +924,18 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
     for (reminder, day, due) in shown {
         let local = due.with_timezone(&Local);
         ui.horizontal(|ui| {
-            let (hit, complete) =
-                ui.allocate_exact_size(egui::vec2(21., 19.), egui::Sense::click());
+            let can_complete = reminder.repeat == Repeat::Once
+                || reminder
+                    .occurrence(now.date_naive())
+                    .is_none_or(|next| day <= next);
+            let (hit, complete) = ui.allocate_exact_size(
+                egui::vec2(21., 19.),
+                if can_complete {
+                    egui::Sense::click()
+                } else {
+                    egui::Sense::hover()
+                },
+            );
             complete.widget_info(|| {
                 egui::WidgetInfo::labeled(
                     egui::WidgetType::Button,
@@ -827,12 +944,21 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
                 )
             });
             let center = hit.center();
-            let active = complete.hovered() || complete.has_focus();
+            let active = can_complete && (complete.hovered() || complete.has_focus());
             ui.painter().circle(
                 center,
                 6.,
                 if active { BLUE } else { WHITE },
-                Stroke::new(1.2_f32, if active { BLUE } else { MUTED }),
+                Stroke::new(
+                    1.2_f32,
+                    if !can_complete {
+                        LINE
+                    } else if active {
+                        BLUE
+                    } else {
+                        MUTED
+                    },
+                ),
             );
             if active {
                 ui.painter().line_segment(
@@ -844,10 +970,14 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
                     Stroke::new(1.2_f32, WHITE),
                 );
             }
-            if complete
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .on_hover_text("标记完成")
-                .clicked()
+            if !can_complete {
+                complete.clone().on_hover_text("较早的重复提醒仍待完成");
+            }
+            if can_complete
+                && complete
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .on_hover_text("标记完成")
+                    .clicked()
             {
                 if let Some(r) = app.cfg.reminders.iter_mut().find(|r| r.id == reminder.id) {
                     r.complete(day);
@@ -884,9 +1014,14 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
                 .inner;
             if title.on_hover_text(&reminder.title).clicked() {
                 app.task = TaskEditor::new(Some(&reminder));
+                if compact {
+                    app.task.return_to = Some(Page::Home);
+                }
                 app.page = Page::EditTask;
             }
-            if action(ui, "延后").on_hover_text("延后 10 分钟").clicked() {
+            if (!compact || local.date_naive() == now.date_naive())
+                && action(ui, "延后").on_hover_text("延后 10 分钟").clicked()
+            {
                 if let Some(r) = app.cfg.reminders.iter_mut().find(|r| r.id == reminder.id) {
                     r.snooze = Some(now.to_utc() + TimeDelta::minutes(10));
                     r.snoozed_day = Some(day);
@@ -1204,6 +1339,12 @@ fn task_editor(app: &mut App, ui: &mut egui::Ui) {
                         return;
                     }
                     let id = app.task.id.unwrap_or_else(|| app.next_id());
+                    let date_changed = app
+                        .cfg
+                        .reminders
+                        .iter()
+                        .find(|r| Some(r.id) == app.task.id)
+                        .is_none_or(|r| r.day != day);
                     let entry = Reminder {
                         id,
                         title,
@@ -1229,6 +1370,10 @@ fn task_editor(app: &mut App, ui: &mut egui::Ui) {
                     }
                     if app.save() {
                         app.page = app.task.return_to.unwrap_or(Page::Tasks);
+                        if date_changed && matches!(app.page, Page::Calendar | Page::Home) {
+                            app.calendar_month = month_start(day);
+                            app.calendar_day = day;
+                        }
                         app.reminders();
                     }
                 }
@@ -1476,6 +1621,8 @@ fn sources(app: &mut App, ui: &mut egui::Ui) {
 }
 
 pub fn populate_preview(app: &mut App) {
+    app.cfg.memo =
+        "下次开会前，把想讨论的问题记在这里。\n\n周末清单\n· 整理旅行路线\n· 备份照片".into();
     let local = Local::now();
     let now = local.to_utc();
     for (i, symbol) in app.cfg.stocks.iter().enumerate() {
@@ -1549,16 +1696,26 @@ mod tests {
         // May 2027 occupies all six calendar rows, including May 31 in the last one.
         app.calendar_day = NaiveDate::from_ymd_opt(2027, 5, 31).unwrap();
         app.calendar_month = month_start(app.calendar_day);
-        let output = ctx.run(
-            egui::RawInput {
-                screen_rect: Some(egui::Rect::from_min_size(
-                    egui::Pos2::ZERO,
-                    egui::vec2(width, height),
-                )),
-                ..Default::default()
-            },
-            |ctx| render(&mut app, ctx),
-        );
+        for r in &mut app.cfg.reminders {
+            r.day = app.calendar_day;
+        }
+        let mut frame = || {
+            ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(width, height),
+                    )),
+                    ..Default::default()
+                },
+                |ctx| render(&mut app, ctx),
+            )
+        };
+        // Calendar sizing and the flexible memo share the measured viewport on the next frame.
+        for _ in 0..3 {
+            let _ = frame();
+        }
+        let output = frame();
         let mut rows = vec![];
         for shape in output.shapes {
             visit(&shape.shape, shape.clip_rect, &mut rows);
@@ -1578,7 +1735,7 @@ mod tests {
         for symbol in crate::model::WATCH {
             assert!(visible(symbol).is_some(), "{symbol}");
         }
-        let reminder_y = visible("今日提醒").unwrap();
+        let reminder_y = visible("日期提醒").unwrap();
         let quote_y = visible("自选行情").unwrap();
         let weather_y = visible("天气").unwrap();
         let calendar_y = visible("日历").unwrap();
@@ -1596,10 +1753,10 @@ mod tests {
     #[test]
     fn docked_home_shows_six_weeks_and_selected_day_summary_without_scrolling() {
         for width in [300., 348., 374.] {
-            let rows = layout(width, 784.);
+            let rows = layout(width, 1014.);
             for part in [
                 "31",
-                "05-31 · 0 项提醒",
+                "05-31 · 3 项提醒",
                 "2027.05",
                 "今天",
                 "日程",
@@ -1611,7 +1768,7 @@ mod tests {
                     rows.iter().any(|(label, rect, clip)| label == part
                         && clip.expand(1.).contains_rect(*rect)
                         && rect.right() <= width
-                        && rect.bottom() < 784.),
+                        && rect.bottom() < 1014.),
                     "{width}: {part}"
                 );
             }
@@ -1664,7 +1821,7 @@ mod tests {
     #[test]
     fn small_layout_keeps_reminders_and_all_ten_stock_rows() {
         let rows = layout(300., 500.);
-        assert!(rows.iter().any(|(s, _, _)| s == "今日提醒"));
+        assert!(rows.iter().any(|(s, _, _)| s == "日期提醒"));
         for symbol in crate::model::WATCH {
             assert!(
                 rows.iter()

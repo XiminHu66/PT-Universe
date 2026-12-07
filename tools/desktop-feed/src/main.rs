@@ -35,6 +35,8 @@ struct App {
     updater: updater::Updater,
     calendar_month: NaiveDate,
     calendar_day: NaiveDate,
+    last_today: NaiveDate,
+    memo_save_at: Option<Instant>,
     weather_editor: ui::WeatherEditor,
     weather_issue: Option<Failure>,
     weather_failures: u32,
@@ -121,6 +123,8 @@ impl App {
             updater: updater::Updater::default(),
             calendar_month: ui::month_start(today),
             calendar_day: today,
+            last_today: today,
+            memo_save_at: None,
             weather_editor,
             weather_issue: None,
             weather_failures: 0,
@@ -155,6 +159,7 @@ impl App {
     }
     fn save(&mut self) -> bool {
         if self.preview {
+            self.memo_save_at = None;
             return true;
         }
         if self
@@ -162,6 +167,7 @@ impl App {
             .as_ref()
             .is_some_and(|store| store.config(&self.cfg).is_ok())
         {
+            self.memo_save_at = None;
             true
         } else {
             self.notice = Some("本地设置保存失败".into());
@@ -509,6 +515,14 @@ impl eframe::App for App {
             self.last_reminder_check = Some(second);
             self.reminders();
         }
+        let today = Local::now().date_naive();
+        if today != self.last_today {
+            if self.calendar_day == self.last_today {
+                self.calendar_day = today;
+                self.calendar_month = ui::month_start(today);
+            }
+            self.last_today = today;
+        }
         self.drain();
         if self.updater.poll() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -520,10 +534,18 @@ impl eframe::App for App {
                 self.save();
             }
         }
+        if let Some(deadline) = self.memo_save_at {
+            if Instant::now() >= deadline && !self.save() {
+                self.memo_save_at = Some(Instant::now() + Duration::from_secs(10));
+            }
+            if let Some(next) = self.memo_save_at {
+                ctx.request_repaint_after(next.saturating_duration_since(Instant::now()));
+            }
+        }
         ctx.request_repaint_after(self.idle_repaint_delay(Utc::now(), Instant::now()));
     }
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
-        if self.window.has_unsaved_bounds() {
+        if self.window.has_unsaved_bounds() || self.memo_save_at.is_some() {
             self.save();
         }
     }

@@ -47,6 +47,7 @@ pub struct Config {
     pub rules: Vec<Rule>,
     pub reminders: Vec<Reminder>,
     pub history: Vec<String>,
+    pub memo: String,
     pub provider: Provider,
     pub quote_minutes: u64,
     pub compact: bool,
@@ -70,6 +71,7 @@ impl Default for Config {
             rules: vec![],
             reminders: vec![],
             history: vec![],
+            memo: String::new(),
             provider: Provider::Desk,
             quote_minutes: 6,
             compact: false,
@@ -273,7 +275,7 @@ impl Reminder {
         self.snoozed_day = None;
     }
 }
-fn local_time(mut local: NaiveDateTime) -> Option<DateTime<Utc>> {
+pub(crate) fn local_time(mut local: NaiveDateTime) -> Option<DateTime<Utc>> {
     for _ in 0..121 {
         if let Some(dt) = Local.from_local_datetime(&local).earliest() {
             return Some(dt.to_utc());
