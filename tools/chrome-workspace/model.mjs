@@ -13,6 +13,7 @@ export const id = () => crypto.randomUUID();
 
 export function webUrl(value) {
   if (typeof value !== 'string' || value.length > 8192) return null;
+  if (value === 'about:blank' || /^chrome:\/\/newtab\/?$/.test(value)) return 'about:blank';
   try {
     const url = new URL(value.trim());
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
@@ -147,19 +148,5 @@ export function planPlacement(windows, displays) {
       },
       state: 'normal',
     };
-  });
-}
-
-export function missingTabs(actual, desired) {
-  const count = new Map();
-  for (const tab of actual) {
-    const url = webUrl(tab.pendingUrl || tab.url);
-    if (url) count.set(url, (count.get(url) ?? 0) + 1);
-  }
-  return desired.filter(tab => {
-    const available = count.get(tab.url) ?? 0;
-    if (!available) return true;
-    count.set(tab.url, available - 1);
-    return false;
   });
 }

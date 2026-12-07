@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {blankWindow, capturePlacement, cleanWindows, missingTabs, planPlacement, presets, webUrl} from '../model.mjs';
+import {blankWindow, capturePlacement, cleanWindows, planPlacement, presets, webUrl} from '../model.mjs';
 
 const main = {
   id: 'main', isPrimary: true, bounds: {left: 0, top: 0, width: 1920, height: 1080},
@@ -42,11 +42,11 @@ test('preserves repeated URLs, groups adjacent tabs, and keeps exactly one activ
   assert.equal(window.tabs[0].group, null);
   assert.equal(window.tabs.filter(item => item.active).length, 1);
   assert.equal(window.tabs[1].active, true);
-  assert.deepEqual(missingTabs([tab(1), tab(2)], [tab(1), tab(1), tab(2)]), [tab(1)]);
 });
 
 test('filters restricted schemes and token-bearing callbacks while retaining query and fragment on normal pages', () => {
   assert.equal(webUrl('chrome://settings'), null);
+  assert.equal(webUrl('chrome://newtab/'), 'about:blank');
   assert.equal(webUrl('https://name:secret@example.com/'), null);
   assert.equal(webUrl('https://example.com/?code=secret'), null);
   assert.equal(webUrl('https://example.com/#access_token=secret'), null);

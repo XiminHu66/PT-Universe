@@ -21,9 +21,7 @@
       </button>
       <button type="button" id="main-more" class="more" aria-label="主空间操作" aria-controls="main-menu" aria-expanded="false" hidden>⋯</button>
       <div id="main-menu" class="popup-menu" hidden>
-        <button type="button" id="main-save" class="quiet">保存快照</button>
         <button type="button" id="main-add" class="quiet">加入当前窗口</button>
-        <button type="button" id="main-reset" class="quiet">用当前窗口重设</button>
       </div>
     </section>
     <ul id="layouts" class="layout-list" aria-label="已保存的布局"></ul>
@@ -36,14 +34,6 @@
       <button type="button" id="undo" class="quiet" hidden>撤销</button>
     </footer>
   </main>
-  <dialog id="reset-dialog" aria-labelledby="reset-title">
-    <h2 id="reset-title">用当前窗口重设主空间？</h2>
-    <p>将用这个窗口替换原主空间的快照。原先的窗口保持打开。</p>
-    <form method="dialog" class="actions">
-      <button type="submit" class="secondary" value="cancel" autofocus>取消</button>
-      <button type="submit" class="primary" value="reset">重设</button>
-    </form>
-  </dialog>
   <dialog id="send-dialog" aria-labelledby="send-title">
     <h2 id="send-title">送回主空间</h2>
     <div id="send-pages" class="send-pages"></div>

@@ -301,6 +301,7 @@ function tabEditor(window, tab, index) {
 
 function renderEditor() {
   byId('name').value = draft.name;
+  byId('save-only').hidden = Boolean(draft.id && state.opened[draft.id]);
   byId('save-only').textContent = draft.captured ? '仅保存' : '保存';
   byId('save-apply').textContent = draft.captured ? '保存并打开' : '保存并应用';
   byId('windows').replaceChildren(...draft.windows.map(windowEditor));
@@ -326,16 +327,20 @@ byId('capture-open').onclick = () => {
   const name = byId('capture-name');
   if (!name.reportValidity()) return;
   run(async () => {
-    const windows = await api('collect', {selected: captureSelection()});
-    await saveLayout({name: name.value, windows}, true);
+    const selected = captureSelection();
+    const windows = await api('collect', {selected});
+    const members = windows.map((window, index) => ({slot: window.id, windowId: selected[index]}));
+    await saveLayout({name: name.value, windows, members}, true);
   }, '正在保存布局…');
 };
 byId('capture-name').onkeydown = event => {
   if (event.key === 'Enter' && !event.isComposing) byId('capture-open').click();
 };
 byId('collect').onclick = () => run(async () => {
-  const windows = await api('collect', {selected: captureSelection()});
-  draft = {id: null, name: byId('capture-name').value, windows, captured: true};
+  const selected = captureSelection();
+  const windows = await api('collect', {selected});
+  const members = windows.map((window, index) => ({slot: window.id, windowId: selected[index]}));
+  draft = {id: null, name: byId('capture-name').value, windows, members, captured: true};
   dirty = true;
   byId('capture-panel').hidden = true;
   byId('editor').hidden = false;
@@ -350,14 +355,18 @@ byId('new').onclick = () => {
   }
 };
 byId('add-window').onclick = () => change(() => draft.windows.push(blankWindow()));
-async function saveLayout({id: layoutIdToUpdate, name, windows}, apply) {
-  const {layoutId} = await api('save', {layoutId: layoutIdToUpdate, name, windows});
+async function saveLayout({id, name, windows, members}, open) {
+  const pendingEdits = dirty;
   dirty = false;
-  await load();
-  choose(state.layouts.find(layout => layout.id === layoutId));
-  const result = apply ? await api('activate', {layoutId, mode: 'apply'}) : null;
-  status(['已保存布局。', ...(result?.warnings ?? [])].join(' '));
-  if (apply) await load();
+  try {
+    const {layoutId, warnings} = await api('save', {layoutId: id, name, windows, members, open});
+    await load();
+    choose(state.layouts.find(layout => layout.id === layoutId));
+    status(['已保存空间。', ...(warnings ?? [])].join(' '));
+  } catch (error) {
+    dirty = pendingEdits;
+    throw error;
+  }
 }
 
 byId('editor').onsubmit = event => {
@@ -385,7 +394,7 @@ byId('export').onclick = () => run(async () => {
   const link = element('a', {href: url, download: 'chrome-workspace-layouts.json'});
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status('已导出模板。备份包含模板配置中的网页地址。');
+  status('已导出空间。备份包含保存的网页地址。');
 });
 window.addEventListener('beforeunload', event => {
   if (dirty) {

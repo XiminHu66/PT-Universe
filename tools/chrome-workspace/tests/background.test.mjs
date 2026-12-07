@@ -77,7 +77,7 @@ function setup() {
         if (removalDelay) setTimeout(finish, removalDelay);
         else finish();
       },
-      onRemoved: event('windowRemoved'), onBoundsChanged: event('bounds'), onFocusChanged: event('focus'),
+      onCreated: event('windowCreated'), onRemoved: event('windowRemoved'), onBoundsChanged: event('bounds'), onFocusChanged: event('focus'),
     },
     tabs: {
       query: async ({windowId}) => clone(windows.get(windowId).tabs),
@@ -207,11 +207,11 @@ test('saves and closes the previous layout before opening the next, then restore
 
   env.session.clear();
   await action('activate', {layoutId: invest.layoutId});
-  assert.equal(env.windows.size, 3);
+  assert.equal(env.windows.size, 2);
   assert.ok(env.windows.has(restored.id));
-  assert.equal((await action('list')).candidates.find(window => window.id === restored.id).owner, null);
+  assert.equal((await action('list')).candidates.find(window => window.id === restored.id).owner, invest.layoutId);
   await action('close', {layoutId: invest.layoutId});
-  assert.ok(env.windows.has(restored.id));
+  assert.ok(!env.windows.has(restored.id));
   await action('activate', {layoutId: invest.layoutId});
   assert.equal((await action('list')).active, invest.layoutId);
 });
@@ -285,7 +285,7 @@ test('main space restores its latest tabs and bounds after switching through oth
   env.addTab(windowAt(env, 'research').id, page('only-in-research'));
   await action('activate', {layoutId: c.layoutId});
   assert.equal((await action('list')).active, c.layoutId);
-  assert.equal((await env.request('attach-main', {windowId: ordinary})).ok, false);
+  assert.equal((await action('list')).candidates.find(window => window.id === ordinary).owner, null);
   assert.equal((await env.request('duplicate', {layoutId: mainId})).ok, false);
   assert.equal((await env.request('delete', {layoutId: mainId})).ok, false);
 
@@ -344,72 +344,103 @@ test('main space opens directly and protects unowned windows and unsupported tab
   await action('attach-main', {windowId: a});
   const mainId = (await action('list')).main.id;
   const work = await action('save', {name: '研究', windows: [{...blankWindow(), tabs: [{url: page('research')}]}]});
+  const ordinary = env.createWindow(page('main'));
   env.session.clear();
   await action('activate', {layoutId: mainId});
   assert.equal(env.windows.size, 2);
-  const fresh = [...env.windows.values()].find(window => window.id !== a);
-  assert.equal(fresh.state, 'normal');
-  assert.equal((await action('list')).candidates.find(window => window.id === a).owner, null);
+  const fresh = env.windows.get(a);
+  assert.equal((await action('list')).candidates.find(window => window.id === ordinary).owner, null);
   const unsupported = env.addTab(fresh.id, 'file:///private/draft.pdf');
   const blocked = await env.request('activate', {layoutId: work.layoutId});
   assert.equal(blocked.ok, false);
   assert.match(blocked.error, /无法恢复/);
-  assert.deepEqual(env.events, [['open', page('main')]]);
+  assert.deepEqual(env.events, []);
   assert.ok(env.windows.has(fresh.id));
 
   fresh.tabs = fresh.tabs.filter(tab => tab.id !== unsupported.id);
   env.addTab(fresh.id, 'chrome://newtab/');
   env.local.reject(true);
   assert.equal((await env.request('activate', {layoutId: work.layoutId})).ok, false);
-  assert.deepEqual(env.events, [['open', page('main')]]);
+  assert.deepEqual(env.events, []);
   env.local.reject(false);
   await action('activate', {layoutId: work.layoutId});
-  assert.ok(env.windows.has(a));
+  assert.ok(env.windows.has(ordinary));
   assert.ok(!env.windows.has(fresh.id));
   assert.equal(windowAt(env, 'research').state, 'maximized');
 });
 
-test('main snapshot can be saved immediately and reset explicitly without closing old windows', async () => {
+test('switching closes all tracked non-target spaces, including one explicitly attached while away', async () => {
   const env = setup();
-  await import('../background.mjs?main-save-reset');
+  await import('../background.mjs?exclusive-spaces');
   const action = actions(env);
+  const ordinary = env.createWindow(page('ordinary'));
   const home = env.createWindow(page('main'));
-  const extra = env.createWindow(page('extra-main'));
-  const workLayout = await openNamed(action, '开发', page('project'));
-  const work = windowAt(env, 'project').id;
-  await action('reset-main', {windowId: home});
-  await action('attach-main', {windowId: extra});
+  await action('attach-main', {windowId: home});
   const mainId = (await action('list')).main.id;
-  env.addTab(home, page('saved-immediately'));
-  await action('save-main');
-  env.windows.delete(home);
-  env.windows.delete(extra);
-
+  const a = await openNamed(action, '开发', page('project'));
+  const secondMain = env.createWindow(page('second-main'));
+  await action('attach-main', {windowId: secondMain});
+  const b = await action('save', {name: '投资', windows: [{...blankWindow(), tabs: [{url: page('stocks')}]}]});
+  await action('activate', {layoutId: b.layoutId});
+  assert.ok(!env.windows.has(secondMain));
+  assert.ok(!windowAt(env, 'project'));
+  assert.ok(env.windows.has(ordinary));
+  assert.deepEqual((await action('list')).opened, {[b.layoutId]: 1});
   await action('activate', {layoutId: mainId});
-  let observed = await action('list');
-  assert.equal(observed.main.windowCount, 2);
-  const restoredHome = windowAt(env, 'main');
-  const restoredExtra = windowAt(env, 'extra-main');
-  assert.equal(restoredHome.tabs[1].url, page('saved-immediately'));
-  env.addTab(work, page('work-tab-to-keep'));
-  env.local.reject(true);
-  assert.equal((await env.request('reset-main', {windowId: work})).ok, false);
-  env.local.reject(false);
-  assert.equal((await action('list')).main.windowCount, 2);
+  assert.ok(windowAt(env, 'main'));
+  assert.ok(windowAt(env, 'second-main'));
+  assert.ok(!windowAt(env, 'stocks'));
+  assert.notEqual((await action('list')).active, a.layoutId);
+});
 
-  const eventsBefore = env.events.length;
-  await action('reset-main', {windowId: work});
-  assert.equal(env.events.length, eventsBefore);
-  observed = await action('list');
-  assert.equal(observed.main.windowCount, 1);
-  assert.equal(observed.candidates.find(window => window.id === work).owner, mainId);
-  assert.equal(observed.candidates.find(window => window.id === restoredHome.id).owner, null);
-  assert.equal(observed.candidates.find(window => window.id === restoredExtra.id).owner, null);
-  await action('activate', {layoutId: workLayout.layoutId});
-  assert.ok(!env.windows.has(work));
-  assert.ok(env.windows.has(restoredHome.id));
-  assert.ok(env.windows.has(restoredExtra.id));
-  assert.equal(windowAt(env, 'project').tabs[1].url, page('work-tab-to-keep'));
+test('tracks new windows, remembers removals in a named space, and does not resurrect deleted pages', async () => {
+  const env = setup();
+  await import('../background.mjs?new-window-tracking');
+  const action = actions(env);
+  const main = env.createWindow(page('main'));
+  await action('attach-main', {windowId: main});
+  const mainId = (await action('list')).main.id;
+  const a = await openNamed(action, '开发', page('base'));
+  const base = windowAt(env, 'base');
+  const added = env.createWindow('about:blank');
+  env.emit('windowCreated', env.windows.get(added));
+  assert.equal((await action('list')).opened[a.layoutId], 2);
+  env.windows.get(added).tabs[0].url = page('keep-window');
+
+  const temporary = env.createWindow(page('close-window'));
+  env.emit('windowCreated', env.windows.get(temporary));
+  assert.equal((await action('list')).opened[a.layoutId], 3);
+  env.windows.delete(temporary);
+  env.addTab(base.id, page('final-tab'));
+  base.tabs.shift();
+  await action('activate', {layoutId: mainId});
+  assert.ok(!env.windows.has(added));
+
+  await action('activate', {layoutId: a.layoutId});
+  assert.equal((await action('list')).opened[a.layoutId], 2);
+  assert.ok(windowAt(env, 'final-tab'));
+  assert.ok(windowAt(env, 'keep-window'));
+  assert.ok(!windowAt(env, 'base') && !windowAt(env, 'close-window'));
+});
+
+test('saving ordinary windows into a new space adopts them, and applying edits replaces the old pages', async () => {
+  const env = setup();
+  await import('../background.mjs?adopt-and-edit');
+  const action = actions(env);
+  const source = env.createWindow(page('first'));
+  const other = env.createWindow(page('ordinary'));
+  const windows = await action('collect', {selected: [source]});
+  const a = await action('save', {name: '开发', windows, open: true, members: [{slot: windows[0].id, windowId: source}]});
+  assert.deepEqual(env.events, []);
+  assert.equal((await action('list')).opened[a.layoutId], 1);
+  assert.equal((await action('list')).candidates.find(window => window.id === source).owner, a.layoutId);
+
+  const edited = {...windows[0], tabs: [{url: page('replacement')}]};
+  await action('save', {layoutId: a.layoutId, name: '开发', windows: [edited], open: true});
+  assert.ok(!env.windows.has(source));
+  assert.ok(windowAt(env, 'replacement'));
+  assert.ok(env.windows.has(other));
+  assert.equal(env.windows.size, 2);
 });
 
 test('a fork captures both managed main windows and keeps the main checkpoint and source ownership separate', async () => {
@@ -505,4 +536,71 @@ test('sends only selected branch pages to main, dedupes, and retries pages whose
   assert.deepEqual(windowAt(env, 'home').tabs.map(tab => tab.url),
     [page('home'), page('first-result'), page('second-result')]);
   assert.ok(env.windows.has(ordinary));
+});
+
+test('recovers previous windows when Chrome restores them after the extension has already started', async () => {
+  const env = setup();
+  await import('../background.mjs?late-restore');
+  const action = actions(env);
+  const main = env.createWindow(page('main'));
+  await action('attach-main', {windowId: main});
+  const mainId = (await action('list')).main.id;
+  env.addTab(main, page('last-main-tab'));
+  await action('activate', {layoutId: mainId});
+  env.windows.delete(main);
+  env.session.clear();
+  assert.equal((await action('list')).active, null);
+
+  const restored = env.createWindow(page('main'));
+  env.addTab(restored, page('last-main-tab'));
+  env.emit('windowCreated', env.windows.get(restored));
+  assert.equal((await action('list')).active, mainId);
+  await action('activate', {layoutId: mainId});
+  assert.equal(env.windows.size, 1);
+
+  const next = await openNamed(action, '临时', page('branch'));
+  assert.ok(!env.windows.has(restored));
+  await action('activate', {layoutId: mainId});
+  assert.equal(env.windows.size, 1);
+  assert.deepEqual(windowAt(env, 'main').tabs.map(tab => tab.url), [page('main'), page('last-main-tab')]);
+  assert.equal((await action('list')).opened[next.layoutId], undefined);
+});
+
+test('upgrades an existing space from its latest state without bringing template tabs back', async () => {
+  const env = setup();
+  await import('../background.mjs?legacy-state');
+  const action = actions(env);
+  const mainWindow = env.createWindow(page('main'));
+  const work = env.createWindow(page('latest-work'));
+  const main = {...blankWindow(), tabs: [{url: page('main')}]};
+  const oldTemplate = {...blankWindow(), tabs: [{url: page('discarded-template-tab')}]};
+  const latestWork = {...oldTemplate, tabs: [{url: page('latest-work')}]};
+  await env.local.set({chromeWorkspaceV1: {
+    layouts: [{id: 'work', name: '开发', windows: [oldTemplate], recent: [latestWork]}],
+    main: {id: 'main-space', windows: [main], focus: main.id}, undo: null,
+  }});
+  assert.deepEqual((await action('list')).opened, {'main-space': 1, work: 1});
+  await action('activate', {layoutId: 'work'});
+  assert.ok(!env.windows.has(mainWindow));
+  assert.ok(env.windows.has(work));
+  assert.ok(!windowAt(env, 'discarded-template-tab'));
+  await action('activate', {layoutId: 'main-space'});
+  assert.ok(!env.windows.has(work));
+  assert.equal(env.windows.size, 1);
+});
+
+test('does not create a third copy when a legacy snapshot matches two indistinguishable windows', async () => {
+  const env = setup();
+  await import('../background.mjs?ambiguous-legacy');
+  const action = actions(env);
+  const first = env.createWindow(page('main'));
+  const second = env.createWindow(page('main'));
+  const main = {...blankWindow(), tabs: [{url: page('main')}]};
+  await env.local.set({chromeWorkspaceV1: {layouts: [], main: {id: 'main-space', windows: [main]}}});
+  assert.equal((await env.request('activate', {layoutId: 'main-space'})).ok, false);
+  assert.equal(env.windows.size, 2);
+  env.windows.delete(second);
+  await action('activate', {layoutId: 'main-space'});
+  assert.equal(env.windows.size, 1);
+  assert.ok(env.windows.has(first));
 });

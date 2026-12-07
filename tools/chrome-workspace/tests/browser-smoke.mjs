@@ -63,7 +63,7 @@ try {
   assert.ok(await control.locator('#capture-list input[value="' + fixtures.outside + '"]').count());
   await control.locator('#capture-name').fill('投资');
   await control.locator('#capture-open').click();
-  await control.getByText('已保存布局。', {exact: true}).waitFor();
+  await control.getByText('已保存空间。', {exact: true}).waitFor();
   assert.ok(fixture.isClosed());
 
   // Create a second layout using the page editor and apply it.
@@ -112,13 +112,13 @@ try {
   assert.equal(groups[0].title, 'Research');
   assert.equal(groups[0].color, 'blue');
 
-  // Simulate the loss of session-scoped IDs after a browser restart.
+  // A cleared extension session must reuse the live window instead of opening another copy.
   await control.evaluate(() => chrome.storage.session.clear());
   await popup.reload();
   await popupLayout('投资').click();
   await popupLayout('投资').getByText('使用中', {exact: true}).waitFor();
   observed = await read();
-  assert.equal(observed.windows.filter(window => window.tabs.some(tab => tab.url === url('invest'))).length, 2);
+  assert.equal(observed.windows.filter(window => window.tabs.some(tab => tab.url === url('invest'))).length, 1);
   assert.ok(observed.windows.some(window => window.id === restored.id));
   assert.equal(await popup.getByRole('dialog').count(), 0);
   const liveBranch = observed.state.candidates.find(window => window.owner === observed.state.active);

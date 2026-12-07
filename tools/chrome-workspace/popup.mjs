@@ -52,7 +52,10 @@ function renderLayout(layout) {
     button('复制', () => run(() => api('duplicate', {layoutId: layout.id})), 'quiet'),
   ];
   if (running) actions.push(button('关闭', () => run(() => api('close', {layoutId: layout.id}), '正在保存并关闭…'), 'quiet'));
-  else actions.push(button('从模板打开', () => run(() => api('activate', {layoutId: layout.id, mode: 'template'}), '正在打开…'), 'quiet'));
+  const candidate = current.candidates.find(window => window.id === popupWindowId);
+  if (candidate && !candidate.owner) actions.push(button('加入当前窗口', () => run(() => api('attach-window', {
+    layoutId: layout.id, windowId: popupWindowId,
+  }), '正在加入空间…'), 'quiet'));
   const panel = element('div', {className: 'popup-menu', id: 'menu-' + layout.id, hidden: true}, actions);
   const toggle = button('⋯', () => toggleMenu(toggle, panel), 'more');
   toggle.setAttribute('aria-label', layout.name + '的操作');
@@ -74,12 +77,7 @@ async function render() {
   else if (current.main?.pendingPages) mainState = current.main.pendingPages + ' 页待收';
   else if (current.main) mainState = current.main.windowCount + ' 窗口';
   byId('main-state').textContent = mainState;
-  byId('main-more').hidden = !current.main;
-  const save = byId('main-save');
-  save.disabled = !current.opened[current.main?.id];
-  save.title = save.disabled ? '先回到主空间，就能保存快照' : '';
-  byId('main-add').hidden = !isMain || !candidate || Boolean(candidate.owner);
-  byId('main-reset').disabled = !candidate;
+  byId('main-more').hidden = !current.main || !candidate || Boolean(candidate.owner);
   byId('close').hidden = !current.active;
   byId('close').textContent = isMain ? '关闭主空间' : '关闭布局';
   byId('undo').hidden = !current.undo;
@@ -101,24 +99,6 @@ byId('main-action').onclick = () => {
 };
 byId('main-more').onclick = () => toggleMenu(byId('main-more'), byId('main-menu'));
 byId('main-add').onclick = () => run(() => fromCurrentWindow('attach-main'), '正在加入主空间…');
-byId('main-save').onclick = () => run(async () => {
-  await api('save-main');
-  return {message: '主空间快照已保存。'};
-});
-const resetDialog = byId('reset-dialog');
-byId('main-reset').onclick = () => {
-  closeMenu();
-  resetDialog.returnValue = '';
-  resetDialog.showModal();
-};
-resetDialog.addEventListener('close', () => {
-  if (resetDialog.returnValue === 'reset') {
-    run(async () => {
-      await fromCurrentWindow('reset-main');
-      return {message: '主空间已重设。'};
-    });
-  }
-});
 const sendDialog = byId('send-dialog');
 const sendList = byId('send-pages');
 const sendError = byId('send-error');
