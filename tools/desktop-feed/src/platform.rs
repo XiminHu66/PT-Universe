@@ -1,4 +1,4 @@
-use crate::model::Edge;
+use crate::window::Bounds;
 use eframe::egui;
 use std::io;
 
@@ -29,10 +29,51 @@ mod imp {
         }
         pub fn notify(&self, _: &str, _: &str) {}
     }
-    pub fn monitor_list() -> Vec<Monitor> {
-        vec![]
+    pub fn monitor_list(ctx: &egui::Context) -> Vec<Monitor> {
+        let Some(size) = ctx.input(|i| i.viewport().monitor_size) else {
+            return vec![];
+        };
+        let scale = ctx.pixels_per_point();
+        vec![Monitor {
+            id: "primary".into(),
+            primary: true,
+            work: [
+                0,
+                0,
+                (size.x * scale).round() as i32,
+                (size.y * scale).round() as i32,
+            ],
+            dpi: (scale * 96.).round() as u32,
+        }]
     }
-    pub fn dock(_: &eframe::Frame, _: &Monitor, _: Edge, _: f32, _: bool) {}
+    pub fn bounds(_: &eframe::Frame, ctx: &egui::Context) -> Option<Bounds> {
+        let rect = ctx.input(|i| {
+            let viewport = i.viewport();
+            if viewport.minimized == Some(true) || viewport.maximized == Some(true) {
+                None
+            } else {
+                viewport.outer_rect
+            }
+        })?;
+        let scale = ctx.pixels_per_point();
+        Some(
+            [rect.left(), rect.top(), rect.right(), rect.bottom()]
+                .map(|v| (v * scale).round() as i32),
+        )
+    }
+    pub fn place(_: &eframe::Frame, ctx: &egui::Context, [l, t, r, b]: Bounds) -> bool {
+        let scale = ctx.pixels_per_point();
+        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+            (r - l) as f32 / scale,
+            (b - t) as f32 / scale,
+        )));
+        ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(egui::pos2(
+            l as f32 / scale,
+            t as f32 / scale,
+        )));
+        true
+    }
     pub fn full_screen(_: &eframe::Frame, _: &Monitor) -> bool {
         false
     }
@@ -241,7 +282,7 @@ mod imp {
         }
     }
 
-    pub fn monitor_list() -> Vec<Monitor> {
+    pub fn monitor_list(_: &egui::Context) -> Vec<Monitor> {
         let mut list = Vec::new();
         // EnumDisplayMonitors invokes the callback synchronously with the live stack vector.
         unsafe {
@@ -282,26 +323,34 @@ mod imp {
         });
         1
     }
-    pub fn dock(frame: &eframe::Frame, monitor: &Monitor, edge: Edge, width: f32, top: bool) {
-        let Some(hwnd) = hwnd(frame) else { return };
-        let [left, top_px, right, bottom] = monitor.work;
-        let scale = monitor.dpi as f32 / 96.;
-        let pad = (8. * scale).round() as i32;
-        let width = ((width * scale).round() as i32).min(right - left - pad * 2);
-        let x = match edge {
-            Edge::Left => left + pad,
-            Edge::Right => right - width - pad,
+    pub fn bounds(frame: &eframe::Frame, _: &egui::Context) -> Option<Bounds> {
+        let hwnd = hwnd(frame)?;
+        let mut rect = RECT::default();
+        // Never persist the minimized sentinel rectangle or a maximized work area.
+        unsafe {
+            if IsIconic(hwnd) != 0 || IsZoomed(hwnd) != 0 || GetWindowRect(hwnd, &mut rect) == 0 {
+                return None;
+            }
+        }
+        Some([rect.left, rect.top, rect.right, rect.bottom])
+    }
+    pub fn place(frame: &eframe::Frame, _: &egui::Context, [l, t, r, b]: Bounds) -> bool {
+        let Some(hwnd) = hwnd(frame) else {
+            return false;
         };
         unsafe {
+            if IsZoomed(hwnd) != 0 {
+                ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            }
             SetWindowPos(
                 hwnd,
-                if top { HWND_TOPMOST } else { HWND_NOTOPMOST },
-                x,
-                top_px + pad,
-                width,
-                bottom - top_px - pad * 2,
-                SWP_NOACTIVATE | SWP_NOOWNERZORDER,
-            );
+                null_mut(),
+                l,
+                t,
+                r - l,
+                b - t,
+                SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOZORDER,
+            ) != 0
         }
     }
     pub fn full_screen(frame: &eframe::Frame, m: &Monitor) -> bool {

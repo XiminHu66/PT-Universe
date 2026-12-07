@@ -10,16 +10,19 @@ use chrono::{DateTime, Local, NaiveDate, NaiveTime, TimeDelta, Utc};
 use eframe::egui::{self, Align, Color32, FontFamily, FontId, Layout, RichText, Stroke};
 use std::{path::PathBuf, time::Instant};
 
+#[path = "chrome.rs"]
+mod chrome;
+
 #[path = "widgets.rs"]
 mod widgets;
 pub use widgets::{WeatherEditor, month_start};
 
-const CANVAS: Color32 = Color32::from_rgb(245, 247, 251);
+const CANVAS: Color32 = Color32::from_rgb(238, 243, 250);
 const WHITE: Color32 = Color32::WHITE;
-const INK: Color32 = Color32::from_rgb(32, 37, 45);
-const MUTED: Color32 = Color32::from_rgb(88, 101, 115);
-const LINE: Color32 = Color32::from_rgb(226, 231, 239);
-const BLUE: Color32 = Color32::from_rgb(53, 87, 184);
+const INK: Color32 = Color32::from_rgb(24, 38, 58);
+const MUTED: Color32 = Color32::from_rgb(83, 103, 127);
+const LINE: Color32 = Color32::from_rgb(223, 232, 244);
+const BLUE: Color32 = Color32::from_rgb(32, 81, 175);
 const GREEN: Color32 = Color32::from_rgb(34, 118, 78);
 const RED: Color32 = Color32::from_rgb(185, 35, 53);
 const AMBER: Color32 = Color32::from_rgb(138, 85, 0);
@@ -103,12 +106,26 @@ pub fn install_theme(ctx: &egui::Context) {
     style.visuals.selection.bg_fill = Color32::from_rgb(230, 237, 253);
     style.visuals.selection.stroke = Stroke::new(1_f32, BLUE);
     style.visuals.hyperlink_color = BLUE;
+    style.visuals.faint_bg_color = CANVAS;
+    style.visuals.extreme_bg_color = Color32::from_rgb(247, 250, 254);
+    style.visuals.window_corner_radius = egui::CornerRadius::same(10);
+    style.visuals.menu_corner_radius = egui::CornerRadius::same(9);
+    for widget in [
+        &mut style.visuals.widgets.inactive,
+        &mut style.visuals.widgets.hovered,
+        &mut style.visuals.widgets.active,
+        &mut style.visuals.widgets.open,
+    ] {
+        widget.corner_radius = egui::CornerRadius::same(6);
+        widget.bg_stroke.color = LINE;
+    }
     style.visuals.widgets.inactive.bg_fill = CANVAS;
     style.visuals.widgets.inactive.weak_bg_fill = CANVAS;
     style.visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(234, 240, 251);
     style.visuals.widgets.active.weak_bg_fill = Color32::from_rgb(224, 233, 252);
     style.spacing.item_spacing = egui::vec2(7., 5.);
     style.spacing.button_padding = egui::vec2(7., 3.);
+    style.spacing.scroll = egui::style::ScrollStyle::floating();
     style
         .text_styles
         .insert(egui::TextStyle::Body, FontId::proportional(13.5));
@@ -166,7 +183,8 @@ fn line(ui: &mut egui::Ui) {
         .hline(r.x_range(), r.top(), Stroke::new(1_f32, LINE));
 }
 fn action(ui: &mut egui::Ui, caption: &str) -> egui::Response {
-    ui.add(egui::Button::new(text(caption, 12., BLUE)).frame(false))
+    ui.add(egui::Button::new(text(caption, 12., BLUE)).frame_when_inactive(false))
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 fn open_link(app: &mut App, link: &str) {
     if let Some(url) = net::public_url(link) {
@@ -178,102 +196,41 @@ fn open_link(app: &mut App, link: &str) {
     }
 }
 
+fn request_refresh(app: &mut App) {
+    app.refresh_weather();
+    if app.cfg.provider == Provider::Desk
+        && app.pending.is_empty()
+        && app.errors.values().all(|e| *e != net::Failure::Limited)
+        && app
+            .cache
+            .quotes
+            .values()
+            .filter(|q| q.provider == Provider::Desk)
+            .map(|q| q.received)
+            .max()
+            .is_none_or(|t| Utc::now() - t >= TimeDelta::minutes(2))
+    {
+        app.quote_at = Instant::now();
+    }
+}
 pub fn render(app: &mut App, ctx: &egui::Context) {
-    egui::TopBottomPanel::top("toolbar")
-        .exact_height(42.)
+    chrome::toolbar(app, ctx);
+    egui::TopBottomPanel::bottom("status")
+        .exact_height(31.)
+        .show_separator_line(false)
         .frame(
             egui::Frame::new()
-                .fill(CANVAS)
-                .inner_margin(egui::Margin::symmetric(11, 6)),
+                .fill(WHITE)
+                .stroke(Stroke::new(1_f32, LINE))
+                .inner_margin(egui::Margin {
+                    left: 12,
+                    right: 17,
+                    top: 1,
+                    bottom: 4,
+                }),
         )
         .show(ctx, |ui| {
             ui.horizontal_centered(|ui| {
-                if app.page != Page::Home {
-                    if action(ui, "返回").clicked() {
-                        app.page = match app.page {
-                            Page::EditTask => app.task.return_to.unwrap_or(Page::Tasks),
-                            Page::EditRule => Page::Quote,
-                            _ => Page::Home,
-                        };
-                    }
-                } else {
-                    let title = ui.add(
-                        egui::Label::new(text("信息流", 17., INK).strong())
-                            .sense(egui::Sense::drag()),
-                    );
-                    if title.drag_started() {
-                        app.free_position = true;
-                        ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
-                    }
-                    if app.preview {
-                        ui.label(text("演示数据", 11., AMBER));
-                    }
-                }
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui.small_button("×").on_hover_text("完全退出").clicked() {
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                    }
-                    if app.tray.is_some()
-                        && ui.small_button("−").on_hover_text("收起到托盘").clicked()
-                    {
-                        app.set_hidden(ctx, true);
-                    }
-                    ui.menu_button("菜单", |ui| {
-                        for (name, page) in [
-                            ("窗口与数据设置", Page::Settings),
-                            ("数据来源与记录", Page::Sources),
-                            ("全部提醒", Page::Tasks),
-                            ("本地日历", Page::Calendar),
-                            ("天气设置", Page::WeatherSettings),
-                            ("检查更新", Page::Updates),
-                        ] {
-                            if ui.button(name).clicked() {
-                                app.page = page;
-                                ui.close();
-                            }
-                        }
-                        if ui.button("重新贴边").clicked() {
-                            app.free_position = false;
-                            app.dock_state = None;
-                            ui.close();
-                        }
-                        if ui.button("完全退出").clicked() {
-                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                            ui.close();
-                        }
-                    });
-                    if action(ui, "刷新")
-                        .on_hover_text("启动符合刷新间隔的请求")
-                        .clicked()
-                    {
-                        app.refresh_weather();
-                        if app.cfg.provider == Provider::Desk
-                            && app.pending.is_empty()
-                            && app.errors.values().all(|e| *e != net::Failure::Limited)
-                            && app
-                                .cache
-                                .quotes
-                                .values()
-                                .filter(|q| q.provider == Provider::Desk)
-                                .map(|q| q.received)
-                                .max()
-                                .is_none_or(|t| Utc::now() - t >= TimeDelta::minutes(2))
-                        {
-                            app.quote_at = Instant::now();
-                        }
-                    }
-                });
-            });
-        });
-    egui::TopBottomPanel::bottom("status")
-        .exact_height(25.)
-        .frame(
-            egui::Frame::new()
-                .fill(CANVAS)
-                .inner_margin(egui::Margin::symmetric(11, 2)),
-        )
-        .show(ctx, |ui| {
-            ui.horizontal(|ui| {
                 let err = app.errors.len() + usize::from(app.weather_issue.is_some());
                 let busy = !app.pending.is_empty() || app.weather_busy;
                 let latest = app
@@ -295,19 +252,39 @@ pub fn render(app: &mut App, ctx: &egui::Context) {
                     "等待数据".into()
                 };
                 let color = if err > 0 || app.preview { AMBER } else { MUTED };
-                ui.label(text(label, 11., color));
+                let (dot, _) = ui.allocate_exact_size(egui::vec2(6., 8.), egui::Sense::hover());
+                ui.painter().circle_filled(
+                    dot.center(),
+                    2.6,
+                    if err > 0 {
+                        AMBER
+                    } else if latest.is_some() {
+                        BLUE
+                    } else {
+                        MUTED
+                    },
+                );
+                if ui
+                    .add(
+                        egui::Label::new(text(label, 11., color))
+                            .truncate()
+                            .sense(egui::Sense::click()),
+                    )
+                    .on_hover_text("查看数据来源与状态")
+                    .clicked()
+                {
+                    app.page = Page::Sources;
+                }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if action(ui, "状态").clicked() {
-                        app.page = Page::Sources;
-                    }
+                    chrome::placement_button(app, ui);
                 });
             });
         });
     egui::CentralPanel::default()
         .frame(
             egui::Frame::new()
-                .fill(WHITE)
-                .inner_margin(egui::Margin::symmetric(12, 7)),
+                .fill(CANVAS)
+                .inner_margin(egui::Margin::symmetric(9, 7)),
         )
         .show(ctx, |ui| {
             if let Some(notice) = app.notice.clone() {
@@ -322,23 +299,27 @@ pub fn render(app: &mut App, ctx: &egui::Context) {
                 home(app, ui);
             } else {
                 egui::ScrollArea::vertical()
-                    .id_salt("detail")
+                    .id_salt(("detail", app.page as u8))
                     .auto_shrink([false, false])
-                    .show(ui, |ui| match app.page {
-                        Page::Settings => settings(app, ui),
-                        Page::Sources => sources(app, ui),
-                        Page::Tasks => tasks(app, ui, false, usize::MAX),
-                        Page::EditTask => task_editor(app, ui),
-                        Page::Quote => quote_details(app, ui),
-                        Page::EditRule => rule_editor(app, ui),
-                        Page::Calendar => widgets::calendar(app, ui, true),
-                        Page::WeatherSettings => widgets::weather_settings(app, ui),
-                        Page::Updates => update_page(app, ui),
-                        Page::Home => {}
+                    .show(ui, |ui| {
+                        card(ui, WHITE, |ui| match app.page {
+                            Page::Settings => settings(app, ui),
+                            Page::Sources => sources(app, ui),
+                            Page::Tasks => tasks(app, ui, false, usize::MAX),
+                            Page::EditTask => task_editor(app, ui),
+                            Page::Quote => quote_details(app, ui),
+                            Page::EditRule => rule_editor(app, ui),
+                            Page::Calendar => widgets::calendar(app, ui, true),
+                            Page::WeatherSettings => widgets::weather_settings(app, ui),
+                            Page::Updates => update_page(app, ui),
+                            Page::Home => {}
+                        })
                     });
             }
         });
+    chrome::resize_handles(app, ctx);
 }
+
 fn update_page(app: &mut App, ui: &mut egui::Ui) {
     use crate::updater::{REPOSITORY_RELEASES, State, VERSION};
     ui.heading("客户端更新");
@@ -406,38 +387,45 @@ fn update_page(app: &mut App, ui: &mut egui::Ui) {
     }
 }
 
+fn card(ui: &mut egui::Ui, fill: Color32, contents: impl FnOnce(&mut egui::Ui)) {
+    egui::Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1_f32, LINE))
+        .corner_radius(11)
+        .inner_margin(egui::Margin::symmetric(9, 6))
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 3.5;
+            contents(ui);
+        });
+}
+
 fn home(app: &mut App, ui: &mut egui::Ui) {
-    let available = ui.available_height();
-    let short = available < 610.;
-    let compact = app.cfg.compact;
-    let contents = |app: &mut App, ui: &mut egui::Ui| {
-        egui::Frame::new()
-            .fill(Color32::from_rgb(241, 246, 255))
-            .stroke(Stroke::new(1_f32, Color32::from_rgb(218, 229, 251)))
-            .corner_radius(8)
-            .inner_margin(egui::Margin::symmetric(8, 5))
-            .show(ui, |ui| {
-                ui.set_min_width(ui.available_width());
-                tasks(app, ui, true, if short { 2 } else { 3 });
+    let shown = if ui.available_height() < 600. { 2 } else { 3 };
+    egui::ScrollArea::vertical()
+        .id_salt("dashboards")
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 6.;
+            card(ui, Color32::from_rgb(240, 246, 255), |ui| {
+                tasks(app, ui, true, shown)
             });
-        ui.add_space(5.);
-        stocks(app, ui);
-        if compact {
-            return;
-        }
-        line(ui);
-        widgets::weather(app, ui);
-        line(ui);
-        widgets::calendar(app, ui, false);
-    };
-    if (!compact && available < 710.) || available < 385. {
-        egui::ScrollArea::vertical()
-            .id_salt("dashboards")
-            .auto_shrink([false, false])
-            .show(ui, |ui| contents(app, ui));
-    } else {
-        contents(app, ui);
-    }
+            if ui.available_width() >= 640. && !app.cfg.compact {
+                ui.columns(2, |columns| {
+                    card(&mut columns[0], WHITE, |ui| stocks(app, ui));
+                    card(&mut columns[1], WHITE, |ui| widgets::weather(app, ui));
+                    card(&mut columns[1], WHITE, |ui| {
+                        widgets::calendar(app, ui, false)
+                    });
+                });
+            } else {
+                card(ui, WHITE, |ui| stocks(app, ui));
+                if !app.cfg.compact {
+                    card(ui, WHITE, |ui| widgets::weather(app, ui));
+                    card(ui, WHITE, |ui| widgets::calendar(app, ui, false));
+                }
+            }
+        });
 }
 fn stocks(app: &mut App, ui: &mut egui::Ui) {
     let now = Utc::now();
@@ -492,7 +480,7 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
             ui.allocate_exact_size(egui::vec2(width, 23.), egui::Sense::hover());
         header_response.on_hover_text("美股常规盘开盘价 / 最新报价 / 相对上一交易日收盘的涨跌幅");
         let header_painter = ui.painter();
-        header_painter.rect_filled(header, 3., Color32::from_rgb(229, 236, 248));
+        header_painter.rect_filled(header, 5., Color32::from_rgb(237, 243, 251));
         for (col, title) in ["代码", "开盘价", "现价", "涨跌幅"].into_iter().enumerate() {
             let cell = quote_column(header, col);
             paint_quote_cell(
@@ -505,10 +493,11 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
             );
         }
 
-        for (index, symbol) in app.cfg.stocks.iter().enumerate() {
+        for symbol in &app.cfg.stocks {
             let quote = app.cache.quotes.get(symbol);
             let (row, response) =
-                ui.allocate_exact_size(egui::vec2(width, 23.), egui::Sense::click());
+                ui.allocate_exact_size(egui::vec2(width, 22.), egui::Sense::click());
+            let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
             let dated = quote.and_then(|q| q.stamp);
             let stale = quote.is_some_and(|q| {
                 !app.preview
@@ -549,20 +538,14 @@ fn stocks(app: &mut App, ui: &mut egui::Ui) {
             };
             let fill = if response.hovered() {
                 Color32::from_rgb(234, 241, 253)
-            } else if index % 2 == 0 {
-                WHITE
             } else {
-                Color32::from_rgb(246, 248, 252)
+                WHITE
             };
             let painter = ui.painter();
-            painter.rect_filled(row, 0., fill);
+            painter.rect_filled(row, 5., fill);
             painter.hline(row.x_range(), row.bottom(), Stroke::new(1_f32, LINE));
             if response.has_focus() {
                 painter.rect_stroke(row, 3., Stroke::new(1_f32, BLUE), egui::StrokeKind::Inside);
-            }
-            for col in 1..4 {
-                let x = quote_column(row, col).left();
-                painter.vline(x, row.y_range(), Stroke::new(1_f32, LINE));
             }
             let symbol_label = if stale {
                 format!("{symbol} · 旧")
@@ -737,17 +720,21 @@ fn tasks(app: &mut App, ui: &mut egui::Ui, compact: bool, count: usize) {
                 },
             ));
             let space = (ui.available_width() - 43.).max(45.);
-            if ui
-                .add_sized(
-                    [space, 19.],
-                    egui::Label::new(text(reminder.title.clone(), 13., INK))
-                        .sense(egui::Sense::click())
-                        .halign(Align::Min)
-                        .truncate(),
+            let title = ui
+                .allocate_ui_with_layout(
+                    egui::vec2(space, 19.),
+                    Layout::left_to_right(Align::Center),
+                    |ui| {
+                        ui.set_width(space);
+                        ui.add(
+                            egui::Label::new(text(reminder.title.clone(), 13., INK))
+                                .sense(egui::Sense::click())
+                                .truncate(),
+                        )
+                    },
                 )
-                .on_hover_text(&reminder.title)
-                .clicked()
-            {
+                .inner;
+            if title.on_hover_text(&reminder.title).clicked() {
                 app.task = TaskEditor::new(Some(&reminder));
                 app.page = Page::EditTask;
             }
@@ -808,16 +795,21 @@ fn local_stamp(stamp: Option<DateTime<Utc>>) -> String {
 }
 fn settings(app: &mut App, ui: &mut egui::Ui) {
     ui.heading("窗口与数据");
-    ui.add_space(5.);
+    ui.label(text(
+        "拖动标题栏移动窗口，双击切换贴边。拖动边缘或右下角调整大小。",
+        12.,
+        MUTED,
+    ));
     let mut changed = false;
     ui.horizontal(|ui| {
         ui.label("贴边");
         for (edge, label) in [(Edge::Left, "左侧"), (Edge::Right, "右侧")] {
             if ui
-                .selectable_value(&mut app.cfg.edge, edge, label)
-                .changed()
+                .selectable_label(!app.cfg.floating && app.cfg.edge == edge, label)
+                .clicked()
             {
-                app.free_position = false;
+                app.cfg.edge = edge;
+                app.window.redock(&mut app.cfg);
                 changed = true;
             }
         }
@@ -851,20 +843,19 @@ fn settings(app: &mut App, ui: &mut egui::Ui) {
             });
         if value != before {
             app.cfg.monitor = value;
-            app.free_position = false;
+            app.window.redock(&mut app.cfg);
             changed = true;
         }
     }
     let width = ui.add(
-        egui::Slider::new(&mut app.cfg.width, 300.0..=440.0)
-            .step_by(1.)
-            .text("宽度"),
+        egui::Slider::new(
+            &mut app.cfg.width,
+            crate::window::MIN_WIDTH..=crate::window::DOCK_MAX,
+        )
+        .step_by(1.)
+        .text("贴边宽度"),
     );
-    if width.changed() || width.drag_stopped() {
-        app.free_position = false;
-        app.dock_state = None;
-        changed |= !width.dragged() || width.drag_stopped();
-    }
+    changed |= width.drag_stopped() || width.changed() && !width.dragged();
     changed |= ui.checkbox(&mut app.cfg.top, "窗口置顶").changed();
     changed |= ui
         .checkbox(&mut app.cfg.compact, "核心视图（提醒与行情）")

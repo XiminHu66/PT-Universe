@@ -7,6 +7,7 @@ mod storage;
 mod ui;
 mod updater;
 mod weather;
+mod window;
 mod work;
 
 use chrono::{Local, NaiveDate, TimeDelta, Utc};
@@ -56,8 +57,7 @@ struct App {
     tray_attempted: bool,
     hidden: bool,
     monitors: Vec<Monitor>,
-    dock_state: Option<(Monitor, model::Edge, u32, bool)>,
-    free_position: bool,
+    window: window::WindowState,
     preview: bool,
     last_regular_session: bool,
 }
@@ -78,7 +78,7 @@ impl App {
         }
         let key = key_result.ok().flatten().unwrap_or_default();
         cfg.width = if cfg.width.is_finite() {
-            cfg.width.clamp(300., 440.)
+            cfg.width.clamp(window::MIN_WIDTH, window::DOCK_MAX)
         } else {
             348.
         };
@@ -108,6 +108,7 @@ impl App {
             .checked_sub(Duration::from_secs(60))
             .unwrap_or(last_now);
         ui::install_theme(ctx);
+        let window = window::WindowState::new(cfg.floating);
         let mut app = Self {
             cfg,
             cache,
@@ -141,8 +142,7 @@ impl App {
             tray_attempted: false,
             hidden: false,
             monitors: vec![],
-            dock_state: None,
-            free_position: false,
+            window,
             preview,
             last_regular_session: regular_session(Utc::now()),
         };
@@ -440,37 +440,24 @@ impl App {
         self.hidden = hidden;
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(!hidden));
         if !hidden {
-            self.dock_state = None;
+            self.window.on_show();
         }
     }
-    fn move_window(&mut self, frame: &eframe::Frame) {
-        if self.hidden {
-            return;
+    fn drag_window(&mut self, ctx: &egui::Context, command: egui::ViewportCommand) {
+        if self.window.drag(&mut self.cfg) {
+            self.save();
         }
-        let selected = if !self.cfg.monitor.is_empty() {
-            self.monitors
-                .iter()
-                .find(|m| m.id == self.cfg.monitor)
-                .or_else(|| self.monitors.iter().find(|m| m.primary))
-        } else {
-            self.monitors.last()
-        };
-        if let Some(monitor) = selected {
-            let top = self.cfg.top && !platform::full_screen(frame, monitor);
-            let point = (
-                monitor.clone(),
-                self.cfg.edge,
-                self.cfg.width.round() as u32,
-                top,
-            );
-            if !self.free_position && self.dock_state.as_ref() != Some(&point) {
-                platform::dock(frame, monitor, self.cfg.edge, self.cfg.width, top);
-                self.dock_state = Some(point);
-            }
-        }
+        ctx.send_viewport_cmd(command);
+    }
+    fn toggle_dock(&mut self) {
+        self.window.toggle_dock(&mut self.cfg, &self.monitors);
+        self.save();
     }
 }
 impl eframe::App for App {
+    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
+        visuals.panel_fill.to_normalized_gamma_f32()
+    }
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         if !self.tray_attempted {
             self.tray_attempted = true;
@@ -487,12 +474,15 @@ impl eframe::App for App {
         }
         if self.last_periodic.elapsed() >= Duration::from_secs(5) {
             self.last_periodic = Instant::now();
-            if !self.preview {
-                self.monitors = platform::monitor_list();
+            let monitors = platform::monitor_list(ctx);
+            if monitors != self.monitors {
+                if self.cfg.floating {
+                    self.window.recover_display(&monitors);
+                }
+                self.monitors = monitors;
             }
             self.reminders();
         }
-        self.move_window(frame);
         self.drain();
         if self.updater.poll() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -500,8 +490,16 @@ impl eframe::App for App {
         self.schedule();
         if !self.hidden {
             ui::render(self, ctx);
+            if self.window.sync(&mut self.cfg, &self.monitors, ctx, frame) {
+                self.save();
+            }
         }
         ctx.request_repaint_after(Duration::from_secs(5));
+    }
+    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
+        if self.window.has_unsaved_bounds() {
+            self.save();
+        }
     }
 }
 
@@ -521,9 +519,9 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default()
             .with_title("桌面信息流")
             .with_inner_size([348., 790.])
-            .with_min_inner_size([300., 300.])
+            .with_min_inner_size([window::MIN_WIDTH, window::MIN_HEIGHT])
             .with_decorations(false)
-            .with_resizable(!cfg!(windows))
+            .with_resizable(true)
             .with_active(preview),
         vsync: false,
         multisampling: 0,
