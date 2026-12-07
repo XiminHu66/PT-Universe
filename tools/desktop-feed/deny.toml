@@ -1,0 +1,14 @@
+[graph]
+targets = [{ triple = "x86_64-pc-windows-gnullvm" }]
+
+[licenses]
+private = { ignore = true }
+allow = [
+  "0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0",
+  "ISC", "MIT", "OFL-1.1", "Ubuntu-font-1.0", "Unicode-3.0", "Zlib"
+]
+confidence-threshold = 0.8
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
