@@ -1,0 +1,82 @@
+name: Release DesktopFeed
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'desktop-feed-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-feed-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'XiminHu66/PT-Universe' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/desktop-feed-v'))
+    runs-on: windows-latest
+    timeout-minutes: 35
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify release version
+        id: version
+        working-directory: tools/desktop-feed
+        shell: pwsh
+        run: |
+          $version = (python -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['package']['version'])").Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw 'Invalid DesktopFeed version' }
+          if ($env:GITHUB_REF.StartsWith('refs/tags/') -and $env:GITHUB_REF_NAME -ne "desktop-feed-v$version") { throw 'Tag and Cargo version must match' }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Build and verify Windows update
+        working-directory: tools/desktop-feed
+        shell: pwsh
+        env:
+          CARGO_PROFILE_RELEASE_LTO: 'false'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo +1.100.1 test --locked --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo +1.100.1 build --locked --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./smoke-update.ps1 -Player (Resolve-Path 'target/release/desktop-feed.exe')
+          python package.py 'target/release/desktop-feed.exe' "$env:RUNNER_TEMP/desktop-feed-release"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-feed-release
+          path: ${{ runner.temp }}/desktop-feed-release/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-feed-release
+          path: release
+      - name: Publish PT Universe release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          tag="desktop-feed-v$VERSION"
+          gh release create "$tag" DesktopFeed.exe DesktopFeed-Windows-x64.zip DesktopFeed-Source.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "DesktopFeed $VERSION (Windows x64)" \
+            --notes 'Portable desktop sidebar. Extract the ZIP and launch DesktopFeed.exe. Use 菜单 → 检查更新 for subsequent releases.' \
+            --latest=false
