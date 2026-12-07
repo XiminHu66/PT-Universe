@@ -10,7 +10,7 @@ mod weather;
 mod window;
 mod work;
 
-use chrono::{Local, NaiveDate, TimeDelta, Utc};
+use chrono::{Local, NaiveDate, TimeDelta, Timelike, Utc};
 use eframe::egui;
 use model::{Baseline, Cache, Config, Provider, regular_session};
 use net::Failure;
@@ -51,6 +51,7 @@ struct App {
     quote_at: Instant,
     next_batch: usize,
     last_periodic: Instant,
+    last_reminder_check: Option<i64>,
     dirty: bool,
     id: u64,
     tray: Option<Tray>,
@@ -136,6 +137,7 @@ impl App {
             quote_at: last_now,
             next_batch: 0,
             last_periodic,
+            last_reminder_check: None,
             dirty: false,
             id,
             tray: None,
@@ -433,6 +435,26 @@ impl App {
             self.notify("今日提醒", &items);
         }
     }
+    fn idle_repaint_delay(&self, now: chrono::DateTime<Utc>, instant: Instant) -> Duration {
+        // While pinned, keep the existing fullscreen-app check responsive.
+        let ceiling = Duration::from_secs(if self.cfg.top { 5 } else { 20 });
+        // New reminders and market-session boundaries use whole local minutes.
+        let mut delay = ceiling.min(Duration::from_secs(60 - u64::from(now.second())));
+        // A snooze retains its seconds and can fall between minute boundaries.
+        if !self.preview {
+            for snooze in self.cfg.reminders.iter().filter_map(|r| r.snooze) {
+                delay = delay.min((snooze - now).to_std().unwrap_or_default());
+            }
+
+            if self.cfg.stock_on && !self.cfg.stocks.is_empty() && self.pending.is_empty() {
+                delay = delay.min(self.quote_at.saturating_duration_since(instant));
+            }
+            if self.cfg.weather_location.is_some() && !self.weather_busy {
+                delay = delay.min(self.weather_at.saturating_duration_since(instant));
+            }
+        }
+        delay.max(Duration::from_secs(1))
+    }
     fn set_hidden(&mut self, ctx: &egui::Context, hidden: bool) {
         if self.tray.is_none() {
             return;
@@ -481,6 +503,10 @@ impl eframe::App for App {
                 }
                 self.monitors = monitors;
             }
+        }
+        let second = Utc::now().timestamp();
+        if self.last_reminder_check != Some(second) {
+            self.last_reminder_check = Some(second);
             self.reminders();
         }
         self.drain();
@@ -494,7 +520,7 @@ impl eframe::App for App {
                 self.save();
             }
         }
-        ctx.request_repaint_after(Duration::from_secs(5));
+        ctx.request_repaint_after(self.idle_repaint_delay(Utc::now(), Instant::now()));
     }
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
         if self.window.has_unsaved_bounds() {
@@ -540,4 +566,33 @@ fn main() -> eframe::Result {
             Ok(Box::new(app))
         }),
     )
+}
+
+#[cfg(test)]
+mod timing_tests {
+    use super::*;
+    #[test]
+    fn idle_timer_honors_pin_minute_snooze_and_data_deadlines() {
+        let mut app = App::new(&egui::Context::default(), true);
+        app.preview = false;
+        app.cfg.top = false;
+        app.cfg.stock_on = false;
+        app.cfg.weather_location = None;
+        let now = "2026-12-07T12:00:10Z".parse().unwrap();
+        let instant = Instant::now();
+        assert_eq!(app.idle_repaint_delay(now, instant).as_secs(), 20);
+        app.cfg.top = true;
+        assert_eq!(app.idle_repaint_delay(now, instant).as_secs(), 5);
+        app.cfg.top = false;
+        assert_eq!(
+            app.idle_repaint_delay(now + TimeDelta::seconds(49), instant)
+                .as_secs(),
+            1
+        );
+        app.cfg.reminders[0].snooze = Some(now + TimeDelta::seconds(3));
+        assert_eq!(app.idle_repaint_delay(now, instant).as_secs(), 3);
+        app.cfg.stock_on = true;
+        app.quote_at = instant + Duration::from_secs(2);
+        assert_eq!(app.idle_repaint_delay(now, instant).as_secs(), 2);
+    }
 }

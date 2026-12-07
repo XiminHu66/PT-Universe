@@ -164,14 +164,12 @@ pub(super) fn weather(app: &mut App, ui: &mut egui::Ui) {
         }
     });
     let Some(location) = &app.cfg.weather_location else {
-        ui.label(text(
-            "未启用。选择城市后显示当前天气与三日预报。",
-            12.,
-            MUTED,
-        ));
-        if action(ui, "选择城市").clicked() {
-            app.page = Page::WeatherSettings;
-        }
+        ui.horizontal(|ui| {
+            ui.label(text("尚未设置城市", 12., MUTED));
+            if action(ui, "选择城市").clicked() {
+                app.page = Page::WeatherSettings;
+            }
+        });
         return;
     };
     let Some(snapshot) = app.weather_snapshot() else {
@@ -195,77 +193,107 @@ pub(super) fn weather(app: &mut App, ui: &mut egui::Ui) {
     } else {
         "°F"
     };
+    let current = format!(
+        "{}{}",
+        temp(snapshot.temperature, app.cfg.weather_celsius),
+        units
+    );
+    let location_label = format!(
+        "{} · {}",
+        location.name,
+        weather::description(snapshot.code)
+    );
+    let low = snapshot
+        .days
+        .iter()
+        .map(|d| d.min)
+        .fold(f32::INFINITY, f32::min);
+    let high = snapshot
+        .days
+        .iter()
+        .map(|d| d.max)
+        .fold(f32::NEG_INFINITY, f32::max);
     ui.horizontal(|ui| {
-        ui.label(
-            text(
-                format!(
-                    "{}{}",
-                    temp(snapshot.temperature, app.cfg.weather_celsius),
-                    units
-                ),
-                23.,
-                INK,
-            )
-            .strong(),
-        );
-        ui.vertical(|ui| {
-            ui.label(
-                text(
+        let gap = 5.;
+        ui.spacing_mut().item_spacing.x = gap;
+        let total = ui.available_width();
+        let current_width = (total * 0.28).floor();
+        let day_width = (total - current_width - 3. * gap) / 3.;
+        ui.allocate_ui_with_layout(
+            egui::vec2(current_width, 55.),
+            Layout::top_down(Align::Min),
+            |ui| {
+                ui.set_width(current_width);
+                ui.spacing_mut().item_spacing.y = 0.;
+                ui.label(text(current, 24., INK).strong());
+                ui.add(egui::Label::new(text(&location_label, 11., INK)).truncate())
+                    .on_hover_text(&location_label);
+                ui.label(text(
                     format!(
-                        "{} · {}",
-                        location.name,
-                        weather::description(snapshot.code)
+                        "体感 {}{units}",
+                        temp(snapshot.apparent, app.cfg.weather_celsius)
                     ),
-                    12.,
-                    INK,
-                )
-                .strong(),
-            );
-            ui.label(text(
-                format!(
-                    "体感 {}{units}",
-                    temp(snapshot.apparent, app.cfg.weather_celsius)
-                ),
-                10.,
-                MUTED,
-            ));
-        });
-    });
-    ui.horizontal(|ui| {
-        let width = (ui.available_width() - 2. * ui.spacing().item_spacing.x) / 3.;
-        for (i, day) in snapshot.days.iter().enumerate() {
-            let caption = match i {
-                0 => "当日",
-                1 => "次日",
-                _ => "第三日",
-            };
-            let rain = day
-                .rain
-                .map(|percent| format!("降水 {percent}%"))
-                .unwrap_or_else(|| "降水 —".into());
-            ui.allocate_ui_with_layout(
-                egui::vec2(width, 26.),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    ui.set_width(width);
-                    ui.spacing_mut().item_spacing.y = 1.;
-                    ui.label(text(
-                        format!(
-                            "{caption}  {}°/{}°",
-                            temp(day.max, app.cfg.weather_celsius),
-                            temp(day.min, app.cfg.weather_celsius)
-                        ),
-                        11.,
-                        INK,
-                    ))
-                    .on_hover_text(format!(
-                        "{} · {}",
-                        day.date,
-                        weather::description(day.code)
-                    ));
-                    ui.label(text(rain, 10., MUTED));
-                },
-            );
+                    10.,
+                    MUTED,
+                ));
+            },
+        );
+        for (i, day) in snapshot.days.iter().take(3).enumerate() {
+            egui::Frame::new()
+                .fill(Color32::WHITE)
+                .corner_radius(7.)
+                .inner_margin(egui::Margin::symmetric(4, 3))
+                .show(ui, |ui| {
+                    ui.vertical(|ui| {
+                        ui.set_width((day_width - 8.).max(1.));
+                        ui.spacing_mut().item_spacing.y = 1.;
+                        let caption = if i == 0 {
+                            "今天"
+                        } else if i == 1 {
+                            "明天"
+                        } else {
+                            "后天"
+                        };
+                        ui.label(text(caption, 10.5, MUTED)).on_hover_text(format!(
+                            "{} · {}",
+                            day.date,
+                            weather::description(day.code)
+                        ));
+                        ui.label(text(
+                            format!(
+                                "{}°/{}°",
+                                temp(day.max, app.cfg.weather_celsius),
+                                temp(day.min, app.cfg.weather_celsius)
+                            ),
+                            12.,
+                            INK,
+                        ));
+                        let (track, _) = ui.allocate_exact_size(
+                            egui::vec2(ui.available_width(), 3.),
+                            egui::Sense::hover(),
+                        );
+                        ui.painter()
+                            .rect_filled(track, 2., Color32::from_rgb(232, 239, 247));
+                        let x = |value: f32| {
+                            track.left()
+                                + (track.width() - 3.).max(0.)
+                                    * ((value - low) / (high - low).max(0.01)).clamp(0., 1.)
+                        };
+                        let span = egui::Rect::from_x_y_ranges(
+                            x(day.min)..=(x(day.max) + 3.).min(track.right()),
+                            track.y_range(),
+                        );
+                        ui.painter()
+                            .rect_filled(span, 2., Color32::from_rgb(144, 173, 213));
+                        ui.label(text(
+                            day.rain
+                                .map(|p| format!("降水 {p}%"))
+                                .unwrap_or_else(|| "降水 —".into()),
+                            10.,
+                            MUTED,
+                        ));
+                    });
+                });
         }
     });
     if app.weather_issue.is_some() || Utc::now() - snapshot.updated > TimeDelta::minutes(90) {
@@ -301,27 +329,19 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
             app.calendar_month = month_start(today);
             app.calendar_day = today;
         }
-    });
-    ui.horizontal(|ui| {
-        if action(ui, "‹").on_hover_text("上个月").clicked()
-            && let Some(previous) = app.calendar_month.checked_sub_months(Months::new(1))
-        {
-            app.calendar_month = previous;
-            app.calendar_day = previous;
-        }
-        ui.label(
-            text(
-                app.calendar_month.format("%Y 年 %m 月").to_string(),
-                13.,
-                INK,
-            )
-            .strong(),
-        );
+        // Section actions flow right-to-left. Keep both arrows beside the month.
         if action(ui, "›").on_hover_text("下个月").clicked()
             && let Some(next) = app.calendar_month.checked_add_months(Months::new(1))
         {
             app.calendar_month = next;
             app.calendar_day = next;
+        }
+        ui.label(text(app.calendar_month.format("%Y.%m").to_string(), 13., INK).strong());
+        if action(ui, "‹").on_hover_text("上个月").clicked()
+            && let Some(previous) = app.calendar_month.checked_sub_months(Months::new(1))
+        {
+            app.calendar_month = previous;
+            app.calendar_day = previous;
         }
     });
     let width = ((ui.available_width() - 18.) / 7.).floor();
@@ -332,6 +352,7 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
         } else {
             "calendar-home-grid"
         })
+        .min_col_width(width)
         .spacing(egui::vec2(3., 1.))
         .show(ui, |ui| {
             for (i, name) in ["一", "二", "三", "四", "五", "六", "日"]
@@ -340,7 +361,7 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
             {
                 ui.add_sized(
                     [width, 14.],
-                    egui::Label::new(text(name, 10., if i >= 5 { BLUE } else { MUTED })),
+                    egui::Label::new(text(name, 11., if i >= 5 { BLUE } else { MUTED })),
                 );
             }
             ui.end_row();
@@ -354,13 +375,10 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
                         .filter(|r| r.shown_on(date))
                         .count();
                     let selected = app.calendar_day == date;
-                    let mut label = date.day().to_string();
-                    if events != 0 {
-                        label.push_str(" ·");
-                    }
+                    let label = date.day().to_string();
                     let button = egui::Button::new(text(
                         label,
-                        11.,
+                        12.,
                         if selected || date == today || events != 0 {
                             BLUE
                         } else {
@@ -368,10 +386,23 @@ pub(super) fn calendar(app: &mut App, ui: &mut egui::Ui, full: bool) {
                         },
                     ))
                     .frame(selected || date == today)
-                    .fill(Color32::from_rgb(231, 238, 253));
-                    if ui
-                        .add_sized([width, 17.], button)
-                        .on_hover_text(format!("{date} · {events} 项提醒"))
+                    .fill(if selected {
+                        Color32::from_rgb(224, 228, 251)
+                    } else {
+                        Color32::from_rgb(237, 239, 251)
+                    });
+                    let cell = ui.add_sized([width, 17.], button);
+                    if events > 0 {
+                        ui.painter().circle_filled(
+                            cell.rect.center() + egui::vec2(10., 0.),
+                            1.5,
+                            BLUE,
+                        );
+                    }
+                    if cell
+                        .on_hover_ui(|ui| {
+                            ui.label(format!("{date} · {events} 项提醒"));
+                        })
                         .clicked()
                     {
                         app.calendar_day = date;

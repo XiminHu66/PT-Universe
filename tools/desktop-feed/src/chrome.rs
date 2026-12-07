@@ -1,48 +1,36 @@
 use super::{BLUE, CANVAS, INK, LINE, MUTED, Page, WHITE, text};
 use crate::App;
 use eframe::egui::{
-    self, Align2, Color32, CursorIcon, FontId, Response, Sense, Stroke, Ui, Vec2, ViewportCommand,
-    pos2, vec2, viewport::ResizeDirection,
+    self, Color32, CursorIcon, Response, Sense, Stroke, Ui, ViewportCommand, pos2, vec2,
+    viewport::ResizeDirection,
 };
 
 #[derive(Clone, Copy)]
 pub(super) enum Icon {
     Back,
-    Refresh,
     Pin,
     Menu,
-    Minimize,
-    Close,
 }
 
 fn button(ui: &mut Ui, icon: Icon, label: &str, selected: bool) -> Response {
-    let width = if matches!(icon, Icon::Pin) { 55. } else { 27. };
-    let (rect, response) = ui.allocate_exact_size(vec2(width, 29.), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(vec2(29., 25.), Sense::click());
     let painter = ui.painter();
-    let color = if selected {
-        BLUE
-    } else if response.hovered() {
-        INK
-    } else {
-        MUTED
-    };
-    if response.hovered() || selected || response.has_focus() {
-        let fill = if matches!(icon, Icon::Close) {
-            Color32::from_rgb(254, 232, 234)
-        } else {
-            Color32::from_rgb(228, 238, 255)
-        };
-        painter.rect_filled(rect, 7., fill);
+    let color = if selected { BLUE } else { INK };
+    if selected || response.hovered() || response.has_focus() {
+        painter.rect_filled(
+            rect,
+            8.,
+            if selected {
+                Color32::from_rgb(221, 226, 249)
+            } else {
+                LINE
+            },
+        );
     }
     if response.has_focus() {
-        painter.rect_stroke(rect, 7., Stroke::new(1_f32, BLUE), egui::StrokeKind::Inside);
+        painter.rect_stroke(rect, 8., Stroke::new(1_f32, BLUE), egui::StrokeKind::Inside);
     }
-    let base = rect.center()
-        - if matches!(icon, Icon::Pin) {
-            vec2(15., 0.)
-        } else {
-            Vec2::ZERO
-        };
+    let base = rect.center();
     let point = |x, y| base + vec2(x, y);
     let stroke = Stroke::new(1.45_f32, color);
     let line = |a: (f32, f32), b: (f32, f32)| {
@@ -53,19 +41,6 @@ fn button(ui: &mut Ui, icon: Icon, label: &str, selected: bool) -> Response {
             line((5., 0.), (-5., 0.));
             line((-5., 0.), (-1., -4.));
             line((-5., 0.), (-1., 4.));
-        }
-        Icon::Refresh => {
-            painter.add(egui::Shape::line(
-                (0..=16)
-                    .map(|step| {
-                        let angle = -0.15 + step as f32 * 5.25 / 16.;
-                        point(5. * angle.cos(), 5. * angle.sin())
-                    })
-                    .collect(),
-                stroke,
-            ));
-            line((5., -0.7), (5., -5.));
-            line((5., -0.7), (1., -0.7));
         }
         Icon::Pin => {
             painter.add(egui::Shape::closed_line(
@@ -82,23 +57,11 @@ fn button(ui: &mut Ui, icon: Icon, label: &str, selected: bool) -> Response {
                 stroke,
             ));
             line((0., 2.), (0., 6.));
-            painter.text(
-                point(8., 0.),
-                Align2::LEFT_CENTER,
-                "置顶",
-                FontId::proportional(11.5),
-                color,
-            );
         }
         Icon::Menu => {
             for x in [-5., 0., 5.] {
                 painter.circle_filled(point(x, 0.), 1.25, color);
             }
-        }
-        Icon::Minimize => line((-5., 1.), (5., 1.)),
-        Icon::Close => {
-            line((-4., -4.), (4., 4.));
-            line((-4., 4.), (4., -4.));
         }
     }
     response.widget_info(|| {
@@ -113,21 +76,16 @@ fn button(ui: &mut Ui, icon: Icon, label: &str, selected: bool) -> Response {
         .on_hover_text(label)
 }
 
-pub(super) fn toolbar(app: &mut App, ctx: &egui::Context) {
+pub(super) fn toolbar(app: &mut App, ctx: &egui::Context, sidebar: bool) {
     egui::TopBottomPanel::top("toolbar")
-        .exact_height(49.)
+        .exact_height(33.)
         .show_separator_line(false)
-        .frame(
-            egui::Frame::new()
-                .fill(WHITE)
-                .stroke(Stroke::new(1_f32, LINE))
-                .inner_margin(egui::Margin {
-                    left: 11,
-                    right: 11,
-                    top: 5,
-                    bottom: 3,
-                }),
-        )
+        .frame(egui::Frame::new().fill(CANVAS).inner_margin(egui::Margin {
+            left: 11,
+            right: 11,
+            top: 4,
+            bottom: 3,
+        }))
         .show(ctx, |ui| {
             ui.spacing_mut().item_spacing.x = 3.;
             ui.horizontal_centered(|ui| {
@@ -138,42 +96,53 @@ pub(super) fn toolbar(app: &mut App, ctx: &egui::Context) {
                         _ => Page::Home,
                     };
                 }
-                let reserve = 4. * 30. + 58.;
+                let reserve = 2. * 32.;
                 let (area, response) = ui.allocate_exact_size(
-                    vec2((ui.available_width() - reserve).max(38.), 35.),
+                    vec2((ui.available_width() - reserve).max(38.), 25.),
                     Sense::click_and_drag(),
                 );
                 let painter = ui.painter().with_clip_rect(area);
-                if response.hovered() || response.dragged() {
-                    painter.rect_filled(area, 8., CANVAS);
-                }
-                let grip = pos2(area.left() + 9., area.center().y);
-                for x in [-2.1, 2.1] {
-                    for y in [-5., 0., 5.] {
-                        painter.circle_filled(grip + vec2(x, y), 1.15, BLUE);
+                let center = pos2(area.left() + 9., area.center().y);
+                painter.rect_filled(
+                    egui::Rect::from_center_size(center, vec2(20., 22.)),
+                    7.,
+                    WHITE,
+                );
+                for y in [-4., 0., 4.] {
+                    for x in [-2.5, 2.5] {
+                        painter.circle_filled(center + vec2(x, y), 1.2, BLUE);
                     }
                 }
-                let origin = pos2(area.left() + 21., area.center().y);
-                let title = if area.width() < 78. {
-                    "拖动"
-                } else if app.page == Page::Home && area.width() >= 132. {
-                    "桌面信息流"
+                let caption = if app.cfg.floating {
+                    "自由窗口"
                 } else {
-                    "信息流"
+                    match app.cfg.edge {
+                        crate::model::Edge::Right => "右侧贴边",
+                        crate::model::Edge::Left => "左侧贴边",
+                    }
                 };
-                let end = painter.text(
-                    origin,
-                    Align2::LEFT_CENTER,
-                    title,
-                    FontId::proportional(14.5),
+                painter.text(
+                    center + vec2(14., 0.),
+                    egui::Align2::LEFT_CENTER,
+                    caption,
+                    egui::FontId::proportional(12.5),
                     INK,
                 );
-                if title != "拖动" && area.right() - end.right() >= 28. {
+                if sidebar {
+                    let state = if app.preview {
+                        "演示模式"
+                    } else if !app.errors.is_empty() || app.weather_issue.is_some() {
+                        "数据异常"
+                    } else if !app.pending.is_empty() || app.weather_busy {
+                        "刷新中"
+                    } else {
+                        ""
+                    };
                     painter.text(
-                        end.right_center() + vec2(6., 0.),
-                        Align2::LEFT_CENTER,
-                        "拖动",
-                        FontId::proportional(10.5),
+                        area.right_center() - vec2(9., 0.),
+                        egui::Align2::RIGHT_CENTER,
+                        state,
+                        egui::FontId::proportional(11.),
                         MUTED,
                     );
                 }
@@ -191,9 +160,6 @@ pub(super) fn toolbar(app: &mut App, ctx: &egui::Context) {
                     app.drag_window(ctx, ViewportCommand::StartDrag);
                 }
 
-                if button(ui, Icon::Refresh, "刷新数据", false).clicked() {
-                    super::request_refresh(app);
-                }
                 if button(
                     ui,
                     Icon::Pin,
@@ -212,6 +178,11 @@ pub(super) fn toolbar(app: &mut App, ctx: &egui::Context) {
                 let menu = button(ui, Icon::Menu, "菜单", false);
                 egui::Popup::menu(&menu).show(|ui| {
                     ui.set_min_width(142.);
+                    if sidebar {
+                        let (status, color) = super::feed_status(app);
+                        ui.label(text(status, 11., color));
+                        ui.separator();
+                    }
                     for (name, page) in [
                         ("窗口与数据设置", Page::Settings),
                         ("数据来源与记录", Page::Sources),
@@ -237,26 +208,30 @@ pub(super) fn toolbar(app: &mut App, ctx: &egui::Context) {
                         app.toggle_dock();
                         ui.close();
                     }
+                    if ui.button("刷新数据").clicked() {
+                        super::request_refresh(app);
+                        ui.close();
+                    }
+                    if ui
+                        .button(if app.tray.is_some() {
+                            "收起到托盘"
+                        } else {
+                            "最小化"
+                        })
+                        .clicked()
+                    {
+                        if app.tray.is_some() {
+                            app.set_hidden(ctx, true);
+                        } else {
+                            ctx.send_viewport_cmd(ViewportCommand::Minimized(true));
+                        }
+                        ui.close();
+                    }
                     if ui.button("完全退出").clicked() {
                         ctx.send_viewport_cmd(ViewportCommand::Close);
                         ui.close();
                     }
                 });
-                let minimize = if app.tray.is_some() {
-                    "收起到托盘"
-                } else {
-                    "最小化"
-                };
-                if button(ui, Icon::Minimize, minimize, false).clicked() {
-                    if app.tray.is_some() {
-                        app.set_hidden(ctx, true);
-                    } else {
-                        ctx.send_viewport_cmd(ViewportCommand::Minimized(true));
-                    }
-                }
-                if button(ui, Icon::Close, "完全退出", false).clicked() {
-                    ctx.send_viewport_cmd(ViewportCommand::Close);
-                }
             });
         });
 }
