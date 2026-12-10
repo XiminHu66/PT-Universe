@@ -1,7 +1,62 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {chromium}=require(process.env.PT_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'../..'),types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{let f=path.join(root,decodeURIComponent(new URL(req.url,'http://localhost').pathname));try{if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end('missing')}});let browser;
+async function checkNewsRefresh(base){
+  const clock=new Date('2026-12-10T18:00:00Z');
+  const ctx=await browser.newContext({timezoneId:'America/Los_Angeles'});
+  try{
+    await ctx.route(/^https:\/\//,r=>r.fulfill({status:503,json:{}}));
+    const feedUrl='https://example.com/rss';
+    await ctx.addInitScript(url=>localStorage.setItem('deskboard_feeds_v3',JSON.stringify([{name:'Test RSS',url,cat:'finance'}])),feedUrl);
+    let liveRequestCount=0,releaseLive,liveTitle='20 小时前的快讯',rssTitle='最新 RSS';
+    const livePayload=(title,age)=>({data:{items:[{id:title,content_text:title,display_time:(+clock-age)/1000}]}});
+    await ctx.route('**/api/live/wallstreet',async route=>{
+      liveRequestCount++;
+      if(releaseLive===undefined&&liveRequestCount===2)await new Promise(resolve=>{releaseLive=resolve});
+      const age=liveTitle.startsWith('20')?20*3600000:60000;
+      await route.fulfill({json:livePayload(liveTitle,age)});
+    });
+    await ctx.route('**/apiv1/content/lives?*',route=>route.fulfill({json:livePayload('20 小时前的快讯',20*3600000)}));
+    await ctx.route('**/v1/api.json?*',route=>route.fulfill({json:{status:'ok',items:[{
+      title:rssTitle,pubDate:rssTitle==='最新 RSS'?'2026-12-10 17:55:00':'Wed, 09 Dec 2026 22:00:00 GMT',link:feedUrl
+    }]}}));
+    const page=await ctx.newPage();
+    await page.clock.install({time:clock});
+    await page.goto(base+'apps/daily-nexus/?view=board',{waitUntil:'domcontentloaded'});
+    const board=page.frameLocator('#deskboardFrame'),refresh=board.getByRole('button',{name:'刷新新闻'});
+    const pulse=board.locator('#pulseList .pulse-title').first();
+    await board.locator('#lastUpdate').filter({hasText:'源暂无新快讯'}).waitFor();
+    assert.equal(await pulse.textContent(),'20 小时前的快讯');
+    liveTitle='本轮最新快讯';
+    await page.clock.fastForward(20000);
+    await refresh.click();
+    assert.equal(liveRequestCount,2,'Manual refresh must share the in-flight automatic request');
+    assert.equal(typeof releaseLive,'function');
+    releaseLive();
+    await pulse.filter({hasText:'本轮最新快讯'}).waitFor();
+    await board.locator('.refresh:enabled').waitFor();
+
+    liveTitle='20 小时前的快讯';
+    rssTitle='旧 RSS';
+    await refresh.click();
+    await board.locator('.refresh:enabled').waitFor();
+    assert.equal(await pulse.textContent(),'本轮最新快讯','Stale upstream results cannot roll the visible feed back');
+    assert.match(await board.locator('#lastUpdate').textContent(),/快讯缓存 · 最新/);
+    await board.locator('#rssTab').click();
+    assert.equal(await board.locator('#newsList .news-title').first().textContent(),'最新 RSS');
+
+    liveTitle='下一条自动快讯';
+    await ctx.unroute('**/api/live/wallstreet');
+    await ctx.route('**/api/live/wallstreet',route=>route.fulfill({json:livePayload(liveTitle,10000)}));
+    await board.locator('#pulseTab').click();
+    await page.clock.fastForward(20000);
+    await pulse.filter({hasText:'下一条自动快讯'}).waitFor();
+    assert.match(await board.locator('#lastUpdate').textContent(),/^LIVE · 最新/);
+    console.log('News automatic refresh, overlap, old results, fallback and RSS dates passed');
+  }finally{await ctx.close()}
+}
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch({headless:true,...(process.env.PT_CHROMIUM?{executablePath:process.env.PT_CHROMIUM,args:['--no-sandbox','--no-proxy-server','--disable-gpu','--no-zygote','--use-gl=disabled','--disable-software-rasterizer','--font-render-hinting=none']}: {})});const errors=[];
+await checkNewsRefresh(base);
 const ctx=await browser.newContext({timezoneId:'UTC',viewport:{width:1790,height:1000}});await ctx.route(/^https:\/\//,r=>r.fulfill({status:200,json:{}}));
 await ctx.addInitScript(()=>{sessionStorage.setItem('pt-nexus-vps-paused-v1','1');if(localStorage.getItem('test-seeded'))return;localStorage.setItem('test-seeded','1');localStorage.setItem('dn_tasks',JSON.stringify([{text:'已有小任务',done:false},{text:'已完成项目',done:true}]));localStorage.setItem('dn_memo',JSON.stringify('Bestbuy 礼卡备选：3D 打印机、电子相框、摄影\n今天需要安排的事情\n'+ '保留备忘内容。'.repeat(50)));localStorage.setItem('daily_nexus_links_v2',JSON.stringify([{emoji:'✦',name:'ChatGPT',url:'https://chatgpt.com/',group:'common'},{emoji:'◉',name:'RSS',url:'../rss-dashboard/',group:'common'},{emoji:'学',name:'学习',url:'../self-learning/',group:'common'},{emoji:'◈',name:'Feedly',url:'https://feedly.com/',group:'common'},{emoji:'书',name:'小说下载器',url:'../media-vault/',group:'common'},{emoji:'⌘',name:'研究工作台与知识管理',url:'../research-workbench/',group:'common'},{emoji:'▦',name:'看板',url:'../deskboard/',group:'common'},{emoji:'✓',name:'项目',url:'../todo-dashboard/',group:'common'},{emoji:'🎵',name:'音乐',url:'https://music.youtube.com/',group:'more'}]));localStorage.setItem('daily_nexus_life_link_v1','1');localStorage.setItem('pt-learning.v1',JSON.stringify({version:1,last:{courseId:'finance',lessonId:'finance-03'},lessons:{'finance-02':{done:true}}}));});
 let upcomingSnapshotAvailable=true;const eventDay=new Date().toISOString().slice(0,10);
@@ -121,6 +176,7 @@ const watchSymbols=['AMEX:SPY','NASDAQ:QQQ','NASDAQ:AAPL','NASDAQ:SMH','NASDAQ:N
 await p.evaluate(symbols=>localStorage.setItem('deskboard_stocks_v3',JSON.stringify(
   symbols.map(symbol=>({symbol,label:symbol.split(':').at(-1)}))
 )),watchSymbols);
+await p.setViewportSize({width:1790,height:1000});
 await p.goto(base+'apps/daily-nexus/?view=board',{waitUntil:'domcontentloaded'});
 const board=p.frameLocator('#deskboardFrame');
 const grid=board.locator('#marketBody');
@@ -128,11 +184,17 @@ const cells=grid.locator('.market-cell');
 await cells.nth(12).waitFor();
 assert.equal(await cells.count(),13);
 assert.deepEqual(await cells.locator('tv-single-ticker').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('symbol'))),watchSymbols);
-assert.equal(await grid.evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length),3);
+await p.waitForFunction(()=>{const grid=document.querySelector('#deskboardFrame').contentDocument?.querySelector('#marketBody');return grid&&grid.ownerDocument.defaultView.getComputedStyle(grid).gridTemplateColumns.split(' ').length===3});
 assert.equal(await board.locator('#refreshBoardQuotes').count(),0);
-assert.deepEqual(await cells.locator('.market-symbol').allTextContents(),watchSymbols.map(symbol=>symbol.split(':').at(-1)));
+assert.deepEqual(await cells.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),watchSymbols.map(symbol=>symbol.split(':').at(-1)+' 行情卡片'));
 for(const [width,height] of [[1440,900],[839,755],[390,844]]){
   await p.setViewportSize({width,height});
+  if(width<1100){
+    await cells.last().scrollIntoViewIfNeeded();
+    const bounds=await cells.last().boundingBox();
+    assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y+bounds.height<=height+1);
+    continue;
+  }
   const fit=await grid.evaluate(node=>{
     const bounds=node.getBoundingClientRect();
     return [...node.querySelectorAll('.market-cell')].every(cell=>{
@@ -143,7 +205,7 @@ for(const [width,height] of [[1440,900],[839,755],[390,844]]){
   assert.equal(fit,true,`13 watchlist cards fit at ${width} × ${height}`);
 }
 await p.setViewportSize({width:1440,height:900});
-console.log('All 13 TradingView cards have readable symbol labels and fit without scrolling');
+console.log('All 13 TradingView cards fit desktop; narrow layouts scroll to the last card without horizontal overflow');
 await ctx.close();console.log('Daily Nexus home/task/icon/persistence/focus-learning checks passed');
 const tc=await browser.newContext({timezoneId:'UTC',viewport:{width:1440,height:1000}});let snapshot=1;const rows=[{id:'a',source:'novel',type:'novel',title:'已知小说',url:'https://example.com/a',latest:'第1章',latest_url:'https://example.com/a/1',source_label:'小说来源'}];await tc.route(/^https:\/\//,async r=>{const u=new URL(r.request().url());let data={};if(u.pathname.endsWith('site-updates.json'))data={generated_at:`2026-10-07T${String(10+snapshot).padStart(2,'0')}:00:00Z`,items:rows,sources:{}};else if(u.pathname.endsWith('feed.json'))data={updates:[],items:{},sources:{}};else if(u.pathname.endsWith('music.json'))data={recent_chart:[{title:'音乐条目',artist:'艺人',rank:1},{title:'第二个音乐条目',artist:'艺人二',rank:2}],weekly_chart:[],new_releases:[],sources:{}};else if(u.pathname.endsWith('game-releases.json'))data={date_jst:'2026-10-07',items:{mobile:[],pc:[],console:[]},sources:{}};await r.fulfill({json:data})});await tc.route('**/data/site-updates.json*',r=>r.fulfill({json:{generated_at:`2026-10-07T${String(10+snapshot).padStart(2,'0')}:00:00Z`,items:rows,sources:{}}}));await tc.route('**/data/music.json*',r=>r.fulfill({json:{recent_chart:[{title:'音乐条目',artist:'艺人',rank:1},{title:'第二个音乐条目',artist:'艺人二',rank:2}],weekly_chart:[],new_releases:[],sources:{}}}));await tc.route('**/config/content.json*',r=>r.fulfill({json:{site_updates:[],music:{}}}));const t=await tc.newPage();t.on('pageerror',e=>{errors.push(e.message);console.error('pageerror',e.message)});await t.goto(base+'apps/tsugi-checker/');await t.locator('#siteRefreshLegend').waitFor();assert.equal(await t.locator('#streamLastRefresh').getAttribute('datetime'),'2026-10-07T11:00:00Z');assert.equal(await t.locator('.sidebar #streamLastRefresh').count(),1);assert.equal(await t.locator('.main #streamLastRefresh').count(),0);for(const height of [650,500]){await t.setViewportSize({width:1440,height});for(const zoom of ['1','1.15']){await t.evaluate(z=>document.documentElement.style.setProperty('--tsugi-ui-zoom',z),zoom);const time=await t.locator('#streamLastRefresh').boundingBox(),refresh=await t.locator('#sourceRefreshBtn').boundingBox();assert.ok(time.y>=0&&time.y+time.height<=height,`Refresh timestamp must remain visible at ${height}px and zoom ${zoom}`);assert.ok(refresh.y>=0&&refresh.y+refresh.height<=height);await t.locator('.sidebar-navigation').evaluate(e=>e.scrollTop=e.scrollHeight);assert.ok((await t.locator('#streamLastRefresh').boundingBox()).y+time.height<=height)}}await t.evaluate(()=>document.documentElement.style.setProperty('--tsugi-ui-zoom','1'));await t.setViewportSize({width:1440,height:1000});assert.equal(await t.locator('.refresh-new').count(),0);const baseline=await t.locator('.site-update-card h3').allTextContents();rows[0]={...rows[0],latest:'第2章',latest_url:'https://example.com/a/2'};rows.push({id:'b',source:'novel',type:'novel',title:'本轮新作品',url:'https://example.com/b',latest:'第1章',latest_url:'https://example.com/b/1',source_label:'小说来源'});snapshot++;await t.evaluate(()=>window.tsugiLoad({fresh:true}));assert.equal(await t.locator('#streamLastRefresh').getAttribute('datetime'),'2026-10-07T12:00:00Z');assert.equal(await t.locator('.refresh-new').count(),2);assert.deepEqual(await t.locator('.site-update-card h3').allTextContents(),[...baseline,'本轮新作品']);await t.locator('[data-site-filter=manga]').click();
 assert.equal(await t.locator('[data-site-filter=manga]').getAttribute('aria-pressed'),'true');

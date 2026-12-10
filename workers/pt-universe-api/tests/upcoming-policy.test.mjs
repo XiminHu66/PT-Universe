@@ -25,7 +25,7 @@ const upcoming=[
  {id:'late-today',date:'2026-11-11T21:00:00-08:00',category:'local'},
  {id:'multi',date:'2026-11-10',endDate:'2026-11-13',category:'local'},
 ];
-assert.deepEqual(select(overview(upcoming,eventDay)).map(x=>x.id),['multi','all-day','overnight','noon','late-today','tomorrow']);
+assert.deepEqual(select(overview(upcoming,eventDay),eventDay).map(x=>x.id),['all-day','overnight','noon','late-today','multi','tomorrow']);
 assert.deepEqual(within(upcoming,0,'2026-11-18').map(x=>x.id),['ignite']);
 assert.equal(within(upcoming,0,'2026-11-21').length,0);
 assert.equal(day(upcoming[1]),eventDay);

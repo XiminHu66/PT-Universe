@@ -531,7 +531,7 @@
       <article class="card glass upcomingcard">
         <div class="cardhead">
           <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15 M13 6l6 6-6 6"/></svg>接下来</h2>
-          <span class="sub"><button class="pillbtn" id="openUpcoming">全部日程</button></span>
+          <span class="sub"><button class="pillbtn" id="refreshUpcomingHome" type="button" aria-label="刷新活动" title="刷新活动">↻</button> <button class="pillbtn" id="openUpcoming">全部日程</button></span>
         </div>
         <div class="upcoming-toolbar" role="group" aria-label="活动分类">
           <button class="upcoming-filter active" data-upfilter="all" data-up-label="全部">全部</button>
@@ -545,7 +545,7 @@
         </div>
         <div class="upcoming-foot">
           <i id="upcomingStatusDot" class="upcoming-status-dot loading"></i>
-          <span id="upcomingStatus">本地活动 · 游戏活动 · 科技展会 · 自动更新</span>
+          <span id="upcomingStatus" aria-live="polite">正在读取活动</span>
           <button id="addUpcomingQuick">＋ 添加</button>
         </div>
       </article>
@@ -956,7 +956,7 @@
 <meta name="apple-mobile-web-app-title" content="DeskBoard" />
 <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-single-ticker.js"></script>
 <title>DeskBoard · Daily Nexus Integrated</title>
-<link rel="stylesheet" href="./market-editor.css?v=20261123-widget">
+<link rel="stylesheet" href="./market-editor.css?v=20261210">
 <style>
 :root{
   color-scheme:dark;
@@ -1435,8 +1435,8 @@ window.addEventListener("message",e=>{
     if(!was&&window.__NEXUS_ACTIVE__){
       setTimeout(()=>{
         try{startWeather()}catch(_){}
-        try{loadNews(true)}catch(_){}
-        try{loadLive(true)}catch(_){}
+        loadNews();
+        loadLive();
       },80);
     }
   }
@@ -1573,7 +1573,7 @@ let appearance=loadObject(KEYS.appearance,DEFAULT_APPEARANCE);
 let themeMode=localStorage.getItem(KEYS.theme)||"auto";
 let resolvedTheme="dark";
 let sunrise=null,sunset=null;
-let allNews=[],activeCategory="all",feedStatus={},liveNews=[],liveSourceState="loading",liveStampText="LIVE --:--",rssStampText="RSS --:--",infoMode="pulse",pulseFilter=localStorage.getItem(KEYS.pulseFilter)||"all";
+let allNews=[],activeCategory="all",feedStatus={},liveNews=[],liveStampText="LIVE --:--",rssStampText="RSS --:--",infoMode="pulse",pulseFilter=localStorage.getItem(KEYS.pulseFilter)||"all";
 const DEFAULT_EXTRA_LINKS=[
   {emoji:"📚",name:"追更",url:"../tsugi-checker/"},
   {emoji:"🍜",name:"吃什么",url:"../meal-orbit/"}
@@ -1856,9 +1856,20 @@ setInterval(()=>{if(window.__NEXUS_ACTIVE__!==false)loadFearGreed(true)},15*60*1
 
 /* RSS */
 function cleanText(s=""){const d=document.createElement("div");d.innerHTML=s;return(d.textContent||"").replace(/\s+/g," ").trim()}
-function toDate(v){if(!v)return new Date(0);if(typeof v==="number")return new Date(v<1e12?v*1000:v);const n=Number(v);if(Number.isFinite(n)&&n>1e9)return new Date(n<1e12?n*1000:n);const d=new Date(v.replace?.(" ","T")||v);return isNaN(d)?new Date(0):d}
+function toDate(value){
+  if(!value)return new Date(0);
+  const epoch=Number(value);
+  if(epoch>1e9)return new Date(epoch<1e12?epoch*1000:epoch);
+  const text=String(value).trim();
+  const utc=/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(text);
+  const date=new Date(utc?text.replace(" ","T")+"Z":text);
+  return Number.isFinite(+date)?date:new Date(0);
+}
 function relativeTime(date){const ms=Date.now()-date.getTime();if(!Number.isFinite(ms)||date.getTime()===0)return"";const m=Math.max(0,Math.floor(ms/60000));if(m<1)return"刚刚";if(m<60)return`${m} 分钟前`;const h=Math.floor(m/60);if(h<24)return`${h} 小时前`;const d=Math.floor(h/24);return d<7?`${d} 天前`:date.toLocaleDateString("zh-CN",{month:"numeric",day:"numeric"})}
-function normalizeRSS2JSON(j,feed){if(!j||j.status!=="ok")throw new Error(j?.message||feed.name);return(j.items||[]).map(x=>({title:cleanText(x.title),link:x.link||x.guid||feed.url,date:toDate(x.pubDate),source:feed.name,cat:feed.cat})).filter(x=>x.title)}
+function normalizeRSS2JSON(j,feed){
+  if(j?.status!=="ok"||!Array.isArray(j.items))throw new Error(j?.message||feed.name);
+  return j.items.map(x=>({title:cleanText(x.title),link:x.link||x.guid||feed.url,date:toDate(x.pubDate),source:feed.name,cat:feed.cat,feedUrl:feed.url})).filter(x=>x.title);
+}
 function fetchWithTimeout(url,ms=FEED_TIMEOUT_MS){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms);return fetch(url,{cache:"no-store",signal:ctl.signal}).finally(()=>clearTimeout(timer))}
 function fetchRSSJsonp(feed){return new Promise((resolve,reject)=>{const cb=`__db_${Date.now()}_${Math.random().toString(36).slice(2)}`,script=document.createElement("script"),timer=setTimeout(()=>finish(new Error("timeout")),FEED_TIMEOUT_MS);function cleanup(){clearTimeout(timer);delete window[cb];script.remove()}function finish(err,data){cleanup();err?reject(err):resolve(data)}window[cb]=data=>{try{finish(null,normalizeRSS2JSON(data,feed))}catch(e){finish(e)}};script.onerror=()=>finish(new Error("jsonp"));script.src=`https://api.rss2json.com/v1/api.json?callback=${cb}&rss_url=${encodeURIComponent(feed.url)}`;document.head.appendChild(script)})}
 async function fetchRSS(feed){const endpoint=`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;try{const r=await fetchWithTimeout(endpoint);if(!r.ok)throw new Error(`HTTP ${r.status}`);return normalizeRSS2JSON(await r.json(),feed)}catch(e){return fetchRSSJsonp(feed)}}
@@ -1882,34 +1893,75 @@ function renderPulse(){
 }
 function setPulseFilter(mode){pulseFilter=mode==="important"?"important":"all";localStorage.setItem(KEYS.pulseFilter,pulseFilter);renderPulse()}
 function updateFilterCounts(){const labels={all:"全部",finance:"财经",world:"时事",tech:"科技",game:"游戏"};document.querySelectorAll(".filter").forEach(b=>{const c=b.dataset.cat,n=c==="all"?allNews.length:allNews.filter(x=>x.cat===c).length;b.textContent=`${labels[c]} ${n}`})}
-function stampTime(t){return new Date(t).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false})}
+function stampTime(t){
+  const stamp=new Date(t),time=stamp.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
+  return stamp.toDateString()===new Date().toDateString()?time:`${stamp.toLocaleDateString("zh-CN",{month:"numeric",day:"numeric"})} ${time}`;
+}
 function refreshInfoStamp(){lastUpdate.textContent=infoMode==="pulse"?liveStampText:infoMode==="rss"?rssStampText:"经济日历"}
-function updateStamp(t,note="RSS"){rssStampText=`${note} ${stampTime(t)}`;refreshInfoStamp()}
-async function loadNews(force=false){
-  let cached=null;try{cached=JSON.parse(localStorage.getItem(KEYS.rssCache)||"null")}catch(e){}
-  if(!force&&cached&&Date.now()-cached.saved<CACHE_MS&&Array.isArray(cached.items)){
-    allNews=cached.items.map(x=>({...x,date:new Date(x.date)}));renderNews();renderPulse();updateFilterCounts();updateStamp(cached.saved,`${cached.ok||0}/${feeds.length} 源`);return
-  }
-  if(!allNews.length)newsList.innerHTML='<div class="loading">正在读取 RSS…</div>';
-  feeds.forEach(f=>feedStatus[f.url]="wait");renderRSSManager();
-  const results=await Promise.allSettled(feeds.map(fetchRSS));
-  let okCount=0;
-  results.forEach((r,i)=>{feedStatus[feeds[i].url]=r.status==="fulfilled"?"ok":"bad";if(r.status==="fulfilled")okCount++});
-  renderRSSManager();
-  const fresh=dedupeSort(results.filter(r=>r.status==="fulfilled").flatMap(r=>r.value));
-  if(fresh.length){
-    allNews=fresh;try{localStorage.setItem(KEYS.rssCache,JSON.stringify({saved:Date.now(),ok:okCount,items:fresh.map(x=>({...x,date:x.date.toISOString()}))}))}catch(e){}
-    renderNews();renderPulse();updateFilterCounts();updateStamp(Date.now(),`${okCount}/${feeds.length} 源`);
-  }else if(cached?.items?.length){
-    allNews=cached.items.map(x=>({...x,date:new Date(x.date)}));renderNews();renderPulse();updateFilterCounts();updateStamp(cached.saved,"缓存");
+function updateStamp(t,note="RSS"){rssStampText=t?`${note} ${stampTime(t)}`:note;refreshInfoStamp()}
+function readRSSCache(){
+  try{return JSON.parse(localStorage.getItem(KEYS.rssCache)||"null")}catch{return null}
+}
+function retainedRSS(items,sources){
+  const byUrl=new Map(sources.map(feed=>[feed.url,feed]));
+  return (Array.isArray(items)?items:[]).flatMap(item=>{
+    const feed=item.feedUrl?byUrl.get(item.feedUrl):sources.find(f=>f.name===item.source&&f.cat===item.cat);
+    return feed?[{...item,date:toDate(item.date),source:feed.name,cat:feed.cat,feedUrl:feed.url}]:[];
+  });
+}
+let rssRefresh=null;
+function loadNews(force=false){
+  const sources=feeds;
+  if(rssRefresh?.sources===sources)return rssRefresh.promise;
+  const cached=readRSSCache();
+  allNews=dedupeSort(retainedRSS([...allNews,...(Array.isArray(cached?.items)?cached.items:[])],sources));
+  if(allNews.length){
+    renderNews();renderPulse();updateFilterCounts();
+    if(!force&&Date.now()-cached?.saved<CACHE_MS){
+      updateStamp(cached.saved,`RSS ${cached.ok||0}/${sources.length} 源`);return;
+    }
+    updateStamp(cached?.saved,"RSS 缓存");
   }else{
-    newsList.innerHTML='<div class="empty">RSS 目前没有成功返回。<br>请点 ↻ 重试，快讯页仍会优先尝试 7×24 实时源。</div>';lastUpdate.textContent="RSS 离线";updateFilterCounts()
+    newsList.innerHTML='<div class="loading">正在读取 RSS…</div>';
+  }
+  for(const feed of sources)feedStatus[feed.url]="wait";
+  updateRSSManagerStatus();
+  const promise=refreshRSS(sources).finally(()=>{
+    if(rssRefresh?.promise===promise)rssRefresh=null;
+  });
+  rssRefresh={sources,promise};
+  return promise;
+}
+async function refreshRSS(sources){
+  const results=await Promise.allSettled(sources.map(fetchRSS));
+  if(feeds!==sources)return;
+  const fresh=results.flatMap((r,i)=>{
+    const ok=r.status==="fulfilled"&&r.value.length>0;
+    feedStatus[sources[i].url]=ok?"ok":"bad";
+    return ok?r.value:[];
+  });
+  const okCount=sources.filter(feed=>feedStatus[feed.url]==="ok").length;
+  const cached=readRSSCache();
+  allNews=dedupeSort([...fresh,...retainedRSS([...allNews,...(Array.isArray(cached?.items)?cached.items:[])],sources)]);
+  updateRSSManagerStatus();renderNews();renderPulse();updateFilterCounts();
+  if(!allNews.length){
+    newsList.innerHTML='<div class="empty">RSS 源暂不可用。请稍后重试。</div>';
+    updateStamp(null,"RSS 离线");
+    return;
+  }
+  if(fresh.length){
+    const saved=Date.now();
+    try{saveStored(KEYS.rssCache,{saved,ok:okCount,items:allNews})}catch{}
+    updateStamp(saved,`RSS ${okCount}/${sources.length} 源`);
+  }else{
+    updateStamp(cached?.saved,"RSS 缓存");
   }
 }
 
-const LIVE_API_LIMIT=200;
 const LIVE_HISTORY_MAX=200;
-const LIVE_API=`https://pt-universe-api.summer07-nanjolno.workers.dev/api/live/wallstreet`;
+const LIVE_API="https://pt-universe-api.summer07-nanjolno.workers.dev/api/live/wallstreet";
+const LIVE_SOURCE="https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&client=pc&limit=30&first_page=true";
+const LIVE_OLD_MS=60*60*1000;
 function normalizeLivePayload(j){
   const items=j?.data?.items;if(!Array.isArray(items))throw new Error("live schema");
   return items.map(x=>{
@@ -1927,7 +1979,7 @@ function readLiveHistory(){
 }
 function mergeLiveHistory(fresh,history=liveNews){
   const seen=new Set(),out=[];
-  for(const x of [...fresh,...history].sort((a,b)=>b.date-a.date)){
+  for(const x of [...fresh,...history].sort((a,b)=>b.date-a.date||Number(b.id)-Number(a.id))){
     if(!x?.date?.getTime?.())continue;
     const key=x.id?`id:${x.id}`:`t:${x.date.getTime()}:${x.title}`;
     if(seen.has(key))continue;
@@ -1939,29 +1991,44 @@ function mergeLiveHistory(fresh,history=liveNews){
 function saveLiveHistory(items){
   try{localStorage.setItem(KEYS.liveCache,JSON.stringify({saved:Date.now(),items:items.map(x=>({...x,date:x.date.toISOString()}))}))}catch(e){}
 }
-async function fetchLiveDirect(){
-  const r=await fetchWithTimeout(LIVE_API,7000);if(!r.ok)throw new Error(`live HTTP ${r.status}`);return normalizeLivePayload(await r.json());
+async function fetchLiveItems(url){
+  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(8000)});
+  if(!response.ok)throw new Error(`live HTTP ${response.status}`);
+  const items=normalizeLivePayload(await response.json());
+  if(!items.length)throw new Error("empty live");
+  return items;
 }
-async function fetchLiveProxy(){
-  const u=`https://api.allorigins.win/raw?url=${encodeURIComponent(LIVE_API)}`;
-  const r=await fetchWithTimeout(u,9000);if(!r.ok)throw new Error(`proxy HTTP ${r.status}`);return normalizeLivePayload(JSON.parse(await r.text()));
-}
-async function loadLive(force=false){
-  const cached=readLiveHistory();
-  if(!liveNews.length&&cached.length)liveNews=cached;
-  try{
-    const fresh=await fetchLiveDirect();if(!fresh.length)throw new Error("empty live");
-    liveNews=mergeLiveHistory(fresh,cached);saveLiveHistory(liveNews);
-    liveSourceState="direct";liveStampText=`LIVE · ${fresh.length}条/批 · 20s · ${stampTime(Date.now())}`;
-  }catch(e1){
-    try{
-      const fresh=await fetchLiveProxy();if(!fresh.length)throw new Error("empty proxy");
-      liveNews=mergeLiveHistory(fresh,cached);saveLiveHistory(liveNews);
-      liveSourceState="proxy";liveStampText=`LIVE 代理 · ${fresh.length}条/批 · ${stampTime(Date.now())}`;
-    }catch(e2){
-      if(cached.length){liveNews=mergeLiveHistory([],cached);liveSourceState="cache";liveStampText=`快讯缓存 · ${liveNews.length}条 · ${stampTime(Date.now())}`}
-      else{liveNews=[];liveSourceState="rss";liveStampText=`实时源不可达 · RSS备用`}
+let liveRefresh=null,lastLiveFallback=0;
+function loadLive(force=false){
+  if(liveRefresh)return liveRefresh;
+  if(!liveNews.length){
+    liveNews=readLiveHistory();
+    if(liveNews.length){
+      liveStampText=`快讯缓存 · 最新 ${stampTime(liveNews[0].date)}`;
+      renderPulse();refreshInfoStamp();
     }
+  }
+  liveRefresh=refreshLive(force).finally(()=>{liveRefresh=null});
+  return liveRefresh;
+}
+async function refreshLive(force){
+  let fresh=await fetchLiveItems(LIVE_API).catch(()=>[]);
+  const previous=mergeLiveHistory(liveNews,readLiveHistory());
+  const latest=+fresh[0]?.date||0,latestKnown=+previous[0]?.date||0;
+  if((Date.now()-latest>LIVE_OLD_MS||latest<latestKnown)&&(force||Date.now()-lastLiveFallback>=120000)){
+    lastLiveFallback=Date.now();
+    const direct=await fetchLiveItems(LIVE_SOURCE).catch(()=>[]);
+    fresh=mergeLiveHistory(direct,fresh);
+  }
+  liveNews=mergeLiveHistory(fresh,mergeLiveHistory(liveNews,readLiveHistory()));
+  if(liveNews.length){
+    const lastPublished=liveNews[0].date;
+    const current=fresh.length&&+fresh[0].date>=+lastPublished;
+    const state=current?(Date.now()-lastPublished>LIVE_OLD_MS?"源暂无新快讯":"LIVE"):"快讯缓存";
+    liveStampText=`${state} · 最新 ${stampTime(lastPublished)}`;
+    if(current)saveLiveHistory(liveNews);
+  }else{
+    liveStampText="实时源不可达 · RSS 备用";
   }
   renderPulse();refreshInfoStamp();
 }
@@ -1972,8 +2039,12 @@ function switchInfo(mode){
   Object.entries(panes).forEach(([k,p])=>p.className="news-pane "+(k===mode?"active":"hidden"));Object.entries(tabs).forEach(([k,b])=>b.classList.toggle("active",k===mode));
   if(mode==="pulse")renderPulse();if(mode==="rss")renderNews();refreshInfoStamp();
 }
-renderPulse();loadNews();loadLive(true);setInterval(()=>{if(window.__NEXUS_ACTIVE__!==false)loadNews(true)},CONFIG.rssRefreshMinutes*60*1000);setInterval(()=>{if(window.__NEXUS_ACTIVE__!==false&&!document.hidden)loadLive(true)},CONFIG.liveRefreshSeconds*1000);
-document.addEventListener("visibilitychange",()=>{if(window.__NEXUS_ACTIVE__!==false&&!document.hidden)loadLive(true)});
+function boardVisible(){return window.__NEXUS_ACTIVE__!==false&&!document.hidden}
+renderPulse();loadNews();loadLive();
+setInterval(()=>{if(boardVisible())loadNews(true)},CONFIG.rssRefreshMinutes*60*1000);
+setInterval(()=>{if(boardVisible())loadLive()},CONFIG.liveRefreshSeconds*1000);
+document.addEventListener("visibilitychange",()=>{if(boardVisible()){loadNews();loadLive()}});
+window.addEventListener("online",()=>{if(boardVisible()){loadNews(true);loadLive(true)}});
 async function manualRefresh(){const btn=document.querySelector(".refresh");if(btn){btn.textContent="⋯";btn.disabled=true}try{await Promise.allSettled([loadNews(true),loadLive(true)])}finally{if(btn){btn.disabled=false;btn.textContent="↻"}}}
 
 /* extra links */
@@ -2103,6 +2174,14 @@ function renderRSSManager(){
     <div class="row-actions"><button class="mini danger" onclick="removeFeed(${i})">移除</button></div>
   </div>`}).join("")||'<div class="empty" style="height:90px">RSS 列表为空</div>';
 }
+function updateRSSManagerStatus(){
+  rssManager.querySelectorAll(".manage-row").forEach(row=>{
+    const status=feedStatus[row.querySelector(".feed-url").value.trim()]||"wait";
+    const dot=row.querySelector(".status-dot");
+    dot.className=`status-dot ${status}`;
+    dot.title=status;
+  });
+}
 function syncFeedInputs(){
   document.querySelectorAll(".feed-name").forEach(x=>feedDraft[+x.dataset.i].name=x.value.trim());
   document.querySelectorAll(".feed-url").forEach(x=>feedDraft[+x.dataset.i].url=x.value.trim());
@@ -2153,7 +2232,7 @@ async function importConfigFile(ev){
 </template>
 <!-- ===== END INTEGRATED DESKBOARD SOURCE ===== -->
 
-<script src="upcoming-policy.js?v=20261112-personal-calendar"></script>
+<script src="upcoming-policy.js?v=20261210"></script>
 <script src="home-tools.js?v=20261007-2"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -2411,7 +2490,7 @@ function normalizedNavConfig(){
     const d=defaults.get(x?.view);if(!d||seen.has(x.view))return;
     seen.add(x.view);out.push({view:x.view,icon:String(x.icon||d.icon).slice(0,6),label:String(x.view==='todo'&&['Todo','To-do','PT Todo Dashboard','Idea Pad'].includes(x.label)?'记录':(x.view==='tools'&&x.label==='工具'?'工具箱':x.label)||d.label).slice(0,12)});
   });
-  const after={investment:"tsugi",vps:"tsugi","media-log":"vps",monitor:"media-log"};
+  const after={investment:"tsugi",vps:"investment","media-log":"vps",monitor:"media-log"};
   DEFAULT_NAV_CONFIG.forEach(d=>{if(!seen.has(d.view)){const i=out.findIndex(x=>x.view===after[d.view]);out.splice(i<0?out.length:i+1,0,{...d});}});
   const layoutVersion=store.get("navLayoutVersion",0);
   // Migrate the default positions once while preserving later manual ordering.
@@ -2729,7 +2808,7 @@ function ensureDeskBoard(){
     loading?.classList.add("hide");
     setTimeout(()=>{if(loading)loading.style.display="none"},220);
     try{
-      frame.contentWindow.postMessage({type:"nexus-visibility",active:true},"*");
+      frame.contentWindow.postMessage({type:"nexus-visibility",active:document.body.dataset.nexusView==="board"},"*");
       frame.contentWindow.postMessage({type:"nexus-theme",theme:document.documentElement.dataset.theme||"dark"},"*");
     }catch(_){}
   },{once:true});
@@ -3022,7 +3101,8 @@ $("#addTask").onclick=addTask;$("#taskInput").onkeydown=e=>{if(e.key==='Enter'&&
 
 
 /* ---------- Upcoming · 精选发售与事件 ---------- */
-const UPCOMING_CACHE_MS=60*60*1000;
+const UPCOMING_CACHE_MS=10*60*1000;
+const UPCOMING_MAX_AGE_MS=36*60*60*1000;
 const TSUGI_BASE="../tsugi-checker/";
 const TSUGI_GAMES_URL=`${PTU_CLOUD_API}/api/data/game-releases.json`;
 const TSUGI_MUSIC_URL=`${PTU_CLOUD_API}/api/data/music.json`;
@@ -3255,11 +3335,19 @@ const OFFICIAL_WATCHERS=[
   {id:"apple",title:"Apple Event",category:"tech",source:"Apple Events · Official",url:"https://www.apple.com/apple-events/",keywords:["Apple"]},
   {id:"samsung",title:"Samsung Galaxy Unpacked",category:"tech",source:"Samsung · Official",url:"https://news.samsung.com/global/tag/galaxy-unpacked",keywords:["Unpacked"]}
 ];
+function readUpcomingSnapshot(path,key){
+  const slot=Math.floor(Date.now()/UPCOMING_CACHE_MS);
+  return fetch(`${path}?v=${slot}`,{cache:"no-store",signal:AbortSignal.timeout(8000)}).then(async response=>{
+    if(!response.ok)throw new Error(`活动 HTTP ${response.status}`);
+    const data=await response.json();
+    if(!Array.isArray(data[key]))throw new Error("活动数据格式无效");
+    return data;
+  });
+}
 async function officialLaunchWatchers(){
-  const response=await fetchWithTimeout(`data/upcoming-events.json?v=${Math.floor(Date.now()/3600000)}`,8000);
-  if(!response.ok)throw Error('官方日程暂不可用');
-  const data=await response.json();
-  return Array.isArray(data.items)?data.items.filter(x=>x?.id&&x?.date&&upDateObj(x)&&['local','event','tech','acg'].includes(x.category)):[];
+  const data=await readUpcomingSnapshot("data/upcoming-events.json","items");
+  const items=data.items.filter(x=>x?.id&&x?.date&&upDateObj(x)&&["local","event","tech","acg"].includes(x.category));
+  return {items,updatedAt:data.updatedAt,health:data.refresh?.state};
 }
 function allUpcomingItems(){
   const map=new Map(),seen=new Set();
@@ -3269,11 +3357,10 @@ function allUpcomingItems(){
     if(seen.has(key))return;seen.add(key);
     map.set(x.id,{...x,pinned:isPinnedUpcoming(x.id)});
   });
-  return NexusUpcoming.sort([...map.values()]);
+  return [...map.values()];
 }
 function upcomingWithin(range){
-  const today=ymdLocal(new Date());
-  const items=allUpcomingItems();
+  const today=ymdLocal(new Date()),items=allUpcomingItems();
   return range==="overview"?NexusUpcoming.overview(items,today):NexusUpcoming.within(items,Number(range),today);
 }
 function filterUpcoming(items,mode){
@@ -3288,7 +3375,8 @@ function renderUpcomingViews(){
   renderUpcomingModal();
 }
 function renderUpcomingHome(){
-  const horizonItems=upcomingWithin(state.upcomingHorizon),matching=filterUpcoming(horizonItems,upcomingHomeFilter),items=NexusUpcoming.select(matching),host=$("#upcomingHomeList");
+  const today=ymdLocal(new Date());
+  const horizonItems=upcomingWithin(state.upcomingHorizon),matching=filterUpcoming(horizonItems,upcomingHomeFilter),items=NexusUpcoming.select(matching,today),host=$("#upcomingHomeList");
   $("#upcomingPreview").textContent=`显示 ${items.length} / 共 ${matching.length}`;
   $$('[data-upfilter]').forEach(b=>{
     const count=filterUpcoming(horizonItems,b.dataset.upfilter).length;
@@ -3300,16 +3388,20 @@ function renderUpcomingHome(){
     const empty=upcomingHomeFilter==="pinned"?"当前范围内暂无已关注的活动。":"当前范围内暂无匹配活动。";
     host.innerHTML=`<div class="upcoming-empty">${empty}</div>`;
   }else{
-    host.innerHTML=items.map(x=>`
+    host.innerHTML=items.map(x=>{
+      const ongoing=NexusUpcoming.day(x)<today;
+      const displayDay=ongoing?today:NexusUpcoming.day(x);
+      const dayLabel=ongoing?`至 ${upMonthDay(NexusUpcoming.endDay(x))}`:dateFromYmd(displayDay).toLocaleDateString("zh-CN",{weekday:"short"});
+      return `
       <div class="upcoming-row ${x.pinned?"pinned":""}" data-up-id="${escapeAttr(x.id)}">
-        <div class="up-date"><b>${escapeHtml(upMonthDay(NexusUpcoming.day(x)))}</b><span>${escapeHtml(dateFromYmd(NexusUpcoming.day(x)).toLocaleDateString("zh-CN",{weekday:"short"}))}</span></div>
+        <div class="up-date"><b>${ongoing?"进行中":escapeHtml(upMonthDay(displayDay))}</b><span>${escapeHtml(dayLabel)}</span></div>
         <div class="up-main">
           <div class="up-title">${x.url?upcomingLink(x,x.title):`<button type="button" data-open-schedule>${escapeHtml(x.title)}</button>`}</div>
           <div class="up-meta"><span class="up-cat">${escapeHtml(upcomingCategoryLabel(x.category))}</span><span class="up-source">${escapeHtml(x.source||"Upcoming")}</span></div>
         </div>
         <span class="up-badge">${escapeHtml(upBadge(x,x.category))}</span>
         <button class="up-pin ${x.pinned?"active":""}" data-up-pin="${escapeAttr(x.id)}" aria-label="${x.pinned?"取消关注":"关注"}：${escapeAttr(x.title)}" aria-pressed="${x.pinned}">${x.pinned?"★":"☆"}</button>
-      </div>`).join("");
+      </div>`;}).join("");
     $$("[data-open-schedule]").forEach(b=>b.onclick=openUpcomingModal);
     $$("[data-up-pin]").forEach(b=>b.onclick=()=>{
       const id=b.dataset.upPin;
@@ -3321,7 +3413,8 @@ function renderUpcomingHome(){
 }
 function renderUpcomingModal(){
   const host=$("#upcomingModalList");if(!host)return;
-  const items=filterUpcoming(upcomingWithin(state.upcomingHorizon),upcomingModalFilter);
+  const matching=filterUpcoming(upcomingWithin(state.upcomingHorizon),upcomingModalFilter);
+  const items=NexusUpcoming.sort(matching,ymdLocal(new Date()));
   $$("[data-upmodalfilter]").forEach(b=>{
     const active=b.dataset.upmodalfilter===upcomingModalFilter;
     b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));
@@ -3367,32 +3460,55 @@ function validUpcomingLocal(rows){
   return Array.isArray(rows)?rows.filter(x=>x?.id&&x?.date&&upDateObj(x)).map(x=>({...x,category:"local",manual:false})):[];
 }
 async function fetchSeattleLocalEvents(){
-  const r=await fetchWithTimeout(`../eastside-weekend/data/events.json?v=${Math.floor(Date.now()/3600000)}`,8000);
-  if(!r.ok)throw Error('本地日程暂不可用');
-  const data=await r.json(),items=NexusUpcoming.localItems(data,ymdLocal(new Date()));
-  return {items,mode:'snapshot',updatedAt:data.updatedAt};
+  const data=await readUpcomingSnapshot("../eastside-weekend/data/events.json","events");
+  return {items:NexusUpcoming.localItems(data,ymdLocal(new Date())),updatedAt:data.updatedAt,health:data.refresh?.state};
 }
-let upcomingLoading=false;
-async function loadUpcoming(force=false){
-  if(upcomingLoading)return;
-  const cache=store.get('upcomingCacheV5',null);
-  upcomingLocal=validUpcomingLocal(cache?.local);upcomingOfficialDynamic=Array.isArray(cache?.dynamic)?cache.dynamic:[];
-  const showStatus=()=>{
-    const radar=NexusUpcoming.overview(allUpcomingItems(),ymdLocal(new Date()));
-    setUpcomingStatus(radar.length?'ok':'bad',`自动更新 · 本地 ${filterUpcoming(radar,'local').length} / 游戏 ${filterUpcoming(radar,'event').length} / 科技 ${filterUpcoming(radar,'tech').length}`);
-    renderUpcomingViews();
-  };
-  showStatus();
-  if(!force&&cache&&Date.now()-cache.time<UPCOMING_CACHE_MS)return;
-  upcomingLoading=true;setUpcomingStatus('loading','正在自动读取最新日程…');
-  try{
-    const [local,official]=await Promise.allSettled([fetchSeattleLocalEvents(),officialLaunchWatchers()]);
-    if(local.status==='fulfilled')upcomingLocal=local.value.items;
-    if(official.status==='fulfilled')upcomingOfficialDynamic=official.value;
-    if(local.status==='fulfilled'||official.status==='fulfilled')store.set('upcomingCacheV5',{time:Date.now(),local:upcomingLocal,dynamic:upcomingOfficialDynamic});
-    showStatus();
-    if(local.status==='rejected'&&official.status==='rejected')setUpcomingStatus('bad','暂时无法更新，保留上次日程；稍后自动重试。');
-  }finally{upcomingLoading=false;}
+function showUpcomingStatus(cache){
+  const today=ymdLocal(new Date()),radar=NexusUpcoming.overview(allUpcomingItems(),today);
+  const sources=[cache.sources?.local,cache.sources?.dynamic];
+  const times=sources.map(x=>Date.parse(x?.updatedAt)).filter(Number.isFinite);
+  const degraded=sources.some(x=>!x||x.failed||["partial","error"].includes(x.health)||!(Date.now()-Date.parse(x.updatedAt)<UPCOMING_MAX_AGE_MS));
+  const counts=`本地 ${filterUpcoming(radar,"local").length} / 游戏 ${filterUpcoming(radar,"event").length} / 科技 ${filterUpcoming(radar,"tech").length}`;
+  const stamp=times.length?` · 数据 ${new Date(Math.min(...times)).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})}`:"";
+  setUpcomingStatus(degraded?"bad":"ok",`${counts}${stamp}${degraded?" · 部分来源待更新":""}`);
+  renderUpcomingViews();
+}
+let upcomingRefresh=null,upcomingLastAttempt=0;
+function loadUpcoming(force=false){
+  if(upcomingRefresh)return upcomingRefresh;
+  const cache=store.get("upcomingCacheV5",null)||{};
+  upcomingLocal=validUpcomingLocal(cache.local);
+  upcomingOfficialDynamic=Array.isArray(cache.dynamic)?cache.dynamic:[];
+  showUpcomingStatus(cache);
+  const checked=Math.max(upcomingLastAttempt,cache.sources?.local&&cache.sources?.dynamic?Number(cache.time)||0:0);
+  if(!force&&Date.now()-checked<UPCOMING_CACHE_MS)return;
+  upcomingLastAttempt=Date.now();
+  setUpcomingStatus("loading","正在读取最新日程…");
+  upcomingRefresh=refreshUpcomingSnapshots().finally(()=>{upcomingRefresh=null});
+  return upcomingRefresh;
+}
+async function refreshUpcomingSnapshots(){
+  const results=await Promise.allSettled([fetchSeattleLocalEvents(),officialLaunchWatchers()]);
+  const cache=store.get("upcomingCacheV5",null)||{};
+  const sources={...cache.sources};
+  let changed=false;
+  for(const [i,key] of ["local","dynamic"].entries()){
+    const result=results[i];
+    const previous=Date.parse(sources[key]?.updatedAt);
+    if(result.status==="rejected"||(Number.isFinite(previous)&&!(Date.parse(result.value.updatedAt)>=previous))){
+      sources[key]={...sources[key],failed:true};
+      continue;
+    }
+    cache[key]=result.value.items;
+    sources[key]={updatedAt:result.value.updatedAt,health:result.value.health};
+    changed=true;
+  }
+  upcomingLocal=validUpcomingLocal(cache.local);
+  upcomingOfficialDynamic=Array.isArray(cache.dynamic)?cache.dynamic:[];
+  cache.sources=sources;
+  if(changed)cache.time=Date.now();
+  store.set("upcomingCacheV5",cache);
+  showUpcomingStatus(cache);
 }
 function defaultUpcomingLocal(){
   const d=new Date(Date.now()+7*86400000),z=n=>String(n).padStart(2,"0");
@@ -3414,7 +3530,7 @@ $("#upcomingHorizon").onchange=e=>{
 };
 $("#openUpcoming").onclick=openUpcomingModal;
 $("#addUpcomingQuick").onclick=openUpcomingModal;
-$("#refreshUpcoming").onclick=()=>loadUpcoming(true);
+$("#refreshUpcoming").onclick=$("#refreshUpcomingHome").onclick=()=>loadUpcoming(true);
 
 $("#saveUpcomingManual").onclick=()=>{
   const title=$("#upcomingAddName").value.trim(),date=$("#upcomingAddDate").value,category=$("#upcomingAddCategory").value,url=$("#upcomingAddUrl").value.trim();
@@ -3427,7 +3543,9 @@ $("#saveUpcomingManual").onclick=()=>{
 };
 renderUpcomingViews();loadUpcoming(false);
 setInterval(()=>{if(!document.hidden&&($('#view-home').classList.contains('active')||$('#upcomingModal').classList.contains('open')))loadUpcoming(false)},10*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadUpcoming(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadUpcoming()});
+window.addEventListener('nexus-view-change',event=>{if(event.detail.view==='home')loadUpcoming()});
+window.addEventListener('online',()=>{if(!document.hidden&&$('#view-home').classList.contains('active'))loadUpcoming(true)});
 
 const products=[
 ['桌面极客','M5Stack Cardputer','小型 ESP32-S3 终端：键盘、屏幕、无线，适合做快捷控制器或迷你信息终端。','M5Stack Cardputer'],['桌面收纳','磁吸理线器','把临时充电线固定在桌边，减少线头掉到桌后的频率。','magnetic cable organizer desk'],['EDC','USB-C 功率计','查看 PD 协议、电压、电流和实时功率，排查充电问题非常方便。','USB C power meter tester'],['桌面工具','电动精密螺丝刀','拆键盘、手柄、小主机和电子设备时更顺手。','electric precision screwdriver'],['极客玩具','手机热成像模块','看设备温度、供电热点、窗户漏风，也很适合折腾硬件。','USB C thermal camera phone'],['音频周边','桌面耳机挂架','把头戴耳机从桌面移走，保持桌面清爽且方便拿取。','desk headphone hanger clamp'],['网络工具','2.5G USB-C 网卡','给笔记本或小主机快速补 2.5GbE。','2.5gbe usb c ethernet adapter'],['收纳','电子配件抽屉盒','按线材、转接头、Dongle、SD 卡分类。','small electronics organizer drawers'],['小工具','迷你电动气吹','清键盘、机箱滤网和桌面缝隙，比气罐更适合日常使用。','mini electric air duster'],['显示','USB-C 迷你状态屏','显示 CPU、天气、时间或 Home Assistant 状态。','USB C mini monitor status display'],['工具','电子卡尺','测键帽、螺丝、零件、模型尺寸，桌面 DIY 很实用。','digital caliper'],['极客','USB 逻辑分析仪','调试串口、I2C、SPI 等基础数字信号。','USB logic analyzer'],['桌搭','屏幕挂灯','减少桌面占用，夜间照亮键盘区。','monitor light bar'],['收纳','磁吸零件盘','拆设备时临时放螺丝，避免滚走。','magnetic parts tray'],['EDC','迷你棘轮螺丝刀','体积小但扭矩够，适合桌边工具包。','mini ratchet screwdriver set'],['桌面','USB-C KVM 切换器','两台设备共用键鼠或显示链路。','USB C KVM switch'],['网络','便携 Wi-Fi 6 路由器','旅行或临时网络环境下很方便。','travel router wifi 6'],['DIY','焊接练习套件','低成本练手焊接并获得一个可工作的成品。','electronics soldering practice kit'],['桌面','带夹臂小托盘','夹在桌边放耳机盒、手柄、线材。','clamp desk tray accessory'],['极客','NFC 标签套装','做手机自动化、场景切换、访客 Wi-Fi。','NFC tags NTAG215'],['测量','红外测温枪','查机箱出风、充电头、厨房设备温度。','infrared thermometer gun'],['电源','USB-C 诱骗测试板','做 PD 电压测试或小型 DIY 供电。','USB C PD trigger board'],['显示','电子墨水桌面牌','低功耗显示日程、天气、二维码或状态。','e ink desk display'],['桌搭','洞洞板小配件','把 Dongle、线材、小工具从桌面竖向收纳。','desk pegboard organizer accessories'],['键盘','宏键小键盘','给常用快捷键、脚本、媒体控制做独立按键。','macro keypad programmable'],['极客','迷你 HDMI 捕获卡','快速把相机、掌机、树莓派画面接进电脑。','USB HDMI capture card'],['维修','精密镊子套装','处理排线、贴纸、小螺丝和细小零件。','precision tweezers electronics'],['桌面','无线充电支架','高频拿手机时比平放充电板顺手。','Qi2 charging stand'],['小工具','标签打印机','线材、抽屉、充电器和收纳盒都能快速标记。','mini label maker bluetooth'],['极客','ESP32-S3 开发板','低成本做传感器、按钮、网络小工具。','ESP32 S3 development board'],['桌搭','可调角度小层架','把迷你主机、Dock、充电盒做垂直分层。','small adjustable desktop shelf'],['收纳','线材卷线扣','短线和备用线不再在抽屉里打结。','reusable cable organizer ties'],['网络','USB-C 网线测试器','快速验证线序、带宽与网络链路问题。','ethernet cable tester usb c'],['影音','HDMI 2.1 切换器','主机、掌机 Dock、PC 多设备切换。','HDMI 2.1 switch 4k 120hz'],['电源','GaN 充电器功率屏','带实时功率显示的多口充电器更适合桌搭诊断。','GaN charger display wattage'],['极客','迷你示波器','低频电子 DIY 和电源纹波排查的入门工具。','portable mini oscilloscope'],['桌面','旋钮控制器','音量、滚动、快捷操作都可以放到一个实体旋钮上。','programmable knob controller usb'],['EDC','小型万用表','测电压、通断、电池和小电子设备。','pocket multimeter'],['桌搭','桌边耳塞收纳盒','给常用真无线耳机盒固定一个高频拿取位置。','desk side small storage tray'],['收纳','SD卡/转接头小盒','集中管理容易丢的微型存储和转接件。','SD card organizer case']];
