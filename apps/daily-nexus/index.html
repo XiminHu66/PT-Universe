@@ -459,7 +459,7 @@
   </style>
   <link rel="stylesheet" href="home-tools.css?v=20261007-10">
   <link rel="stylesheet" href="../../pt-bridge.css?v=20260827-1">
-<link rel="stylesheet" href="boox-connector.css?v=20261021-1"><link rel="stylesheet" href="vps-tab.css?v=20261203-projects"><script type="module" src="vps-tab.js?v=20261203-idea-tracker"></script><link rel="stylesheet" href="streamline.css?v=20261112-personal-calendar"><link rel="stylesheet" href="monitor-tab.css?v=20261104-2"><script type="module" src="monitor-tab.js?v=20261125-activity"></script><style>
+<link rel="stylesheet" href="boox-connector.css?v=20261021-1"><link rel="stylesheet" href="vps-tab.css?v=20261203-projects"><script type="module" src="vps-tab.js?v=20261210-trip"></script><link rel="stylesheet" href="streamline.css?v=20261112-personal-calendar"><link rel="stylesheet" href="monitor-tab.css?v=20261104-2"><script type="module" src="monitor-tab.js?v=20261125-activity"></script><style>
 #studyReader {width:min(54rem,96vw);height:90dvh;max-width:96vw;padding:0;border:1px solid #aab6c5;border-radius:14px;overflow:hidden}
 #studyReader[open] {display:flex;flex-direction:column}
 #studyReader::backdrop {background:rgb(15 23 42 / .45)}
@@ -593,6 +593,7 @@
         <button id="idea-project-tab" type="button" role="tab" aria-controls="idea-project-pane" aria-selected="true" data-idea-tab="projects" data-idea-frame="todo">项目管理</button>
         <button id="idea-notes-tab" type="button" role="tab" aria-controls="idea-notes-pane" aria-selected="false" tabindex="-1" data-idea-tab="notes" data-idea-frame="notes">随手记</button>
         <button id="idea-tracker-tab" type="button" role="tab" aria-controls="idea-tracker-pane" aria-selected="false" tabindex="-1" data-idea-tab="tracker" data-idea-frame="projectTracker">项目追踪</button>
+        <button id="idea-reading-tab" type="button" role="tab" aria-controls="idea-reading-pane" aria-selected="false" tabindex="-1" data-idea-tab="reading" data-idea-frame="answerReading">阅读台</button>
       </nav>
       <div class="embed-frame-wrap idea-pane" id="idea-project-pane" role="tabpanel" aria-labelledby="idea-project-tab">
         <div class="embed-loading" id="todoLoading"><div><b>项目管理</b><span>正在读取项目与待办…</span></div></div>
@@ -602,6 +603,9 @@
       <div class="embed-frame-wrap idea-pane" id="idea-tracker-pane" role="tabpanel" aria-labelledby="idea-tracker-tab" hidden>
         <div class="embed-loading" id="projectTrackerLoading"><div><b>项目追踪</b><span>正在读取项目记录…</span></div></div>
         <iframe class="embed-frame" id="projectTrackerFrame" title="Idea Pad · 项目追踪" loading="lazy" data-src="./project-tracker/?embedded=nexus&v=20261203-idea"></iframe>
+      </div>
+      <div class="embed-frame-wrap idea-pane" id="idea-reading-pane" role="tabpanel" aria-labelledby="idea-reading-tab" hidden>
+        <iframe class="embed-frame" id="answerReadingFrame" title="点子 · 阅读台" loading="lazy" data-src="../answer-reader/"></iframe>
       </div>
     </section>
 
