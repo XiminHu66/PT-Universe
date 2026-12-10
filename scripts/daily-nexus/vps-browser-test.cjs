@@ -26,7 +26,7 @@ let browser;
  for(const [width,height] of sizes){
   await page.setViewportSize({width,height});
   const geometry=await page.locator('#view-vps').evaluate(el=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};const grid=el.querySelector('.workspace-tool-groups');return {monitor:rect(el.querySelector('.vps-monitor-panel')),tools:rect(el.querySelector('.vps-tools-section')),cards:[...grid.querySelectorAll('.vps-tool')].map(rect),grid:{client:grid.clientHeight,scroll:grid.scrollHeight},view:{client:el.clientHeight,scroll:el.scrollHeight},viewport:innerHeight,rail:rect(document.querySelector('.sidebar')),fonts:{name:parseFloat(getComputedStyle(el.querySelector('.vps-tool-title b')).fontSize),description:parseFloat(getComputedStyle(el.querySelector('.vps-tool p')).fontSize),navigation:parseFloat(getComputedStyle(document.querySelector('.sidebar .navbtn span')).fontSize)},overflow:document.documentElement.scrollWidth-innerWidth};});
-  assert.equal(geometry.cards.length,20);assert.ok(geometry.overflow<=2,JSON.stringify({width,geometry}));
+  assert.equal(geometry.cards.length,21);assert.ok(geometry.overflow<=2,JSON.stringify({width,geometry}));
   if(width>=1000){assert.ok(geometry.fonts.name>=16&&geometry.fonts.description>=13&&geometry.fonts.navigation>=13,'Keep readable tool text and compact rail labels');assert.equal(geometry.rail.width,84,'Restore the original sidebar width');assert.ok(geometry.monitor.right<geometry.tools.x);assert.ok(geometry.cards.every(c=>c.y>=0&&c.bottom<=height-5),'all tools fit without scrolling '+JSON.stringify({width,height,geometry}));assert.ok(geometry.grid.scroll<=geometry.grid.client+2,JSON.stringify({width,geometry}));assert.ok(geometry.view.scroll<=geometry.view.client+2);}
   else{assert.ok(geometry.monitor.bottom<geometry.tools.y);assert.ok(geometry.cards[0].x<geometry.cards[1].x&&Math.abs(geometry.cards[0].y-geometry.cards[1].y)<2);}
   report.push({width,height,...geometry});
@@ -51,7 +51,7 @@ let browser;
  const tabList=page.locator('.idea-subnav');
  const tab=tabList.getByRole('tab',{name:'项目追踪',exact:true});
  await tab.waitFor();
- assert.deepEqual(await tabList.getByRole('tab').allTextContents(),['项目管理','随手记','项目追踪']);
+ assert.deepEqual(await tabList.getByRole('tab').allTextContents(),['项目管理','随手记','项目追踪','阅读台']);
  assert.equal(await tab.getAttribute('aria-selected'),'true');
  assert.equal(await page.locator('#todoFrame').getAttribute('src'),null);
  assert.equal(await page.locator('#notesFrame').getAttribute('src'),null);
@@ -65,12 +65,17 @@ let browser;
  await board.locator('#save').click();
  await board.locator('#detailBody').getByText('新入口已验证',{exact:true}).waitFor();
  await board.getByRole('button',{name:'关闭详情'}).click();
+ const readingTab=tabList.getByRole('tab',{name:'阅读台'});
  await tab.press('ArrowRight');
+ assert.equal(await readingTab.getAttribute('aria-selected'),'true');
+ await readingTab.press('ArrowRight');
  assert.equal(await tabList.getByRole('tab',{name:'项目管理'}).getAttribute('aria-selected'),'true');
  await tabList.getByRole('tab',{name:'项目管理'}).press('ArrowRight');
  const notesTab=tabList.getByRole('tab',{name:'随手记'});
  assert.equal(await notesTab.getAttribute('aria-selected'),'true');
  await notesTab.press('End');
+ assert.equal(await readingTab.getAttribute('aria-selected'),'true');
+ await readingTab.press('ArrowLeft');
  assert.equal(await tab.getAttribute('aria-selected'),'true');
  await page.reload();
  await card.click();
@@ -81,6 +86,6 @@ let browser;
   assert.ok(await page.locator('#projectTrackerFrame').evaluate(frame=>frame.contentDocument.documentElement.scrollWidth<=frame.contentWindow.innerWidth));
  }
  console.log('PASS Idea Pad migration: third tab, lazy loading, deep link, standalone data compatibility, editing, keyboard navigation, refresh and mobile layout.');
- fs.writeFileSync('/tmp/pt-nexus-vps-report.json',JSON.stringify({grants,metrics,sizes:report},null,2));console.log('PASS VPS: automatic connect, cache reuse, nonce return, URL cleanup, pause/retry, expiry renewal, 20 tools in two visible groups, desktop fit at four sizes and mobile overflow.');
+ fs.writeFileSync('/tmp/pt-nexus-vps-report.json',JSON.stringify({grants,metrics,sizes:report},null,2));console.log('PASS VPS: automatic connect, cache reuse, nonce return, URL cleanup, pause/retry, expiry renewal, 21 tools in two visible groups, desktop fit at four sizes and mobile overflow.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server.close();});
 
