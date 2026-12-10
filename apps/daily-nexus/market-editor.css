@@ -39,7 +39,14 @@ body>main.dashboard>.news{grid-area:news;container-type:inline-size}
 .news-icon{display:grid;place-items:center;flex:none;width:27px;height:27px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--soft);font-size:15px;padding:0;cursor:pointer}
 .news-icon:hover{color:var(--blue);border-color:var(--blue)}
 .news-icon:disabled{opacity:.55;cursor:wait}
-@container (max-width:500px){.news-tools #lastUpdate{display:none}.news-head-left{gap:5px}.news-head-left>.section-title{display:none}.switcher button{padding:5px 6px}}
+@container (max-width:500px){
+  .news .section-head{display:grid;grid-template-columns:minmax(0,1fr) 27px 27px;grid-template-rows:29px auto;gap:2px 6px;height:54px;flex-basis:54px;padding-block:4px}
+  .news-tools{display:contents}
+  .news-tools #lastUpdate{grid-area:2 / 1 / 3 / -1;overflow:hidden;text-overflow:ellipsis}
+  .news-head-left{gap:5px}
+  .news-head-left>.section-title{display:none}
+  .switcher button{padding:5px 6px}
+}
 @media(min-width:1500px){.market .market-body{--market-card-max-width:380px;--market-row-max-height:104px;--market-gap:8px}.market-body .market-cell{grid-template-columns:22px minmax(0,1fr) 76px}.market-reference-title{font-size:clamp(10px,calc(var(--market-row-height) - 93px),11px);line-height:clamp(12px,calc(var(--market-row-height) - 90px),14px)}.market-level-caption{font-size:clamp(10px,calc(var(--market-row-height) - 93px),11px);line-height:clamp(11px,calc(var(--market-row-height) - 90px),14px)}.market-level strong{font-size:clamp(14px,calc(var(--market-row-height) - 88px),16px);line-height:clamp(16px,calc(var(--market-row-height) - 85px),19px)}}
 @media(max-width:1100px){body>main.dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"sentiment" "market" "news";grid-template-rows:var(--tape-h,84px) max-content minmax(320px,48dvh);align-content:start;overflow:auto}.market .market-body{flex:none;overflow:visible}}
 .market-editor{box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--text);box-shadow:0 20px 70px #0005;font-size:13px}

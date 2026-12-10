@@ -18,7 +18,14 @@
   return String(x.date||'').slice(11,16);
  };
 
- const sort=items=>[...items].sort((a,b)=>day(a).localeCompare(day(b))||time(a).localeCompare(time(b))||(b.priority||0)-(a.priority||0)||String(a.title||'').localeCompare(String(b.title||'')));
+ const sort=(items,today='')=>[...items].sort((a,b)=>{
+  const aDay=day(a),bDay=day(b),aOngoing=aDay<today,bOngoing=bDay<today;
+  return (aOngoing?today:aDay).localeCompare(bOngoing?today:bDay)
+   ||Number(aOngoing)-Number(bOngoing)
+   ||(aOngoing?endDay(a).localeCompare(endDay(b)):time(a).localeCompare(time(b)))
+   ||(b.priority||0)-(a.priority||0)
+   ||String(a.title||'').localeCompare(String(b.title||''));
+ });
 
  const key=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  function localItems(snapshot,today){
@@ -35,6 +42,6 @@
  }
  function within(items,days,today){return items.filter(x=>startsBy(x,today,days))}
  function overview(items,today){return items.filter(x=>startsBy(x,today,x.category==='local'?45:180))}
- function select(items){return sort(items).slice(0,6)}
+ function select(items,today){return sort(items,today).slice(0,6)}
  const api={day,endDay,time,sort,localItems,within,overview,select,distance};root.NexusUpcoming=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
