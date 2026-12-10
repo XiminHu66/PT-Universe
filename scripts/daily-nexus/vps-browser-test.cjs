@@ -34,7 +34,7 @@ let browser;
   await page.screenshot({path:`/tmp/pt-nexus-vps-${width}x${height}.png`});
  }
  await page.setViewportSize({width:1750,height:749});
- assert.equal(await page.locator('#vpsTools .vps-tool').count(),12);assert.equal(await page.locator('#otherTools .vps-tool').count(),8);assert.equal(await page.locator('[data-tool=karakeep]').count(),1);
+ assert.equal(await page.locator('#vpsTools .vps-tool').count(),12);assert.equal(await page.locator('#otherTools .vps-tool').count(),9);assert.equal(await page.locator('[data-tool=karakeep]').count(),1);
  assert.equal(await page.locator('#otherTools #projectTrackerEntry').count(),0);
  const loadsBeforeRefresh=shellLoads;await page.locator('#vpsRefresh').click();await page.locator('#vpsState[data-state=online]').waitFor();assert.equal(shellLoads,loadsBeforeRefresh,'manual metric refresh stays inside its tab');
  await page.locator('#vpsDisconnect').click();await page.reload();await page.locator('#vpsConnect').waitFor();assert.equal(grants,1,'explicit disconnect remains paused');await page.locator('#vpsConnect').click();await page.locator('#vpsState[data-state=online]').waitFor();assert.equal(grants,2);

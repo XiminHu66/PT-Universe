@@ -24,7 +24,7 @@ async function run({active=true,returned=true,badNonce=false,cached=true,value=t
  return {document,panel,data,events,calls,intervals,location,finish:()=>finish?.()};
 }
 const good=await run();assert.equal(good.document.querySelector('#otherTools #projectTrackerEntry'),null);assert.equal(good.document.querySelector('#otherTools #iptvEntry').getAttribute('href'),'./iptv/');assert.equal(good.location.hash,'');assert.ok(!good.location.href.includes(token));assert.equal(good.data.get('pt-nexus-vps-session-v1'),token);assert.equal(good.document.querySelector('#vpsCpu').textContent,'12.3%');assert.equal(good.calls[0].auth,'Bearer '+token);assert.equal(good.calls[0].credentials,'omit');assert.equal(good.document.querySelectorAll('.vps-tool').length,20);assert.equal(good.document.querySelectorAll('#view-vps iframe').length,0);assert.equal(good.document.querySelectorAll('#vpsTools .vps-tool').length,12);assert.equal(good.document.querySelectorAll('#otherTools .vps-tool').length,8);assert.equal(good.document.querySelectorAll('[data-tool=karakeep]').length,1);
-assert.equal(good.document.querySelectorAll('[data-tool=koito]').length,0);assert.equal(good.document.querySelector('#vpsPrimaryCount').textContent,'12');assert.equal(good.document.querySelector('#vpsOtherCount').textContent,'8');
+assert.equal(good.document.querySelectorAll('[data-tool=koito]').length,0);assert.equal(good.document.querySelector('#vpsPrimaryCount').textContent,'12');assert.equal(good.document.querySelector('#vpsOtherCount').textContent,'9');
 good.document.hidden=true;good.intervals[0]();await new Promise(r=>setImmediate(r));assert.equal(good.calls.length,1);
 good.document.querySelector('#vpsDisconnect').onclick();good.document.hidden=false;good.events.get('nexus-view-change')();await new Promise(r=>setImmediate(r));assert.equal(good.data.has('pt-nexus-vps-session-v1'),false);assert.equal(good.document.querySelector('#vpsCpu').textContent,'—');assert.equal(good.calls.length,1,'manual disconnect must suppress automatic reconnection');
 const hidden=await run({active:false,returned:false,cached:false});assert.equal(hidden.calls.length,0);hidden.panel.classList.add('active');hidden.events.get('nexus-view-change')();await new Promise(r=>setImmediate(r));assert.equal(hidden.calls.length,1);assert.equal(hidden.calls[0].connect,true);
@@ -45,3 +45,5 @@ await import('./monitor-ui.test.mjs');
 
 await import('../../../scripts/resource-center/auth.test.mjs');
 
+
+assert.equal(good.document.querySelector('#tripPocketEntry').getAttribute('href'),'../trip-pocket/');
