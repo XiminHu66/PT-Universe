@@ -42,7 +42,7 @@
   return svg(body,w,h,f);
  }
  function wave(f,w){
-  const mode=f.waveMode,pad=w<450?45:58,right=14,plotW=w-pad-right;
+  const mode=f.waveMode,pad=64,right=14,plotW=w-pad-right;
   let rows;
   if(mode==='parameters')rows=[['参考：A=0.1，f=440Hz，φ=0',t=>.1*Math.sin(2*Math.PI*440*t)],['只改振幅：A=0.05',t=>.05*Math.sin(2*Math.PI*440*t)],['只改频率：f=880Hz',t=>.1*Math.sin(2*Math.PI*880*t)],['只改相位：φ=π',t=>.1*Math.sin(2*Math.PI*440*t+Math.PI)]];
   else if(mode==='harmonics')rows=[['纯音：只有440Hz',t=>.1*Math.sin(2*Math.PI*440*t)],['复合音：440Hz加880Hz',t=>.1*Math.sin(2*Math.PI*440*t)+.04*Math.sin(2*Math.PI*880*t)]];

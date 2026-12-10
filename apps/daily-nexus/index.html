@@ -459,7 +459,14 @@
   </style>
   <link rel="stylesheet" href="home-tools.css?v=20261007-10">
   <link rel="stylesheet" href="../../pt-bridge.css?v=20260827-1">
-<link rel="stylesheet" href="boox-connector.css?v=20261021-1"><link rel="stylesheet" href="vps-tab.css?v=20261203-projects"><script type="module" src="vps-tab.js?v=20261210-trip"></script><link rel="stylesheet" href="streamline.css?v=20261112-personal-calendar"><link rel="stylesheet" href="monitor-tab.css?v=20261104-2"><script type="module" src="monitor-tab.js?v=20261125-activity"></script></head>
+<link rel="stylesheet" href="boox-connector.css?v=20261021-1"><link rel="stylesheet" href="vps-tab.css?v=20261203-projects"><script type="module" src="vps-tab.js?v=20261210-trip"></script><link rel="stylesheet" href="streamline.css?v=20261112-personal-calendar"><link rel="stylesheet" href="monitor-tab.css?v=20261104-2"><script type="module" src="monitor-tab.js?v=20261125-activity"></script><style>
+#studyReader {width:min(54rem,96vw);height:90dvh;max-width:96vw;padding:0;border:1px solid #aab6c5;border-radius:14px;overflow:hidden}
+#studyReader[open] {display:flex;flex-direction:column}
+#studyReader::backdrop {background:rgb(15 23 42 / .45)}
+#studyReader header {display:flex;align-items:center;justify-content:space-between;padding:.55rem 1rem;background:#f4f7fb;color:#263448}
+#studyReader header button {color:inherit;padding:.45rem .7rem}
+#studyReader iframe {flex:1;width:100%;min-height:0;border:0}
+</style></head>
 <body data-nexus-view="home">
 <div id="themeBg"></div><div class="bgShade"></div>
 <div class="app">
@@ -560,7 +567,7 @@
           <div class="memo-countdown-list" id="memoCountdownList"></div>
         </article>
         <article class="card glass home-links-card">
-          <div class="cardhead"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4 M8 16l-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0 M16 8l1-1a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0"/></svg>常用链接</h2><span class="sub"><button class="pillbtn" id="manageHomeLinks">编辑</button></span></div>
+          <div class="cardhead"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4 M8 16l-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0 M16 8l1-1a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0"/></svg>常用链接</h2><span class="sub"><button class="pillbtn" id="openStudyReader" aria-haspopup="dialog">学习台 · 读一节</button> <button class="pillbtn" id="manageHomeLinks">编辑</button></span></div>
           <div class="home-links-scroll">
             <div class="home-link-grid" id="homeCommonLinks"></div>
             <button class="home-link-more-toggle" id="toggleMoreLinks"><span>更多链接</span><span id="homeMoreCount">0</span><span class="chev">⌄</span></button>
@@ -1234,7 +1241,14 @@ button{cursor:pointer}
   .nav-title span:last-child{display:none}
 }
 </style>
-</head>
+<style>
+#studyReader {width:min(54rem,96vw);height:90dvh;max-width:96vw;padding:0;border:1px solid #aab6c5;border-radius:14px;overflow:hidden}
+#studyReader[open] {display:flex;flex-direction:column}
+#studyReader::backdrop {background:rgb(15 23 42 / .45)}
+#studyReader header {display:flex;align-items:center;justify-content:space-between;padding:.55rem 1rem;background:#f4f7fb;color:#263448}
+#studyReader header button {color:inherit;padding:.45rem .7rem}
+#studyReader iframe {flex:1;width:100%;min-height:0;border:0}
+</style></head>
 <body>
 <div id="customBgLayer" class="custom-bg-layer" aria-hidden="true"></div>
 <main class="dashboard">
@@ -3876,6 +3890,31 @@ function openModal(sel){$(sel).classList.add('open')}function closeModals(){$$('
 </style>
 <a id="ptu-home-link" href="../../" aria-label="返回 PT Universe"><i aria-hidden="true">‹</i><span>PT Universe</span></a>
 <script src="./decision-tabs.js?v=20261112-investment"></script>
+<dialog id="studyReader" aria-labelledby="studyReaderTitle">
+  <header><strong id="studyReaderTitle">学习台</strong><button type="button" id="closeStudyReader">返回看板</button></header>
+  <iframe title="学习台阅读正文"></iframe>
+</dialog>
+<script>
+(()=>{
+  const dialog=document.getElementById('studyReader');
+  const open=document.getElementById('openStudyReader');
+  const frame=dialog.querySelector('iframe');
+  function refresh(){
+    let last;
+    try{last=JSON.parse(localStorage.getItem('pt-learning.v1'))?.last}catch{}
+    open.textContent=last?'学习台 · 接着读':'学习台 · 读一节';
+    open.title=last?.title||'打开学习台，读一个问题或例子';
+  }
+  open.onclick=()=>{
+    frame.src='../self-learning/?embedded=nexus#/read';
+    dialog.showModal();
+  };
+  document.getElementById('closeStudyReader').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{frame.removeAttribute('src');refresh();open.focus()});
+  addEventListener('storage',e=>{if(e.key==='pt-learning.v1')refresh()});
+  refresh();
+})();
+</script>
 <script src="learning-focus.js?v=20261112-review"></script>
 <script src="../../pt-sync.js?v=20260827-1"></script>
 <script src="../../pt-bridge.js?v=usage1"></script>

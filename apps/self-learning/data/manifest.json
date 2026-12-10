@@ -22,7 +22,7 @@
         "03 / 数据库与搜索",
         "04 / 分布式与可靠性"
       ],
-      "teachingCharacters": 47367,
+      "teachingCharacters": 47396,
       "figureCount": 27,
       "projectTitle": "搭建一个能恢复的小任务系统"
     },
@@ -45,7 +45,7 @@
         "03 / Web 安全",
         "04 / 工程与 Agent"
       ],
-      "teachingCharacters": 23195,
+      "teachingCharacters": 23217,
       "figureCount": 12,
       "projectTitle": "为本机工具做一次有证据的安全评审"
     },
@@ -68,7 +68,7 @@
         "03 / 跨设备与可访问性",
         "04 / 验证与迭代"
       ],
-      "teachingCharacters": 21152,
+      "teachingCharacters": 21210,
       "figureCount": 12,
       "projectTitle": "把一个工具的关键任务改到容易完成"
     },
@@ -92,7 +92,7 @@
         "04 / 探索与表现",
         "05 / 评估与研究"
       ],
-      "teachingCharacters": 27759,
+      "teachingCharacters": 27814,
       "figureCount": 19,
       "projectTitle": "做一段10—15分钟的卡牌刷宝切片"
     },
@@ -121,7 +121,7 @@
         "04 / 交易与行为",
         "05 / 组合与研究"
       ],
-      "teachingCharacters": 46215,
+      "teachingCharacters": 46266,
       "figureCount": 22,
       "projectTitle": "写一份可以复算和更新的公司研究"
     },
@@ -135,7 +135,7 @@
       "acceptance": "交付BOM、引脚表、状态机、正常与异常验收、功耗预算和恢复说明；区分模拟与实物证据。",
       "color": "#edb75c",
       "checkedAt": "2026-10-02",
-      "teachingCharacters": 17733,
+      "teachingCharacters": 17835,
       "chapterCount": 10,
       "minutes": 825,
       "file": "hardware.json",
@@ -159,7 +159,7 @@
       "acceptance": "交付问题卡、任务观察、可用作品、漏斗口径、成本情景、沙盒支付和维护计划；未验证事项明确。",
       "color": "#ed8d63",
       "checkedAt": "2026-10-02",
-      "teachingCharacters": 18167,
+      "teachingCharacters": 18255,
       "chapterCount": 10,
       "minutes": 825,
       "file": "product.json",
@@ -183,7 +183,7 @@
       "acceptance": "信号配方可复算，峰值和播放生命周期可检验；区分数字模型、听感与真实设备测量。",
       "color": "#a38fea",
       "checkedAt": "2026-10-02",
-      "teachingCharacters": 18806,
+      "teachingCharacters": 18980,
       "chapterCount": 10,
       "minutes": 825,
       "file": "audio.json",
@@ -207,7 +207,7 @@
       "acceptance": "交付真实作品、联系表、源文件索引、可回退编辑、输出与元数据检查；生成改动和未知条件说明。",
       "color": "#70b9dd",
       "checkedAt": "2026-10-02",
-      "teachingCharacters": 17515,
+      "teachingCharacters": 17617,
       "chapterCount": 10,
       "minutes": 825,
       "file": "photo.json",
@@ -224,7 +224,7 @@
   ],
   "contentRevision": "2026-10-05-textbook2",
   "revisionNote": "九门120章全部补充专属导入、逐节解释、章节图示与读图边界；保持章节ID、节次和学习记录兼容。",
-  "teachingCharacters": 237909,
+  "teachingCharacters": 238590,
   "referenceCount": 96,
   "termExplanations": 301,
   "sectionKeyPoints": 515,
