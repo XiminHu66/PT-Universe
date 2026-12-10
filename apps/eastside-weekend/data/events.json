@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T18:20:46.465998+00:00",
-  "attemptedAt": "2026-12-09T18:22:22.249732+00:00",
+  "updatedAt": "2026-12-10T07:04:31.865756+00:00",
+  "attemptedAt": "2026-12-10T07:04:31.865756+00:00",
   "events": [
     {
       "id": "c4f6c3412a7fbf45",
@@ -1106,6 +1106,25 @@
       "stale": false
     },
     {
+      "id": "7eec8cc719765dc2",
+      "title": "Music in the Moment: Piano Winter Reflections",
+      "start": "2026-12-12T16:00:00",
+      "end": null,
+      "url": "https://www.visiteverett.com/Calendar.aspx?EID=3867",
+      "city": "Everett",
+      "venue": "2320 Rucker Ave. Everett WA 98201",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "Join pianist Gary Christiansen for an afternoon of live piano improvisation.\r\n\r\nGary creates each piece of music live at the piano, allowing the afternoon to unfold naturally. Listeners will hear creative, spontaneous in",
+      "category": "艺术音乐",
+      "lat": 47.979,
+      "lon": -122.2021,
+      "locationExact": false,
+      "source": "Everett",
+      "checkedAt": "2026-12-10T07:04:31.865756+00:00",
+      "stale": false
+    },
+    {
       "id": "56300179159f50a1",
       "title": "Kraken Pregame in the Armory 26/27",
       "start": "2026-12-12T17:00:00",
@@ -1900,8 +1919,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-09T02:04:19.111200+00:00",
-      "stale": true
+      "checkedAt": "2026-12-10T07:04:31.865756+00:00",
+      "stale": false
     },
     {
       "id": "64642f5b1b9eb636",
@@ -2242,8 +2261,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-09T02:04:19.111200+00:00",
-      "stale": true
+      "checkedAt": "2026-12-10T07:04:31.865756+00:00",
+      "stale": false
     },
     {
       "id": "e3d9af97d4202c54",
@@ -2261,8 +2280,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-09T02:04:19.111200+00:00",
-      "stale": true
+      "checkedAt": "2026-12-10T07:04:31.865756+00:00",
+      "stale": false
     },
     {
       "id": "bf15d93ee6eddb98",
@@ -3154,8 +3173,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-09T02:04:19.111200+00:00",
-      "stale": true
+      "checkedAt": "2026-12-10T07:04:31.865756+00:00",
+      "stale": false
     },
     {
       "id": "d061763816566f98",
@@ -4309,11 +4328,11 @@
       "id": "Everett",
       "name": "Everett 官方活动",
       "url": "https://www.visiteverett.com/Calendar.aspx",
-      "ok": false,
-      "count": 0,
-      "checkedAt": "2026-12-09T18:22:22.249732+00:00",
-      "lastSuccessAt": "2026-12-09T02:04:19.111200+00:00",
-      "error": "HTTPSConnectionPool(host='www.visiteverett.com', port=443): Read timed out. (read timeout=25)",
+      "ok": true,
+      "count": 6,
+      "checkedAt": "2026-12-10T07:04:31.865756+00:00",
+      "lastSuccessAt": "2026-12-10T07:04:31.865756+00:00",
+      "error": null,
       "optional": false
     },
     {
@@ -4342,14 +4361,12 @@
   "timezone": "America/Los_Angeles",
   "through": "2027-01-23",
   "refresh": {
-    "state": "partial",
-    "lastAttemptAt": "2026-12-09T18:22:22.249732+00:00",
-    "lastCompleteAt": "2026-12-09T02:05:36.469365+00:00",
-    "failedSources": [
-      "Everett"
-    ],
-    "attempts": 3,
+    "state": "ok",
+    "lastAttemptAt": "2026-12-10T07:04:31.865756+00:00",
+    "lastCompleteAt": "2026-12-10T07:04:31.865756+00:00",
+    "failedSources": [],
+    "attempts": 1,
     "maxAgeHours": 36,
-    "runId": "48372215506"
+    "runId": "48492477269"
   }
 }
