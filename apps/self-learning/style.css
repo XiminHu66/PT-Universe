@@ -112,3 +112,15 @@ html[data-theme=light]{--figure-blue:#275bab;--figure-orange:#ad5200;--figure-gr
 .quiet-tools span {color:var(--muted);text-align:center}
 .quiet-reading .lesson-copy {line-height:1.9}
 .quiet-reading .unit-nav {position:static}
+
+.chapter-concept {max-width:46em;line-height:1.85}
+.chapter-sources {margin:1rem 0;padding:.45rem 0 .45rem .9rem;border-inline-start:3px solid var(--line);font-size:.85rem}
+.chapter-sources div+div {margin-top:.4rem}
+.chapter-sources span {display:block;color:var(--muted)}
+.concept-compare {margin:1.2rem 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.concept-compare figcaption {padding:.65rem .85rem;background:var(--figure-header);font-weight:650}
+.concept-compare dl {margin:0}
+.concept-compare dl div {display:grid;grid-template-columns:minmax(5rem,27%) 1fr;border-top:1px solid var(--line)}
+.concept-compare dt,.concept-compare dd {padding:.5rem .8rem;margin:0;overflow-wrap:anywhere}
+.concept-compare dt {background:var(--figure-surface);font-weight:600}
+.inline-definition {border-inline-start:3px solid var(--figure-green);padding-inline-start:.75rem}

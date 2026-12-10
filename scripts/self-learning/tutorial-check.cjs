@@ -51,7 +51,7 @@ let server,browser,testPage;
  await page.evaluate(()=>localStorage.setItem('pt-learning.mode','guided'));
  await page.getByRole('link',{name:'接续第 4 章'}).click();await page.locator('[data-unit="0"]').waitFor();assert.equal(await page.locator('.learning-unit:visible').count(),11);
  assert.equal(await page.locator('.reader .chapter-toc').count(),1);assert.equal(await page.locator('.chapter-toc').evaluate(e=>e.open),false);assert.equal(await page.locator('.stage-nav button').count(),4);
- assert.equal(await page.locator('.edition').innerText(),'教材阅读版 · 2026.10.05');
+ assert.equal(await page.locator('.edition').innerText(),'课程讲义');
  await page.locator('[data-stage-jump="1"]').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'teaching-0');
  await page.locator('.section-example').first().waitFor();await page.reload();await page.locator('.section-example').first().waitFor();assert.ok(await page.evaluate(()=>scrollY<5));assert.equal(await page.locator('.learning-unit:visible').count(),11);
  await page.locator('#resume-reading').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'teaching-0');
@@ -79,6 +79,12 @@ let server,browser,testPage;
  const legacy={version:1,lessons:{'systems-01':{done:true,note:'旧版笔记',response:'旧版练习',updatedAt:Date.now()}},last:{courseId:'systems',lessonId:'systems-01'}};
  await page.locator('#import').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});await page.locator('h1').filter({hasText:'Python'}).waitFor();assert.equal(await page.locator('#note').inputValue(),'旧版笔记');assert.equal(await page.locator('#done').isChecked(),true);assert.equal(await page.locator('[data-unit="0"]').isVisible(),true);
  for(const c of courses){for(const l of c.lessons){await visit(c.id,l.number);assert.ok(await page.locator('[data-field]').evaluateAll(inputs=>inputs.every(i=>i.checkValidity())),l.id+' default model inputs');await jump(0);const route=page.url();
+ const opening=page.locator('.learning-unit[data-unit="0"]');
+ await opening.locator('.lesson-figure svg').waitFor();
+ assert.ok(await opening.locator('.chapter-sources a').count(),l.id+' source beside opening figure');
+ if(c.id==='finance'){
+  assert.equal(await page.locator('.teaching-section').evaluateAll(items=>items.every(el=>el.querySelector('.concept-compare,.lesson-figure,.table-wrap,.formula,[data-explorer]'))),true,l.id+' illustrations across finance lessons');
+ }
  assert.equal(await page.locator('.case-start').isVisible(),true,l.id+' case before concepts');
  assert.ok((await page.locator('.case-start').innerText()).includes(l.walkthrough.setup));
  assert.equal(await page.locator('.case-path button').count(),3);
