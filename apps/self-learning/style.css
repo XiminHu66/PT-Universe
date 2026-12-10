@@ -103,3 +103,12 @@ html[data-theme=light]{--figure-blue:#275bab;--figure-orange:#ad5200;--figure-gr
 @media(max-width:760px){.tutorial-reader{padding:22px 18px}.tutorial-reader header h1{font-size:27px}.tutorial-reader .lesson-copy{font-size:16px;line-height:1.9}.section-example{padding-left:14px}.section-example p{font-size:17px;line-height:1.9}.stage-nav button{font-size:11px;padding:9px 2px}.case-start{padding:16px!important}.chapter-toc nav{grid-template-columns:1fr}.unit-status>button{display:inline-flex}.tutorial-reader[data-mode=full] .learning-unit{padding-top:30px;margin-top:30px}}
 @media print{.chapter-toc{display:none!important}.tutorial-reader{padding:0}.section-example{border-left-color:#333}.section-example h3{color:#333}}
 
+
+.reading-start h1 {margin:0 0 .4em}
+.quiet-reading.lesson-workspace {display:block;max-width:48rem;margin:auto}
+.quiet-reading .outline,.quiet-reading #reader-top,.quiet-reading .reader-controls,
+.quiet-reading .chapter-toc,.quiet-reading .reader-bottom,.quiet-reading #resume-reading {display:none}
+.quiet-tools {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.88rem}
+.quiet-tools span {color:var(--muted);text-align:center}
+.quiet-reading .lesson-copy {line-height:1.9}
+.quiet-reading .unit-nav {position:static}
