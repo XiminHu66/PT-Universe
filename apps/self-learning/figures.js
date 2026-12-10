@@ -29,6 +29,12 @@
   const values=f.series.flatMap(s=>s.values);let ymin=Math.min(0,...values),ymax=Math.max(0,...values);
   if(ymin===ymax)ymax=ymin+1;
   if(ymax>0)ymax*=1.08;if(ymin<0)ymin*=1.08;
+  const labelBars=f.kind==='bar'&&f.id.endsWith('-opening');
+  if(labelBars&&ymin===0){
+   const scale=10**Math.floor(Math.log10(ymax/4));
+   const step=[1,2,2.5,5,10].find(v=>v*scale>=ymax/4);
+   ymax=4*step*scale;
+  }
   const xmin=Math.min(...f.x),xmax=Math.max(...f.x),bar=f.kind==='bar';
   const X=(x,i)=>bar?left+(i+.5)*plotW/f.x.length:left+(x-xmin)/(xmax-xmin||1)*plotW;
   const Y=y=>top+(ymax-y)/(ymax-ymin)*plotH;
@@ -37,8 +43,8 @@
   body+=`<path d="M${left},${top}V${h-bottom}H${w-right}" fill="none" stroke="var(--figure-line)"/>`;
   if(ymin<0&&ymax>0)body+=`<path d="M${left},${Y(0)}H${w-right}" stroke="var(--figure-line)"/>`;
   const indexes=new Set([0,f.x.length-1]);const maxTicks=w<450?4:6;for(let i=1;i<maxTicks-1;i++)indexes.add(Math.round(i*(f.x.length-1)/(maxTicks-1)));
-  f.x.forEach((x,i)=>{if(!indexes.has(i))return;const xx=X(x,i),label=f.xNames?.[i]??num(x),space=bar?plotW/f.x.length-6:Math.min(95,plotW/(Math.min(maxTicks,f.x.length)-1||1));body+=`<path d="M${xx},${h-bottom}v5" stroke="var(--figure-line)"/>`+textBlock(xx,h-bottom+23,label,space,14,'middle','var(--muted)');});
-  f.series.forEach((s,si)=>{const color=colors[si%4];if(bar){const slot=plotW/f.x.length,bw=Math.max(8,Math.min(58,slot*.65/f.series.length));s.values.forEach((v,i)=>{const xx=X(f.x[i],i)-f.series.length*bw/2+si*bw,yy=Math.min(Y(v),Y(0));body+=`<rect x="${xx}" y="${yy}" width="${bw-2}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}" fill="${color}" opacity=".86"/>`;});}else{let d='';s.values.forEach((v,i)=>{const xx=X(f.x[i],i),yy=Y(v);d+=i?(f.kind==='step'?` H${xx} V${yy}`:` L${xx},${yy}`):`M${xx},${yy}`;});body+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="3" ${si?'stroke-dasharray="7 4"':''}/>`;s.values.forEach((v,i)=>{body+=`<circle cx="${X(f.x[i],i)}" cy="${Y(v)}" r="3" fill="${color}"/>`;});}});
+  f.x.forEach((x,i)=>{if(!indexes.has(i))return;const xx=X(x,i),label=f.xNames?.[i]??num(x),space=bar?plotW/f.x.length-6:Math.min(95,plotW/(Math.min(maxTicks,f.x.length)-1||1));body+=`<path d="M${xx},${h-bottom}v5" stroke="var(--figure-line)"/>`+textBlock(xx,h-bottom+23,label,space,14,!bar&&i===f.x.length-1?'end':'middle','var(--muted)');});
+  f.series.forEach((s,si)=>{const color=colors[si%4];if(bar){const slot=plotW/f.x.length,bw=Math.max(8,Math.min(58,slot*.65/f.series.length));s.values.forEach((v,i)=>{const xx=X(f.x[i],i)-f.series.length*bw/2+si*bw,yy=Math.min(Y(v),Y(0));body+=`<rect x="${xx}" y="${yy}" width="${bw-2}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}" fill="${color}" opacity=".86"/>`;if(labelBars)body+=textBlock(xx+(bw-2)/2,yy-5,num(v),50,13,'middle');});}else{let d='';s.values.forEach((v,i)=>{const xx=X(f.x[i],i),yy=Y(v);d+=i?(f.kind==='step'?` H${xx} V${yy}`:` L${xx},${yy}`):`M${xx},${yy}`;});body+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="3" ${si?'stroke-dasharray="7 4"':''}/>`;s.values.forEach((v,i)=>{body+=`<circle cx="${X(f.x[i],i)}" cy="${Y(v)}" r="3" fill="${color}"/>`;});}});
   return svg(body,w,h,f);
  }
  function wave(f,w){
