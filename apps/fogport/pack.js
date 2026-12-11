@@ -1,6 +1,7 @@
-import {counter} from './combat.js';
-import { newBook } from './economy.js';
-import { effSize } from './engine.js';
+import {discover} from './journal.js?v=10';
+import {counter} from './combat.js?v=10';
+import { newBook } from './economy.js?v=10';
+import { effSize } from './engine.js?v=10';
 
 export const columns = run => run.pack ? 4 : 3;
 export const capacity = run => columns(run)*2 + (run.pack===2 ? 2 : 0);
@@ -15,6 +16,7 @@ export function cells(run, item, pos=item.pos, vertical=item.vertical) {
   const n=effSize(item);
   if (!Number.isInteger(pos) || pos<0 || pos>=capacity(run)) return [];
   if (pos>=2*width) return n===1 && consumable(item) ? [pos] : [];
+  if(n===4)return pos<width-1?[pos,pos+1,pos+width,pos+width+1]:[];
   if (vertical ? Math.floor(pos/width)+n>2 : pos%width+n>width) return [];
   return Array.from({length:n},(_,i)=>pos+i*(vertical?width:1));
 }
@@ -77,6 +79,7 @@ export function useSupply(run,item) {
     run.recharged=true;
   }
   if(item.defId==='jammer') run.jammed=true;
+  if(item.crafted||item.category==='自制') run.usedCraft=true;
   run.hp+=gain;
   run.bag.splice(run.bag.indexOf(item),1);
   run.usedAt=run.turn;
@@ -85,7 +88,7 @@ export function useSupply(run,item) {
 
 export function migrate(state) {
   const r=state.run;
-  if(![undefined,3,4,5,6].includes(state.schemaVersion) || !r ||
+  if(![undefined,3,4,5,6,10].includes(state.schemaVersion) || !r ||
     !Number.isFinite(state.cash)||!['A','B'].includes(r.version)||
     !Number.isInteger(r.calls)||r.calls<0||r.calls>200 ||
     !['field','enemy','market','summary'].includes(r.phase)||
@@ -104,7 +107,7 @@ export function migrate(state) {
   }
   state.materials ??= {};
   state.wanted ??= [];
-  state.schemaVersion=6;
+  state.schemaVersion=10;
   state.run.rulesVersion??=state.run.legacy?2:6;
   state.speed??=1;
   state.book ??= newBook(crypto.getRandomValues(new Uint32Array(1))[0]);
@@ -113,8 +116,9 @@ export function migrate(state) {
      !Array.isArray(state.book.watch)||!Array.isArray(state.book.trades)||
      !state.book.prices||!state.run.market.prices) throw Error('行情数据不完整');
   const items=[...state.stock,...state.run.bag,...state.run.field];
-  if (items.some(i=>!i.uid || !Number.isInteger(i.size)||i.size<1||i.size>3)||new Set(items.map(item=>item.uid)).size!==items.length || !arrange(state.run,state.run.bag,true)) {
+  if (items.some(i=>!i.uid || !Number.isInteger(i.size)||i.size<1||i.size>4)||new Set(items.map(item=>item.uid)).size!==items.length || !arrange(state.run,state.run.bag,true)) {
     throw Error('存档中有重复物品或冲突位置');
   }
+  discover(state);
   return state;
 }

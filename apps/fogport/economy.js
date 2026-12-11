@@ -1,4 +1,5 @@
-import { ITEM_DEFS, mulberry32 } from './engine.js';
+import {stamp} from './journal.js?v=10';
+import { ITEM_DEFS, mulberry32 } from './engine.js?v=10';
 
 export const byId=id=>ITEM_DEFS.find(d=>d.id===id);
 const events=[
@@ -56,12 +57,13 @@ export function closeBook(book) {
 
 export function sellStock(state,items) {
   const book=state.book;
-  if (!items.length || new Set(items).size!==items.length ||
+  if (state.run.practice||!items.length || new Set(items).size!==items.length ||
       items.some(i=>i.supply||i.locked||!state.stock.includes(i))) return;
   const sold=new Set(items);
   let income=0;
   for (const item of items) {
     const payout=price(item,book);
+    stamp(state,item,'home',payout);
     income+=payout;
     book.trades.unshift({name:item.name,id:item.defId,period:book.period,entry:item.entry??0,
       reference:quote(byId(item.defId),book),amount:payout,diff:payout-atPrice(item,item.entryIndex??100)});

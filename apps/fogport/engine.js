@@ -185,7 +185,7 @@ function round5(n) {
 
 export function genItem(rng, forcedDef) {
   const def =
-    forcedDef ?? ITEM_DEFS[Math.floor(rng() * ITEM_DEFS.length)];
+    forcedDef ?? ITEM_DEFS[Math.floor(rng() * 14)];
   const factor = 1 + (rng() * 2 - 1) * def.spread;
   const trueValue = round5(def.anchor * factor);
   const quality =
@@ -207,6 +207,28 @@ export function genItem(rng, forcedDef) {
     sizeDiscount: 0,
   };
 }
+
+// Keep the original fourteen-item table for saved expeditions.
+const extra=[
+ ['roll','工业布卷','补给',2,240,'边缘受潮','纤维紧密'],
+ ['gauze','医疗纱布','医疗',1,160,'包装褪色','干燥密封'],
+ ['vials','冷藏试剂盒','医疗',2,540,'温标发红','温标正常'],
+ ['medal','旧港铜牌','收藏',1,350,'锈迹斑斑','刻印清晰'],
+ ['gps','导航仪','仪器',2,490,'定位漂移','卫星锁定'],
+ ['regulator','稳压器','电子',2,420,'接口松动','输出稳定'],
+ ['specimen','密封样本箱','样本',4,1240,'封签破损','压力稳定'],
+ ['pump','压缩机','零件',4,980,'外壳变形','保养良好'],
+ ['coil','感应线圈','电子',1,225,'漆层脱落','绕组完整'],
+ ['ups','应急电源','能源',2,560,'电量微弱','满格储能'],
+ ['tin','救援罐头','补给',1,130,'边缘凹陷','封口完好'],
+ ['lens','便携显微镜','仪器',2,810,'目镜模糊','镜片透亮'],
+ ['compass','航海罗盘','收藏',1,430,'指针卡顿','转动灵活'],
+ ['logbook','加密航海志','情报',2,770,'缺页','密码页完整'],
+ ['tube','辉光晶管','样本',1,690,'光泽暗淡','脉冲稳定'],
+ ['core','港口主机核心','电子',2,1650,'核心在线','核心在线']
+];
+for(const [id,name,category,size,anchor,low,high] of extra)
+ ITEM_DEFS.push({id,name,category,size,anchor,spread:anchor>=650?.65:anchor>=300?.4:.2,qualities:[low,high],glyph:'◆'});
 
 export function genCandidates(rng) {
   return [genItem(rng), genItem(rng), genItem(rng)];

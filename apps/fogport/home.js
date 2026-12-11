@@ -1,12 +1,10 @@
-import { ITEM_DEFS, fmt } from './engine.js';
-import { button, art, sprite } from './ui.js?v=6';
+import { ITEM_DEFS, fmt } from './engine.js?v=10';
+import { button, art, sprite } from './ui.js?v=10';
 
 const materials={cloth:'织物',metal:'金属',chip:'电子件',drug:'医疗材料'};
 const icons={cloth:3,metal:4,chip:5,drug:6};
-export const salvage={
-  'ration-case':['cloth',4], 'stable-part':['metal',1], 'drone-frame':['metal',4],
-  'circuit-board':['chip',2], 'cipher-module':['chip',3], 'med-kit':['drug',2]
-};
+import {scrapTable as salvage,expense} from './journal.js?v=10';
+export {salvage};
 const stations=['工作台','医务角','货架','防护区','行情终端'];
 const recipes={
   bench:{station:0,name:'二级工作台',cash:1800,cost:{metal:2,chip:1},need:s=>!s.bench},
@@ -40,8 +38,9 @@ export function make(state,id) {
     }
   }
   state.cash-=rec.cash;
+  expense(state,rec.cash);
   if (rec.size) state.stock.unshift({
-    uid:crypto.randomUUID(),defId:id,name:rec.name,size:rec.size,category:'自制',
+    uid:crypto.randomUUID(),defId:id,name:rec.name,size:rec.size,category:'自制',crafted:true,
     sizeDiscount:0,supply:true,quality:'自用补给'
   });
   else if (id==='modular') state.pack=2;
@@ -73,7 +72,7 @@ export function home(state,station,report) {
    ${station===3?`<p>当前背包 ${['3×2','4×2','4×2 + 两个药袋'][state.pack]} · 护甲减伤 ${state.level*5}，升级下局生效</p><div class="actions">${upgradeButtons(state)}</div>`:''}
    ${station===4?button('market','查看行情','green'):''}
    ${station===1?`<p>绷带恢复 ${state.clinic===2?30:25}，急救包恢复 50。治疗升级下局生效。</p>`:''}
-   ${station===2?`<p>仓库中锁定的物品会跳过拆解、设施扣料和批量卖出。${state.shelf?'选三种需求，在搜索时高亮。':''}</p>
+   ${station===2?`<p>仓库中锁定的物品会跳过拆解、设施扣料和批量卖出。${state.shelf?'最多选三种需求，搜索时高亮，新带回的需求物资会自动留仓上锁。使用前去仓库解锁。':''}</p>
      ${state.shelf?ITEM_DEFS.map(d=>button('want:'+d.id,d.name,state.wanted.includes(d.id)?'green':'')).join(' '):''}${button('stock','进入仓库')}`:''}
    ${recipesHere.map(([id,rec])=>{
       const cost=Object.entries(rec.cost).map(([k,n])=>title(k)+' '+available(state,k)+'/'+n).join(' · ');
@@ -81,7 +80,7 @@ export function home(state,station,report) {
       return `<div class="item">${rec.size?sprite({supply:true,defId:id}):art(7)}<div><strong>${rec.name}</strong>
         <small>${cost}　${need}</small></div><div class="actions">${button('make:'+id,(rec.size?'制作 ':'升级 ')+fmt(rec.cash),'green',!canMake(state,rec))}</div></div>`;
    }).join('')}
-   ${station===0?`<h3>拆解台</h3><p>口粮 → 织物 · 零件、机架 → 金属 · 电路板、模块 → 电子件 · 野外急救包 → 医疗材料</p>
+   ${station===0?`<h3>拆解台</h3><p>选择留仓物品查看损失和产出。上锁物品受保护。</p>
      ${scrap.map(i=>{
        const [part,n]=salvage[i.defId];
        return `<div class="item">${sprite(i)}<div>${i.name}<small>${title(part)} ×${n}</small></div><div class="actions">${button('scrap:'+i.uid,i.locked?'已锁定':'拆解','',i.locked)}</div></div>`;

@@ -1,11 +1,14 @@
-import {enemies,damage,marked,reward,warning} from './combat.js';
-import {marketPage,view} from './market.js';
-import {price,sellStock,quote,byId} from './economy.js';
-import { home, make, breakdown, salvage, upgradeButtons } from './home.js';
-import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js';
-import { ITEM_DEFS, effSize, fmt } from './engine.js';
-import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=6';
-import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=6';
+import {guide} from './atlas.js?v=10';
+import {discover,expense,tasks} from './journal.js?v=10';
+import {forks,ports,placeId,risk,bossHit,challenge} from './routes.js?v=10';
+import {enemies,damage,marked,reward,warning} from './combat.js?v=10';
+import {marketPage,view} from './market.js?v=10';
+import {price,sellStock,quote,byId} from './economy.js?v=10';
+import { home, make, breakdown, salvage, upgradeButtons } from './home.js?v=10';
+import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js?v=10';
+import { ITEM_DEFS, effSize, fmt } from './engine.js?v=10';
+import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=10';
+import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=10';
 
 const reactions = ['想再来一局','背包太小','战斗单调','收益偏低','规则难懂','动效太强'];
 
@@ -51,6 +54,7 @@ function beep(hz = 520) {
 function save() {
   if (transient) return;
   try {
+    discover(state);
     state.revision++;
     const data=JSON.stringify(state);
     localStorage.setItem(key,data);
@@ -62,10 +66,11 @@ function save() {
 }
 
 function modal(title, body, locked=false) {
-  dialog.classList.toggle('wide',title==='藏身处'||title==='雾港交易所');
+  dialog.classList.toggle('wide',title==='港区图鉴'||title==='藏身处'||title==='雾港交易所');
   dialog.innerHTML = `<h2 id="modal-title">${title}${locked?'':`<button data-do="close" aria-label="关闭">${icon('close')}</button>`}</h2>${body}`;
   dialog.dataset.locked = String(locked);
   if (!dialog.open) dialog.showModal();
+  if(!['藏身处','雾港交易所'].includes(title))dialog.scrollTop=0;
 }
 dialog.oncancel = event => {
   if (dialog.dataset.locked === 'true') event.preventDefault();
@@ -82,9 +87,9 @@ function encounter(run) {
     return button(guard?'shield':'fight',guard&&!run.shield?'护盾已消耗':
       label+'　−'+hit+' · '+(hit>=run.hp?'致命':'剩 '+(run.hp-hit)+' 生命'),guard?'green':'primary',guard&&!run.shield);
   };
-  modal('遭遇'+enemy.name,`<div class="duel">
+  modal('遭遇'+enemy.name,`<div class="duel" style="--zone:url('./zone${placeId(run)}.webp')">
       <div class="hero">${art(12)}</div>
-      <div class="enemy">${art(enemy.sprite)}</div>
+      <div class="enemy">${run.enemy==='core'?sprite({defId:'core'}):art(enemy.sprite)}</div>
       <div class="burst"></div><div class="damage"></div></div>
     <div class="battleInfo"><p>生命 <strong>${run.hp} / 100</strong>　·　击败赏金 <b>+${reward(run)}</b></p>
     <p class="threat">${warning(run)}</p>
@@ -101,23 +106,26 @@ function market(run) {
     ${run.lost?`<p>紧急撤离时丢失了${run.lost}。</p>`:''}
     <p>鉴定后可按真价出售，费用按真价扣除。盲卖按估值中点的 65% 收购。留仓物品可在仓库处理。</p>
     <p>${run.practice?'试算不入账':run.legacy?'旧局沿用原价':'处理完毕后刷新行情'} · 第 ${run.market.period} 期锁价 · 自用补给自动回仓</p>
+    ${run.bag.some(i=>state.wanted.includes(i.defId))?'<p class="result">◆ 需求物资会在留仓时自动上锁，批量出售也将为你保留。</p>':''}
     ${run.bag.map(item=>tradeLine(item,false,run.market)).join('')}
     ${ledger(run)}
-    <div class="end">${button('keep','剩余全部留仓')}${button('liquidate','全部鉴定并出售','primary')}</div>
+    <div class="end">${button('keep','剩余全部留仓')}${button('liquidate',run.bag.some(i=>state.wanted.includes(i.defId))?'出售非预留品':'全部鉴定并出售','primary')}</div>
     </section>`;
 }
 
 function summary(run) {
   const opposite = run.version==='A'?'B':'A';
   return `<section class="sheet"><h1>${run.outcome}</h1>
-    <p>${sites[run.turn-1]}　·　第 ${run.turn} 轮　·　${feeLabel(run.version)}　·　种子 ${run.seed}</p>
+    <p>${run.route?run.route.map(z=>ports[z][0]).join(' → '):sites[run.turn-1]}　·　第 ${run.turn} 轮　·　${feeLabel(run.version)}　·　种子 ${run.seed}</p>
     ${ledger(run)}
+    ${run.milestone===tasks.at(-1)[0]?`<div class="finale">${sprite({defId:'core'})}<div><strong>雾港通关 · 获得金色港徽</strong><p>主机已经停摆。可以继续搜集物资、升级设施，或完成全部 30 种鉴定。</p></div></div>`:''}
     ${run.stolen?.length?`<p>回收机取走　${run.stolen.join('、')}</p>`:''}
     ${!run.hp?`<p>最后遭遇　${enemies[run.enemy]?.name||'巡逻机'}　·　${run.report||'生命耗尽'}</p>`:''}
     ${run.lost?`<p>丢失　${run.lost}</p>`:''}
     ${run.sold.length?`<p>卖出　${run.sold.map(item=>item.name+' +'+item.price).join('、')}</p>`:''}
     ${run.stored.length?`<p>留仓　${run.stored.join('、')}</p>`:''}
-    ${run.legacy?'<p>旧版行动结束。选择「开始新局」启用整备与新敌人。</p>':''}
+    ${!run.practice?`<div class="actions">${button('guide',tasks[state.quest]?'下一任务 · '+tasks[state.quest][0]:'图鉴 · 金色港徽','green')}</div>`:''}
+    ${!run.route?'<p>旧版行动结束。选择「开始新局」启用分路与主机挑战。</p>':''}
     <p>${run.practice?'同种子试算 · 金币、库存和行情不变':`第 ${state.book.period} 期　${state.book.alerts.join(' · ')}`} ${button('market','查看行情')}</p>
     ${run.practice?'':`<div class="review"><strong>这局感觉如何？</strong> <small>可多选 · 仅保存在本机</small>
     <div class="tags">${reactions.map((label,i)=>`<button data-do="tag:${i}" aria-pressed="${!!state.history[0]?.tags?.includes(label)}">${label}</button>`).join('')}</div></div>
@@ -134,7 +142,9 @@ function render(effect='') {
   document.body.classList.toggle('reduced',!!state.reduced);
   main.dataset.effect = effect;
   document.body.classList.toggle('greenUp',!!state.book.green);
-  main.innerHTML = page + `<footer>${run.practice?'试算 · 不入账　':''}v0.6　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
+  const intro=run.route && !run.practice && run.phase==='field' && !state.hintsOff && !state.history.length;
+  const hint=run.turn===1?'先带上绷带，装入三类物资。搜到第三站后正常撤离可得 300 金币。':run.turn===2?'下一站有两条路线，选择前可比较风险，当前没拿走的物品会留在这里。':'想做第一件补给？把口粮或布卷留仓，在藏身处拆解成织物。';
+  main.innerHTML = (intro?`<aside class="tip"><span>${hint}</span>${button('dismiss','知道了')}</aside>`:'')+page + `<footer>${run.practice?'试算 · 不入账　':''}v1.0　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
   if (run.phase === 'summary' && !run.practice) main.querySelector('input').value = state.history[0]?.note || '';
   if (run.phase === 'enemy') encounter(run);
   else if (run.choices && run.phase==='field') {
@@ -145,7 +155,7 @@ function render(effect='') {
 function stock() {
   modal('仓库',`<p>余额 ${fmt(state.cash)}　·　已鉴定 ${state.collection.length} / ${ITEM_DEFS.length} 种</p>
     <div class="upgrade">护甲 Lv.${state.level} · 下局起每场减伤 ${state.level*5}
-    <div class="actions">${upgradeButtons(state)}</div>
+    <div class="actions">${upgradeButtons(state)}</div></div>
     <p>留仓物资 · ${state.stock.length} 件　鉴定费按带回时的档位收取。</p>
     ${state.stock.map(item=>tradeLine(item,true,state.book)).join('')||'<p>撤离后选择「留仓」，就可以在这里鉴定或出售。</p>'}`);
 }
@@ -155,9 +165,10 @@ function history() {
   const wins = state.history.filter(entry=>entry.outcome!=='行动失败').length;
   const average = state.history.reduce((sum,entry)=>sum+entry.profit,0)/total;
   modal('最近十局',`<p>撤离 ${wins}/${total}　·　平均净收益 ${fmt(Math.round(average))}</p>
-    ${button('export','导出记录与反馈（JSON）')}`+state.history.map((entry,i)=>`<div class="record">
+    <p>累计仓库成交 ${state.book.income}　·　累计局外支出 ${state.spending||0}（自 v1.0 起）</p>${button('export','导出记录与反馈（JSON）')}`+state.history.map((entry,i)=>`<div class="record">
     <strong>${entry.outcome} · ${fmt(entry.profit)}</strong>
     ${entry.contract?`<small>${contracts[entry.contract].name}　+${entry.bonus}</small>`:''}
+    ${entry.route?'<small>'+entry.route.map(n=>ports[n][0]).join(' → ')+(entry.boss===3?' · 主机已关闭':'')+'</small>':''}
     <small>第 ${entry.turn} 轮　${entry.version} 档　盲卖 ${entry.blind} 件　种子 ${entry.seed}</small><p id="note${i}"></p></div>`).join('')||'<p>完成一局后可查看撤离记录。</p>');
   state.history.forEach((entry,i)=>{
     document.querySelector('#note'+i).textContent = [...(entry.tags||[]),entry.note].filter(Boolean).join(' · ');
@@ -181,6 +192,7 @@ function help() {
     <p><b>撤</b>　随时带着背包和赏金离开。第六站整理完背包后点击撤离。生命归零则本局收益清零。</p>
     <p><b>估</b>　盲卖立即拿到报价，鉴定按真价收费，也可以把物资留到下局。仓库里可以升级护甲。鉴定费允许从未来收益抵扣。</p>
     <p><b>藏身处</b>　工作台可拆解留仓品，织物可在医务角制作绷带。仓库锁定的货物不会被制作、整备或出售。行情每局结算更新一次，留仓后可等价卖出。</p>
+    <p><b>路线</b>　第二、四站结束时选择去向。第六站可以撤离或挑战主机。图鉴显示四项长期任务、物品分布和用途。2×2 货物需要完整方块，无法压缩。</p>
     <p>首局使用教学种子 162。结算后可选择新局，或以相同护甲、相同种子重玩另一档费率。战术卡和操作相同时掉落一致。</p>`);
 }
 
@@ -226,7 +238,7 @@ function pickup(run,item) {
   notify(item.name+' 已装入背包');
 }
 function chooseTarget(run) {
-  const targets = [...run.bag,...run.field].filter(item=>run.card.id==='narrow'?!item.known&&!item.supply:effSize(item)>1);
+  const targets = [...run.bag,...run.field].filter(item=>run.card.id==='narrow'?!item.known&&!item.supply:effSize(item)>1&&item.size!==4);
   modal(run.card.name,targets.map(item=>line(item,button('target:'+item.uid,run.bag.includes(item)?'对背包使用':'对现场使用'),run.market)).join('')||'<p>暂无适用物品，稍后再用。</p>');
 }
 
@@ -234,8 +246,10 @@ function act(action,id) {
   const upgradingHome=dialog.open && dialog.classList.contains('wide') && ['upgrade','expand'].includes(action);
   const run = state.run;
   const item = [...run.bag,...run.field].find(item=>item.uid===id);
-  if (run.practice && ['stock','home'].includes(action)) return notify('试算中，正式开局后可管理库存');
+  if (run.practice && ['stock','home','target-price','clear-price','watch'].includes(action)) return notify('试算中，正式开局后可管理库存');
   switch (action) {
+    case 'dismiss':state.hintsOff=true;break;
+    case 'guide':return modal('港区图鉴',guide(state,id||'all'));
     case 'market': case 'filter': case 'ticker': case 'days': case 'watch':
     case 'palette': case 'pick': case 'portion': case 'review': case 'execute':
     case 'target-price': case 'clear-price': return tradeAction(action,id);
@@ -297,7 +311,23 @@ function act(action,id) {
     case 'speed': state.speed=state.speed===1?2:1;break;
     case 'motion': state.reduced=!state.reduced;break;
     case 'sound': state.sound=!state.sound; break;
-    case 'next': delete run.report; search(run); break;
+    case 'next':
+      if(forks(run).length) return modal('选择下一站',`<p>每站至少一件偏好物资。任一路线都可能遇到侦察机、重型守卫或回收机。</p>
+        <div class="paths">${forks(run).map(z=>{
+          const [name,focus]=ports[z],chance=risk(run,z);
+          const odds=run.pending==null?Math.round(chance*100)+'%':run.pending<chance?'必遇敌':'安全';
+          const wanted=ITEM_DEFS.filter(d=>state.wanted.includes(d.id)&&focus.includes(d.category)).map(d=>d.name);
+          return button('route:'+z,`<span style="background-image:url('./zone${z}.webp')"></span><strong>${name}</strong>　遇敌 ${odds}<small>${focus} ${wanted.length?' · ◆ '+wanted.join('、'):''}</small>`);
+        }).join('')}</div>${button('leave','现在撤离','green')}`);
+      delete run.report;search(run);break;
+    case 'route': if(!forks(run).includes(Number(id))) return;
+      delete run.report;search(run,Number(id));break;
+    case 'boss':
+      return modal('港口主机 · 可选挑战',`<div class="item">${sprite({defId:'core'})}<div>专属核心 · 2 格　赏金 +750<small>击败后请先拾取核心，再撤离。</small></div></div>
+        <p>两次冲击分别造成 ${bossHit(run,1)+10} 和 ${bossHit(run,2)+10} 伤害。当前生命 ${run.hp}。护盾可挡 40，干扰器可抵消两段各 10 点附加伤害。</p>
+        <p>本站共用一次补给额度。开始后只能交战或紧急撤离，失败会失去背包与赏金。</p>
+        <div class="actions">${button('leave','正常撤离','green')}${button('challenge','确认挑战','primary')}</div>`);
+    case 'challenge': challenge(run);break;
     case 'take':
       if (!insert(run,item)) {
         exchanging = item;
@@ -321,7 +351,7 @@ function act(action,id) {
       break;
     case 'view':
       return modal(item.name,line(item,'',run.market)+`<p>${item.quality} · 丢弃后无法找回。</p>
-        <div class="actions">${button('move:'+id,'移动','',item.fixed)}${button('rotate:'+id,'旋转','',item.fixed||effSize(item)===1)}
+        <div class="actions">${button('move:'+id,'移动','',item.fixed)}${button('rotate:'+id,'旋转','',item.fixed||effSize(item)===1||item.size===4)}
         ${button('pin:'+id,item.fixed?'取消固定':'固定')}${button('drop:'+id,'丢弃','danger',item.fixed)}</div>`);
     case 'pin': item.fixed=!item.fixed; delete run.undo; break;
     case 'move': case 'rotate':
@@ -385,6 +415,7 @@ function act(action,id) {
     case 'drop': delete run.undo;run.bag.splice(run.bag.indexOf(item),1); break;
     case 'choose': run.card=run.choices.find(card=>card.id===id); delete run.choices; break;
     case 'card':
+      if(run.boss===3&&run.card.id==='reroll')return notify('核心已掉落，无法刷新现场');
       if (['compact','narrow'].includes(run.card.id)) return chooseTarget(run);
       tactic(run);
       break;
@@ -394,8 +425,9 @@ function act(action,id) {
       const loss=damage(run,guard);
       const enemy=enemies[run.enemy]||enemies.legacy;
       const stolen=marked(run);
+      const bounty=reward(run);
       fight(run,guard);
-      run.report=`${enemy.name} · 生命 −${loss}${run.hp?' · 赏金 +'+reward(run):' · 行动失败'}${run.hp&&stolen?' · 失去'+stolen.name:''}`;
+      run.report=`${enemy.name} · 生命 −${loss}${run.hp?' · 赏金 +'+bounty:' · 行动失败'}${run.hp&&stolen?' · 失去'+stolen.name:''}`;
       busy=true;
       dialog.querySelector('.battleInfo').hidden=true;
       dialog.querySelector('.options').innerHTML=button('skip','跳过演出');
@@ -408,7 +440,7 @@ function act(action,id) {
         if (!busy) return;
         busy=false;
         if (state.run !== run) return;
-        if (run.hp && !run.choices) notify(run.report);
+        if (run.hp && !run.choices&&run.phase!=='enemy') notify(run.report);
         render('combat');
       };
       const timer=setTimeout(complete,state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches?40:1400/state.speed);
@@ -423,7 +455,7 @@ function act(action,id) {
     case 'expand': {
       const parts=state.stock.filter(i=>!i.locked&&i.defId==='stable-part').slice(0,2);
       if (!state.pack && state.cash>=2400 && parts.length===2) {
-        state.cash-=2400;
+        state.cash-=2400;expense(state,2400);
         state.pack=1;
         state.stock=state.stock.filter(i=>!parts.includes(i));
         notify('背包扩容 · 下局启用');
@@ -432,6 +464,7 @@ function act(action,id) {
     }
     case 'upgrade':
       if (state.level<3 && state.cash>=1500*(state.level+1)) {
+        expense(state,1500*(state.level+1));
         state.cash -= 1500*(state.level+1);
         state.level++;
       }
@@ -442,6 +475,7 @@ function act(action,id) {
     case 'identify': case 'sell': case 'store': trade(state,false,action,item); break;
     case 'liquidate': case 'keep':
       for (const entry of [...run.bag]) {
+        if(state.wanted.includes(entry.defId)){trade(state,false,'store',entry);continue}
         if (action==='liquidate' && !entry.supply && !entry.known) trade(state,false,'identify',entry);
         trade(state,false,action==='keep'||entry.supply?'store':'sell',entry);
       }
@@ -466,7 +500,8 @@ function act(action,id) {
 
 function sync() {
   if (transient) return false;
-  const current = localStorage.getItem(key);
+  let current;
+  try {current=localStorage.getItem(key)}catch{transient=true;return false}
   if (!current || current === snapshot) return false;
   try {state=migrate(JSON.parse(current))} catch {return true}
   snapshot = current;
@@ -542,7 +577,7 @@ function place(run,item,pos,vertical) {
 function movingView(run,warning='') {
   const copy={...run,bag:run.bag.filter(i=>i.uid!==moving.uid)};
   modal('放置'+moving.name,`<p>${warning||'点击高亮格作为左上角'} · ${rotated?'竖向':'横向'} ${effSize(moving)} 格</p>
-    ${board(copy)}${effSize(moving)>1?button('turn','旋转 R'):''}`);
+    ${board(copy)}${effSize(moving)>1&&moving.size!==4?button('turn','旋转 R'):''}`);
   for (const b of dialog.querySelectorAll('.slot')) {
     if (!b.classList.contains('empty')) b.disabled=true;
     else b.classList.toggle('valid',fits(run,moving,Number(b.dataset.do.split(':')[1]),rotated));

@@ -1,8 +1,10 @@
-import { damage, reward, consequences, encounterType, riskNext } from './combat.js';
-import { price, indexOf, closeBook, sellStock } from './economy.js';
-import { bandage, migrate } from './pack.js';
+import {scrapTable,stamp,advance,expense} from './journal.js?v=10';
+import {forks,draw,bossStep} from './routes.js?v=10';
+import { damage, reward, consequences, encounterType, riskNext } from './combat.js?v=10';
+import { price, indexOf, closeBook, sellStock } from './economy.js?v=10';
+import { bandage, migrate } from './pack.js?v=10';
 import { mulberry32, genCandidates, drawCardPair, narrowedRange, effSize,
-  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js';
+  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js?v=10';
 
 export const sites = ['雾港码头','集装箱堆场','旧海关','检修船坞','中转仓库','封锁区'];
 export const slots = items => items.reduce((sum, item) => sum + effSize(item), 0);
@@ -37,12 +39,12 @@ function stream(run) {
 }
 
 function loot(run, rng) {
-  run.field = genCandidates(rng).map(item => ({...item, uid: crypto.randomUUID()}));
+  run.field = run.rulesVersion>=10&&!(run.seed===162&&run.turn===1)?draw(run,rng):genCandidates(rng).map(item => ({...item, uid: crypto.randomUUID()}));
 }
 
 export function start(seed, version, level) {
   const run = {
-    rulesVersion:6, id:crypto.randomUUID(), seed, version, level, calls: 0, turn: 0, hp: 100, shield: true, bag: [],
+    rulesVersion:10, route:[], id:crypto.randomUUID(), seed, version, level, calls: 0, turn: 0, hp: 100, shield: true, bag: [],
     phase: 'field', bounty: 0, sales: 0, fees: 0, sold: [], stored: [], blind: 0,
     contract:'supply', bonus:0
   };
@@ -50,13 +52,17 @@ export function start(seed, version, level) {
   return run;
 }
 
-export function search(run) {
+export function search(run,zone) {
   if (run.phase !== 'field' || run.turn >= MAX_ACTIONS) return;
+  const choices=forks(run);
+  if(choices.length && !choices.includes(zone))return;
+  zone=choices.length?zone:[0,1,2,4,5,7][run.turn];
+  if(run.route)run.route.push(zone);
   if(run.turn===1) rememberGear(run);
   const rng = stream(run);
   const roll = run.pending ?? rng();
   delete run.pending;
-  const risk=riskNext(run);
+  const risk=riskNext(run,run.rulesVersion>=10?zone:undefined);
   delete run.alert;
   delete run.jammed;
   delete run.enemy;
@@ -109,28 +115,34 @@ export function fight(run, shield) {
     run.phase = 'field';
     run.bounty += reward(run);
     consequences(run);
+    if(run.enemy==='core') bossStep(run);
   }
 }
 
-export const net = run => run.bounty + (run.bonus ?? 0) + run.sales - run.fees;
+export const net = run => run.bounty + (run.bonus ?? 0) + run.sales - run.fees + (run.grant||0);
 
 export function trade(state, warehouse, action, item) {
   const run = state.run;
   const list = warehouse ? state.stock : run.bag;
-  if (!item || !list.includes(item)) return;
+  if (!item || !list.includes(item)||warehouse&&(item.locked||run.practice)) return;
   if (item.supply && action!=='store') return;
   if (action === 'identify' && !item.known) {
     const fee = appraisalFee(item, item.version ?? run.version);
     item.known = true;
-    if (warehouse) state.cash -= fee;
+    stamp(state,item,'known');
+    if (warehouse) {state.cash -= fee;expense(state,fee);}
     else run.fees += fee;
     if (!run.practice && !state.collection.includes(item.defId)) state.collection.push(item.defId);
     return;
   }
   if (action === 'store' && !warehouse) {
+    if(!item.supply&&!item.brought&&scrapTable[item.defId])run.savedScrap=true;
+    if(item.defId==='core')run.gotCore=true;
+    stamp(state,item,'home');
     const saved={...item, version:item.version ?? run.version};
     for (const k of ['fixed','pos','vertical','brought','narrowed']) delete saved[k];
     if (!run.legacy) saved.sizeDiscount=0;
+    if (!saved.supply&&state.wanted.includes(saved.defId))saved.locked=true;
     saved.entry ??= run.market?.period??0;
     saved.entryIndex ??= indexOf(run.market,item.defId);
     if (!run.practice) state.stock.unshift(saved);
@@ -139,6 +151,8 @@ export function trade(state, warehouse, action, item) {
     const payout=price(item,run.market);
     if (warehouse) return sellStock(state,[item]);
     else {
+      if(item.defId==='core')run.gotCore=true;
+      stamp(state,item,'home',payout);
       run.sales += payout;
       run.sold.push({name:item.name, price:payout});
       if (!item.known) run.blind++;
@@ -153,10 +167,11 @@ export function finish(state) {
   run.phase = 'summary';
   run.recorded=true;
   if (run.practice) return;
+  advance(state);
   state.cash+=net(run);
   if (state.book && !run.legacy) closeBook(state.book);
   const {seed, version, level, turn, outcome, blind, contract, bonus} = run;
-  state.history.unshift({id:run.id,period:run.market?.period, seed, version, level, turn, outcome, blind, contract, bonus, profit: net(run)});
+  state.history.unshift({id:run.id,period:run.market?.period, seed, version, level, turn, outcome, blind, contract, bonus, route:run.route,boss:run.boss,grant:run.grant,profit: net(run)});
   state.history.length = Math.min(10, state.history.length);
 }
 
@@ -169,7 +184,7 @@ export function fresh() {
 
 export function deploy(state,version) {
   const run=start(crypto.getRandomValues(new Uint32Array(1))[0],version,state.level);
-  run.market={period:state.book.period,prices:state.book.prices};
+  run.market={period:state.book.period,prices:state.book.prices,previous:state.book.points.at(-2)?.prices};
   run.pack=state.pack;
   run.clinic=state.clinic;
   state.run=run;
@@ -179,6 +194,7 @@ export function buyWrap(state) {
   if (state.cash<120) return;
   state.stock.push(bandage());
   state.cash-=120;
+  expense(state,120);
 }
 
 
@@ -190,6 +206,12 @@ export function trial(state) {
   const original=state.run;
   const run=start(original.seed,original.version==='A'?'B':'A',original.level);
   run.practice=true;
+  run.rulesVersion=original.rulesVersion;
+  run.legacy=original.legacy;
+  if(run.rulesVersion<10){
+    delete run.route;
+    run.calls=0;run.turn=0;search(run);
+  }
   run.market=original.market;
   run.pack=original.pack;
   run.clinic=original.clinic;

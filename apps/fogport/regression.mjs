@@ -71,8 +71,8 @@ console.log('M01–02 10000 periods, partial sale, duplicate settlement and prac
 
 function encounter(){
   const r=start(162,'A',0);
-  search(r);
-  search(r);
+  search(r,r.turn===2?3:undefined);
+  search(r,r.turn===2?3:undefined);
   assert.equal(r.enemy,'scout');
   return r;
 }
@@ -111,3 +111,78 @@ fight(recycler,false);
 assert.equal(recycler.bag.length,2);
 assert.equal(recycler.bag[1].uid,'second');
 console.log('C01 healing, shield, jammer, capacitor and theft OK');
+
+import { challenge,ports,forks } from './routes.js';
+import { ITEM_DEFS } from './engine.js';
+import { scrapTable } from './journal.js';
+import { deploy } from './run.js';
+assert.equal(ITEM_DEFS.length,30);
+assert.equal(new Set(ITEM_DEFS.map(i=>i.id)).size,30);
+assert(ITEM_DEFS.slice(14).every(i=>scrapTable[i.id]));
+const crate={...device,size:4};
+assert.deepEqual(cells(stash.run,crate,0),[0,1,3,4]);
+assert(!arrange(stash.run,[...gear,crate]));
+for(const a of [2,3])for(const b of [5,6]){
+ const state=fresh();
+ const r=state.run=start(b-4,'A',0);
+ for(const zone of [1,a,4,b,7]){
+  if(forks(r).length){
+   const calls=r.calls;
+   search(r,7);
+   assert.equal(r.calls,calls);
+  }
+  search(r,zone);
+  assert.equal(r.phase,'field');
+  assert(ports[zone][1].includes(r.field[0].category));
+  assert(!r.field.some(i=>i.defId==='core'));
+ }
+ assert.deepEqual(r.route,[0,1,a,4,b,7]);
+ for(const outcome of ['normal','escape','death','win']){
+  const t=structuredClone(state),u=t.run;
+  t.quest=3;
+  if(outcome==='normal')extract(u);
+  else{
+   challenge(u);
+   if(outcome==='escape')extract(u,true);
+   if(outcome==='death'){u.hp=5;fight(u,false)}
+   if(outcome==='win'){
+    fight(u,true);
+    assert.equal(u.boss,2);
+    assert.equal(u.bounty,0);
+    fight(u,false);
+    challenge(u);
+    assert.equal(u.phase,'field');
+    assert.equal(u.field.filter(i=>i.defId==='core').length,1);
+    u.bag=[u.field.shift()];
+    extract(u);
+    trade(t,false,'store',u.bag[0]);
+   }
+  }
+  finish(t);finish(t);
+  assert.equal(t.cash,outcome==='win'?1750:0);
+  assert.equal(t.book.period,1);
+  assert.equal(t.history.length,1);
+ }
+}
+const old=fresh();
+old.schemaVersion=6;
+old.run.rulesVersion=6;
+delete old.run.route;
+migrate(old);
+search(old.run);
+search(old.run);
+assert.equal(old.run.turn,3);
+assert.equal(old.run.rulesVersion,6);
+deploy(old,'A');
+assert.equal(old.run.rulesVersion,10);
+const reserved=fresh();
+reserved.wanted=['cipher-module'];
+reserved.run.bag=[reserved.run.field.splice(1,1)[0]];
+extract(reserved.run);
+trade(reserved,false,'store',reserved.run.bag[0]);
+finish(reserved);
+assert(reserved.stock[0].locked);
+assert.equal(reserved.quest,1);
+assert.equal(reserved.cash,180);
+assert(!sellStock(reserved,[reserved.stock[0]]));
+console.log('R01 E01 Q01 four routes, 16 endings, large goods, old rules, rewards and reserves OK');

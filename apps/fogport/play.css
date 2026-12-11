@@ -116,3 +116,38 @@ main:is([data-effect=leave],[data-effect=keep],[data-effect=liquidate],[data-eff
 @keyframes overrun{0%,20%{transform:none}42%{transform:translateX(-140%) rotate(-12deg)}100%{transform:translateX(-40%)}}
 .duel.failed .hero{animation-name:collapse;animation-fill-mode:both}
 @keyframes collapse{0%,35%{transform:none}50%{transform:translateX(-10%) rotate(-12deg)}100%{transform:translateY(60%) rotate(-60deg);opacity:0}}
+.stage:before,.duel{background-image:var(--zone);background-position:center 66%;background-size:cover}
+.sprite.find{background-image:url(./finds.webp)}
+.paths{display:grid;gap:12px;margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.paths button{display:block;text-align:left;padding:10px;white-space:normal}
+.paths span{width:100%;display:block;aspect-ratio:2;background-size:cover;border-radius:6px;margin-bottom:10px}
+.paths small{display:block;margin-top:6px}
+.loot .cards{flex-wrap:wrap}
+.cards article{flex:1 0 29%;max-width:100%}
+.cards article:last-child:nth-child(4){flex:1 0 100%;display:flex;align-items:center}
+.cards article:last-child:nth-child(4) .picture{width:35%}
+.cards article:last-child:nth-child(4) .details{flex:1}
+.rank0{--rank:#c6d3d4}.rank1{--rank:#7ae2b1}.rank2{--rank:#7aceff}.rank3{--rank:#deb0ff}.rank4{--rank:#ffc04f}
+.grade{color:var(--rank)}
+.cards article{border-top:2px solid var(--rank)}
+main[data-effect=route] .walker{animation:approach .8s linear}
+@media(max-width:440px){.paths{grid-template-columns:1fr}.paths span{aspect-ratio:3;background-position:center}.top nav button{padding:5px 3px!important;font-size:12px}}
+.stage:before{background-position:center 79%;filter:none}
+.atlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.entry{border:1px solid var(--edge);padding:12px;border-radius:10px;background:#0c171b;font-size:13px}
+.entry div{display:flex;gap:6px;align-items:center}
+.entry small{display:block;line-height:1.6;margin:9px 0}
+.entry .sprite{width:44px}
+.tip{display:flex;gap:12px;justify-content:space-between;align-items:center;margin:10px 0;color:#bfe7dc;font-size:13px;line-height:1.45}
+.tip button{flex:none;padding:5px 10px;font-size:12px}
+.tip+.stage{margin-top:0}
+@media(min-width:881px) and (max-width:1080px){.top nav{gap:0;margin-left:4px}.top nav button{padding-inline:8px!important}}
+@media(max-width:760px){.top{flex-wrap:wrap;height:auto}.top nav{order:4;width:100%;height:42px;justify-content:space-between;margin:0}}
+.entry div:last-child{font-size:11px;color:#91a1a7}
+.done{color:var(--mint)}
+.details .change{margin:0 0 6px;font:12px var(--mono)}
+.finale{display:flex;align-items:center;gap:20px;border-radius:12px;border:1px solid #bd9246;padding:16px;margin:15px 0;background:linear-gradient(95deg,#28190bef,#241509b3),url('./zone7.webp') center/cover}
+.finale strong{color:#ffd383;font-size:19px}
+.finale .sprite{width:80px;animation:approach .6s ease-out}
+.finale p{margin:6px 0}
+@media(max-width:520px){.details .change{font-size:10px}.finale .sprite{width:46px}}

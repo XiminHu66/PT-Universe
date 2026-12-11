@@ -1,15 +1,17 @@
-import { mulberry32, effSize, RISK_TABLE } from './engine.js';
-import { price } from './economy.js';
+import {risk} from './routes.js?v=10';
+import { mulberry32, effSize, RISK_TABLE } from './engine.js?v=10';
+import { price } from './economy.js?v=10';
 
 export const enemies={
+  core:{name:'港口主机',sprite:11},
   scout:{name:'侦察机',sprite:8},
   heavy:{name:'重型守卫',sprite:9},
   salvager:{name:'回收机',sprite:10},
   legacy:{name:'巡逻机',sprite:8}
 };
 
-export const riskNext=run=>Math.min(1,(RISK_TABLE[run.turn]||0)+(run.alert||0));
-export const reward=run=>run.turn*50+(run.enemy==='heavy'?150:0);
+export const riskNext=risk;
+export const reward=run=>run.enemy==='core'?(run.boss===1?0:750):run.turn*50+(run.enemy==='heavy'?150:0);
 
 export function encounterType(run) {
   if (run.legacy) return 'legacy';
@@ -24,6 +26,7 @@ export function marked(run) {
 }
 
 export function warning(run) {
+  if(run.enemy==='core') return '第 '+run.boss+' / 2 阶段 · '+(run.boss===1?'下一击基础伤害 '+(45-run.level*5):'击败后可拾取专属核心')+(run.jammed?' · 已干扰':' · 额外冲击 +10');
   if (run.jammed) return '已干扰 · 特殊效果失效';
   switch(run.enemy) {
     case 'scout': return run.turn<6?'侦察信号 · 交战后下一站遇敌率增加 15 个百分点':'已到终点 · 无后续警戒';
@@ -36,13 +39,13 @@ export function warning(run) {
   }
 }
 export function damage(run,shield) {
-  const extra=run.enemy==='heavy'&&!run.jammed?20:0;
+  const extra=run.enemy==='core'&&!run.jammed?10:run.enemy==='heavy'&&!run.jammed?20:0;
   return Math.max(0,run.damage+extra-(shield?40:0));
 }
 export function canDisrupt(run) {
   if (run.phase!=='enemy'||run.jammed) return false;
   if (run.enemy==='scout') return run.turn<6;
-  return run.enemy==='heavy'||!!marked(run);
+  return run.enemy==='core'||run.enemy==='heavy'||!!marked(run);
 }
 export function counter(item,run) {
   if (run.usedAt===run.turn) return '';

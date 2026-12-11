@@ -1,6 +1,7 @@
-import { ITEM_DEFS,fmt } from './engine.js';
-import { price,atPrice,quote,byId } from './economy.js';
-import { button,sprite } from './ui.js?v=6';
+import {ports} from './routes.js?v=10';
+import { ITEM_DEFS,fmt } from './engine.js?v=10';
+import { price,atPrice,quote,byId } from './economy.js?v=10';
+import { button,sprite } from './ui.js?v=10';
 
 const filters=['全部','自选','持有','涨幅','跌幅','成交'];
 export const view={filter:0,id:null,days:10,selected:new Set(),confirm:false};
@@ -54,9 +55,10 @@ function details(state,d) {
       <div class="actions">${button('pick:'+i.uid,i.locked?'已锁定':view.selected.has(i.uid)?'已选 ✓':'选择',view.selected.has(i.uid)?'green':'',i.locked)}</div></div>`).join('')}
     ${selected.length?`<div class="end">共 ${selected.length} 件 · 剩 ${items.length-selected.length} 件 · 等待差额 ${dif}
       ${button(view.confirm?'execute':'review',(view.confirm?'确认到账 ':'卖出预览 ')+income,'primary')}</div>`:''}`;
-  return `<div class="actions">${button('market','‹ 行情')}${button('watch',book.watch.includes(d.id)?'★ 已自选':'☆ 加自选','green')}
+  return `<div class="actions">${button('market','‹ 行情')}${button('watch',book.watch.includes(d.id)?'★ 已自选':'☆ 加自选','green',state.run.practice)}
     ${[5,10,30].map(n=>button('days:'+n,n+' 局',view.days===n?'primary':'')).join('')}</div>
     <div class="item">${sprite(d.id===undefined?0:{defId:d.id})}<strong>${d.name}</strong> <b>${quote(d,book)}</b> ${trend(delta(book,d))}</div>
+    <small>${d.id==='core'?'封锁区 · 主机专属':'常见于 '+ports.filter(p=>p[1].includes(d.category)).map(p=>p[0]).join('、')}　·　持有 ${items.length} 件</small>
     <div class="graph">${chart(book,d,false,items)}
      <small>${quotes.length} 期 · 低 ${Math.min(...quotes)}　高 ${Math.max(...quotes)}　蓝线 参考价　<b>MA5</b>　<span style="color:#ce9aff">MA10</span>　绿圈 入仓　橙点 成交</small>
      <input type="range" min="0" max="${quotes.length-1}" value="${quotes.length-1}" aria-label="查看往期价格">
