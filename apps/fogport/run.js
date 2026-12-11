@@ -1,22 +1,25 @@
+import { damage, reward, consequences, encounterType, riskNext } from './combat.js';
+import { price, indexOf, closeBook, sellStock } from './economy.js';
+import { bandage, migrate } from './pack.js';
 import { mulberry32, genCandidates, drawCardPair, narrowedRange, effSize,
-  MAX_ACTIONS, CARD_AFTER_SEARCH, RISK_TABLE, appraisalFee, blindPrice } from './engine.js';
+  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js';
 
 export const sites = ['雾港码头','集装箱堆场','旧海关','检修船坞','中转仓库','封锁区'];
 export const slots = items => items.reduce((sum, item) => sum + effSize(item), 0);
-export const value = items => items.reduce((sum, item) => sum + blindPrice(item), 0);
+export const value = (items,book) => items.reduce((sum, item) => sum + price(item,book), 0);
 export const contracts = {
   supply: { name:'物资调度', goal:'第 3 站起带出 3 类物资', reward:300 },
-  patrol: { name:'巡逻清剿', goal:'击败巡逻机并保留护盾撤离', reward:450 },
+  patrol: { name:'巡逻清剿', goal:'击败敌人且全程不开盾撤离', reward:450 },
   deep: { name:'封锁区调查', goal:'抵达第 6 站并正常撤离', reward:650 }
 };
 
 export function progress(run, bag = run.bag) {
-  const categories = new Set(bag.map(item => item.category)).size;
+  const categories = new Set(bag.filter(i=>!i.brought && !i.supply).map(item => item.category)).size;
   switch (run.contract) {
     case 'supply':
       return {ready:run.turn >= 3 && categories >= 3, label:`${Math.min(3,categories)}/3 类 · ${run.turn >= 3?'站点达标':'第 3 站起'}`};
     case 'patrol':
-      return {ready:run.bounty > 0 && run.shield, label:!run.shield?'护盾已消耗':run.bounty?'已击败':'保留护盾并击败巡逻机'};
+      return {ready:run.bounty > 0 && run.shield && !run.spentShield, label:run.spentShield||!run.shield?'已开盾':run.bounty?'已击败':'保留护盾并击败巡逻机'};
     case 'deep':
       return {ready:run.turn === MAX_ACTIONS, label:`已探索 ${run.turn}/${MAX_ACTIONS} 站`};
     default: return {ready:false, label:''};
@@ -39,7 +42,7 @@ function loot(run, rng) {
 
 export function start(seed, version, level) {
   const run = {
-    seed, version, level, calls: 0, turn: 0, hp: 100, shield: true, bag: [],
+    rulesVersion:6, id:crypto.randomUUID(), seed, version, level, calls: 0, turn: 0, hp: 100, shield: true, bag: [],
     phase: 'field', bounty: 0, sales: 0, fees: 0, sold: [], stored: [], blind: 0,
     contract:'supply', bonus:0
   };
@@ -49,15 +52,22 @@ export function start(seed, version, level) {
 
 export function search(run) {
   if (run.phase !== 'field' || run.turn >= MAX_ACTIONS) return;
+  if(run.turn===1) rememberGear(run);
   const rng = stream(run);
   const roll = run.pending ?? rng();
   delete run.pending;
-  const risk = RISK_TABLE[run.turn];
+  const risk=riskNext(run);
+  delete run.alert;
+  delete run.jammed;
+  delete run.enemy;
+  delete run.undo;
+  delete run.effect;
   run.turn++;
   loot(run, rng);
   if (run.turn === CARD_AFTER_SEARCH) run.choices = drawCardPair(rng);
   if (roll < risk) {
     run.phase = 'enemy';
+    run.enemy=encounterType(run);
     run.damage = 20 + run.turn * 10 - run.level * 5;
   }
 }
@@ -74,6 +84,7 @@ export function tactic(run, item) {
 
 export function extract(run, emergency = false) {
   if (run.phase !== (emergency ? 'enemy' : 'field')) return;
+  if (run.turn===1) rememberGear(run);
   run.phase = 'market';
   run.outcome = emergency ? '紧急撤离' : run.turn === MAX_ACTIONS ? '完成探索' : '主动撤离';
   if (emergency) run.lost = run.bag.pop()?.name;
@@ -84,9 +95,9 @@ export function extract(run, emergency = false) {
 
 export function fight(run, shield) {
   if (run.phase !== 'enemy' || (shield && !run.shield)) return;
-  const loss = Math.max(0, run.damage - (shield ? 40 : 0));
+  const loss=damage(run,shield);
   run.hp = Math.max(0, run.hp - loss);
-  if (shield) run.shield = false;
+  if (shield) { run.shield=false; run.spentShield=true; }
   if (!run.hp) {
     run.outcome = '行动失败';
     run.lost = run.bag.map(item => item.name).join('、');
@@ -96,7 +107,8 @@ export function fight(run, shield) {
     run.phase = 'summary';
   } else {
     run.phase = 'field';
-    run.bounty += run.turn * 50;
+    run.bounty += reward(run);
+    consequences(run);
   }
 }
 
@@ -105,23 +117,30 @@ export const net = run => run.bounty + (run.bonus ?? 0) + run.sales - run.fees;
 export function trade(state, warehouse, action, item) {
   const run = state.run;
   const list = warehouse ? state.stock : run.bag;
+  if (!item || !list.includes(item)) return;
+  if (item.supply && action!=='store') return;
   if (action === 'identify' && !item.known) {
     const fee = appraisalFee(item, item.version ?? run.version);
     item.known = true;
     if (warehouse) state.cash -= fee;
     else run.fees += fee;
-    if (!state.collection.includes(item.defId)) state.collection.push(item.defId);
+    if (!run.practice && !state.collection.includes(item.defId)) state.collection.push(item.defId);
     return;
   }
   if (action === 'store' && !warehouse) {
-    state.stock.unshift({...item, version: run.version});
+    const saved={...item, version:item.version ?? run.version};
+    for (const k of ['fixed','pos','vertical','brought','narrowed']) delete saved[k];
+    if (!run.legacy) saved.sizeDiscount=0;
+    saved.entry ??= run.market?.period??0;
+    saved.entryIndex ??= indexOf(run.market,item.defId);
+    if (!run.practice) state.stock.unshift(saved);
     run.stored.push(item.name);
   } else if (action === 'sell') {
-    const price = item.known ? item.trueValue : blindPrice(item);
-    if (warehouse) state.cash += price;
+    const payout=price(item,run.market);
+    if (warehouse) return sellStock(state,[item]);
     else {
-      run.sales += price;
-      run.sold.push({name:item.name, price});
+      run.sales += payout;
+      run.sold.push({name:item.name, price:payout});
       if (!item.known) run.blind++;
     }
   } else return;
@@ -130,11 +149,51 @@ export function trade(state, warehouse, action, item) {
 
 export function finish(state) {
   const run = state.run;
-  if (run.recorded || run.bag.length) return;
+  if (run.recorded || run.bag.length || !run.outcome) return;
   run.phase = 'summary';
-  state.cash += net(run);
-  run.recorded = true;
+  run.recorded=true;
+  if (run.practice) return;
+  state.cash+=net(run);
+  if (state.book && !run.legacy) closeBook(state.book);
   const {seed, version, level, turn, outcome, blind, contract, bonus} = run;
-  state.history.unshift({seed, version, level, turn, outcome, blind, contract, bonus, profit: net(run)});
+  state.history.unshift({id:run.id,period:run.market?.period, seed, version, level, turn, outcome, blind, contract, bonus, profit: net(run)});
   state.history.length = Math.min(10, state.history.length);
+}
+
+
+export function fresh() {
+  const state=migrate({cash:0, stock:[], history:[], collection:[], level:0, sound:true, run:start(162,'A',0)});
+  delete state.run.legacy;
+  return state;
+}
+
+export function deploy(state,version) {
+  const run=start(crypto.getRandomValues(new Uint32Array(1))[0],version,state.level);
+  run.market={period:state.book.period,prices:state.book.prices};
+  run.pack=state.pack;
+  run.clinic=state.clinic;
+  state.run=run;
+}
+
+export function buyWrap(state) {
+  if (state.cash<120) return;
+  state.stock.push(bandage());
+  state.cash-=120;
+}
+
+
+function rememberGear(run) {
+  run.loadout=structuredClone(run.bag.filter(i=>i.brought));
+}
+
+export function trial(state) {
+  const original=state.run;
+  const run=start(original.seed,original.version==='A'?'B':'A',original.level);
+  run.practice=true;
+  run.market=original.market;
+  run.pack=original.pack;
+  run.clinic=original.clinic;
+  run.contract=original.contract??'supply';
+  run.bag=(original.loadout||[]).map(i=>({...i,uid:crypto.randomUUID()}));
+  state.run=run;
 }

@@ -1,5 +1,8 @@
-import { ITEM_DEFS, RISK_TABLE, BAG_SLOTS, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize, blindPrice } from './engine.js';
-import { slots, sites, value, net, contracts, progress } from './run.js?v=2';
+import { riskNext, counter, enemies } from './combat.js';
+import { price,indexOf } from './economy.js';
+import { capacity, columns, cells, healAmount, consumable } from './pack.js';
+import { ITEM_DEFS, RISK_TABLE, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize } from './engine.js';
+import { slots, sites, value, net, contracts, progress } from './run.js?v=6';
 
 const paths = {
   radar:'M22 12a10 10 0 1 1-10-10m6 10a6 6 0 1 1-6-6m0 6L21 3M12 12h.01',
@@ -25,7 +28,11 @@ export function icon(key) {
 export const button = (action, label, cls='', disabled=false) =>
   `<button data-do="${action}" class="${cls}" ${disabled?'disabled':''}>${label}</button>`;
 
+export function art(i) {
+  return `<i class="sprite gear" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%" aria-hidden="true"></i>`;
+}
 export function sprite(item) {
+  if (item.supply) return art({wrap:0,capacitor:1,jammer:2,'med-kit':6}[item.defId]);
   const i = typeof item === 'number' ? item : ITEM_DEFS.findIndex(d => d.id === item.defId);
   return `<i class="sprite" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></i>`;
 }
@@ -34,7 +41,9 @@ export function header(state) {
   return `<div class="wrap top">
     <strong>${sprite(15)}撤离估价所</strong>
     <nav>${button('field',icon('radar')+'行动','active')}
+    ${button('home','藏身处')}
     ${button('stock',icon('box')+'仓库'+(state.stock.length?` · ${state.stock.length}`:''))}
+    ${button('market','行情')}
     ${button('history',icon('history')+'记录')}</nav>
     <span class="cash" title="已入账资金">${icon('coin')} ${fmt(state.cash)}</span>
     <button data-do="sound" aria-label="${state.sound?'关闭':'开启'}音效">${icon(sound)}</button>
@@ -42,35 +51,64 @@ export function header(state) {
   </div>`;
 }
 
-const range = item => {
+const range = (item,book) => {
+  const factor=indexOf(book,item.defId)/100;
   const {low, high} = shownRange(item);
-  return `${fmt(low)}–${fmt(high)}`;
+  return `${fmt(Math.round(low*factor))}–${fmt(Math.round(high*factor))}`;
 };
 const tone = item => {
   const index = ITEM_DEFS.findIndex(d => d.id === item.defId);
+  if (item.supply) return 'mint';
   return ['gray','mint','gold','gold','blue','mint','mint','blue','gold','blue','blue','mint','purple','gray'][index];
 };
-function candidate(item, free) {
+function candidate(item, free, wanted, book) {
   const size = effSize(item);
-  return `<article class="${tone(item)}">
-    <div class="picture"><span>${item.category}</span><small>${size} 格</small>${sprite(item)}</div>
+  return `<article draggable="true" data-uid="${item.uid}" class="${tone(item)}">
+    <div class="picture"><span>${wanted.includes(item.defId)?'◆ 需求':item.category}</span><small>${size} 格</small>${sprite(item)}</div>
     <div class="details"><h3>${item.name}</h3><small>${item.quality}</small>
-    <b>${icon('coin')}${range(item)}</b>
+    <b>${icon('coin')}${range(item,book)}</b>
+    <small class="instant">盲卖 ${price(item,book)} · 每格 ${Math.round(price(item,book)/size)}</small>
     ${button('take:'+item.uid,size>free?'替换装入':icon('plus')+'装入背包','take')}</div></article>`;
 }
-function bag(run) {
-  let cells = '';
-  for (const item of run.bag) {
-    for (let i=0; i<effSize(item); i++) {
-      cells += `<button class="slot ${tone(item)}" data-do="view:${item.uid}" aria-label="查看${item.name}">
-        ${i?'<span class="extra">占位</span>':sprite(item)}<small>${i+1}/${effSize(item)}</small></button>`;
+export function board(run) {
+  const width=columns(run);
+  const max=capacity(run);
+  let html='';
+  for(let pos=0;pos<max;pos++){
+    const x=pos%width+1, y=Math.floor(pos/width)+1;
+    const item=run.bag.find(i=>cells(run,i).includes(pos));
+    if(item && item.pos!==pos) continue;
+    const n=item?effSize(item):1;
+    const w=item?.vertical?1:n, h=item?.vertical?n:1;
+    const style=`grid-area:${y}/${x}/span ${h}/span ${w}`;
+    if (!item) {
+      html+=`<button style="${style}" data-do="cell:${pos}" aria-label="格位 ${pos+1}" class="slot empty">${pos>=8?'药袋':icon('plus')}</button>`;
+    } else {
+      html+=`<button style="${style}" draggable="${!item.fixed}" data-uid="${item.uid}" data-do="view:${item.uid}" aria-label="查看${item.name}" class="slot ${tone(item)}">
+       ${sprite(item)}<small>${item.fixed?'固定 ':''}${w}×${h}</small></button>`;
     }
   }
-  const count = slots(run.bag);
-  for (let i=count;i<BAG_SLOTS;i++) cells += `<div class="slot empty">${icon('plus')}</div>`;
-  return `<section class="pack"><h2>${icon('bag')}行动背包 <em>${count} / ${BAG_SLOTS} 格</em></h2>
-    <div class="slots">${cells}</div>
-    <div class="row"><small>${count?'点物品查看或丢弃':'背包为空'}</small><span>盲卖合计 <b>${icon('coin')}${fmt(value(run.bag))}</b></span></div></section>`;
+  return `<div class="slots" style="--cols:${width}">${html}</div>`;
+}
+
+function bag(run) {
+  return `<section class="pack"><h2>${icon('bag')}行动背包 <em>${slots(run.bag)} / ${capacity(run)} 格</em></h2>
+    ${board(run)}
+    <div class="packTools">${button('sort','整理') }${button('undo','撤销','',!run.undo)}
+    ${run.turn===1&&!run.legacy&&!run.practice?button('prepare','整备','green'):''}
+    ${run.bag.some(consumable)?button('meds','补给','green'):''}</div>
+    <div class="row"><small>点击移动 · R 旋转</small><span>盲卖合计 <b>${icon('coin')}${fmt(value(run.bag,run.market))}</b></span></div></section>`;
+}
+
+export function medical(run) {
+  return run.bag.filter(consumable).filter((i,n,a)=>a.findIndex(j=>j.defId===i.defId&&!!j.supply===!!i.supply)===n).map(i=>{
+    const count=run.bag.filter(j=>j.defId===i.defId&&!!j.supply===!!i.supply).length;
+    const gain=healAmount(run,i);
+    const ability=counter(i,run);
+    let reason=gain?'+'+gain+' 生命':ability;
+    if(!reason) reason=run.usedAt===run.turn?'本站已用':i.defId==='jammer'?'无可干扰目标':i.defId==='capacitor'?'暂不可用':'满血';
+    return button('use:'+i.uid, i.name+' ×'+count+' · '+reason,'green',!gain&&!ability);
+  }).join('');
 }
 
 function objective(run) {
@@ -79,17 +117,19 @@ function objective(run) {
   const {ready, label} = progress(run);
   const status = ready ? '已达标 · 正常撤离领取' : label;
   return button('contracts', `<span>${contract.name} <b>+${contract.reward}</b></span>
-    <small>${status}</small><span class="edit">${run.turn===1?'更换':'详情'} ›</span>`,
+    <small>${status}</small><span class="edit">${run.turn===1&&!run.practice?'更换':'详情'} ›</span>`,
     ready ? 'objective ready' : 'objective');
 }
 
-export function field(run) {
-  const risk = RISK_TABLE[run.turn];
+export function field(run,wanted=[]) {
+  const risk = riskNext(run);
   const chance = run.pending == null ? Math.round(risk*100)+'%' : run.pending<risk?'必遇敌':'安全';
   const steps = sites.map((s,i)=>`<i title="${s}" class="${i<run.turn?'lit':''}"></i>`).join('');
-  const free = BAG_SLOTS - slots(run.bag);
+  const free = capacity(run) - slots(run.bag);
   const final = run.turn === MAX_ACTIONS;
   return `<div class="stage step${run.turn}">
+    <div class="walker">${art(12)}${art(13)}${art(14)}${art(15)}</div>
+    <div class="sentry">${art(enemies[run.enemy]?.sprite??8)}</div>
     ${objective(run)}
     <div class="location"><span>${icon('pin')} 雾港区　/　0${run.turn}</span>
     <h1>${sites[run.turn-1]}</h1>
@@ -99,22 +139,22 @@ export function field(run) {
   </div>
   <div class="layout">
     <section class="loot"><h2>${icon('box')}现场物资 <em>${run.field.length} 件可拾取</em></h2>
-    <div class="cards">${run.field.map(item=>candidate(item,free)).join('')}
+    <div class="cards">${run.field.map(item=>candidate(item,free,wanted,run.market)).join('')}
     ${run.field.length?'':'<div class="cleared">物资已全部装入背包</div>'}</div></section>
     ${bag(run)}
   </div>
   <div class="controls">
     <div class="risk">${final?'已到达最后一站':`${icon('risk')} 下次遇敌率 <strong>${chance}</strong>`}
-    <small>${final?'整理好背包后撤离结算':'继续搜索会放弃现场剩余物资'}</small></div>
+    <small>${final?'整理好背包后撤离结算':run.alert?'已被侦察 · 基础 '+Math.round(RISK_TABLE[run.turn]*100)+'% + 警戒 15%':'继续搜索会放弃现场剩余物资'}</small></div>
     ${run.card?button('card',icon('card')+run.card.name,'tactic',final&&run.card.id==='insight'):''}
     ${button('leave',icon('exit')+'撤离结算','green')}
     ${final?'':button('next',icon('search')+'继续搜索','primary')}
   </div>`;
 }
 
-export function line(item, buttons='') {
+export function line(item, buttons='', book) {
   return `<div class="item">${sprite(item)}<div><strong>${item.name}</strong>
-    <small>${effSize(item)} 格 · ${item.known?'已鉴定　'+fmt(item.trueValue):'估值 '+range(item)}</small></div>
+    <small>${effSize(item)} 格 · ${item.supply?'自用补给':item.known?'已鉴定　'+fmt(price(item,book)):'估值 '+range(item,book)}</small></div>
     <div class="actions">${buttons}</div></div>`;
 }
 
@@ -127,11 +167,13 @@ export function ledger(run) {
     <span>赏金 <b>+${run.bounty}</b></span><span>净收益 <b>${fmt(net(run))}</b></span></div>`;
 }
 export const feeLabel = version => `${version} 档 · 鉴定费 ${FEE_RATE[version]*100}%`;
-export function tradeLine(item, warehouse=false) {
+export function tradeLine(item, warehouse=false, book) {
+  if (item.supply) return line(item,warehouse?'':button('store:'+item.uid,'带回仓库'));
   const prefix = warehouse?'stock-':'';
   const action = key => prefix+key+':'+item.uid;
-  const price = item.known?item.trueValue:blindPrice(item);
-  return line(item,`${item.known?'':button(action('identify'),'鉴定'+(warehouse?' '+FEE_RATE[item.version]*100+'%':''))}
-    ${button(action('sell'),(item.known?'卖出 ':'盲卖 ')+fmt(price),'green')}
-    ${warehouse?'':button(action('store'),'留仓')}`);
+  const payout=price(item,book);
+  if (warehouse && item.locked) return line(item,button('lock:'+item.uid,'解锁'),book);
+  return line(item,`${warehouse?button('lock:'+item.uid,'锁定'):''}${item.known?'':button(action('identify'),'鉴定'+(warehouse?' '+FEE_RATE[item.version]*100+'%':''))}
+    ${button(action('sell'),(item.known?'卖出 ':'盲卖 ')+fmt(payout),'green')}
+    ${warehouse?'':button(action('store'),'留仓')}`,book);
 }

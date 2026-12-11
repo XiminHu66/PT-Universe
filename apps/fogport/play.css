@@ -1,0 +1,118 @@
+.sprite.gear{background-image:url(./gear.webp)}
+.slots{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(62px,1fr);gap:6px}
+.slot{min-width:0;min-height:0;overflow:hidden;font-size:12px}
+.slot .sprite{position:absolute;width:min(64px,90%);max-height:94%;height:auto}
+.slot.empty.valid,.slot.hover{background:#215040;border:1px solid var(--mint);color:var(--mint)}
+.slot.conflict{border-color:salmon;background:#593033}
+.packTools{display:flex;gap:5px;margin-top:10px}
+.packTools button{flex:1;font-size:13px;padding:7px 3px}
+.pack .row{margin-top:10px;padding-top:10px}
+.pack .row small{font-size:11px}
+dialog .slots{margin:15px 0;grid-auto-rows:72px}
+[draggable=true]{cursor:grab}
+.actions:empty{display:none}
+main[data-effect=use] .hp,.result{animation:pulse .5s}
+@media(max-width:650px){
+ .slots{grid-auto-rows:58px}
+ .slot .sprite{width:48px}
+ .controls{position:relative}
+}
+
+dialog.wide{width:min(920px,96vw)}
+.baseArt{background:url(./shelter.webp) center/cover;aspect-ratio:3/1;position:relative;border-radius:10px;margin-bottom:15px}
+.baseArt>div,.materials,.materials span{display:flex;align-items:center;gap:8px}
+.baseArt>div{position:absolute;bottom:0;left:0;width:100%;justify-content:space-around;padding:12px;background:linear-gradient(transparent,#071316b0)}
+.baseArt button{font-size:14px;background:#091517ee;padding:10px}
+.materials{justify-content:space-between;flex-wrap:wrap;margin-bottom:20px;font-size:14px}
+.materials i{width:34px}
+.wide h3{margin:15px 0}
+@media(max-width:800px){
+  .top nav{gap:0;margin-left:0}
+  .top nav svg{display:none}
+  .baseArt{margin-bottom:100px}
+  .baseArt>div{top:100%;bottom:auto;flex-wrap:wrap;padding:5px 0;gap:5px}
+  .baseArt button{flex:auto;font-size:12px;padding:8px 4px}
+  .materials{font-size:12px;gap:5px}
+  .materials i{width:23px}
+  .top nav button{font-size:13px;padding:5px!important}
+}
+
+.baseArt button.primary{background:var(--amber)}
+.result:empty{display:none}
+
+.instant{margin:0 0 9px;font-size:12px}
+.details b{margin:10px 0 5px}
+.ticker{display:grid;width:100%;grid-template-columns:48px 1fr 18% 12% 14%;padding:9px 12px;border:0;background:transparent;text-align:left;border-bottom:1px solid var(--edge)}
+.ticker small{display:block;margin-top:5px}
+.ticker .sprite{width:42px}
+.ticker b,.ticker span:last-child{text-align:right;font-family:var(--mono)}
+.plot{width:100%;height:auto;stroke:none;fill:none}
+.ticker .plot{max-height:44px}
+.graph{padding:12px;background:#0d171b;border-radius:9px;text-align:center;margin-bottom:10px}
+.graph .plot{display:block;max-height:210px}
+.graph input{margin:4px 0;padding:0;accent-color:#78dbff}
+dialog .actions input{width:140px;padding:9px;margin:0}
+.up,.greenUp .down{color:#ff8379}
+.down,.greenUp .up{color:var(--mint)}
+@media(max-width:1100px){nav{margin-left:8px;gap:5px}nav button{padding-inline:8px!important}}
+@media(max-width:900px){.top nav svg{display:none}.top nav{margin:0;gap:0}}
+@media(max-width:650px){
+ .ticker{font-size:12px;grid-template-columns:30px 1fr 15% 13% 19%;gap:4px;padding:8px 0}
+ .ticker .sprite{width:28px}
+ .ticker small,.instant{font-size:10px}
+ .wide .actions button{padding:8px}
+ .details small.instant{min-height:0;margin:5px 0}
+}
+
+
+.stage:before{background-image:url(./arena.webp);background-position:50% 70%}
+.walker,.sentry{position:absolute;bottom:15%;height:68%;aspect-ratio:1;left:35%;filter:drop-shadow(0 3px 4px #07121375)}
+.walker .sprite,.sentry .sprite,.duel .sprite{position:absolute;inset:0;width:100%;image-rendering:pixelated}
+.walker i:not(:first-child){opacity:0}
+.sentry{height:30%;left:64%;bottom:46%;animation:drift 2.8s infinite ease-in-out alternate}
+.walker:after,.duel .hero:after{content:"";position:absolute;bottom:0;left:25%;width:52%;height:6%;border-radius:50%;background:#05131680;z-index:-1}
+@keyframes drift{to{transform:translate(6px,-8px)}}
+@keyframes approach{from{transform:translateX(-55%)}}
+@keyframes stride{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes stepStill{0%,100%{opacity:0}}
+@keyframes crouch{0%,100%{opacity:1}}
+main:is([data-effect=next],[data-effect=start]) .walker{animation:approach .8s linear}
+main:is([data-effect=next],[data-effect=start]) .walker i:first-child{animation:stepStill .8s}
+main:is([data-effect=next],[data-effect=start]) .walker i:nth-child(2){animation:stride .4s steps(1) 2}
+main:is([data-effect=next],[data-effect=start]) .walker i:nth-child(3){animation:stride .4s steps(1) -.2s 2.5}
+main:is([data-effect=take],[data-effect=swap],[data-effect=use]) .walker i:first-child{animation:stepStill .42s}
+main:is([data-effect=take],[data-effect=swap],[data-effect=use]) .walker i:last-child{animation:crouch .42s}
+.duel{position:relative;height:170px;border-radius:9px;background:linear-gradient(#08212633,#08141933),url(./arena.webp) 50% 65%/cover;overflow:hidden}
+.duel .hero,.duel .enemy{position:absolute;aspect-ratio:1;height:70%;bottom:19%;left:6%}
+.duel .enemy{height:50%;left:auto;right:10%;bottom:34%}
+.battleInfo p{margin:10px 0}
+.battleInfo .threat{color:#ffcb81}
+.duel+.battleInfo+.options{margin-top:14px;gap:8px}
+.duel .damage{position:absolute;top:10px;left:12%;font-weight:800;color:white;text-shadow:0 1px 4px black;font-size:18px}
+.duel.action .damage{animation:damage var(--duration) both}
+.duel.action .enemy{animation:charge var(--duration) both}
+.duel.action .hero{animation:stagger var(--duration)}
+.duel.action .burst{position:absolute;top:22%;left:18%;width:95px;height:95px;box-shadow:inset 0 0 26px 3px #ffaa44,0 0 25px #ffaa44;border-radius:50%;animation:ring var(--duration) both}
+.duel.shielded .burst{box-shadow:inset 0 0 26px 3px #76faff,0 0 25px #76faff;border:2px solid #cef9ff}
+@keyframes charge{0%,20%{transform:translateX(0)}42%{transform:translateX(-140%) rotate(-12deg)}70%{transform:translateX(-8%)}100%{transform:translate(15%,70%) rotate(33deg);opacity:0}}
+@keyframes stagger{35%,70%{transform:none}46%{transform:translateX(-16%) rotate(-7deg);filter:brightness(1.65)}}
+@keyframes ring{0%,30%,80%,100%{opacity:0;transform:scale(.35)}42%{opacity:1;transform:scale(1.22)}56%{opacity:.6;transform:scale(1.48)}}
+@keyframes damage{0%,37%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(0)}}
+.paused *,.paused :before,.paused :after{animation-play-state:paused!important}
+.reduced *,.reduced :before,.reduced :after{animation:none!important;transition:none!important}
+@media(max-width:650px){
+  .duel{height:125px}.walker{left:37%;height:51%}.sentry{height:23%;bottom:34%;left:70%}
+  .duel .enemy{height:56%}
+  .location{bottom:10px}.location h1{font-size:21px;max-width:122px}
+  .location small{max-width:122px;line-height:1.3}
+  .objective{font-size:11px}
+  .controls{position:sticky;bottom:0}
+}
+
+.marked{display:flex;align-items:center;gap:10px;border-radius:8px;padding:5px 10px;border:1px solid #fc975b;color:#ffca9e;animation:pulse .6s}
+.marked .sprite{width:38px}
+main:is([data-effect=leave],[data-effect=keep],[data-effect=liquidate],[data-effect=sell],[data-effect=store]) .sheet{animation:reveal .32s ease-out}
+.duel.failed .enemy{animation-name:overrun}
+@keyframes overrun{0%,20%{transform:none}42%{transform:translateX(-140%) rotate(-12deg)}100%{transform:translateX(-40%)}}
+.duel.failed .hero{animation-name:collapse;animation-fill-mode:both}
+@keyframes collapse{0%,35%{transform:none}50%{transform:translateX(-10%) rotate(-12deg)}100%{transform:translateY(60%) rotate(-60deg);opacity:0}}

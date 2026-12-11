@@ -1,0 +1,62 @@
+import { mulberry32, effSize, RISK_TABLE } from './engine.js';
+import { price } from './economy.js';
+
+export const enemies={
+  scout:{name:'侦察机',sprite:8},
+  heavy:{name:'重型守卫',sprite:9},
+  salvager:{name:'回收机',sprite:10},
+  legacy:{name:'巡逻机',sprite:8}
+};
+
+export const riskNext=run=>Math.min(1,(RISK_TABLE[run.turn]||0)+(run.alert||0));
+export const reward=run=>run.turn*50+(run.enemy==='heavy'?150:0);
+
+export function encounterType(run) {
+  if (run.legacy) return 'legacy';
+  if (run.seed===162 && run.turn===3) return 'scout';
+  const roll=mulberry32(run.seed^Math.imul(31033,run.turn))();
+  return ['scout','heavy','salvager'][Math.floor(roll*3)];
+}
+
+export function marked(run) {
+  if (run.enemy!=='salvager'||run.jammed) return;
+  return run.bag.reduce((lead,i)=>!lead||effSize(i)>effSize(lead)?i:lead,null);
+}
+
+export function warning(run) {
+  if (run.jammed) return '已干扰 · 特殊效果失效';
+  switch(run.enemy) {
+    case 'scout': return run.turn<6?'侦察信号 · 交战后下一站遇敌率增加 15 个百分点':'已到终点 · 无后续警戒';
+    case 'heavy': return '重压冲击 · 伤害 +20，赏金 +150';
+    case 'salvager': {
+      const item=marked(run);
+      return item?'交战将失去 '+item.name+' · '+price(item,run.market)+' 金币':'背包为空 · 无目标';
+    }
+    default: return '巡逻单位';
+  }
+}
+export function damage(run,shield) {
+  const extra=run.enemy==='heavy'&&!run.jammed?20:0;
+  return Math.max(0,run.damage+extra-(shield?40:0));
+}
+export function canDisrupt(run) {
+  if (run.phase!=='enemy'||run.jammed) return false;
+  if (run.enemy==='scout') return run.turn<6;
+  return run.enemy==='heavy'||!!marked(run);
+}
+export function counter(item,run) {
+  if (run.usedAt===run.turn) return '';
+  if (item.defId==='jammer'&&canDisrupt(run)) return '干扰特殊效果';
+  if (item.defId==='capacitor'&&!run.shield&&!run.recharged) return '恢复护盾';
+  return '';
+}
+
+export function consequences(run) {
+  const item=marked(run);
+  if (item) {
+    run.bag.splice(run.bag.indexOf(item),1);
+    run.stolen??=[];
+    run.stolen.push(item.name);
+  }
+  if (!run.jammed && run.enemy==='scout' && run.turn<6) run.alert=0.15;
+}
