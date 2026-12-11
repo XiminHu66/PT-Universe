@@ -4,7 +4,24 @@
  const specs=new Map(), observers=new Set();let dialog,lastTrigger;
  const colors=['var(--figure-blue)','var(--figure-orange)','var(--figure-green)','var(--figure-purple)'];
  const num=x=>Math.abs(x)<1e-8?'0':Math.abs(x)>=1000?String(Math.round(x)):String(Number(x.toFixed(2)));
- function wrap(text,maxWidth,size=16){let lines=[],line='',width=0;for(const char of String(text)){const cw=/[\u0000-\u00ff]/.test(char)?size*.58:size;if(width+cw>maxWidth&&line){lines.push(line);line='';width=0;}line+=char;width+=cw;}if(line)lines.push(line);return lines;}
+ // Keep a number and its separators together whenever the label has room.
+ function wrap(text,maxWidth,size=16){
+  const lines=[];
+  let line='',width=0;
+  const measure=token=>[...token].reduce((n,c)=>n+(/[\u0000-\u00ff]/.test(c)?size*.58:size),0);
+  function add(token){
+   const w=measure(token);
+   if(line&&width+w>maxWidth){lines.push(line.trimEnd());line='';width=0;}
+   if(!line&&!token.trim())return;
+   line+=token;width+=w;
+  }
+  for(const token of String(text).match(/[+−-]?\d+(?:[,.]\d+)*%?|./gu)||[]){
+   if(measure(token)<=maxWidth)add(token);
+   else for(const c of token)add(c);
+  }
+  if(line)lines.push(line);
+  return lines;
+ }
  function textBlock(x,y,text,width,size=16,anchor='start',fill='currentColor',weight=400){return wrap(text,width,size).map((s,i)=>`<text x="${x}" y="${y+i*(size+6)}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" fill="${fill}">${E(s)}</text>`).join('');}
  function svg(body,w,h,f){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${E(f.alt||f.title+'。'+f.caption)}"><defs><marker id="${E(f.id)}-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--figure-line)"/></marker></defs>${body}</svg>`;}
  function flow(f,w){

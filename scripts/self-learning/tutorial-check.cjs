@@ -47,6 +47,33 @@ let server,browser,testPage;
  const visit=async(id,n)=>{await page.goto(base+'apps/self-learning/#/course/'+id+'/'+String(n).padStart(2,'0'));await page.waitForFunction(()=>document.querySelector('.chapter-link.active')?.getAttribute('href')===location.hash);};
  const jump=async(unit)=>{if(!await page.locator('.chapter-toc').evaluate(e=>e.open))await page.locator('.chapter-toc summary').click();await page.locator('[data-unit-jump="'+unit+'"]').click();};
  await page.goto(base+'apps/self-learning/');await page.locator('.course-card').first().waitFor();assert.equal(await page.locator('.course-card').count(),9);
+ // A learner arriving without history can start at chapter one in every course.
+ const cards=page.locator('.course-card a.primary');
+ assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.hash)),courses.map(c=>'#/read/'+c.id+'/01'));
+ await cards.nth(4).click();
+ await page.locator('.quiet-reading .quick-check').waitFor();
+ await page.getByRole('button',{name:'2%',exact:true}).click();
+ assert.match(await page.locator('.check-feedback').innerText(),/总股数/);
+ await page.getByRole('button',{name:'1%',exact:true}).click();
+ assert.match(await page.locator('.check-feedback').innerText(),/200 ÷ 20,000/);
+ assert.equal(await page.locator('#done').isChecked(),false);
+ await page.locator('#unit-next').click();
+ await page.locator('#open-notes').click();
+ await page.locator('#quick-note').fill('记住持股比例的分母');
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('#note').inputValue(),'记住持股比例的分母');
+ await page.locator('.quiet-tools a').first().click();
+ await page.locator('.reading-start a').click();
+ await page.locator('.quiet-reading [data-unit="1"]').waitFor();
+ await page.locator('#to-full').click();
+ await page.waitForFunction(()=>document.activeElement.id==='teaching-0');
+ await page.setViewportSize({width:375,height:812});
+ await jump(2);
+ assert.ok(await page.evaluate(()=>document.querySelector('#teaching-1').getBoundingClientRect().top>=document.querySelector('.reader-controls').getBoundingClientRect().bottom));
+ await page.setViewportSize({width:1440,height:1000});
+ await page.evaluate(()=>localStorage.removeItem('pt-learning.v1'));
+ await page.goto(base+'apps/self-learning/');
+ await page.locator('.first-visit').waitFor();
  // Old mode preferences must not hide the new continuous edition.
  await page.evaluate(()=>localStorage.setItem('pt-learning.mode','guided'));
  await page.getByRole('link',{name:'接续第 4 章'}).click();await page.locator('[data-unit="0"]').waitFor();assert.equal(await page.locator('.learning-unit:visible').count(),11);
@@ -68,7 +95,7 @@ let server,browser,testPage;
  await page.locator('#show-terms').click();await page.locator('#term-dialog').waitFor();assert.match(await page.locator('#term-dialog').innerText(),/获客成本/);await page.keyboard.press('Escape');assert.equal(await page.locator('#term-dialog').isVisible(),false);
  await jump(2);await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:output+'/self-learning-tutorial-desktop.png',fullPage:true});await page.locator('[data-term]').filter({visible:true}).first().click();await page.locator('#close-terms').click();await page.locator('[data-explorer="unit-economics"]').waitFor();await page.getByRole('spinbutton',{name:'付费客户数（名）'}).fill('2000');assert.match(await page.locator('.model-values').innerText(),/70,000 元/);await page.locator('.explorer-reset').click();assert.match(await page.locator('.model-values').innerText(),/100,000 元/);
  await page.locator('button[data-mode="full"]').click();assert.equal(await page.locator('.learning-unit:visible').count(),11);
- await page.locator('#note').fill('库存与SBC，<img src=x onerror=alert(1)>');await page.locator('#response').fill('ROIC=15/100=15%');await page.locator('#self-check').fill('利润率高仍需检查竞争机制。');await page.locator('#done').check();await page.locator('#open-notes').click();await page.locator('button[data-mode="guided"]').click();await page.reload();await page.locator('[data-unit="9"]').waitFor();assert.equal(await page.locator('#note').inputValue(),'库存与SBC，<img src=x onerror=alert(1)>');assert.equal(await page.locator('#done').isChecked(),true);assert.equal(await page.locator('.reader img').count(),0);
+ await page.locator('#note').fill('库存与SBC，<img src=x onerror=alert(1)>');await page.locator('#response').fill('ROIC=15/100=15%');await page.locator('#self-check').fill('利润率高仍需检查竞争机制。');await page.locator('#done').check();await page.locator('#open-notes').click();assert.equal(await page.locator('#quick-note').inputValue(),await page.locator('#note').inputValue());await page.locator('#close-note').click();await jump(9);await page.locator('button[data-mode="guided"]').click();await page.reload();await page.locator('[data-unit="9"]').waitFor();assert.equal(await page.locator('#note').inputValue(),'库存与SBC，<img src=x onerror=alert(1)>');assert.equal(await page.locator('#done').isChecked(),true);assert.equal(await page.locator('.reader img').count(),0);
  await page.locator('#copy-context').click();const copied=await page.evaluate(()=>navigator.clipboard.readText());assert.match(copied,/护城河要落到机制与证据/);assert.match(copied,/本章阅读/);assert.match(copied,/CAC：/);assert.match(copied,/我的自检回答：利润率高/);assert.ok(copied.includes(read('finance.json').lessons[3].caseStudy.transfer.answer));assert.match(copied,/我的起点预测：资本回报/);assert.match(copied,/我的换条件回答：24/);for(const section of read('finance.json').lessons[3].sections)for(const paragraph of section.paragraphs)assert.ok(copied.includes(paragraph));
  await page.locator('.record-menu summary').click();const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);const backup=JSON.parse(fs.readFileSync(await download.path(),'utf8'));assert.equal(backup.lessons['finance-04'].unit,9);assert.equal(backup.lessons['finance-04'].selfCheck,'利润率高仍需检查竞争机制。');
  await page.evaluate(()=>localStorage.removeItem('pt-learning.v1'));await page.reload();await page.locator('[data-unit="0"]').waitFor();await page.locator('#import').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});await page.locator('[data-unit="9"]').waitFor();assert.equal(await page.locator('#note').inputValue(),'库存与SBC，<img src=x onerror=alert(1)>');
@@ -82,6 +109,15 @@ let server,browser,testPage;
  const opening=page.locator('.learning-unit[data-unit="0"]');
  await opening.locator('.lesson-figure svg').waitFor();
  assert.ok(await opening.locator('.chapter-sources a').count(),l.id+' source beside opening figure');
+ if(c.id==='finance'||l.number===1){
+  const item=await page.evaluate(id=>window.LearningFirstLook.questions[id],l.id);
+  assert.equal(item.length,5);
+  const quiz=opening.locator('.quick-check');
+  await quiz.getByRole('button',{name:item[2],exact:true}).click();
+  assert.ok((await quiz.locator('.check-feedback').innerText()).includes(item[3]));
+  await quiz.getByRole('button',{name:item[1],exact:true}).click();
+  assert.ok((await quiz.locator('.check-feedback').innerText()).includes(item[4]));
+ }else assert.equal(await opening.locator('.recall').count(),1);
  if(c.id==='finance'){
   assert.equal(await page.locator('.teaching-section').evaluateAll(items=>items.every(el=>el.querySelector('.concept-compare,.lesson-figure,.table-wrap,.formula,[data-explorer]'))),true,l.id+' illustrations across finance lessons');
  }
