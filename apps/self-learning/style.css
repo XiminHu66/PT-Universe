@@ -124,3 +124,88 @@ html[data-theme=light]{--figure-blue:#275bab;--figure-orange:#ad5200;--figure-gr
 .concept-compare dt,.concept-compare dd {padding:.5rem .8rem;margin:0;overflow-wrap:anywhere}
 .concept-compare dt {background:var(--figure-surface);font-weight:600}
 .inline-definition {border-inline-start:3px solid var(--figure-green);padding-inline-start:.75rem}
+
+/* Entry points and first reading */
+.first-visit {margin:0 0 22px}
+.first-visit h1,.resume.reading-start h1 {font-size:26px;line-height:1.3;margin:0 0 6px}
+.first-visit p {margin:0;color:var(--muted)}
+.courses {gap:16px}
+.course-card {padding:18px 20px;border-top:1px solid var(--line)}
+.course-heading {display:flex;align-items:center;gap:10px;justify-content:space-between}
+.course-heading h2 {margin:0;font-size:18px;line-height:1.4;padding-left:10px;border-left:4px solid var(--course)}
+.course-heading small {white-space:nowrap}
+.course-card .starter-question {color:var(--text);font-size:16px;line-height:1.65;margin:16px 0 9px}
+.course-card .starter-prep {font-size:13px}
+.course-card .bottom {padding-top:16px}
+.course-card .past-course {font-size:13px;margin-top:8px;align-self:flex-start}
+.reading-start .primary {flex-shrink:0}
+.tutorial-reader .quiet-title {font-size:15px;color:var(--muted);margin:14px 0 0;line-height:1.6}
+.quiet-reading .unit-status {margin-top:3px}
+.quiet-reading .unit-track {margin-bottom:18px}
+.quiet-reading .unit-eyebrow:first-child:not(.quick-check *) {display:none}
+.quiet-reading .unit-nav {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;margin-top:16px;padding-top:16px}
+.quiet-reading #unit-next-label {text-align:center;line-height:1.65}
+.tutorial-reader .learning-unit h2,.tutorial-reader .case-checkpoint h3 {scroll-margin-top:var(--reader-offset,130px)}
+.tutorial-reader .reader-controls button,.reader-utilities .button {white-space:nowrap;gap:0}
+.tutorial-reader #reader-top {padding-bottom:12px;margin:0 0 4px}
+.tutorial-reader .chapter-toc {padding:9px 12px;margin:8px 0 12px}
+.tutorial-reader .chapter-sources,.tutorial-reader .optional-start,.tutorial-reader .recall {margin:10px 0;padding:10px 14px;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.chapter-sources div {padding-top:10px}
+.quick-check {background:var(--soft);border-radius:10px;padding:18px 20px;margin:20px 0;line-height:1.65}
+.tutorial-reader .quick-check h3 {font-size:17px;line-height:1.65;margin:4px 0 12px}
+.check-options {display:flex;flex-wrap:wrap;gap:8px}
+.check-options button {min-width:92px;min-height:42px;text-align:left;font-size:15px}
+.check-options button[aria-pressed=true] {border-color:currentColor;color:var(--accent);box-shadow:inset 0 0 0 1px}
+.quick-check[data-result=correct] :is(.check-feedback,button[aria-pressed=true]) {color:var(--green)}
+.quick-check .check-feedback:empty {display:none}
+.quick-check details,.quick-check p.check-feedback {background:none;font-size:15px;border:0;padding:0;margin:12px 0 0}
+.quick-check details summary {color:var(--accent);font-size:14px}
+#note-dialog {width:min(540px,94vw)}
+#quick-note {width:100%;min-height:180px;margin:10px 0;display:block}
+#note-location {display:block;color:var(--muted);font-size:14px}
+@media(max-width:1050px){
+ .control-row {gap:4px}
+ .mode-switch button span,.reader-utilities span {display:none}
+ .reader-utilities .button,.reader-utilities button,.mode-switch button {padding:6px 7px;min-height:36px;font-size:13px}
+}
+@media(max-width:760px){
+ .tutorial-reader {padding:16px}
+ .tutorial-reader header .edition,.tutorial-reader header .meta {display:none}
+ .tutorial-reader header h1 {font-size:23px;margin:10px 0 0}
+ .tutorial-reader .lesson-goal {font-size:14px;margin:5px 0 0}
+ .tutorial-reader .reader-controls {padding-top:6px}
+ .reader-utilities,.mode-switch {gap:3px}
+ .mode-switch {padding:2px}
+ .stage-nav {margin-top:3px;gap:1px}
+ .stage-nav button {font-size:12px;min-height:36px;padding:6px 0}
+ .unit-status {margin-top:5px}
+ .tutorial-reader[data-mode=full] .learning-unit:first-child {padding-top:0;margin-top:16px}
+ .tutorial-reader .learning-unit h2 {font-size:20px}
+ .tutorial-reader .unit-track {margin-bottom:15px}
+ .quiet-reading .unit-nav {grid-template-columns:1fr 1fr}
+ .quiet-reading #unit-next-label {grid-column:1/-1;grid-row:1;text-align:left}
+ .quiet-tools {gap:5px;font-size:13px}
+ .quiet-tools a {flex-shrink:0}
+ .quick-check {padding:14px}
+ .check-options button {flex:1 1 auto}
+ .course-card {padding:16px}
+ .first-visit h1 {font-size:23px}
+ .first-visit p {font-size:14px}
+}
+@media(max-width:390px){
+ .reader-utilities .button,.reader-utilities button,.mode-switch button {padding:6px 5px;font-size:12px}
+ .tutorial-reader {padding-inline:13px}
+ .stage-nav button {font-size:11px}
+ .topbar {gap:8px;padding-inline:12px}
+}
+@media print{.quick-check,.quiet-tools {display:none}}
+.quick-tools {display:flex;gap:6px}
+.quick-tools button {font-size:13px;min-height:34px;padding:4px 10px;border-color:var(--line)}
+.mode-switch b {display:none;font-weight:inherit}
+@media(max-width:1050px){.mode-switch b {display:inline}}
+@media print{.quick-tools {display:none}}
+.quiet-reading .unit-status {margin-bottom:8px}
+@media(max-width:390px){
+ .stage-nav button span {display:none}
+ .stage-nav button {font-size:12px}
+}
