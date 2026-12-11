@@ -4,6 +4,24 @@ import { mulberry32, genCandidates, drawCardPair, narrowedRange, effSize,
 export const sites = ['雾港码头','集装箱堆场','旧海关','检修船坞','中转仓库','封锁区'];
 export const slots = items => items.reduce((sum, item) => sum + effSize(item), 0);
 export const value = items => items.reduce((sum, item) => sum + blindPrice(item), 0);
+export const contracts = {
+  supply: { name:'物资调度', goal:'第 3 站起带出 3 类物资', reward:300 },
+  patrol: { name:'巡逻清剿', goal:'击败巡逻机并保留护盾撤离', reward:450 },
+  deep: { name:'封锁区调查', goal:'抵达第 6 站并正常撤离', reward:650 }
+};
+
+export function progress(run, bag = run.bag) {
+  const categories = new Set(bag.map(item => item.category)).size;
+  switch (run.contract) {
+    case 'supply':
+      return {ready:run.turn >= 3 && categories >= 3, label:`${Math.min(3,categories)}/3 类 · ${run.turn >= 3?'站点达标':'第 3 站起'}`};
+    case 'patrol':
+      return {ready:run.bounty > 0 && run.shield, label:!run.shield?'护盾已消耗':run.bounty?'已击败':'保留护盾并击败巡逻机'};
+    case 'deep':
+      return {ready:run.turn === MAX_ACTIONS, label:`已探索 ${run.turn}/${MAX_ACTIONS} 站`};
+    default: return {ready:false, label:''};
+  }
+}
 
 // Only the original loot, card and encounter operations advance the seeded stream.
 function stream(run) {
@@ -22,7 +40,8 @@ function loot(run, rng) {
 export function start(seed, version, level) {
   const run = {
     seed, version, level, calls: 0, turn: 0, hp: 100, shield: true, bag: [],
-    phase: 'field', bounty: 0, sales: 0, fees: 0, sold: [], stored: [], blind: 0
+    phase: 'field', bounty: 0, sales: 0, fees: 0, sold: [], stored: [], blind: 0,
+    contract:'supply', bonus:0
   };
   search(run);
   return run;
@@ -54,9 +73,12 @@ export function tactic(run, item) {
 }
 
 export function extract(run, emergency = false) {
+  if (run.phase !== (emergency ? 'enemy' : 'field')) return;
   run.phase = 'market';
   run.outcome = emergency ? '紧急撤离' : run.turn === MAX_ACTIONS ? '完成探索' : '主动撤离';
   if (emergency) run.lost = run.bag.pop()?.name;
+  // Evaluate once at extraction, before market actions remove items.
+  if (!emergency && progress(run).ready) run.bonus = contracts[run.contract].reward;
   run.field = [];
 }
 
@@ -78,7 +100,7 @@ export function fight(run, shield) {
   }
 }
 
-export const net = run => run.bounty + run.sales - run.fees;
+export const net = run => run.bounty + (run.bonus ?? 0) + run.sales - run.fees;
 
 export function trade(state, warehouse, action, item) {
   const run = state.run;
@@ -112,7 +134,7 @@ export function finish(state) {
   run.phase = 'summary';
   state.cash += net(run);
   run.recorded = true;
-  const {seed, version, level, turn, outcome, blind} = run;
-  state.history.unshift({seed, version, level, turn, outcome, blind, profit: net(run)});
+  const {seed, version, level, turn, outcome, blind, contract, bonus} = run;
+  state.history.unshift({seed, version, level, turn, outcome, blind, contract, bonus, profit: net(run)});
   state.history.length = Math.min(10, state.history.length);
 }

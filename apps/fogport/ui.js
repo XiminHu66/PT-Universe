@@ -1,5 +1,5 @@
 import { ITEM_DEFS, RISK_TABLE, BAG_SLOTS, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize, blindPrice } from './engine.js';
-import { slots, sites, value, net } from './run.js';
+import { slots, sites, value, net, contracts, progress } from './run.js?v=2';
 
 const paths = {
   radar:'M22 12a10 10 0 1 1-10-10m6 10a6 6 0 1 1-6-6m0 6L21 3M12 12h.01',
@@ -73,6 +73,16 @@ function bag(run) {
     <div class="row"><small>${count?'点物品查看或丢弃':'背包为空'}</small><span>盲卖合计 <b>${icon('coin')}${fmt(value(run.bag))}</b></span></div></section>`;
 }
 
+function objective(run) {
+  const contract = contracts[run.contract];
+  if (!contract) return '';
+  const {ready, label} = progress(run);
+  const status = ready ? '已达标 · 正常撤离领取' : label;
+  return button('contracts', `<span>${contract.name} <b>+${contract.reward}</b></span>
+    <small>${status}</small><span class="edit">${run.turn===1?'更换':'详情'} ›</span>`,
+    ready ? 'objective ready' : 'objective');
+}
+
 export function field(run) {
   const risk = RISK_TABLE[run.turn];
   const chance = run.pending == null ? Math.round(risk*100)+'%' : run.pending<risk?'必遇敌':'安全';
@@ -80,6 +90,7 @@ export function field(run) {
   const free = BAG_SLOTS - slots(run.bag);
   const final = run.turn === MAX_ACTIONS;
   return `<div class="stage step${run.turn}">
+    ${objective(run)}
     <div class="location"><span>${icon('pin')} 雾港区　/　0${run.turn}</span>
     <h1>${sites[run.turn-1]}</h1>
     <div class="hp">${icon('heart')}<div><i style="width:${run.hp}%"></i></div>${run.hp} / 100</div>
@@ -108,7 +119,11 @@ export function line(item, buttons='') {
 }
 
 export function ledger(run) {
-  return `<div class="ledger"><span>卖出 <b>${fmt(run.sales)}</b></span><span>鉴定费 <b>−${fmt(run.fees)}</b></span>
+  const contract = contracts[run.contract];
+  const status = run.bonus ? '达成' : run.outcome==='紧急撤离' ? '紧急撤离，委托取消' :
+    run.hp ? '未达成' : '行动失败，委托取消';
+  return `${contract?`<p>${contract.name} · ${status}　<b>+${run.bonus}</b></p>`:''}
+    <div class="ledger"><span>卖出 <b>${fmt(run.sales)}</b></span><span>鉴定费 <b>−${fmt(run.fees)}</b></span>
     <span>赏金 <b>+${run.bounty}</b></span><span>净收益 <b>${fmt(net(run))}</b></span></div>`;
 }
 export const feeLabel = version => `${version} 档 · 鉴定费 ${FEE_RATE[version]*100}%`;
