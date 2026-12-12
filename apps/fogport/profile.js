@@ -1,9 +1,9 @@
-import {pilot} from './rounds.js?v=12';
-import {skillText} from './arena.js?v=12';
-import {attributes,slots,gear,atDock} from './suit.js?v=12';
-import {button,sprite,icon} from './ui.js?v=12';
-import {capacity} from './pack.js?v=12';
-import {fmt} from './engine.js?v=12';
+import {pilot} from './rounds.js?v=13';
+import {skillText} from './arena.js?v=13';
+import {attributes,slots,gear,atDock} from './suit.js?v=13';
+import {button,sprite,icon} from './ui.js?v=13';
+import {capacity} from './pack.js?v=13';
+import {fmt} from './engine.js?v=13';
 
 export function profile(s,report=''){
  const r=s.run,live=['field','enemy'].includes(r.phase);

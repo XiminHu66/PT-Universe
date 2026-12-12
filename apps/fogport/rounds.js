@@ -1,5 +1,5 @@
-import {mulberry32} from './engine.js?v=12';
-import {attributes} from './suit.js?v=12';
+import {mulberry32} from './engine.js?v=13';
+import {attributes} from './suit.js?v=13';
 
 // Core systems only. Combat never consumes the route, market, or loot stream.
 export const turnBased=r=>r.rulesVersion>=10 && !r.legacy && !r.classicHit;

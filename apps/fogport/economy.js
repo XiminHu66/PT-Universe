@@ -1,5 +1,5 @@
-import {stamp} from './journal.js?v=12';
-import { ITEM_DEFS, mulberry32 } from './engine.js?v=12';
+import {stamp} from './journal.js?v=13';
+import { ITEM_DEFS, mulberry32 } from './engine.js?v=13';
 
 export const byId=id=>ITEM_DEFS.find(d=>d.id===id);
 const events=[

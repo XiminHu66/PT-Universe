@@ -1,13 +1,17 @@
-import {ports,placeId,forks,tier,ranks} from './routes.js?v=12';
-import {attributes} from './suit.js?v=12';
-import {pilot} from './rounds.js?v=12';
-import { riskNext, counter, enemies } from './combat.js?v=12';
-import { price,indexOf } from './economy.js?v=12';
-import { capacity, columns, cells, healAmount, consumable } from './pack.js?v=12';
-import { ITEM_DEFS, RISK_TABLE, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize } from './engine.js?v=12';
-import { slots, sites, value, net, contracts, progress } from './run.js?v=12';
+import {ports,placeId,forks,tier,ranks} from './routes.js?v=13';
+import {attributes,gear,slots as kitSlots} from './suit.js?v=13';
+import {pilot} from './rounds.js?v=13';
+import { riskNext, counter, enemies } from './combat.js?v=13';
+import { price,indexOf } from './economy.js?v=13';
+import { capacity, columns, cells, footprint, turnLimit, canReturn, insert, healAmount, consumable } from './pack.js?v=13';
+import { ITEM_DEFS, RISK_TABLE, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize } from './engine.js?v=13';
+import { slots, sites, value, net, contracts, progress } from './run.js?v=13';
 
 const paths = {
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  spin:'M4 11a8 8 0 1 1 2 7M4 5v6h6',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   radar:'M22 12a10 10 0 1 1-10-10m6 10a6 6 0 1 1-6-6m0 6L21 3M12 12h.01',
   box:'M3 8l9-5 9 5v10l-9 4-9-4zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5',
@@ -71,47 +75,76 @@ const tone = item => {
   if(index>=14)return ['gray','mint','blue','purple','gold'][tier(ITEM_DEFS[index])];
   return ['gray','mint','gold','gold','blue','mint','mint','blue','gold','blue','blue','mint','purple','gray'][index];
 };
-function candidate(item, free, wanted, book) {
-  const size = effSize(item);
+function candidate(item,run,wanted) {
+  const size=effSize(item),book=run.market;
   const prev=book?.previous?.[item.defId];
   const change=prev?(indexOf(book,item.defId)/prev-1)*100:0;
   const rank=tier(ITEM_DEFS.find(d=>d.id===item.defId));
-  return `<article draggable="true" data-uid="${item.uid}" class="rank${rank} ${tone(item)}">
-    <div class="picture"><span>${wanted.includes(item.defId)?'◆ 需求':item.category}</span><small>${size===4?'2×2':size+' 格'}</small>${sprite(item)}</div>
-    <div class="details"><h3>${item.name}</h3><small><span class="grade">${ranks[rank]}</span> · ${item.quality}</small>
-    <b>${icon('coin')}${range(item,book)}</b>
-    ${prev?`<small class="change ${change>0?'up':change<0?'down':''}">${change>0?'+':''}${change.toFixed(1)}% · 较上期</small>`:''}
-    <small class="instant">盲卖 ${price(item,book)} · 每格 ${Math.round(price(item,book)/size)}</small>
-    ${button('take:'+item.uid,size>free?'替换装入':icon('plus')+'装入背包','take')}</div></article>`;
+  const fits=!!insert(run,item);
+  return `<article data-uid="${item.uid}" class="rank${rank} ${tone(item)}" aria-label="${item.name}">
+    <div class="picture ${item.vertical?'upright':''}">${sprite(item)}<small>${footprint(item).join('×')}</small></div>
+    <div class="itemName"><h3>${item.name}</h3><span class="grade">${ranks[rank]}</span> · ${wanted.includes(item.defId)?'◆ 需求':item.category}<small>${item.quality}</small></div>
+    <div class="quote"><b>${icon('coin')}${range(item,book)}</b>
+    <small>盲卖 ${price(item,book)} · 每格 ${Math.round(price(item,book)/size)}</small>
+    ${prev?`<small class="change ${change>0?'up':change<0?'down':''}">${change>0?'+':''}${change.toFixed(1)}% · 较上期</small>`:''}</div>
+    ${button('take:'+item.uid,fits?'装入':'替换','take'+(fits?'':' replace'))}</article>`;
 }
 export function board(run) {
-  const width=columns(run);
-  const max=capacity(run);
+  const width=columns(run),max=capacity(run);
   let html='';
   for(let pos=0;pos<max;pos++){
     const x=pos%width+1, y=Math.floor(pos/width)+1;
     const item=run.bag.find(i=>cells(run,i).includes(pos));
-    if(item && item.pos!==pos) continue;
-    const n=item?effSize(item):1;
-    const w=n===4?2:item?.vertical?1:n, h=n===4?2:item?.vertical?n:1;
+    if(item && item.pos!==pos)continue;
+    const [w,h]=item?footprint(item):[1,1];
     const style=`grid-area:${y}/${x}/span ${h}/span ${w}`;
-    if (!item) {
-      html+=`<button style="${style}" data-do="cell:${pos}" aria-label="格位 ${pos+1}" class="slot empty">${pos>=8?'药袋':icon('plus')}</button>`;
-    } else {
-      html+=`<button style="${style}" draggable="${!item.fixed}" data-uid="${item.uid}" data-do="view:${item.uid}" aria-label="查看${item.name}" class="slot ${tone(item)}">
-       ${sprite(item)}<small>${item.fixed?'固定 ':''}${w}×${h}</small></button>`;
+    if(!item){
+      html+=`<button style="${style}" data-do="cell:${pos}" aria-label="格位 ${pos+1}" class="slot empty ${pos>=8?'pouch':''}"><i>${String(pos+1).padStart(2,'0')}</i>${pos>=8?'药袋':icon('plus')}</button>`;
+    }else{
+      const rank=item.supply?1:tier(ITEM_DEFS.find(d=>d.id===item.defId)||{});
+      html+=`<button style="${style}" data-uid="${item.uid}" data-do="view:${item.uid}" aria-label="查看${item.name}" class="slot filled rank${rank} ${item.supply?'mint':tone(item)} ${item.fixed?'pinned':''} ${h>w?'upright':''}">
+       ${sprite(item)}<span class="slotName">${item.name}</span>${item.fixed?icon('lock'):''}<small>${w}×${h}</small></button>`;
     }
   }
-  return `<div class="slots" style="--cols:${width}">${html}</div>`;
+  return `<div class="slots" style="--cols:${width};--rows:${run.pack===2?3:2}">${html}${run.pack===2?'<span class="pouchLabel">快捷袋<br>单格补给</span>':''}</div>`;
 }
 
+export function readout(run,item,vertical=item?.vertical){
+ if(!item)return `<div class="loadHelp">${icon('grid')}<strong>收纳操作</strong>
+ <span>拖动物品放置</span><span><kbd>R</kbd> 悬停或拖动时旋转</span><span><kbd>Ctrl</kbd> 点击快速转移</span><span>右键查看详情</span></div>`;
+ const value=price(item,run.market),inBag=run.bag.includes(item);
+ const hint=turnLimit(item);
+ return `<div class="readout ${item.supply?'mint':tone(item)}"><strong>${item.name}</strong>
+ <div>${item.category||'补给'} · ${footprint(item,vertical).join('×')}</div>
+ <div>${item.supply?'随身补给':`盲卖 <b>${fmt(value)}</b> · 每格 ${fmt(Math.round(value/effSize(item)))}`}</div>
+ <span>${hint||'按 R 旋转 90°'}</span>
+ <span>${inBag?canReturn(run,item)?'Ctrl 点击放回现场':'点击查看操作':'Ctrl 点击装入背包'}</span></div>`;
+}
 function bag(run) {
-  return `<section class="pack"><h2>${icon('bag')}行动背包 <em>${slots(run.bag)} / ${capacity(run)} 格</em></h2>
-    ${board(run)}
-    <div class="packTools">${button('sort','整理') }${button('undo','撤销','',!run.undo)}
+ const count=slots(run.bag),max=capacity(run),total=value(run.bag,run.market);
+ return `<section class="pack"><h2>${icon('bag')}行动背包 <em>${count} / ${max} 格</em>
+ <button data-do="expandBag" aria-keyshortcuts="Tab" aria-label="切换背包视图">${icon('expand')}<span>放大</span><kbd>Tab</kbd></button></h2>
+ <div class="rack"><div class="slotWell">${board(run)}</div>
+ <aside class="cargoSide"><div class="holdValue">盲卖合计<b>${icon('coin')}${fmt(total)}</b></div>
+ <div class="scanner">${readout(run)}</div></aside></div>
+ <div class="packTools">${button('sort',icon('grid')+'整理') }${button('undo',icon('undo')+'撤销','',!run.undo)}
     ${run.turn===1&&!run.legacy&&!run.practice?button('prepare','整备','green'):''}
-    ${run.bag.some(consumable)?button('meds','补给','green'):''}</div>
-    <div class="row"><small>点击移动 · R 旋转</small><span>盲卖合计 <b>${icon('coin')}${fmt(value(run.bag,run.market))}</b></span></div></section>`;
+    ${run.bag.some(consumable)?button('meds','补给','green'):''}</div></section>`;
+}
+function loadout(run){
+ const p=pilot(run);
+ return `<section class="loadout"><h2>${icon('shield')}随身装备</h2>
+ <div class="suitArt"><img src="./scavenger.webp" alt="拾荒者"><small>生命 ${run.hp} / ${p.hp}</small></div>
+ <div class="suitStats">攻击 ${p.atk}　防御 ${p.def}　速度 ${p.speed}</div>
+ ${kitSlots.map((name,i)=>{const g=gear[run.kit?.[i]];return `<div class="kitLine">${g?sprite({defId:g.icon}):icon('plus')}${name}<b>${g?.name||'未装备'}</b></div>`}).join('')}
+ ${button('profile','查看角色与属性','green')}</section>`;
+}
+function loot(run,wanted){
+ const collected=run.bag.filter(i=>i.foundAt===run.turn);
+ return `<section class="loot"><h2>${icon('box')}现场物资 <em>${run.field.length} 件可拾取</em></h2>
+ <div class="cards" style="--scene:url(./zone${placeId(run)}.webp)">${run.field.map(i=>candidate(i,run,wanted)).join('')}
+ ${run.field.length?'':`<div class="cleared">${icon('box')}<strong>本站搜索完毕</strong><small>${run.turn===6?'整理背包，准备撤离':'继续搜索，或带着物资撤离'}</small></div>`}</div>
+ ${collected.length?`<div class="foundLine"><span>本站已收</span>${collected.map(i=>`<button data-do="back:${i.uid}" ${canReturn(run,i)?'':'disabled'} aria-label="放回${i.name}" title="放回${i.name}">${sprite(i)}${i.fixed?icon('lock'):icon('undo')}</button>`).join('')}<small>点击放回</small></div>`:''}</section>`;
 }
 
 export function medical(run) {
@@ -140,7 +173,7 @@ export function field(run,wanted=[]) {
   const risk = riskNext(run);
   const chance = run.pending == null ? Math.round(risk*100)+'%' : run.pending<risk?'必遇敌':'安全';
   const steps = sites.map((s,i)=>`<i title="${s}" class="${i<run.turn?'lit':''}"></i>`).join('');
-  const free = capacity(run) - slots(run.bag);
+
   const final = run.turn === MAX_ACTIONS;
   return `<div class="stage step${run.turn}" style="--zone:url('./zone${placeId(run)}.webp')">
     <div class="walker">${art(12)}${art(13)}${art(14)}${art(15)}</div>
@@ -153,10 +186,7 @@ export function field(run,wanted=[]) {
     <div class="track">搜索进度 <strong>0${run.turn} / 0${MAX_ACTIONS}</strong><div>${steps}</div></div>
   </div>
   <div class="layout">
-    <section class="loot"><h2>${icon('box')}现场物资 <em>${run.field.length} 件可拾取</em></h2>
-    <div class="cards">${run.field.map(item=>candidate(item,free,wanted,run.market)).join('')}
-    ${run.field.length?'':'<div class="cleared">物资已全部装入背包</div>'}</div></section>
-    ${bag(run)}
+    ${loadout(run)}${loot(run,wanted)}${bag(run)}
   </div>
   <div class="controls">
     <div class="risk">${options.length?'下一站 · 路线分叉':final?(run.boss===3?'主机已关闭':'已到达最后一站'):`${icon('risk')} 下次遇敌率 <strong>${chance}</strong>`}

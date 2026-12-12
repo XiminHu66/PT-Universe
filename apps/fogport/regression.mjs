@@ -1,7 +1,7 @@
 // Run with Node 22+ from apps/fogport. No player data or browser storage is used.
 import assert from 'node:assert/strict';
 import { fresh, start, trial, search, extract, finish, trade, fight, progress } from './run.js';
-import { arrange, cells, useSupply, bandage, migrate } from './pack.js';
+import { arrange, cells, useSupply, bandage, migrate, insert, rotation, turnLimit, proposal, footprint, canReturn } from './pack.js';
 import { breakdown, make } from './home.js';
 import { newBook, closeBook, atPrice, sellStock, price } from './economy.js';
 import { damage, marked } from './combat.js';
@@ -15,6 +15,29 @@ assert.equal(cells(stash.run,bag[2]).length,2);
 assert(!arrange(stash.run,[...gear,{...device,size:3}]));
 assert.deepEqual(cells({pack:2},device,8),[]);
 assert.deepEqual(cells({pack:2},bandage(),8),[8]);
+{
+ const single={...bandage(),pos:0},scope={...device,pos:1,vertical:false,foundAt:1};
+ const r={...stash.run,bag:[single,scope]};
+ assert.deepEqual(footprint(scope),[2,1]);
+ assert.deepEqual(rotation(r,scope),{pos:1,vertical:true});
+ assert.deepEqual(rotation(r,{...scope,pos:4}),{pos:1,vertical:true});
+ assert(turnLimit(single)&&turnLimit({...scope,size:4})&&turnLimit({...scope,size:3}));
+ assert.equal(rotation(r,{...scope,fixed:true}),null);
+ assert.equal(proposal(r,device,0,false),null);
+ assert.equal(proposal(r,single,1,false),null);
+ assert.equal(proposal(r,scope,0,true).swap,single);
+ assert(canReturn(r,scope));
+ assert(!canReturn({...r,turn:2},scope));
+ single.fixed=true;
+ assert.equal(proposal(r,scope,0,true),null);
+ const blocked=[0,1,2].map(pos=>({...bandage(),pos}));
+ assert.equal(rotation({...r,bag:blocked},{...scope,pos:3}),null);
+ const packWith=(bag,vertical)=>insert({...r,bag},{...device,vertical}).at(-1);
+ assert.equal(packWith([single],false).vertical,false);
+ assert.equal(packWith([{...single,pos:3}],true).vertical,true);
+ assert.equal(packWith(gear,false).vertical,true);
+ assert.equal(scope.pos,1);
+}
 const clone=structuredClone(stash);
 clone.stock.push(clone.stock[0]);
 assert.throws(()=>migrate(clone));

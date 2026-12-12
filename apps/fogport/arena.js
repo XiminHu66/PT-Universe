@@ -1,8 +1,8 @@
-import {pilot,rival,basic,bonus,victoryChance} from './rounds.js?v=12';
-import {attributes} from './suit.js?v=12';
-import {enemies,warning,reward,marked} from './combat.js?v=12';
-import {art,sprite,medical,button} from './ui.js?v=12';
-import {placeId} from './routes.js?v=12';
+import {pilot,rival,basic,bonus,victoryChance} from './rounds.js?v=13';
+import {attributes} from './suit.js?v=13';
+import {enemies,warning,reward,marked} from './combat.js?v=13';
+import {art,sprite,medical,button} from './ui.js?v=13';
+import {placeId} from './routes.js?v=13';
 
 export function skillText(s){
  return `追加${s.power}% 攻击${s.ward?'，获 '+s.ward+' 护盾':''}${s.heal?'，回复 '+s.heal+' 生命':''}`;

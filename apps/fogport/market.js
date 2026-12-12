@@ -1,7 +1,7 @@
-import {ports} from './routes.js?v=12';
-import { ITEM_DEFS,fmt } from './engine.js?v=12';
-import { price,atPrice,quote,byId } from './economy.js?v=12';
-import { button,sprite } from './ui.js?v=12';
+import {ports} from './routes.js?v=13';
+import { ITEM_DEFS,fmt } from './engine.js?v=13';
+import { price,atPrice,quote,byId } from './economy.js?v=13';
+import { button,sprite } from './ui.js?v=13';
 
 const filters=['全部','自选','持有','涨幅','跌幅','成交'];
 export const view={filter:0,id:null,days:10,selected:new Set(),confirm:false};

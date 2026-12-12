@@ -1,5 +1,5 @@
-import {attributes} from './suit.js?v=12';
-import {ITEM_DEFS,genItem,mulberry32,RISK_TABLE} from './engine.js?v=12';
+import {attributes} from './suit.js?v=13';
+import {ITEM_DEFS,genItem,mulberry32,RISK_TABLE} from './engine.js?v=13';
 export const ports=[
  ['雾港码头','补给 零件',0],['集装箱堆场','零件 补给 载具',0],
  ['旧海关','情报 收藏',-0.03],['检修船坞','仪器 零件 载具',0.06],

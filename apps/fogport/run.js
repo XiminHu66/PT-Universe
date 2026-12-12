@@ -1,12 +1,12 @@
-import {turnBased,simulate} from './rounds.js?v=12';
-import {fit} from './suit.js?v=12';
-import {scrapTable,stamp,advance,expense} from './journal.js?v=12';
-import {forks,draw,bossStep} from './routes.js?v=12';
-import { damage, reward, consequences, encounterType, riskNext } from './combat.js?v=12';
-import { price, indexOf, closeBook, sellStock } from './economy.js?v=12';
-import { bandage, migrate } from './pack.js?v=12';
+import {turnBased,simulate} from './rounds.js?v=13';
+import {fit} from './suit.js?v=13';
+import {scrapTable,stamp,advance,expense} from './journal.js?v=13';
+import {forks,draw,bossStep} from './routes.js?v=13';
+import { damage, reward, consequences, encounterType, riskNext } from './combat.js?v=13';
+import { price, indexOf, closeBook, sellStock } from './economy.js?v=13';
+import { bandage, migrate } from './pack.js?v=13';
 import { mulberry32, genCandidates, drawCardPair, narrowedRange, effSize,
-  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js?v=12';
+  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js?v=13';
 
 export const sites = ['雾港码头','集装箱堆场','旧海关','检修船坞','中转仓库','封锁区'];
 export const slots = items => items.reduce((sum, item) => sum + effSize(item), 0);
@@ -85,7 +85,7 @@ export function tactic(run, item) {
   switch (run.card.id) {
     case 'compact': item.sizeDiscount = 1; break;
     case 'narrow': item.narrowed = narrowedRange(item); break;
-    case 'reroll': loot(run, stream(run)); break;
+    case 'reroll': for(const i of run.bag)delete i.foundAt;loot(run, stream(run)); break;
     case 'insight': run.pending = stream(run)(); break;
   }
   delete run.card;
@@ -150,7 +150,7 @@ export function trade(state, warehouse, action, item) {
     if(item.defId==='core')run.gotCore=true;
     stamp(state,item,'home');
     const saved={...item, version:item.version ?? run.version};
-    for (const k of ['fixed','pos','vertical','brought','narrowed']) delete saved[k];
+    for (const k of ['fixed','pos','vertical','brought','foundAt','narrowed']) delete saved[k];
     if (!run.legacy) saved.sizeDiscount=0;
     if (!saved.supply&&state.wanted.includes(saved.defId))saved.locked=true;
     saved.entry ??= run.market?.period??0;

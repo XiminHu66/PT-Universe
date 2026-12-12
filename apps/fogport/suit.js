@@ -1,4 +1,4 @@
-import {expense} from './journal.js?v=12';
+import {expense} from './journal.js?v=13';
 export const slots=['目镜','内衬','护腕'];
 export const gear={
  mist:{slot:0,name:'雾行目镜',effect:'速度 +5 · 遇敌率 −3 个百分点',cost:850,icon:'gps'},

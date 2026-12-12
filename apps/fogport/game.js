@@ -1,19 +1,21 @@
-import {turnBased,rival} from './rounds.js?v=12';
-import {arena,playRounds,reports} from './arena.js?v=12';
-import {attributes,equip} from './suit.js?v=12';
-import {profile} from './profile.js?v=12';
-import {labelKeys,keyGuide,shortcuts,fullscreen,fullscreenLabel} from './keys.js?v=12';
-import {guide} from './atlas.js?v=12';
-import {discover,expense,tasks} from './journal.js?v=12';
-import {forks,ports,placeId,risk,challenge} from './routes.js?v=12';
-import {enemies,damage,marked,reward,warning} from './combat.js?v=12';
-import {marketPage,view} from './market.js?v=12';
-import {price,sellStock,quote,byId} from './economy.js?v=12';
-import { home, make, breakdown, salvage, upgradeButtons } from './home.js?v=12';
-import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js?v=12';
-import { ITEM_DEFS, effSize, fmt } from './engine.js?v=12';
-import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=12';
-import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=12';
+import {packing} from './packing.js?v=13';
+import {proposal,footprint,turnLimit,rotation,canReturn} from './pack.js?v=13';
+import {turnBased,rival} from './rounds.js?v=13';
+import {arena,playRounds,reports} from './arena.js?v=13';
+import {attributes,equip} from './suit.js?v=13';
+import {profile} from './profile.js?v=13';
+import {labelKeys,keyGuide,shortcuts,fullscreen,fullscreenLabel} from './keys.js?v=13';
+import {guide} from './atlas.js?v=13';
+import {discover,expense,tasks} from './journal.js?v=13';
+import {forks,ports,placeId,risk,challenge} from './routes.js?v=13';
+import {enemies,damage,marked,reward,warning} from './combat.js?v=13';
+import {marketPage,view} from './market.js?v=13';
+import {price,sellStock,quote,byId} from './economy.js?v=13';
+import { home, make, breakdown, salvage, upgradeButtons } from './home.js?v=13';
+import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js?v=13';
+import { ITEM_DEFS, effSize, fmt } from './engine.js?v=13';
+import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=13';
+import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=13';
 
 const reactions = ['想再来一局','背包太小','战斗单调','收益偏低','规则难懂','动效太强'];
 
@@ -35,6 +37,8 @@ let audio;
 let exchanging;
 let removed, suggestions;
 let busy = false;
+let hands;
+let inspected;
 
 function notify(message) {
   toast.textContent = message;
@@ -71,6 +75,8 @@ function save() {
 }
 
 function modal(title, body, locked=false) {
+  hands?.clear();
+  dialog.dataset.item=inspected?.name===title?inspected.uid:'';
   dialog.dataset.toggle=({'本局战报':'J','角色装备':'C','仓库':'I','藏身处':'H','港区图鉴':'G','雾港交易所':'M','最近十局':'L','雾港行动指南':'?','出发整备':'B','随身补给':'Q'})[title]||'';
   dialog.classList.toggle('character',title==='角色装备');
   dialog.classList.toggle('battle',title.startsWith('遭遇'));
@@ -150,6 +156,11 @@ function summary(run) {
 
 function render(effect='') {
   const run = state.run;
+  hands?.clear();
+  inspected=null;moving=null;
+  if(run.phase!=='field'||['start','replay','next','route'].includes(effect)){
+    document.body.classList.remove('packingMode');hands?.reset();
+  }
   document.body.dataset.phase=run.phase;
   if (dialog.open) dialog.close();
   document.querySelector('header').innerHTML = header(state);
@@ -159,7 +170,8 @@ function render(effect='') {
   document.body.classList.toggle('greenUp',!!state.book.green);
   const intro=run.route && !run.practice && run.phase==='field' && !state.hintsOff && !state.history.length;
   const hint=run.turn===1?'先带上绷带，装入三类物资。搜到第三站后正常撤离可得 300 金币。':run.turn===2?'下一站有两条路线，选择前可比较风险，当前没拿走的物品会留在这里。':'想做第一件补给？把口粮或布卷留仓，在藏身处拆解成织物。';
-  main.innerHTML = (intro?`<aside class="tip"><span>${hint}</span>${button('dismiss','知道了')}</aside>`:'')+page + `<footer>${run.practice?'试算 · 不入账　':''}v1.2　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
+  main.innerHTML = (intro?`<aside class="tip"><span>${hint}</span>${button('dismiss','知道了')}</aside>`:'')+page + `<footer>${run.practice?'试算 · 不入账　':''}v1.3　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
+  setExpandLabel();
   labelKeys(main);labelKeys(document.querySelector('header'));fullscreenLabel();
   if (run.phase === 'summary' && !run.practice) main.querySelector('input').value = state.history[0]?.note || '';
   if (run.phase === 'enemy') encounter(run);
@@ -204,6 +216,7 @@ function help() {
     ${button('backup','导出完整存档')}${button('restore','恢复存档')}${previous?button('previous','还原上次备份'):''}</div>
     ${keyGuide()}
     <p><b>角色</b>　首站打开角色，选一件免费内衬。离开首站后换装在下一局生效。装备不会因行动失败而丢失。</p>
+    <p><b>背包</b>　悬停、拖动或打开详情后按 R 旋转长条物品。绿色可放，红色冲突。拖向另一件物品可交换相容位置。Ctrl 点击快速装入或放回本站拾取物。右键查看详情。按 Tab 切换背包视图，Esc 取消拖拽。触屏可点物品，再选「移动」或「旋转」并点击高亮格。</p>
     <p>首站点「整备」携带绷带。点击背包物品后选移动、旋转或固定，拖动可直接放置。每站可用一次补给。</p><p><b>搜</b>　每局最多探索六站，每站发现三件物资。点击装入背包，六格满了可以替换。品质描述仅作线索，真价要撤离后才知道。</p>
     <p><b>委托</b>　新局默认接受物资调度。点击场景右上角可在第一站更换委托，正常撤离时核算。旧版进行中的对局从下一局开始接取。</p>
     <p><b>打</b>　选 A 交战或 S 开盾后，双方每回合各自动出手一次。速度高者先手，同速我方优先。生命归零立即停止，不会再反击。胜率按双方属性和触发概率计算，主机只显示当前阶段。J 查看本局战报。</p>
@@ -251,11 +264,16 @@ function exchange(run) {
     ${run.bag.map(item=>line(item,button('toggle:'+item.uid,item.fixed?'已固定':removed.has(item.uid)?'取消丢弃':'选择丢弃',removed.has(item.uid)?'danger':'',item.fixed),run.market)).join('')}
     <div class="end">${button('swap',remaining<0?'还缺 '+(-remaining)+' 格':!valid?'需要连续格位':'确认替换 · 剩余 '+remaining+' 格','primary',!valid)}</div>`);
 }
-function pickup(run,item) {
-  run.bag=insert(run,item);
+function pickup(run,item,packed=insert(run,item)) {
+  const added=packed.at(-1);
+  added.foundAt=run.turn;
+  const shifted=run.bag.some((i,n)=>i.pos!==packed[n].pos||!!i.vertical!==packed[n].vertical);
+  const reason=[shifted?'已自动整理':'',!!item.vertical!==added.vertical?'已转为 '+footprint(added).join('×'):''].filter(Boolean);
+  run.bag=packed;
+  hands.remember(item.uid);
   delete run.undo;
   run.field.splice(run.field.indexOf(item),1);
-  notify(item.name+' 已装入背包');
+  notify([item.name+' 已装入背包',...reason].join(' · '));
 }
 function chooseTarget(run) {
   const targets = [...run.bag,...run.field].filter(item=>run.card.id==='narrow'?!item.known&&!item.supply:effSize(item)>1&&item.size!==4);
@@ -361,15 +379,32 @@ function act(action,id) {
         <p>开始后只能交战或紧急撤离，失败会失去背包与赏金。</p>
         <div class="actions">${button('leave','正常撤离','green')}${button('challenge','确认挑战','primary')}</div>`);
     case 'challenge': challenge(run);break;
-    case 'take':
-      if (!insert(run,item)) {
+    case 'expandBag':{
+      document.body.classList.toggle('packingMode');
+      setExpandLabel();
+      window.scrollTo(0,0);
+      document.activeElement?.blur();
+      return;
+    }
+    case 'back':
+      if(!item||!canReturn(run,item))return notify(item?.fixed?'请先取消固定':'仅能放回本站拾取的物资');
+      run.bag.splice(run.bag.indexOf(item),1);
+      delete item.pos;delete item.foundAt;delete run.undo;
+      run.field.push(item);
+      notify(item.name+' 已放回现场');
+      break;
+    case 'take':{
+      if(!run.field.includes(item))return;
+      const packed=insert(run,item);
+      if (!packed) {
         exchanging = item;
         suggestions=replacements(run,item);
         removed = new Set();
         return exchange(run);
       }
-      pickup(run,item);
+      pickup(run,item,packed);
       break;
+    }
     case 'suggest':
       removed=new Set(suggestions[id].items.map(i=>i.uid));
       return exchange(run);
@@ -382,18 +417,39 @@ function act(action,id) {
       run.bag = run.bag.filter(entry=>!removed.has(entry.uid));
       pickup(run,exchanging);
       break;
-    case 'view':
-      return modal(item.name,line(item,'',run.market)+`<p>${item.quality} · 丢弃后无法找回。</p>
-        <div class="actions">${button('move:'+id,'移动','',item.fixed)}${button('rotate:'+id,'旋转','',item.fixed||effSize(item)===1||item.size===4)}
-        ${button('pin:'+id,item.fixed?'取消固定':'固定')}${button('drop:'+id,'丢弃','danger',item.fixed)}</div>`);
+    case 'inspect':case 'view':
+      if(!item)return;
+      return itemView(run,item);
+    case 'flip':{
+      if(!item)return;
+      const reason=turnLimit(item);
+      if(reason)return feedback(reason);
+      if(run.field.includes(item))item.vertical=!item.vertical;
+      else{
+        const target=rotation(run,item);
+        if(!target)return feedback('没有空位可旋转，请先移动其他物品');
+        run.undo=layout(run);
+        Object.assign(item,target);
+      }
+      hands.remember(id);
+      const again=dialog.open&&dialog.dataset.item===id;
+      save();render('flip');
+      const info=item.name+' · '+footprint(item).join('×');
+      if(again)itemView(run,item,info);
+      else notify(info);
+      return;
+    }
     case 'pin': item.fixed=!item.fixed; delete run.undo; break;
     case 'move': case 'rotate':
+      if(item.fixed)return;
       moving=item;
       rotated=action==='rotate'?!item.vertical:!!item.vertical;
       return movingView(run);
-    case 'turn': rotated=!rotated; return movingView(run);
+    case 'turn':
+      if(!moving||turnLimit(moving))return;
+      rotated=!rotated; return movingView(run);
     case 'cell':
-      if (!dialog.open || !moving) return;
+      if (!dialog.open||!moving||!dialog.querySelector('.placing'))return;
       if (!place(run,moving,Number(id),rotated)) return movingView(run,'此处放不下，换个格位或旋转');
       break;
     case 'sort': {
@@ -445,7 +501,13 @@ function act(action,id) {
       state=pendingSave;
       pendingSave=null;
       break;
-    case 'drop': delete run.undo;run.bag.splice(run.bag.indexOf(item),1); break;
+    case 'drop':
+      if(!item||item.fixed||!run.bag.includes(item))return;
+      return modal('确认丢弃',line(item,'',run.market)+`<p>丢弃后无法找回。${canReturn(run,item)?'想腾位置也可以先放回现场。':''}</p>
+        <div class="actions">${button('close','取消')}${canReturn(run,item)?button('back:'+id,'放回现场','green'):''}${button('discard:'+id,'永久丢弃','danger')}</div>`);
+    case 'discard':
+      if(!item||item.fixed||!run.bag.includes(item))return;
+      delete run.undo;run.bag.splice(run.bag.indexOf(item),1);break;
     case 'choose': run.card=run.choices.find(card=>card.id===id); delete run.choices; break;
     case 'card':
       if(run.boss===3&&run.card.id==='reroll')return notify('核心已掉落，无法刷新现场');
@@ -615,72 +677,90 @@ function layout(run) {
   return Object.fromEntries(run.bag.map(i=>[i.uid,{pos:i.pos,vertical:!!i.vertical}]));
 }
 
-function place(run,item,pos,vertical) {
-  if (item.fixed || !fits(run,item,pos,vertical)) return false;
-  if (run.field.includes(item)) {
-    run.field.splice(run.field.indexOf(item),1);
-    run.bag.push(item);
-    delete run.undo;
-  } else run.undo=layout(run);
-  Object.assign(item,{pos,vertical});
-  return true;
+function setExpandLabel(){
+  const label=main.querySelector('[data-do="expandBag"] span');
+  if(!label)return;
+  const expanded=document.body.classList.contains('packingMode');
+  label.textContent=expanded?'收起':'放大';
+  label.parentElement.setAttribute('aria-expanded',String(expanded));
+}
+function feedback(message){
+  const status=dialog.open&&dialog.querySelector('.itemHint');
+  if(status)status.textContent=message;
+  else notify(message);
+}
+function itemView(run,item,message=''){
+  inspected=item;
+  const id=item.uid,bag=run.bag.includes(item),reason=turnLimit(item);
+  const canUse=consumable(item)&&healAmount(run,item);
+  const amount=price(item,run.market);
+  const dims=footprint(item).join('×');
+  modal(item.name,`<div class="inspectItem ${item.vertical?'upright':''}">
+    ${sprite(item)}<div><small>${item.category||'补给'}　·　${dims}　·　${bag?'背包':'现场'}</small>
+    <strong>${item.quality||'随身补给'}</strong>
+    <span>${item.supply?'补给品 · 撤离后回仓':'盲卖 '+fmt(amount)+'　·　每格 '+fmt(Math.round(amount/effSize(item)))}</span></div></div>
+    <p class="itemHint" role="status">${message||reason||'按 R 立即旋转，或选择格位手动放置'}</p>
+    <div class="actions itemMenu">
+    ${!bag?button('take:'+id,'装入背包','primary'):''}
+    ${button('move:'+id,'移动','',item.fixed)}
+    ${button('rotate:'+id,icon('spin')+'旋转','',!!reason)}
+    ${bag?button('pin:'+id,item.fixed?'取消固定':'固定'):''}
+    ${bag&&canUse?button('use:'+id,'使用 · +'+canUse+' 生命','green'):''}
+    ${canReturn(run,item)?button('back:'+id,'放回现场','green'):''}
+    ${bag?button('drop:'+id,'丢弃','danger',item.fixed):''}</div>`);
 }
 
+function place(run,item,pos,vertical) {
+  const plan=proposal(run,item,pos,vertical);
+  if(!plan)return false;
+  const pickup=run.field.includes(item);
+  if (pickup) {
+    run.field.splice(run.field.indexOf(item),1);
+    item.foundAt=run.turn;
+    run.bag.push(item);
+    delete run.undo;
+  } else {
+    run.undo=layout(run);
+    if(plan.swap)plan.swap.pos=item.pos;
+  }
+  Object.assign(item,{pos,vertical});
+  hands.remember(item.uid);
+  return true;
+}
 function movingView(run,warning='') {
   const copy={...run,bag:run.bag.filter(i=>i.uid!==moving.uid)};
-  modal('放置'+moving.name,`<p>${warning||'点击高亮格作为左上角'} · ${rotated?'竖向':'横向'} ${effSize(moving)} 格</p>
-    ${board(copy)}${effSize(moving)>1&&moving.size!==4?button('turn','旋转 R'):''}`);
-  for (const b of dialog.querySelectorAll('.slot')) {
-    if (!b.classList.contains('empty')) b.disabled=true;
-    else b.classList.toggle('valid',fits(run,moving,Number(b.dataset.do.split(':')[1]),rotated));
+  const can=Array.from({length:capacity(run)},(_,p)=>fits(run,moving,p,rotated));
+  modal('放置'+moving.name,`<div class="placing">
+    <div class="moveHead ${rotated?'upright':''}">${sprite(moving)}<strong>${footprint(moving,rotated).join('×')}</strong>
+    ${turnLimit(moving)?'':button('turn',icon('spin')+'旋转 R')}</div>
+    <p class="itemHint" role="status">${warning||(can.some(Boolean)?'点击高亮格作为物品左上角':'当前方向放不下，请旋转或先整理背包')}</p>
+    ${board(copy)}</div>`);
+  for(const b of dialog.querySelectorAll('.slot')){
+    if(!b.classList.contains('empty'))b.disabled=true;
+    else b.classList.toggle('valid',can[Number(b.dataset.do.split(':')[1])]);
   }
 }
-function point(event,run) {
-  const box=main.querySelector('.slots').getBoundingClientRect();
-  const x=Math.floor((event.clientX-box.left)*columns(run)/box.width);
-  const y=Math.floor((event.clientY-box.top)*(run.pack===2?3:2)/box.height);
-  return y*columns(run)+x;
-}
-let drag;
-main.ondragstart=event=>{
-  const uid=event.target.closest('[data-uid]')?.dataset.uid;
-  const run=state.run;
-  drag=[...run.bag,...run.field].find(i=>i.uid===uid);
-  if (!drag || drag.fixed) return event.preventDefault();
-  rotated=!!drag.vertical;
-  event.dataTransfer.setData('text/plain',uid);
-};
-function clearDrag() {
-  main.querySelectorAll('.hover,.conflict').forEach(el=>el.classList.remove('hover','conflict'));
-}
-main.ondragend=()=>{ drag=null; clearDrag() };
-main.ondragover=event=>{
-  if (!drag || !event.target.closest('.slots')) return;
-  event.preventDefault();
-  const pos=point(event,state.run);
-  clearDrag();
-  const valid=fits(state.run,drag,pos,rotated);
-  for (const p of cells(state.run,drag,pos,rotated)) {
-    main.querySelector(`[data-do="cell:${p}"]`)?.classList.add(valid?'hover':'conflict');
-  }
-  event.target.closest('.slot')?.classList.add(valid?'hover':'conflict');
-};
-main.ondrop=event=>{
-  event.preventDefault();
-  if (!drag || !event.target.closest('.slots')) return;
-  const item=drag, run=state.run, pos=point(event,run);
-  clearDrag();
+function commit(action,id,pos,vertical){
+  const r=state.run;
   transaction(()=>{
-    if (state.run!==run || !place(run,item,pos,rotated)) return notify('位置冲突，请重新放置');
-    save();render('take');beep(840);
+    if(busy||r!==state.run||r.phase!=='field')return;
+    if(dialog.open&&!(action==='flip'&&dialog.dataset.item===id))return;
+    if(action!=='place')return act(action,id);
+    const item=[...r.field,...r.bag].find(i=>i.uid===id);
+    if(!item||!place(r,item,pos,vertical))return notify('位置冲突，已保留原位');
+    save();render('place');beep(840);
   });
-};
+}
+hands=packing({main,dialog,run:()=>state.run,commit,notify});
 shortcuts(dialog,notify);
-document.addEventListener('keydown',event=>{
-  if(event.isComposing||event.repeat||event.ctrlKey||event.altKey||event.metaKey||
-    event.key.toLowerCase()!=='r'||event.target.closest('input,textarea,select,[contenteditable=true]'))return;
-  if (drag) rotated=!rotated;
-  else if (dialog.open && dialog.querySelector('[data-do="turn"]')) {
+document.addEventListener('keydown',e=>{
+  if(!dialog.open||e.isComposing||e.repeat||e.ctrlKey||e.altKey||e.metaKey||
+    e.key.toLowerCase()!=='r'||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  if(dialog.dataset.item){
+    e.preventDefault();commit('flip',dialog.dataset.item);
+  }else if(dialog.querySelector('.placing')){
+    e.preventDefault();
+    if(turnLimit(moving))return feedback(turnLimit(moving));
     rotated=!rotated;movingView(state.run);
   }
 });

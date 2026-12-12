@@ -1,8 +1,8 @@
-import {normalizeKit,attributes} from './suit.js?v=12';
-import {discover} from './journal.js?v=12';
-import {counter} from './combat.js?v=12';
-import { newBook } from './economy.js?v=12';
-import { effSize } from './engine.js?v=12';
+import {normalizeKit,attributes} from './suit.js?v=13';
+import {discover} from './journal.js?v=13';
+import {counter} from './combat.js?v=13';
+import { newBook } from './economy.js?v=13';
+import { effSize } from './engine.js?v=13';
 
 export const columns = run => run.pack ? 4 : 3;
 export const capacity = run => columns(run)*2 + (run.pack===2 ? 2 : 0);
@@ -43,8 +43,10 @@ export function arrange(run, bag=run.bag, preserve=false) {
     const fixed=(preserve || item.fixed) && Number.isInteger(item.pos);
     const options=Array.from({length:capacity(run)},(_,i)=>i);
     if (run.pack===2 && consumable(item) && effSize(item)===1) options.unshift(8,9);
-    for (const p of fixed ? [item.pos] : options) {
-      for (const vertical of fixed ? [!!item.vertical] : [false,true]) {
+    // Backtracking writes candidates to item. Keep the original preference stable.
+    const preferred=preserve||fixed ? !!bag.find(i=>i.uid===item.uid).vertical : false;
+    for (const vertical of fixed || turnLimit(item) ? [preferred] : [preferred,!preferred]) {
+      for (const p of fixed ? [item.pos] : options) {
         const target=cells(run,item,p,vertical);
         if (!target.length) continue;
         const bits=target.reduce((sum,c)=>sum|(1<<c),0);
@@ -125,4 +127,40 @@ export function migrate(state) {
   }
   discover(state);
   return state;
+}
+
+// One geometry model for the item label, pointer preview, keyboard and touch.
+export function footprint(item,vertical=item.vertical){
+ const n=effSize(item);
+ return n===4?[2,2]:vertical?[1,n]:[n,1];
+}
+export function turnLimit(item){
+ if(item.fixed)return '物品已固定，先取消固定';
+ const [w,h]=footprint(item);
+ if(w===h)return w+'×'+h+' 为方形，无需旋转';
+ if(w>2)return '主袋仅两行，三格长物只能横放';
+ return '';
+}
+export function rotation(run,item){
+ if(turnLimit(item))return null;
+ const width=columns(run),vertical=!item.vertical;
+ const dist=p=>Math.abs(p%width-item.pos%width)+Math.abs(Math.floor(p/width)-Math.floor(item.pos/width));
+ const pos=Array.from({length:width*2},(_,p)=>p).sort((a,b)=>dist(a)-dist(b)).find(p=>fits(run,item,p,vertical));
+ return pos===undefined?null:{pos,vertical};
+}
+// Swaps stay inside the bag. A field pickup never displaces an owned item.
+export function proposal(run,item,pos,vertical){
+ if(item.fixed)return null;
+ const target=cells(run,item,pos,vertical);
+ if(!target.length)return null;
+ const other=run.bag.filter(i=>i.uid!==item.uid&&cells(run,i).some(p=>target.includes(p)));
+ if(!other.length)return {pos,vertical};
+ if(!run.bag.includes(item)||other.length!==1||other[0].fixed)return null;
+ const swap=other[0],back=cells(run,swap,item.pos);
+ if(!back.length||back.some(p=>target.includes(p)))return null;
+ if(!fits({...run,bag:run.bag.filter(i=>i!==item)},swap,item.pos,swap.vertical))return null;
+ return {pos,vertical,swap};
+}
+export function canReturn(run,item){
+ return run.bag.includes(item)&&!item.fixed&&!item.brought&&item.foundAt===run.turn&&run.field.length<4;
 }

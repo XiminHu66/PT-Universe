@@ -1,8 +1,8 @@
-import {turnBased,simulate} from './rounds.js?v=12';
-import {attributes} from './suit.js?v=12';
-import {risk} from './routes.js?v=12';
-import { mulberry32, effSize, RISK_TABLE } from './engine.js?v=12';
-import { price } from './economy.js?v=12';
+import {turnBased,simulate} from './rounds.js?v=13';
+import {attributes} from './suit.js?v=13';
+import {risk} from './routes.js?v=13';
+import { mulberry32, effSize, RISK_TABLE } from './engine.js?v=13';
+import { price } from './economy.js?v=13';
 
 export const enemies={
   core:{name:'港口主机',sprite:11},
