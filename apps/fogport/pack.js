@@ -1,7 +1,8 @@
-import {discover} from './journal.js?v=10';
-import {counter} from './combat.js?v=10';
-import { newBook } from './economy.js?v=10';
-import { effSize } from './engine.js?v=10';
+import {normalizeKit,attributes} from './suit.js?v=11';
+import {discover} from './journal.js?v=11';
+import {counter} from './combat.js?v=11';
+import { newBook } from './economy.js?v=11';
+import { effSize } from './engine.js?v=11';
 
 export const columns = run => run.pack ? 4 : 3;
 export const capacity = run => columns(run)*2 + (run.pack===2 ? 2 : 0);
@@ -66,7 +67,7 @@ export function insert(run,item) {
 export function healAmount(run,item) {
   if (run.usedAt===run.turn || !run.hp) return 0;
   const amount=item.defId==='wrap' ? (run.clinic===2?30:25) : item.defId==='med-kit'?50:0;
-  return Math.min(100-run.hp,amount);
+  return amount?Math.max(0,Math.min(attributes(run).max-run.hp,amount+attributes(run).heal)):0;
 }
 
 export function useSupply(run,item) {
@@ -88,7 +89,7 @@ export function useSupply(run,item) {
 
 export function migrate(state) {
   const r=state.run;
-  if(![undefined,3,4,5,6,10].includes(state.schemaVersion) || !r ||
+  if(![undefined,3,4,5,6,10,11].includes(state.schemaVersion) || !r ||
     !Number.isFinite(state.cash)||!['A','B'].includes(r.version)||
     !Number.isInteger(r.calls)||r.calls<0||r.calls>200 ||
     !['field','enemy','market','summary'].includes(r.phase)||
@@ -107,7 +108,8 @@ export function migrate(state) {
   }
   state.materials ??= {};
   state.wanted ??= [];
-  state.schemaVersion=10;
+  state.schemaVersion=11;
+  normalizeKit(state);
   state.run.rulesVersion??=state.run.legacy?2:6;
   state.speed??=1;
   state.book ??= newBook(crypto.getRandomValues(new Uint32Array(1))[0]);

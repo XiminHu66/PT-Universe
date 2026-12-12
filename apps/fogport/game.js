@@ -1,14 +1,17 @@
-import {guide} from './atlas.js?v=10';
-import {discover,expense,tasks} from './journal.js?v=10';
-import {forks,ports,placeId,risk,bossHit,challenge} from './routes.js?v=10';
-import {enemies,damage,marked,reward,warning} from './combat.js?v=10';
-import {marketPage,view} from './market.js?v=10';
-import {price,sellStock,quote,byId} from './economy.js?v=10';
-import { home, make, breakdown, salvage, upgradeButtons } from './home.js?v=10';
-import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js?v=10';
-import { ITEM_DEFS, effSize, fmt } from './engine.js?v=10';
-import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=10';
-import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=10';
+import {attributes,equip} from './suit.js?v=11';
+import {profile} from './profile.js?v=11';
+import {labelKeys,keyGuide,shortcuts,fullscreen,fullscreenLabel} from './keys.js?v=11';
+import {guide} from './atlas.js?v=11';
+import {discover,expense,tasks} from './journal.js?v=11';
+import {forks,ports,placeId,risk,bossHit,challenge} from './routes.js?v=11';
+import {enemies,damage,marked,reward,warning} from './combat.js?v=11';
+import {marketPage,view} from './market.js?v=11';
+import {price,sellStock,quote,byId} from './economy.js?v=11';
+import { home, make, breakdown, salvage, upgradeButtons } from './home.js?v=11';
+import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js?v=11';
+import { ITEM_DEFS, effSize, fmt } from './engine.js?v=11';
+import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=11';
+import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=11';
 
 const reactions = ['想再来一局','背包太小','战斗单调','收益偏低','规则难懂','动效太强'];
 
@@ -66,8 +69,12 @@ function save() {
 }
 
 function modal(title, body, locked=false) {
-  dialog.classList.toggle('wide',title==='港区图鉴'||title==='藏身处'||title==='雾港交易所');
+  dialog.dataset.toggle=({'角色装备':'C','仓库':'I','藏身处':'H','港区图鉴':'G','雾港交易所':'M','最近十局':'L','雾港行动指南':'?','出发整备':'B','随身补给':'Q'})[title]||'';
+  dialog.classList.toggle('character',title==='角色装备');
+  dialog.classList.toggle('battle',title.startsWith('遭遇'));
+  dialog.classList.toggle('wide',title==='雾港行动指南'||title==='港区图鉴'||title==='藏身处'||title==='雾港交易所');
   dialog.innerHTML = `<h2 id="modal-title">${title}${locked?'':`<button data-do="close" aria-label="关闭">${icon('close')}</button>`}</h2>${body}`;
+  labelKeys(dialog);
   dialog.dataset.locked = String(locked);
   if (!dialog.open) dialog.showModal();
   if(!['藏身处','雾港交易所'].includes(title))dialog.scrollTop=0;
@@ -87,11 +94,15 @@ function encounter(run) {
     return button(guard?'shield':'fight',guard&&!run.shield?'护盾已消耗':
       label+'　−'+hit+' · '+(hit>=run.hp?'致命':'剩 '+(run.hp-hit)+' 生命'),guard?'green':'primary',guard&&!run.shield);
   };
-  modal('遭遇'+enemy.name,`<div class="duel" style="--zone:url('./zone${placeId(run)}.webp')">
+  modal('遭遇'+enemy.name,`<div class="duel ${run.enemy==='core'?'core':''}" style="--zone:url('./zone${placeId(run)}.webp')">
       <div class="hero">${art(12)}</div>
       <div class="enemy">${run.enemy==='core'?sprite({defId:'core'}):art(enemy.sprite)}</div>
-      <div class="burst"></div><div class="damage"></div></div>
-    <div class="battleInfo"><p>生命 <strong>${run.hp} / 100</strong>　·　击败赏金 <b>+${reward(run)}</b></p>
+      <div class="bolt"></div><div class="burst"></div><div class="returnPulse"></div>
+      <div class="impact">${Array.from({length:12},(_,i)=>`<i style="--angle:${i*30}deg"></i>`).join('')}</div>
+      <div class="damage"></div><div class="battleResult"></div>
+      <div class="vitals"><span>生命 <strong>${run.hp}</strong> / ${attributes(run).max}</span><div><i style="width:${run.hp*100/attributes(run).max}%"></i></div></div>
+      <div class="opponent">${enemy.name}${run.enemy==='core'?'　'+run.boss+' / 2':''}</div></div>
+    <div class="battleInfo"><p>生命 <strong>${run.hp} / ${attributes(run).max}</strong>　·　击败赏金 <b>+${reward(run)}</b></p>
     <p class="threat">${warning(run)}</p>
     ${marked(run)?`<div class="marked">${sprite(marked(run))} 回收目标 · ${marked(run).name}　${effSize(marked(run))} 格</div>`:''}
     <div class="actions">${medical(run)}</div>
@@ -136,6 +147,7 @@ function summary(run) {
 
 function render(effect='') {
   const run = state.run;
+  document.body.dataset.phase=run.phase;
   if (dialog.open) dialog.close();
   document.querySelector('header').innerHTML = header(state);
   const page = run.phase==='market'?market(run):run.phase==='summary'?summary(run):field(run,state.wanted);
@@ -144,7 +156,8 @@ function render(effect='') {
   document.body.classList.toggle('greenUp',!!state.book.green);
   const intro=run.route && !run.practice && run.phase==='field' && !state.hintsOff && !state.history.length;
   const hint=run.turn===1?'先带上绷带，装入三类物资。搜到第三站后正常撤离可得 300 金币。':run.turn===2?'下一站有两条路线，选择前可比较风险，当前没拿走的物品会留在这里。':'想做第一件补给？把口粮或布卷留仓，在藏身处拆解成织物。';
-  main.innerHTML = (intro?`<aside class="tip"><span>${hint}</span>${button('dismiss','知道了')}</aside>`:'')+page + `<footer>${run.practice?'试算 · 不入账　':''}v1.0　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
+  main.innerHTML = (intro?`<aside class="tip"><span>${hint}</span>${button('dismiss','知道了')}</aside>`:'')+page + `<footer>${run.practice?'试算 · 不入账　':''}v1.1　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
+  labelKeys(main);labelKeys(document.querySelector('header'));fullscreenLabel();
   if (run.phase === 'summary' && !run.practice) main.querySelector('input').value = state.history[0]?.note || '';
   if (run.phase === 'enemy') encounter(run);
   else if (run.choices && run.phase==='field') {
@@ -186,6 +199,8 @@ function showContracts(run) {
 function help() {
   modal('雾港行动指南',`<div class="actions">${button('speed','战斗 ×'+state.speed)}${button('motion',state.reduced?'恢复动效':'减少动效')}
     ${button('backup','导出完整存档')}${button('restore','恢复存档')}${previous?button('previous','还原上次备份'):''}</div>
+    ${keyGuide()}
+    <p><b>角色</b>　首站打开角色，选一件免费内衬。离开首站后换装在下一局生效。装备不会因行动失败而丢失。</p>
     <p>首站点「整备」携带绷带。点击背包物品后选移动、旋转或固定，拖动可直接放置。每站可用一次补给。</p><p><b>搜</b>　每局最多探索六站，每站发现三件物资。点击装入背包，六格满了可以替换。品质描述仅作线索，真价要撤离后才知道。</p>
     <p><b>委托</b>　新局默认接受物资调度。点击场景右上角可在第一站更换委托，正常撤离时核算。旧版进行中的对局从下一局开始接取。</p>
     <p><b>打</b>　搜索前查看遇敌率。交战自动结算，初始护盾抵消 40 点伤害，电容可在耗尽后补充一次。干扰器可以阻断警戒、重击或夺取。紧急撤离会丢弃最后装入的物品。第三站可选一张战术卡。</p>
@@ -248,6 +263,17 @@ function act(action,id) {
   const item = [...run.bag,...run.field].find(item=>item.uid===id);
   if (run.practice && ['stock','home','target-price','clear-price','watch'].includes(action)) return notify('试算中，正式开局后可管理库存');
   switch (action) {
+    case 'profile':return modal('角色装备',profile(state));
+    case 'equip':{
+      const scroll=dialog.scrollTop;
+      const report=equip(state,id);
+      if(!report)return;
+      save();render();
+      modal('角色装备',profile(state,report));
+      dialog.scrollTop=scroll;
+      dialog.querySelector('[data-do="equip:'+id+'"]')?.focus({preventScroll:true});
+      return;
+    }
     case 'dismiss':state.hintsOff=true;break;
     case 'guide':return modal('港区图鉴',guide(state,id||'all'));
     case 'market': case 'filter': case 'ticker': case 'days': case 'watch':
@@ -324,7 +350,7 @@ function act(action,id) {
       delete run.report;search(run,Number(id));break;
     case 'boss':
       return modal('港口主机 · 可选挑战',`<div class="item">${sprite({defId:'core'})}<div>专属核心 · 2 格　赏金 +750<small>击败后请先拾取核心，再撤离。</small></div></div>
-        <p>两次冲击分别造成 ${bossHit(run,1)+10} 和 ${bossHit(run,2)+10} 伤害。当前生命 ${run.hp}。护盾可挡 40，干扰器可抵消两段各 10 点附加伤害。</p>
+        <p>两次冲击分别造成 ${bossHit(run,1)+10-attributes(run).extra} 和 ${bossHit(run,2)+10-attributes(run).extra} 伤害。当前生命 ${run.hp}。护盾可挡 ${attributes(run).shield}，干扰器可抵消两段各 10 点附加伤害。</p>
         <p>本站共用一次补给额度。开始后只能交战或紧急撤离，失败会失去背包与赏金。</p>
         <div class="actions">${button('leave','正常撤离','green')}${button('challenge','确认挑战','primary')}</div>`);
     case 'challenge': challenge(run);break;
@@ -373,7 +399,7 @@ function act(action,id) {
     case 'undo':
       if (run.undo) for (const i of run.bag) Object.assign(i,run.undo[i.uid]);
       delete run.undo; break;
-    case 'meds': return modal('随身补给',`<p>生命 ${run.hp} / 100 · 每站一次</p><div class="actions">${medical(run)}</div>`);
+    case 'meds': return modal('随身补给',`<p>生命 ${run.hp} / ${attributes(run).max} · 每站一次</p><div class="actions">${medical(run)}</div>`);
     case 'use':
       useSupply(run,item);
       delete run.undo;
@@ -426,16 +452,26 @@ function act(action,id) {
       const enemy=enemies[run.enemy]||enemies.legacy;
       const stolen=marked(run);
       const bounty=reward(run);
+      const before=run.hp;
       fight(run,guard);
-      run.report=`${enemy.name} · 生命 −${loss}${run.hp?' · 赏金 +'+bounty:' · 行动失败'}${run.hp&&stolen?' · 失去'+stolen.name:''}`;
+      const impact=loss?'生命 −'+(before-run.hp):'伤害已抵消';
+      const result=!run.hp?'行动失败':run.phase==='enemy'?'进入第二阶段':'赏金 +'+bounty;
+      run.report=`${enemy.name} · ${impact} · ${result}${run.hp&&stolen?' · 失去'+stolen.name:''}`;
       busy=true;
-      dialog.querySelector('.battleInfo').hidden=true;
+      const infoHeight=dialog.querySelector('.battleInfo').offsetHeight;
       dialog.querySelector('.options').innerHTML=button('skip','跳过演出');
       const scene=dialog.querySelector('.duel');
-      scene.style.setProperty('--duration',1.4/state.speed+'s');
+      labelKeys(dialog);
+      scene.style.setProperty('--duration',1.8/state.speed+'s');
+      if(run.phase==='enemy')scene.classList.add('nextWave');
+      scene.querySelector('.vitals strong').textContent=run.hp;
+      scene.querySelector('.vitals i').style.width=run.hp*100/attributes(run).max+'%';
+      scene.querySelector('.battleResult').textContent=!run.hp?'行动失败':run.phase==='enemy'?'主机重启':'击破 +'+bounty;
+      dialog.querySelector('.battleInfo').outerHTML=`<div class="combatLog" style="min-height:${infoHeight}px" role="status">${run.report}</div>`;
+      dialog.scrollTop=0;
       scene.classList.add('action',guard?'shielded':'hit');
       if(!run.hp) scene.classList.add('failed');
-      scene.querySelector('.damage').textContent=(guard?'护盾 · ':'')+'−'+loss;
+      scene.querySelector('.damage').textContent=(guard?'护盾 · ':'')+(loss?'−'+(before-run.hp):'完全吸收');
       const complete=()=>{
         if (!busy) return;
         busy=false;
@@ -443,7 +479,7 @@ function act(action,id) {
         if (run.hp && !run.choices&&run.phase!=='enemy') notify(run.report);
         render('combat');
       };
-      const timer=setTimeout(complete,state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches?40:1400/state.speed);
+      const timer=setTimeout(complete,state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches?40:1800/state.speed);
       dialog.querySelector('[data-do="skip"]').onclick=()=>{clearTimeout(timer);complete()};
       break;
     }
@@ -540,6 +576,7 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('[data-do]');
   if (!target || busy || target.dataset.do==='skip') return;
   const [action,id]=target.dataset.do.split(':');
+  if(action==='fullscreen')return fullscreen(notify);
   transaction(()=>{
     if (!target.isConnected || busy) return;
     act(action,id);
@@ -623,8 +660,10 @@ main.ondrop=event=>{
     save();render('take');beep(840);
   });
 };
+shortcuts(dialog,notify);
 document.addEventListener('keydown',event=>{
-  if (event.key.toLowerCase()!=='r' || event.target.matches('input')) return;
+  if(event.isComposing||event.repeat||event.ctrlKey||event.altKey||event.metaKey||
+    event.key.toLowerCase()!=='r'||event.target.closest('input,textarea,select,[contenteditable=true]'))return;
   if (drag) rotated=!rotated;
   else if (dialog.open && dialog.querySelector('[data-do="turn"]')) {
     rotated=!rotated;movingView(state.run);

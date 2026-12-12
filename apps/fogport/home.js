@@ -1,9 +1,9 @@
-import { ITEM_DEFS, fmt } from './engine.js?v=10';
-import { button, art, sprite } from './ui.js?v=10';
+import { ITEM_DEFS, fmt } from './engine.js?v=11';
+import { button, art, sprite } from './ui.js?v=11';
 
 const materials={cloth:'织物',metal:'金属',chip:'电子件',drug:'医疗材料'};
 const icons={cloth:3,metal:4,chip:5,drug:6};
-import {scrapTable as salvage,expense} from './journal.js?v=10';
+import {scrapTable as salvage,expense} from './journal.js?v=11';
 export {salvage};
 const stations=['工作台','医务角','货架','防护区','行情终端'];
 const recipes={

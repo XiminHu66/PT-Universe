@@ -1,0 +1,57 @@
+dialog.battle{width:min(96vw,1450px);padding:clamp(14px,2.4vh,32px)}
+.battle h2{font-size:clamp(18px,2.4vh,26px);margin-bottom:12px}
+.battle .duel{height:clamp(200px,calc(89dvh - 345px),58dvh);background-image:linear-gradient(#0513167f,transparent 44%,#07131933),var(--zone);isolation:isolate;container-type:size}
+.battle .hero,.battle .enemy{height:auto;width:min(61cqh,31%);bottom:9%;left:21%;translate:-50% 0;z-index:1}
+.battle .enemy{width:min(51cqh,26%);left:79%;bottom:22%;right:auto;filter:drop-shadow(0 5px 10px #351112a8)}
+.battle .enemy .sprite{animation:floatDrone 3s ease-in-out infinite}
+.battle .core .enemy .sprite{filter:drop-shadow(0 0 14px #ff7c47)}
+.battle .vitals,.battle .opponent,.duel .battleResult,.battle .damage{position:absolute;top:5%;left:4%;background:#091417d9;z-index:3;border-radius:6px;padding:8px 12px;font:600 clamp(12px,1.3vw,18px) var(--mono)}
+.battle .vitals div{margin-top:5px;background:#572c29;border-radius:4px;overflow:hidden}
+.battle .vitals i{display:block;background:#ff846c;height:6px;transition:width calc(var(--duration)*.17) ease-out calc(var(--duration)*.33)}
+.battle .opponent{left:auto;right:4%;color:#ffb49e}
+.duel .battleResult,.battle .damage{opacity:0;top:31%;left:79%;translate:-50% 0;white-space:nowrap;color:var(--amber)}
+.battle .damage{left:21%;color:#ffad99}
+.battle .shielded .damage,.battle .battleResult{color:var(--mint)}
+.battle .failed .battleResult{color:#ffad99}
+.battle .options{grid-template-columns:repeat(3,1fr)}
+.battle .options button{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 8px}
+.battle .options button:only-child{grid-column:1/-1}
+.battleInfo p:empty,.battleInfo .actions:empty{display:none}
+.combatLog{color:var(--amber);display:grid;place-items:center;text-align:center}
+.battle .duel.action .hero{animation:brace var(--duration) both}
+.battle .duel.action .enemy{animation:knockback var(--duration) both}
+.battle .action.failed .hero{animation-name:fallDown}
+.battle .action:is(.failed,.nextWave) .enemy{animation-name:reboot}
+.battle .action .damage{animation:hpLoss var(--duration) both}
+.battle .action .battleResult{animation:verdict var(--duration) both}
+.battle .duel.action .burst,.action .impact{position:absolute;top:57%;left:21%;translate:-50% -50%;height:auto;width:min(60cqh,34%);aspect-ratio:1;border-radius:50%;z-index:2;animation:absorb var(--duration) both}
+.battle .duel.action.shielded .burst{background:radial-gradient(circle,#27edff11 38%,#6ef8ff70 67%,#a0fff7);border:3px solid #b9fff9;animation-name:guardRing}
+.battle .action .impact{left:79%;top:51%;width:min(42cqh,26%);background:radial-gradient(#ffefb1 5%,#ff990063 37%,transparent 70%);animation:blast var(--duration) both}
+.impact i{position:absolute;top:50%;left:50%;width:22%;height:3%;background:#fff8ae;box-shadow:0 0 8px #ffae00;transform-origin:left;transform:rotate(var(--angle)) translateX(115%)}
+.impact i:nth-child(even){width:14%;background:#ff9922;transform:rotate(var(--angle)) translateX(260%)}
+.battle .action :is(.bolt,.returnPulse){position:absolute;left:21%;width:58%;height:5px;top:55%;background:#fff6da;box-shadow:0 0 12px 5px #ff6827;transform-origin:right;animation:incoming var(--duration) both;z-index:2}
+.battle .action .returnPulse{transform-origin:left;box-shadow:0 0 15px 6px #56ebeb;animation-name:counterPulse}
+.failed :is(.returnPulse,.impact){display:none}
+@keyframes floatDrone{50%{transform:translateY(-5%)}}
+@keyframes incoming{0%,19%{opacity:0;transform:scaleX(0)}34%{opacity:1;transform:scaleX(1)}43%,100%{opacity:0}}
+@keyframes counterPulse{0%,54%{opacity:0;transform:scaleX(0)}68%{opacity:1;transform:scaleX(1)}78%,100%{opacity:0}}
+@keyframes guardRing{0%,10%{opacity:0;transform:scale(.25)}24%,42%{opacity:1;transform:scale(1)}57%,100%{opacity:0;transform:scale(1.2)}}
+@keyframes absorb{0%,31%{opacity:0;transform:scale(.1)}38%{opacity:1}51%,100%{opacity:0;transform:scale(1.1)}}
+@keyframes hpLoss{0%,34%{opacity:0;transform:translateY(30px)}48%,83%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes verdict{0%,69%{opacity:0;transform:translateY(20px)}83%,100%{opacity:1;transform:none}}
+@keyframes brace{0%,32%{transform:none}39%{transform:translateX(-13%) rotate(-7deg)}58%{transform:translateX(15%) rotate(6deg)}100%{transform:none}}
+@keyframes fallDown{0%,33%{transform:none}74%,100%{transform:translate(-19%,22%) rotate(-75deg);opacity:.45}}
+@keyframes knockback{0%{transform:none}24%,54%{transform:translateX(-14%)}69%{opacity:1}90%,100%{transform:translate(25%,29%) rotate(65deg);opacity:0}}
+@keyframes reboot{25%,60%{transform:translateX(-15%)}78%{transform:translateX(12%);filter:brightness(2)}}
+@keyframes blast{0%,64%{opacity:0;transform:scale(.15)}73%{opacity:1}94%,100%{opacity:0;transform:scale(1.55)}}
+@media(max-width:900px){
+ .battle .duel{height:clamp(165px,30dvh,290px)}
+ .battle .options{grid-template-columns:1fr}
+ .battle .options button{font-size:14px;padding:10px 6px}
+ .battleInfo p{font-size:14px;margin:6px 0}
+ .battle .hero{width:min(70cqh,39%)}.battle .enemy{width:min(52cqh,33%);bottom:21%}
+ .battle .duel{max-height:65vw}
+ .battle .vitals,.battle .opponent,.battle .damage,.battle .battleResult{padding:6px}
+}
+.duel:not(.action) .impact{display:none}
+@media(prefers-reduced-motion:reduce){.battle *{animation:none!important;transition:none!important}}

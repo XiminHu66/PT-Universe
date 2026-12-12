@@ -1,10 +1,11 @@
-import {scrapTable,stamp,advance,expense} from './journal.js?v=10';
-import {forks,draw,bossStep} from './routes.js?v=10';
-import { damage, reward, consequences, encounterType, riskNext } from './combat.js?v=10';
-import { price, indexOf, closeBook, sellStock } from './economy.js?v=10';
-import { bandage, migrate } from './pack.js?v=10';
+import {fit} from './suit.js?v=11';
+import {scrapTable,stamp,advance,expense} from './journal.js?v=11';
+import {forks,draw,bossStep} from './routes.js?v=11';
+import { damage, reward, consequences, encounterType, riskNext } from './combat.js?v=11';
+import { price, indexOf, closeBook, sellStock } from './economy.js?v=11';
+import { bandage, migrate } from './pack.js?v=11';
 import { mulberry32, genCandidates, drawCardPair, narrowedRange, effSize,
-  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js?v=10';
+  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js?v=11';
 
 export const sites = ['雾港码头','集装箱堆场','旧海关','检修船坞','中转仓库','封锁区'];
 export const slots = items => items.reduce((sum, item) => sum + effSize(item), 0);
@@ -171,7 +172,7 @@ export function finish(state) {
   state.cash+=net(run);
   if (state.book && !run.legacy) closeBook(state.book);
   const {seed, version, level, turn, outcome, blind, contract, bonus} = run;
-  state.history.unshift({id:run.id,period:run.market?.period, seed, version, level, turn, outcome, blind, contract, bonus, route:run.route,boss:run.boss,grant:run.grant,profit: net(run)});
+  state.history.unshift({id:run.id,period:run.market?.period, seed, version, level, turn, outcome, blind, contract, bonus, kit:run.kit,route:run.route,boss:run.boss,grant:run.grant,profit: net(run)});
   state.history.length = Math.min(10, state.history.length);
 }
 
@@ -185,6 +186,7 @@ export function fresh() {
 export function deploy(state,version) {
   const run=start(crypto.getRandomValues(new Uint32Array(1))[0],version,state.level);
   run.market={period:state.book.period,prices:state.book.prices,previous:state.book.points.at(-2)?.prices};
+  fit(run,state.kit);
   run.pack=state.pack;
   run.clinic=state.clinic;
   state.run=run;
@@ -213,6 +215,7 @@ export function trial(state) {
     run.calls=0;run.turn=0;search(run);
   }
   run.market=original.market;
+  fit(run,original.kit);
   run.pack=original.pack;
   run.clinic=original.clinic;
   run.contract=original.contract??'supply';

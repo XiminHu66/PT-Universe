@@ -1,11 +1,13 @@
-import {ports,placeId,forks,tier,ranks} from './routes.js?v=10';
-import { riskNext, counter, enemies } from './combat.js?v=10';
-import { price,indexOf } from './economy.js?v=10';
-import { capacity, columns, cells, healAmount, consumable } from './pack.js?v=10';
-import { ITEM_DEFS, RISK_TABLE, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize } from './engine.js?v=10';
-import { slots, sites, value, net, contracts, progress } from './run.js?v=10';
+import {ports,placeId,forks,tier,ranks} from './routes.js?v=11';
+import {attributes} from './suit.js?v=11';
+import { riskNext, counter, enemies } from './combat.js?v=11';
+import { price,indexOf } from './economy.js?v=11';
+import { capacity, columns, cells, healAmount, consumable } from './pack.js?v=11';
+import { ITEM_DEFS, RISK_TABLE, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize } from './engine.js?v=11';
+import { slots, sites, value, net, contracts, progress } from './run.js?v=11';
 
 const paths = {
+  expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   radar:'M22 12a10 10 0 1 1-10-10m6 10a6 6 0 1 1-6-6m0 6L21 3M12 12h.01',
   box:'M3 8l9-5 9 5v10l-9 4-9-4zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5',
   history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2',
@@ -43,12 +45,14 @@ export function header(state) {
   return `<div class="wrap top">
     <strong>${state.quest===4?'🏅':sprite(15)}撤离估价所</strong>
     <nav>${button('field',icon('radar')+'行动','active')}
+    ${button('profile','角色','roleLink')}
     ${button('home','藏身处')}
     ${button('stock',icon('box')+'仓库'+(state.stock.length?` · ${state.stock.length}`:''))}
     ${button('market','行情')}
     ${button('guide','图鉴')}
     ${button('history',icon('history')+'记录')}</nav>
     <span class="cash" title="已入账资金">${icon('coin')} ${fmt(state.cash)}</span>
+    <button data-do="fullscreen" aria-label="全屏">${icon('expand')}<span>全屏</span></button>
     <button data-do="sound" aria-label="${state.sound?'关闭':'开启'}音效">${icon(sound)}</button>
     <button data-do="help" aria-label="玩法帮助">${icon('help')}</button>
   </div>`;
@@ -142,8 +146,8 @@ export function field(run,wanted=[]) {
     ${objective(run)}
     <div class="location"><span>${icon('pin')} 雾港区　/　0${run.turn}</span>
     <h1>${run.route?ports[placeId(run)][0]:sites[run.turn-1]}</h1>
-    <div class="hp">${icon('heart')}<div><i style="width:${run.hp}%"></i></div>${run.hp} / 100</div>
-    <small>${icon('shield')} ${run.shield?'护盾可用':'护盾耗尽'} ${run.bounty?'　赏金 +'+run.bounty:''}</small></div>
+    <div class="hp">${icon('heart')}<div><i style="width:${run.hp*100/attributes(run).max}%"></i></div>${run.hp} / ${attributes(run).max}</div>
+    <small>${icon('shield')} ${run.shield?'护盾 '+attributes(run).shield:'护盾耗尽'}　减伤 ${run.level*5+attributes(run).extra} ${run.bounty?'　赏金 +'+run.bounty:''}</small></div>
     <div class="track">搜索进度 <strong>0${run.turn} / 0${MAX_ACTIONS}</strong><div>${steps}</div></div>
   </div>
   <div class="layout">
@@ -154,7 +158,7 @@ export function field(run,wanted=[]) {
   </div>
   <div class="controls">
     <div class="risk">${options.length?'下一站 · 路线分叉':final?(run.boss===3?'主机已关闭':'已到达最后一站'):`${icon('risk')} 下次遇敌率 <strong>${chance}</strong>`}
-    <small>${options.length?'查看风险、物资与需求':final?'整理好背包后撤离结算':run.alert?'已被侦察 · 基础 '+Math.round(RISK_TABLE[run.turn]*100)+'% + 警戒 15%':'继续搜索会放弃现场剩余物资'}</small></div>
+    <small>${options.length?'查看风险、物资与需求':final?'整理好背包后撤离结算':run.alert?'已被侦察 · 基础 '+Math.round(RISK_TABLE[run.turn]*100)+'% + 警戒 15%'+(attributes(run).evade?' − 目镜 3%':''):'继续搜索会放弃现场剩余物资'}</small></div>
     ${run.card?button('card',icon('card')+run.card.name,'tactic',final&&run.card.id==='insight'):''}
     ${button('leave',icon('exit')+'撤离结算','green')}
     ${final?(run.route&&!run.boss?button('boss','挑战主机','primary'):''):button('next',icon('search')+(options.length?'选择路线':'继续搜索'),'primary')}

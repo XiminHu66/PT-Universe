@@ -1,4 +1,4 @@
-import {ITEM_DEFS} from './engine.js?v=10';
+import {ITEM_DEFS} from './engine.js?v=11';
 export const scrapTable={
  'ration-case':['cloth',4],'stable-part':['metal',1],'drone-frame':['metal',4],
  'circuit-board':['chip',2],'cipher-module':['chip',3],'med-kit':['drug',2],

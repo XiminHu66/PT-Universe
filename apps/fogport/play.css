@@ -89,15 +89,8 @@ main:is([data-effect=take],[data-effect=swap],[data-effect=use]) .walker i:last-
 .battleInfo .threat{color:#ffcb81}
 .duel+.battleInfo+.options{margin-top:14px;gap:8px}
 .duel .damage{position:absolute;top:10px;left:12%;font-weight:800;color:white;text-shadow:0 1px 4px black;font-size:18px}
-.duel.action .damage{animation:damage var(--duration) both}
-.duel.action .enemy{animation:charge var(--duration) both}
-.duel.action .hero{animation:stagger var(--duration)}
-.duel.action .burst{position:absolute;top:22%;left:18%;width:95px;height:95px;box-shadow:inset 0 0 26px 3px #ffaa44,0 0 25px #ffaa44;border-radius:50%;animation:ring var(--duration) both}
+.duel.action .burst{box-shadow:inset 0 0 26px 3px #ffaa44,0 0 25px #ffaa44}
 .duel.shielded .burst{box-shadow:inset 0 0 26px 3px #76faff,0 0 25px #76faff;border:2px solid #cef9ff}
-@keyframes charge{0%,20%{transform:translateX(0)}42%{transform:translateX(-140%) rotate(-12deg)}70%{transform:translateX(-8%)}100%{transform:translate(15%,70%) rotate(33deg);opacity:0}}
-@keyframes stagger{35%,70%{transform:none}46%{transform:translateX(-16%) rotate(-7deg);filter:brightness(1.65)}}
-@keyframes ring{0%,30%,80%,100%{opacity:0;transform:scale(.35)}42%{opacity:1;transform:scale(1.22)}56%{opacity:.6;transform:scale(1.48)}}
-@keyframes damage{0%,37%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(0)}}
 .paused *,.paused :before,.paused :after{animation-play-state:paused!important}
 .reduced *,.reduced :before,.reduced :after{animation:none!important;transition:none!important}
 @media(max-width:650px){
@@ -112,10 +105,6 @@ main:is([data-effect=take],[data-effect=swap],[data-effect=use]) .walker i:last-
 .marked{display:flex;align-items:center;gap:10px;border-radius:8px;padding:5px 10px;border:1px solid #fc975b;color:#ffca9e;animation:pulse .6s}
 .marked .sprite{width:38px}
 main:is([data-effect=leave],[data-effect=keep],[data-effect=liquidate],[data-effect=sell],[data-effect=store]) .sheet{animation:reveal .32s ease-out}
-.duel.failed .enemy{animation-name:overrun}
-@keyframes overrun{0%,20%{transform:none}42%{transform:translateX(-140%) rotate(-12deg)}100%{transform:translateX(-40%)}}
-.duel.failed .hero{animation-name:collapse;animation-fill-mode:both}
-@keyframes collapse{0%,35%{transform:none}50%{transform:translateX(-10%) rotate(-12deg)}100%{transform:translateY(60%) rotate(-60deg);opacity:0}}
 .stage:before,.duel{background-image:var(--zone);background-position:center 66%;background-size:cover}
 .sprite.find{background-image:url(./finds.webp)}
 .paths{display:grid;gap:12px;margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
