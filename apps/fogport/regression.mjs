@@ -70,10 +70,12 @@ assert.equal(s.cash,952);
 console.log('M01–02 10000 periods, partial sale, duplicate settlement and practice OK');
 
 function encounter(){
+  // A v1.1 encounter which had already quoted fixed damage before the upgrade.
   const r=start(162,'A',0);
   search(r,r.turn===2?3:undefined);
   search(r,r.turn===2?3:undefined);
   assert.equal(r.enemy,'scout');
+  r.classicHit=true;r.damage=50;
   return r;
 }
 for(const [heal,shield,hp] of [[false,false,0],[true,false,10],[false,true,25],[true,true,50]]){
@@ -196,7 +198,7 @@ delete outfit.kit;
 delete outfit.run.kit;
 outfit.schemaVersion=10;
 migrate(outfit);
-assert.equal(outfit.schemaVersion,11);
+assert.equal(outfit.schemaVersion,12);
 assert.deepEqual(outfit.run.kit,[null,null,null]);
 assert(!equip(outfit,'barrier'));
 assert(equip(outfit,'life'));
@@ -215,7 +217,7 @@ equip(outfit,'barrier');
 equip(outfit,'barrier');
 equip(outfit,'barrier');
 assert.equal(outfit.cash,1250);
-const hit={...outfit.run,enemy:'heavy',damage:50,phase:'enemy'};
+const hit={...outfit.run,classicHit:true,enemy:'heavy',damage:50,phase:'enemy'};
 assert.equal(damage(hit,true),18);
 outfit.run.turn=2;
 equip(outfit,'guard');
@@ -231,3 +233,78 @@ equip(outfit,'bounty');
 assert.equal(reward({...hit,kit:outfit.run.kit}),reward(hit)+60);
 assert.equal(reward({...hit,enemy:'core',boss:2,kit:outfit.run.kit}),750);
 console.log('P01 loadout migration, purchases, stat effects and replay snapshots OK');
+
+import {pilot,rival,simulate,hit as resolveHit,turnBased} from './rounds.js';
+const battleFixture={...start(162,'A',0),turn:3,phase:'enemy',enemy:'scout'};
+const basePilot=pilot(battleFixture),scout=rival(battleFixture);
+assert.equal(resolveHit(basePilot,scout,.15,.30).total,26);
+const combo=resolveHit(basePilot,scout,.149,.299);
+assert.deepEqual([combo.crit,combo.proc,combo.physical,combo.extra,combo.total],[true,true,39,18,57]);
+assert.equal(resolveHit(basePilot,{...scout,res:100},0,0).total,39);
+assert.equal(resolveHit(basePilot,{...scout,def:50},1,1).total,1);
+assert.equal(simulate(battleFixture).events[0].from,1);
+assert.equal(simulate({...battleFixture,kit:['mist']}).events[0].from,0);
+assert.equal(pilot({...battleFixture,level:3,kit:['bounty','medic','guard']}).def,17);
+assert.equal(simulate({...battleFixture,hp:1}).events.length,1);
+assert.equal(simulate(battleFixture,true).hp,100);
+const seeded=structuredClone(battleFixture),expected=simulate(seeded);
+assert.equal(expected.hp,64);
+assert.deepEqual(simulate({...seeded,version:'B',practice:true}),expected);
+assert.deepEqual(fight(seeded,false),expected);
+assert.equal(seeded.calls,battleFixture.calls);
+assert.equal(seeded.battles.length,1);
+assert.equal(seeded.hp,64);
+assert.equal(seeded.bounty,150);
+assert.equal(seeded.alert,.15);
+assert.equal(fight(seeded,false),undefined);
+assert.equal(seeded.battles.length,1);
+const existing=fresh();
+existing.run={...battleFixture,damage:50};
+existing.schemaVersion=11;
+migrate(existing);
+assert(!turnBased(existing.run));
+fight(existing.run,true);
+assert.equal(existing.run.hp,90);
+assert(turnBased(existing.run));
+const trials=20000;
+let active=0,critical=0,enemySkill=0,both=0,healing=0,ward=0;
+for(let seed=0;seed<trials;seed++){
+ const sample={...battleFixture,seed};
+ const {events}=simulate(sample);
+ const [foe,player]=events;
+ active+=Number(player.proc); critical+=Number(player.crit);
+ enemySkill+=Number(foe.proc);both+=Number(player.crit&&player.proc);
+ assert(events.at(-1).hp.includes(0));
+ assert(events.slice(0,-1).every(e=>e.hp.every(h=>h>0)));
+ if(seed<1000){
+  const jam=simulate({...sample,enemy:'heavy',jammed:true});
+  assert(!jam.events.some(e=>e.from===1&&e.proc));
+  const medic=simulate({...sample,kit:[null,'medic'],hp:80});
+  const liner=simulate({...sample,kit:[null,'life'],hp:115});
+  healing+=Number(medic.events.some(e=>e.heal===5));
+  ward+=Number(liner.events.some(e=>e.ward===6));
+  for(const run of [jam,medic,liner]){
+   for(const e of run.events){
+    assert(e.loss+e.block<=e.total);
+    assert(e.shields.every(h=>h>=0));
+    assert(e.hp[0]>=0&&e.hp[0]<=(run===liner?115:100));
+   }
+  }
+ }
+}
+assert(healing&&ward);
+for(const [count,rate] of [[active,.3],[critical,.15],[enemySkill,.25],[both,.045]])
+ assert(Math.abs(count/trials-rate)<.012);
+console.log('C02 combat, initiative, resistance, shield, gear and old saves OK. First attack samples:',{trials,active,critical,enemySkill,both});
+import {victoryChance} from './rounds.js';
+const lateGuard={...battleFixture,enemy:'heavy',turn:6};
+const direct=victoryChance(lateGuard),guarded=victoryChance(lateGuard,true);
+assert.equal(victoryChance({...battleFixture,hp:1}),0);
+assert.equal(victoryChance({...lateGuard,seed:1}),direct);
+assert(guarded>direct&&guarded<=1);
+for(const shield of [false,true]){
+ let wins=0;
+ for(let seed=0;seed<10000;seed++)wins+=Number(simulate({...lateGuard,seed},shield).won);
+ assert(Math.abs((shield?guarded:direct)-wins/10000)<.02);
+ console.log('C02 heavy, shield',shield,'model',victoryChance(lateGuard,shield),'observed',wins/10000);
+}

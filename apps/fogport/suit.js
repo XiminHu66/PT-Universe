@@ -1,12 +1,12 @@
-import {expense} from './journal.js?v=11';
+import {expense} from './journal.js?v=12';
 export const slots=['目镜','内衬','护腕'];
 export const gear={
- mist:{slot:0,name:'雾行目镜',effect:'遇敌率 −3 个百分点',cost:850,icon:'gps'},
- bounty:{slot:0,name:'追踪镜片',effect:'普通遇敌赏金 +60',cost:1100,icon:'compass'},
- life:{slot:1,name:'保温内衬',effect:'生命上限 +15',cost:0,icon:'roll'},
- medic:{slot:1,name:'急救内衬',effect:'每次治疗 +10',cost:0,icon:'gauze'},
- barrier:{slot:2,name:'蓄能护腕',effect:'护盾吸收 +12',cost:900,icon:'coil'},
- guard:{slot:2,name:'缓冲护腕',effect:'每击减伤 +3',cost:1250,icon:'regulator'}
+ mist:{slot:0,name:'雾行目镜',effect:'速度 +5 · 遇敌率 −3 个百分点',cost:850,icon:'gps'},
+ bounty:{slot:0,name:'追踪镜片',effect:'攻击 +3 · 暴击 +10% · 普通赏金 +60',cost:1100,icon:'compass'},
+ life:{slot:1,name:'保温内衬',effect:'生命 +15 · 抗性 +8% · 磁力回环',cost:0,icon:'roll'},
+ medic:{slot:1,name:'急救内衬',effect:'道具治疗 +10 · 能量回流',cost:0,icon:'gauze'},
+ barrier:{slot:2,name:'蓄能护腕',effect:'护盾 +12 · 抗性 +10%',cost:900,icon:'coil'},
+ guard:{slot:2,name:'缓冲护腕',effect:'防御 +3',cost:1250,icon:'regulator'}
 };
 export function attributes(r){
  const [visor,liner,wrist]=r.kit||[];

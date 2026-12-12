@@ -1,4 +1,4 @@
-const bindings={next:'E',leave:'X',escape:'X',fight:'A',shield:'S',skip:'Space',profile:'C',stock:'I',market:'M',guide:'G',home:'H',history:'L',prepare:'B',meds:'Q',sort:'Z',card:'T',boss:'V',turn:'R',new:'N',help:'?',fullscreen:'F'};
+const bindings={next:'E',leave:'X',escape:'X',fight:'A',shield:'S',skip:'Space',profile:'C',stock:'I',market:'M',guide:'G',home:'H',history:'L',log:'J',prepare:'B',meds:'Q',sort:'Z',card:'T',boss:'V',turn:'R',new:'N',help:'?',fullscreen:'F'};
 const numbered=['take','route','choose','select','use','start','carry','target'];
 const show=['next','leave','escape','fight','shield','skip','prepare','sort','meds','card','boss','new'];
 export function labelKeys(root){
@@ -28,7 +28,7 @@ export function keyGuide(){
   ['X ×2','撤离或紧急撤离'],['A / S','交战 / 护盾'],['空格','跳过战斗演出'],
   ['C / B','角色 / 整备'],['Q / T','补给 / 战术卡'],['Z / R','整理 / 放置时旋转'],
   ['I / H','仓库 / 藏身处'],['M / G','行情 / 图鉴'],['N / L','新局 / 记录'],
-  ['V','查看主机挑战'],['F','切换全屏'],['? / Esc','帮助 / 关闭面板']
+  ['J','本局战报'],['V','查看主机挑战'],['F','切换全屏'],['? / Esc','帮助 / 关闭面板']
  ].map(([k,v])=>`<div><kbd>${k}</kbd>${v}</div>`).join('')}</div>
  <small>键位默认开启。数字按当前画面顺序排列，输入文字时暂停。鼠标点击撤离仍直接执行。</small>`;
 }

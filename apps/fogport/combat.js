@@ -1,7 +1,8 @@
-import {attributes} from './suit.js?v=11';
-import {risk} from './routes.js?v=11';
-import { mulberry32, effSize, RISK_TABLE } from './engine.js?v=11';
-import { price } from './economy.js?v=11';
+import {turnBased,simulate} from './rounds.js?v=12';
+import {attributes} from './suit.js?v=12';
+import {risk} from './routes.js?v=12';
+import { mulberry32, effSize, RISK_TABLE } from './engine.js?v=12';
+import { price } from './economy.js?v=12';
 
 export const enemies={
   core:{name:'港口主机',sprite:11},
@@ -27,6 +28,11 @@ export function marked(run) {
 }
 
 export function warning(run) {
+  if(turnBased(run)){
+    if(run.jammed)return '干扰生效 · 敌方技能与特殊效果已禁用';
+    if(run.enemy==='heavy')return '重型守卫 · 高防御，击败额外获得 150 赏金';
+    if(run.enemy==='core')return run.boss===1?'第一阶段 · 击破后可整备补给再战':'第二阶段 · 击破后可拾取主机核心';
+  }
   if(run.enemy==='core') return '第 '+run.boss+' / 2 阶段 · '+(run.boss===1?'下一击基础伤害 '+(45-run.level*5-attributes(run).extra):'击败后可拾取专属核心')+(run.jammed?' · 已干扰':' · 额外冲击 +10');
   if (run.jammed) return '已干扰 · 特殊效果失效';
   switch(run.enemy) {
@@ -40,17 +46,19 @@ export function warning(run) {
   }
 }
 export function damage(run,shield) {
+  if(turnBased(run))return run.hp-simulate(run,shield).hp;
   const extra=run.enemy==='core'&&!run.jammed?10:run.enemy==='heavy'&&!run.jammed?20:0;
   return Math.max(0,run.damage+extra-attributes(run).extra-(shield?attributes(run).shield:0));
 }
 export function canDisrupt(run) {
   if (run.phase!=='enemy'||run.jammed) return false;
+  if (turnBased(run)) return true;
   if (run.enemy==='scout') return run.turn<6;
   return run.enemy==='core'||run.enemy==='heavy'||!!marked(run);
 }
 export function counter(item,run) {
   if (run.usedAt===run.turn) return '';
-  if (item.defId==='jammer'&&canDisrupt(run)) return '干扰特殊效果';
+  if (item.defId==='jammer'&&canDisrupt(run)) return turnBased(run)?'封锁技能与特殊效果':'干扰特殊效果';
   if (item.defId==='capacitor'&&!run.shield&&!run.recharged) return '恢复护盾';
   return '';
 }

@@ -2,7 +2,7 @@
 import { start,search,fight,progress,slots } from './run.js';
 import { price,newBook,closeBook } from './economy.js';
 import { effSize } from './engine.js';
-import { damage } from './combat.js';
+
 import { cells } from './pack.js';
 import { scrapTable } from './journal.js';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ for(let seed=0;seed<10000;seed++){
    return v;
   };
   for(;;){
-   if(r.phase==='enemy')fight(r,r.shield&&damage(r,false)>=r.hp);
+   if(r.phase==='enemy')fight(r,r.shield&&(r.hp<=65||r.enemy==="heavy"||r.turn>=5));
    if(!r.hp){out.coins.push(0);break}
    const sorted=[...r.bag,...r.field].sort((a,b)=>score(b)-score(a));
    r.bag=[];

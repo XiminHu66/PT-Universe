@@ -1,0 +1,131 @@
+.battle:has(.roundArena){width:min(96vw,1380px);padding:clamp(14px,2vh,25px)}
+.battle .roundArena{height:clamp(192px,calc(93dvh - 406px),54dvh)}
+.roundArena,.matchup,.eventRow{--ally:#7aefd0;--foe:#ffac87}
+.side0,.unit:first-child{--tone:var(--ally)}
+.side1,.unit:last-child{--tone:var(--foe)}
+.roundArena .meter,.roundNo{position:absolute;top:5%;z-index:4;background:#06141adb;border-radius:7px;padding:10px 13px;color:var(--tone);border:1px solid #ffffff33;font-weight:650}
+.meter{width:34%}
+.meter.side0{left:2%}
+.meter.side1{right:2%}
+.meter>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.meter span,.roundNo{font:700 15px var(--mono);color:#ffda9c}
+.meter span{color:var(--ink)}
+.meter em{position:absolute;left:0;top:108%;color:#a1edff;padding:4px 8px;background:#0e3342dc;border-radius:4px}
+.meter em:empty{display:none}
+.side1 em{left:auto;right:0}
+.gauge{height:7px;background:#ffffff27;border-radius:2px;margin-top:6px;overflow:hidden}
+.gauge i{display:block;height:100%;transition:width .18s;background:var(--tone)}
+.roundNo{left:50%;transform:translateX(-50%);white-space:nowrap}
+.matchup{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.unit{background:#0f1a1f;border:1px solid var(--edge);padding:11px 15px;border-radius:9px;transition:border-color .16s}
+.unit.acting{border-color:var(--tone)}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.numbers span{display:flex;align-items:center;gap:8px;font-size:13px;color:#a7bbc0}
+.numbers b{font:700 18px var(--mono);color:var(--ink)}
+.trait{margin:9px 0 4px;display:flex;gap:12px;align-items:center;font-size:14px}
+.trait strong,.eventRow>strong,.eventRow div strong{color:var(--tone)}
+.unit small{color:#a8bbc0;font-size:12px}
+.intel{color:#ffd2ac;margin:10px 0 6px;font-size:14px}
+.intel span{display:inline-block;color:var(--amber);padding-right:12px;border-right:1px solid var(--edge);margin-right:12px}
+.matchup~.options{margin-top:10px}
+.matchup+.battleInfo .actions:not(:empty){margin-block:6px}
+.broadcast{display:grid;align-content:center;text-align:center;gap:4px}
+.broadcast b{color:var(--amber);font-size:17px}
+.broadcast span{color:#c5d6de;font-size:14px}
+.roundArena{--light:#98fbeb;--target:79%}
+.roundArena.incoming{--light:#ff8e56;--target:21%}
+.roundArena.powered{--light:#db97ff}
+.roundArena .beam,.roundArena .hitFx,.floatHit{position:absolute;pointer-events:none;opacity:0;z-index:3}
+.striking .beam{top:58%;height:4px;left:21%;width:58%;background:#fff8d8;box-shadow:0 0 7px 4px var(--light);animation:arc var(--step) both;transform-origin:left}
+.striking.incoming .beam{transform-origin:right}
+.striking.powered .beam{height:8px;box-shadow:0 0 16px 8px var(--light),0 10px 1px var(--light)}
+.striking .hitFx{width:min(44cqh,25%);top:57%;left:var(--target);aspect-ratio:1;translate:-50% -50%;background:radial-gradient(white,var(--light) 17%,transparent 68%);animation:flare var(--step) both}
+.striking.blocked .hitFx{width:min(61cqh,34%);border-radius:50%;border:3px solid #78faff;box-shadow:0 0 21px #74fffe,inset 0 0 23px #58f3ff;background:#33edff2e}
+.striking .floatHit{left:var(--target);top:36%;translate:-50% 0;font:800 clamp(16px,2vw,30px) var(--mono);color:#fff;white-space:nowrap;animation:points var(--step) both;text-shadow:1px 2px 3px black,0 0 9px black}
+.striking.critical .floatHit{color:#ffe07d;font-size:clamp(19px,2.5vw,36px)}
+.outgoing .hero,.incoming .enemy{animation:advanceUnit var(--step) both}
+.incoming .enemy,.outgoing .enemy{--travel:-13%}
+.incoming .hero,.outgoing .enemy{animation:takeHit var(--step) both}
+.roundArena.won .enemy,.roundArena.lost .hero{animation:outOfPlay var(--step) both}
+@keyframes arc{0%,14%{opacity:0;transform:scaleX(0)}36%{opacity:1;transform:scaleX(1)}53%,100%{opacity:0}}
+@keyframes flare{0%,29%{opacity:0;transform:scale(.4)}43%{opacity:1;transform:scale(1)}75%,100%{opacity:0;transform:scale(1.18)}}
+@keyframes points{0%,31%{opacity:0;transform:translateY(12px)}46%,85%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes advanceUnit{0%,100%{transform:none}25%,36%{transform:translateX(var(--travel,13%)) scale(1.06)}}
+@keyframes takeHit{0%,33%,91%{transform:none}46%{transform:translateX(calc(-1 * var(--travel,13%))) rotate(-6deg);filter:brightness(2)}}
+@keyframes outOfPlay{0%,34%{transform:none}46%{filter:brightness(2)}95%,100%{transform:translateY(32%) rotate(56deg);opacity:.15}}
+.battleRecord{background:#0f191f;border:1px solid var(--edge);border-radius:8px;margin:10px 0;padding:14px}
+.battleRecord summary{cursor:pointer;color:var(--amber);font-weight:650}
+.battleRecord p,.explain{font-size:14px;color:#aabcc5}
+.eventRow{display:grid;align-items:center;grid-template-columns:40px 1fr auto;gap:8px;border-top:1px solid var(--edge);padding:11px 0;font-size:14px}
+.eventRow>b{color:var(--muted);font:14px var(--mono)}
+.eventRow small{display:block;margin-top:5px}
+.top .reportLink,.talent b{color:var(--amber)}
+.talent{font-size:13px;line-height:1.5}
+.profile .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.profile .metrics div{font-size:12px;padding:8px}
+.profile .metrics strong{font-size:15px;margin-top:3px;overflow-wrap:anywhere}
+.profile .metrics div:nth-child(10){grid-column:span 2}
+.profile .portrait{min-height:244px}
+.locker>small:last-child{display:block;margin-top:8px}
+@media(max-width:1100px){
+ .numbers span{display:grid;gap:3px}
+ .numbers b{font-size:16px}
+ .trait{display:block;font-size:13px}
+ .trait span{display:block;margin-top:4px}
+ .top nav:has(.reportLink) button{padding-inline:5px!important}
+}
+@media(max-width:900px){
+ .battle .roundArena{height:clamp(162px,27dvh,280px)}
+ .battle:has(.roundArena){padding:12px}
+ .matchup{gap:6px}
+ .unit{padding:8px}
+ .roundArena .meter,.roundNo{padding:6px;font-size:13px}
+ .meter span{font-size:12px}
+ .numbers span{font-size:12px}
+ .profile .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .profile .metrics div:nth-child(10){grid-column:auto}
+}
+@media(max-width:650px){
+ .top nav:has(.reportLink) button{padding-inline:1px!important}
+ .battle .roundArena{height:clamp(162px,24dvh,230px)}
+ .roundArena .meter{width:37%}
+ .roundArena .meter>div:first-child{display:grid;font-size:12px}
+ .roundNo{font-size:11px;padding:5px 3px}
+ .roundArena .hero{bottom:3%}
+ .roundArena .enemy{bottom:12%}
+ .roundArena .beam{top:64%}
+ .roundArena .hitFx{top:65%}
+ .meter em{font-size:10px;padding:2px 4px}
+ .numbers{gap:1px;text-align:center}
+ .numbers span{font-size:11px}
+ .numbers b{font-size:13px}
+ .unit{padding:7px 4px}
+ .trait{font-size:12px;margin:7px 0 4px}
+ .trait span{font-size:11px;min-height:32px}
+ .unit small,.battleInfo small{font-size:11px}
+ .intel{font-size:12px;line-height:1.5}
+ .profile .metrics strong{font-size:14px}
+ .matchup~.options{gap:6px}
+ .eventRow{grid-template-columns:23px 1fr auto;font-size:12px}
+ .battleRecord{padding:9px}
+ .battleRecord summary{font-size:13px}
+ .eventRow>b{font-size:11px}
+ .broadcast span{font-size:12px}
+}
+@media(max-width:380px){
+ .top nav:has(.reportLink){gap:0}
+ .numbers b{font-size:11px}
+ .numbers span{font-size:10px}
+ .unit small{font-size:10px}
+ .roundNo{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.roundArena *{animation:none!important;transition:none!important}}
+@media(min-width:901px) and (max-width:1150px){
+ .matchup~.options button{font-size:14px}
+}
+@media(max-width:380px){
+ .battle:has(.roundArena){padding:10px}
+ .battle .roundArena{height:152px}
+ .matchup~.options button{padding-block:8px;font-size:13px}
+ .roundArena .hero{width:31%}
+}

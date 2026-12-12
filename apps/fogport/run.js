@@ -1,11 +1,12 @@
-import {fit} from './suit.js?v=11';
-import {scrapTable,stamp,advance,expense} from './journal.js?v=11';
-import {forks,draw,bossStep} from './routes.js?v=11';
-import { damage, reward, consequences, encounterType, riskNext } from './combat.js?v=11';
-import { price, indexOf, closeBook, sellStock } from './economy.js?v=11';
-import { bandage, migrate } from './pack.js?v=11';
+import {turnBased,simulate} from './rounds.js?v=12';
+import {fit} from './suit.js?v=12';
+import {scrapTable,stamp,advance,expense} from './journal.js?v=12';
+import {forks,draw,bossStep} from './routes.js?v=12';
+import { damage, reward, consequences, encounterType, riskNext } from './combat.js?v=12';
+import { price, indexOf, closeBook, sellStock } from './economy.js?v=12';
+import { bandage, migrate } from './pack.js?v=12';
 import { mulberry32, genCandidates, drawCardPair, narrowedRange, effSize,
-  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js?v=11';
+  MAX_ACTIONS, CARD_AFTER_SEARCH, appraisalFee } from './engine.js?v=12';
 
 export const sites = ['雾港码头','集装箱堆场','旧海关','检修船坞','中转仓库','封锁区'];
 export const slots = items => items.reduce((sum, item) => sum + effSize(item), 0);
@@ -67,6 +68,7 @@ export function search(run,zone) {
   delete run.alert;
   delete run.jammed;
   delete run.enemy;
+  delete run.classicHit;
   delete run.undo;
   delete run.effect;
   run.turn++;
@@ -75,7 +77,7 @@ export function search(run,zone) {
   if (roll < risk) {
     run.phase = 'enemy';
     run.enemy=encounterType(run);
-    run.damage = 20 + run.turn * 10 - run.level * 5;
+    if(!turnBased(run))run.damage = 20 + run.turn * 10 - run.level * 5;
   }
 }
 
@@ -102,8 +104,13 @@ export function extract(run, emergency = false) {
 
 export function fight(run, shield) {
   if (run.phase !== 'enemy' || (shield && !run.shield)) return;
-  const loss=damage(run,shield);
-  run.hp = Math.max(0, run.hp - loss);
+  const battle=turnBased(run)?simulate(run,shield):null;
+  if(battle){
+    const record={...battle,enemy:run.enemy,turn:run.turn,boss:run.boss||0,guard:!!shield,
+      initial:run.hp,jammed:!!run.jammed,bounty:battle.won?reward(run):0};
+    (run.battles??=[]).push(record);
+    run.hp=battle.hp;
+  }else run.hp=Math.max(0, run.hp-damage(run,shield));
   if (shield) { run.shield=false; run.spentShield=true; }
   if (!run.hp) {
     run.outcome = '行动失败';
@@ -118,6 +125,8 @@ export function fight(run, shield) {
     consequences(run);
     if(run.enemy==='core') bossStep(run);
   }
+  if(run.phase!=='enemy')delete run.classicHit;
+  return battle;
 }
 
 export const net = run => run.bounty + (run.bonus ?? 0) + run.sales - run.fees + (run.grant||0);

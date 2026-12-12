@@ -1,17 +1,19 @@
-import {attributes,equip} from './suit.js?v=11';
-import {profile} from './profile.js?v=11';
-import {labelKeys,keyGuide,shortcuts,fullscreen,fullscreenLabel} from './keys.js?v=11';
-import {guide} from './atlas.js?v=11';
-import {discover,expense,tasks} from './journal.js?v=11';
-import {forks,ports,placeId,risk,bossHit,challenge} from './routes.js?v=11';
-import {enemies,damage,marked,reward,warning} from './combat.js?v=11';
-import {marketPage,view} from './market.js?v=11';
-import {price,sellStock,quote,byId} from './economy.js?v=11';
-import { home, make, breakdown, salvage, upgradeButtons } from './home.js?v=11';
-import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js?v=11';
-import { ITEM_DEFS, effSize, fmt } from './engine.js?v=11';
-import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=11';
-import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=11';
+import {turnBased,rival} from './rounds.js?v=12';
+import {arena,playRounds,reports} from './arena.js?v=12';
+import {attributes,equip} from './suit.js?v=12';
+import {profile} from './profile.js?v=12';
+import {labelKeys,keyGuide,shortcuts,fullscreen,fullscreenLabel} from './keys.js?v=12';
+import {guide} from './atlas.js?v=12';
+import {discover,expense,tasks} from './journal.js?v=12';
+import {forks,ports,placeId,risk,challenge} from './routes.js?v=12';
+import {enemies,damage,marked,reward,warning} from './combat.js?v=12';
+import {marketPage,view} from './market.js?v=12';
+import {price,sellStock,quote,byId} from './economy.js?v=12';
+import { home, make, breakdown, salvage, upgradeButtons } from './home.js?v=12';
+import { arrange, fits, insert, cells, capacity, columns, consumable, migrate, useSupply } from './pack.js?v=12';
+import { ITEM_DEFS, effSize, fmt } from './engine.js?v=12';
+import { trial, fresh, deploy, buyWrap, slots, search, tactic, extract, fight, trade, finish, sites, contracts, progress, value } from './run.js?v=12';
+import { art, medical, board, header, icon, button, sprite, line, field, tradeLine, ledger, feeLabel } from './ui.js?v=12';
 
 const reactions = ['想再来一局','背包太小','战斗单调','收益偏低','规则难懂','动效太强'];
 
@@ -69,10 +71,10 @@ function save() {
 }
 
 function modal(title, body, locked=false) {
-  dialog.dataset.toggle=({'角色装备':'C','仓库':'I','藏身处':'H','港区图鉴':'G','雾港交易所':'M','最近十局':'L','雾港行动指南':'?','出发整备':'B','随身补给':'Q'})[title]||'';
+  dialog.dataset.toggle=({'本局战报':'J','角色装备':'C','仓库':'I','藏身处':'H','港区图鉴':'G','雾港交易所':'M','最近十局':'L','雾港行动指南':'?','出发整备':'B','随身补给':'Q'})[title]||'';
   dialog.classList.toggle('character',title==='角色装备');
   dialog.classList.toggle('battle',title.startsWith('遭遇'));
-  dialog.classList.toggle('wide',title==='雾港行动指南'||title==='港区图鉴'||title==='藏身处'||title==='雾港交易所');
+  dialog.classList.toggle('wide',title==='本局战报'||title==='雾港行动指南'||title==='港区图鉴'||title==='藏身处'||title==='雾港交易所');
   dialog.innerHTML = `<h2 id="modal-title">${title}${locked?'':`<button data-do="close" aria-label="关闭">${icon('close')}</button>`}</h2>${body}`;
   labelKeys(dialog);
   dialog.dataset.locked = String(locked);
@@ -88,6 +90,7 @@ dialog.onclick = event => {
 
 function encounter(run) {
   const enemy=enemies[run.enemy]||enemies.legacy;
+  if(turnBased(run))return modal('遭遇'+enemy.name+(run.enemy==='core'?' · 阶段 '+run.boss+' / 2':''),arena(run),true);
   const attack=guard=>{
     const hit=damage(run,guard);
     const label=guard?'护盾交战':'直接交战';
@@ -102,7 +105,7 @@ function encounter(run) {
       <div class="damage"></div><div class="battleResult"></div>
       <div class="vitals"><span>生命 <strong>${run.hp}</strong> / ${attributes(run).max}</span><div><i style="width:${run.hp*100/attributes(run).max}%"></i></div></div>
       <div class="opponent">${enemy.name}${run.enemy==='core'?'　'+run.boss+' / 2':''}</div></div>
-    <div class="battleInfo"><p>生命 <strong>${run.hp} / ${attributes(run).max}</strong>　·　击败赏金 <b>+${reward(run)}</b></p>
+    <div class="battleInfo"><p>旧版遭遇 · 沿用原报价</p><p>生命 <strong>${run.hp} / ${attributes(run).max}</strong>　·　击败赏金 <b>+${reward(run)}</b></p>
     <p class="threat">${warning(run)}</p>
     ${marked(run)?`<div class="marked">${sprite(marked(run))} 回收目标 · ${marked(run).name}　${effSize(marked(run))} 格</div>`:''}
     <div class="actions">${medical(run)}</div>
@@ -156,7 +159,7 @@ function render(effect='') {
   document.body.classList.toggle('greenUp',!!state.book.green);
   const intro=run.route && !run.practice && run.phase==='field' && !state.hintsOff && !state.history.length;
   const hint=run.turn===1?'先带上绷带，装入三类物资。搜到第三站后正常撤离可得 300 金币。':run.turn===2?'下一站有两条路线，选择前可比较风险，当前没拿走的物品会留在这里。':'想做第一件补给？把口粮或布卷留仓，在藏身处拆解成织物。';
-  main.innerHTML = (intro?`<aside class="tip"><span>${hint}</span>${button('dismiss','知道了')}</aside>`:'')+page + `<footer>${run.practice?'试算 · 不入账　':''}v1.1　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
+  main.innerHTML = (intro?`<aside class="tip"><span>${hint}</span>${button('dismiss','知道了')}</aside>`:'')+page + `<footer>${run.practice?'试算 · 不入账　':''}v1.2　·　${transient?'浏览器存储不可用 · 仅本页有效':'本地自动存档'}　·　${feeLabel(run.version)}　·　种子 ${run.seed}</footer>`;
   labelKeys(main);labelKeys(document.querySelector('header'));fullscreenLabel();
   if (run.phase === 'summary' && !run.practice) main.querySelector('input').value = state.history[0]?.note || '';
   if (run.phase === 'enemy') encounter(run);
@@ -167,7 +170,7 @@ function render(effect='') {
 }
 function stock() {
   modal('仓库',`<p>余额 ${fmt(state.cash)}　·　已鉴定 ${state.collection.length} / ${ITEM_DEFS.length} 种</p>
-    <div class="upgrade">护甲 Lv.${state.level} · 下局起每场减伤 ${state.level*5}
+    <div class="upgrade">护甲 Lv.${state.level} · 下局起防御 +${state.level*2}
     <div class="actions">${upgradeButtons(state)}</div></div>
     <p>留仓物资 · ${state.stock.length} 件　鉴定费按带回时的档位收取。</p>
     ${state.stock.map(item=>tradeLine(item,true,state.book)).join('')||'<p>撤离后选择「留仓」，就可以在这里鉴定或出售。</p>'}`);
@@ -203,7 +206,9 @@ function help() {
     <p><b>角色</b>　首站打开角色，选一件免费内衬。离开首站后换装在下一局生效。装备不会因行动失败而丢失。</p>
     <p>首站点「整备」携带绷带。点击背包物品后选移动、旋转或固定，拖动可直接放置。每站可用一次补给。</p><p><b>搜</b>　每局最多探索六站，每站发现三件物资。点击装入背包，六格满了可以替换。品质描述仅作线索，真价要撤离后才知道。</p>
     <p><b>委托</b>　新局默认接受物资调度。点击场景右上角可在第一站更换委托，正常撤离时核算。旧版进行中的对局从下一局开始接取。</p>
-    <p><b>打</b>　搜索前查看遇敌率。交战自动结算，初始护盾抵消 40 点伤害，电容可在耗尽后补充一次。干扰器可以阻断警戒、重击或夺取。紧急撤离会丢弃最后装入的物品。第三站可选一张战术卡。</p>
+    <p><b>打</b>　选 A 交战或 S 开盾后，双方每回合各自动出手一次。速度高者先手，同速我方优先。生命归零立即停止，不会再反击。胜率按双方属性和触发概率计算，主机只显示当前阶段。J 查看本局战报。</p>
+    <p><b>伤害</b>　普通伤害为攻击减防御，最低 1 点。每击独立判定暴击和技能，可以同时触发。暴击将普通伤害乘 1.5，技能按攻击比例追加伤害，再乘以（1 − 目标抗性）。两部分各自四舍五入后相加，再扣护盾和生命。</p>
+    <p><b>技能</b>　内衬改变技能。侦察警戒和回收机夺取属于战后效果。干扰器同时封锁技能和战后效果，无法阻止普通攻击与暴击。护盾只覆盖当前一场或主机一个阶段，电容可在耗尽后补充一次。紧急撤离丢弃最后装入的物品。</p>
     <p><b>撤</b>　随时带着背包和赏金离开。第六站整理完背包后点击撤离。生命归零则本局收益清零。</p>
     <p><b>估</b>　盲卖立即拿到报价，鉴定按真价收费，也可以把物资留到下局。仓库里可以升级护甲。鉴定费允许从未来收益抵扣。</p>
     <p><b>藏身处</b>　工作台可拆解留仓品，织物可在医务角制作绷带。仓库锁定的货物不会被制作、整备或出售。行情每局结算更新一次，留仓后可等价卖出。</p>
@@ -263,6 +268,7 @@ function act(action,id) {
   const item = [...run.bag,...run.field].find(item=>item.uid===id);
   if (run.practice && ['stock','home','target-price','clear-price','watch'].includes(action)) return notify('试算中，正式开局后可管理库存');
   switch (action) {
+    case 'log':return modal('本局战报',reports(run));
     case 'profile':return modal('角色装备',profile(state));
     case 'equip':{
       const scroll=dialog.scrollTop;
@@ -350,8 +356,9 @@ function act(action,id) {
       delete run.report;search(run,Number(id));break;
     case 'boss':
       return modal('港口主机 · 可选挑战',`<div class="item">${sprite({defId:'core'})}<div>专属核心 · 2 格　赏金 +750<small>击败后请先拾取核心，再撤离。</small></div></div>
-        <p>两次冲击分别造成 ${bossHit(run,1)+10-attributes(run).extra} 和 ${bossHit(run,2)+10-attributes(run).extra} 伤害。当前生命 ${run.hp}。护盾可挡 ${attributes(run).shield}，干扰器可抵消两段各 10 点附加伤害。</p>
-        <p>本站共用一次补给额度。开始后只能交战或紧急撤离，失败会失去背包与赏金。</p>
+        <p>主机有两个阶段，每阶段都需要确认交战。第一阶段生命 ${rival({...run,enemy:'core',boss:1}).hp}，第二阶段生命 ${rival({...run,enemy:'core',boss:2}).hp}。第二阶段主机速度提升至 18。</p>
+        <p>当前生命 ${run.hp}。两阶段共用一次补给机会，干扰器可封锁两阶段技能。护盾仅在选用的阶段生效。</p>
+        <p>开始后只能交战或紧急撤离，失败会失去背包与赏金。</p>
         <div class="actions">${button('leave','正常撤离','green')}${button('challenge','确认挑战','primary')}</div>`);
     case 'challenge': challenge(run);break;
     case 'take':
@@ -448,16 +455,31 @@ function act(action,id) {
     case 'target': delete run.undo;tactic(run,item); notify('战术卡已生效'); break;
     case 'fight': case 'shield': {
       const guard=action==='shield';
-      const loss=damage(run,guard);
+      const isAuto=turnBased(run);
+      const loss=isAuto?0:damage(run,guard);
       const enemy=enemies[run.enemy]||enemies.legacy;
       const stolen=marked(run);
       const bounty=reward(run);
       const before=run.hp;
-      fight(run,guard);
-      const impact=loss?'生命 −'+(before-run.hp):'伤害已抵消';
+      const battle=fight(run,guard);
+      const impact=battle?'第 '+battle.rounds+' 回合 · 生命 '+before+' → '+run.hp:loss?'生命 −'+(before-run.hp):'伤害已抵消';
       const result=!run.hp?'行动失败':run.phase==='enemy'?'进入第二阶段':'赏金 +'+bounty;
       run.report=`${enemy.name} · ${impact} · ${result}${run.hp&&stolen?' · 失去'+stolen.name:''}`;
       busy=true;
+      const complete=()=>{
+        if(!busy)return;
+        busy=false;
+        if(state.run!==run)return;
+        if(run.hp&&!run.choices&&run.phase!=='enemy')notify(run.report);
+        render('combat');
+      };
+      const reduce=state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(battle){
+        dialog.querySelector('.options').innerHTML=button('skip','跳过演出');
+        labelKeys(dialog);
+        playRounds(dialog,run,run.battles.at(-1),state.speed,reduce,complete,beep);
+        break;
+      }
       const infoHeight=dialog.querySelector('.battleInfo').offsetHeight;
       dialog.querySelector('.options').innerHTML=button('skip','跳过演出');
       const scene=dialog.querySelector('.duel');
@@ -472,14 +494,7 @@ function act(action,id) {
       scene.classList.add('action',guard?'shielded':'hit');
       if(!run.hp) scene.classList.add('failed');
       scene.querySelector('.damage').textContent=(guard?'护盾 · ':'')+(loss?'−'+(before-run.hp):'完全吸收');
-      const complete=()=>{
-        if (!busy) return;
-        busy=false;
-        if (state.run !== run) return;
-        if (run.hp && !run.choices&&run.phase!=='enemy') notify(run.report);
-        render('combat');
-      };
-      const timer=setTimeout(complete,state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches?40:1800/state.speed);
+      const timer=setTimeout(complete,reduce?40:1800/state.speed);
       dialog.querySelector('[data-do="skip"]').onclick=()=>{clearTimeout(timer);complete()};
       break;
     }

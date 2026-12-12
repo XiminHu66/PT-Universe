@@ -1,9 +1,9 @@
-import { ITEM_DEFS, fmt } from './engine.js?v=11';
-import { button, art, sprite } from './ui.js?v=11';
+import { ITEM_DEFS, fmt } from './engine.js?v=12';
+import { button, art, sprite } from './ui.js?v=12';
 
 const materials={cloth:'织物',metal:'金属',chip:'电子件',drug:'医疗材料'};
 const icons={cloth:3,metal:4,chip:5,drug:6};
-import {scrapTable as salvage,expense} from './journal.js?v=11';
+import {scrapTable as salvage,expense} from './journal.js?v=12';
 export {salvage};
 const stations=['工作台','医务角','货架','防护区','行情终端'];
 const recipes={
@@ -69,7 +69,7 @@ export function home(state,station,report) {
   return `<div class="baseArt"><div>${stations.map((label,i)=>button('room:'+i,label+' Lv.'+levels[i],station===i?'primary':'')).join('')}</div></div>
    <div class="materials">${Object.keys(materials).map(id=>`<span>${art(icons[id])}${title(id)} <b>${available(state,id)}</b></span>`).join('')}<b>${fmt(state.cash)} 金币</b></div>
    <h3>${stations[station]}　<small class="result" role="status">${report}</small></h3>
-   ${station===3?`<p>当前背包 ${['3×2','4×2','4×2 + 两个药袋'][state.pack]} · 护甲减伤 ${state.level*5}，升级下局生效</p><div class="actions">${upgradeButtons(state)}</div>`:''}
+   ${station===3?`<p>当前背包 ${['3×2','4×2','4×2 + 两个药袋'][state.pack]} · 护甲防御 +${state.level*2}，升级下局生效</p><div class="actions">${upgradeButtons(state)}</div>`:''}
    ${station===4?button('market','查看行情','green'):''}
    ${station===1?`<p>绷带恢复 ${state.clinic===2?30:25}，急救包恢复 50。治疗升级下局生效。</p>`:''}
    ${station===2?`<p>仓库中锁定的物品会跳过拆解、设施扣料和批量卖出。${state.shelf?'最多选三种需求，搜索时高亮，新带回的需求物资会自动留仓上锁。使用前去仓库解锁。':''}</p>

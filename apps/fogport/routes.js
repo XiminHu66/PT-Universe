@@ -1,5 +1,5 @@
-import {attributes} from './suit.js?v=11';
-import {ITEM_DEFS,genItem,mulberry32,RISK_TABLE} from './engine.js?v=11';
+import {attributes} from './suit.js?v=12';
+import {ITEM_DEFS,genItem,mulberry32,RISK_TABLE} from './engine.js?v=12';
 export const ports=[
  ['雾港码头','补给 零件',0],['集装箱堆场','零件 补给 载具',0],
  ['旧海关','情报 收藏',-0.03],['检修船坞','仪器 零件 载具',0.06],
@@ -34,12 +34,12 @@ export function draw(r,rng){
 export const bossHit=(r,n)=>Math.max(0,(n===1?30:45)-5*r.level);
 export function challenge(r){
  if(r.phase!=='field'||r.turn!==6||r.rulesVersion<10||r.boss)return;
- r.boss=1;r.enemy='core';r.phase='enemy';r.damage=bossHit(r,1);
+ r.boss=1;r.enemy='core';r.phase='enemy';delete r.damage;
  delete r.jammed;delete r.effect;delete r.undo;
 }
 export function bossStep(r){
  if(r.boss===1){
-  r.boss=2;r.phase='enemy';r.damage=bossHit(r,2);
+  r.boss=2;r.phase='enemy';if(r.classicHit)r.damage=bossHit(r,2);
   delete r.effect;
  }else{
   r.boss=3;

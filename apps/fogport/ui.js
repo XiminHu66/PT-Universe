@@ -1,10 +1,11 @@
-import {ports,placeId,forks,tier,ranks} from './routes.js?v=11';
-import {attributes} from './suit.js?v=11';
-import { riskNext, counter, enemies } from './combat.js?v=11';
-import { price,indexOf } from './economy.js?v=11';
-import { capacity, columns, cells, healAmount, consumable } from './pack.js?v=11';
-import { ITEM_DEFS, RISK_TABLE, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize } from './engine.js?v=11';
-import { slots, sites, value, net, contracts, progress } from './run.js?v=11';
+import {ports,placeId,forks,tier,ranks} from './routes.js?v=12';
+import {attributes} from './suit.js?v=12';
+import {pilot} from './rounds.js?v=12';
+import { riskNext, counter, enemies } from './combat.js?v=12';
+import { price,indexOf } from './economy.js?v=12';
+import { capacity, columns, cells, healAmount, consumable } from './pack.js?v=12';
+import { ITEM_DEFS, RISK_TABLE, FEE_RATE, MAX_ACTIONS, fmt, shownRange, effSize } from './engine.js?v=12';
+import { slots, sites, value, net, contracts, progress } from './run.js?v=12';
 
 const paths = {
   expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
@@ -50,7 +51,8 @@ export function header(state) {
     ${button('stock',icon('box')+'仓库'+(state.stock.length?` · ${state.stock.length}`:''))}
     ${button('market','行情')}
     ${button('guide','图鉴')}
-    ${button('history',icon('history')+'记录')}</nav>
+    ${button('history',icon('history')+'记录')}
+    ${state.run.battles?.length?button('log','战报','reportLink'):''}</nav>
     <span class="cash" title="已入账资金">${icon('coin')} ${fmt(state.cash)}</span>
     <button data-do="fullscreen" aria-label="全屏">${icon('expand')}<span>全屏</span></button>
     <button data-do="sound" aria-label="${state.sound?'关闭':'开启'}音效">${icon(sound)}</button>
@@ -147,7 +149,7 @@ export function field(run,wanted=[]) {
     <div class="location"><span>${icon('pin')} 雾港区　/　0${run.turn}</span>
     <h1>${run.route?ports[placeId(run)][0]:sites[run.turn-1]}</h1>
     <div class="hp">${icon('heart')}<div><i style="width:${run.hp*100/attributes(run).max}%"></i></div>${run.hp} / ${attributes(run).max}</div>
-    <small>${icon('shield')} ${run.shield?'护盾 '+attributes(run).shield:'护盾耗尽'}　减伤 ${run.level*5+attributes(run).extra} ${run.bounty?'　赏金 +'+run.bounty:''}</small></div>
+    <small>${icon('shield')} ${run.shield?'护盾 '+attributes(run).shield:'护盾耗尽'}　防御 ${pilot(run).def} ${run.bounty?'　赏金 +'+run.bounty:''}</small></div>
     <div class="track">搜索进度 <strong>0${run.turn} / 0${MAX_ACTIONS}</strong><div>${steps}</div></div>
   </div>
   <div class="layout">

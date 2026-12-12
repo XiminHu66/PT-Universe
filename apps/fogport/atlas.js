@@ -1,7 +1,7 @@
-import {ITEM_DEFS} from './engine.js?v=11';
-import {ranks,tier,ports} from './routes.js?v=11';
-import {tasks,scrapTable} from './journal.js?v=11';
-import {button,sprite} from './ui.js?v=11';
+import {ITEM_DEFS} from './engine.js?v=12';
+import {ranks,tier,ports} from './routes.js?v=12';
+import {tasks,scrapTable} from './journal.js?v=12';
+import {button,sprite} from './ui.js?v=12';
 
 const parts={metal:'金属',chip:'电子件',cloth:'织物',drug:'医疗材料'};
 const uses={'stable-part':'背包扩容','servo-motor':'医疗、背包、终端','power-cell':'护盾电容','med-kit':'恢复 50 生命','circuit-board':'行情终端'};

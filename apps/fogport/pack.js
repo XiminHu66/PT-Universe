@@ -1,8 +1,8 @@
-import {normalizeKit,attributes} from './suit.js?v=11';
-import {discover} from './journal.js?v=11';
-import {counter} from './combat.js?v=11';
-import { newBook } from './economy.js?v=11';
-import { effSize } from './engine.js?v=11';
+import {normalizeKit,attributes} from './suit.js?v=12';
+import {discover} from './journal.js?v=12';
+import {counter} from './combat.js?v=12';
+import { newBook } from './economy.js?v=12';
+import { effSize } from './engine.js?v=12';
 
 export const columns = run => run.pack ? 4 : 3;
 export const capacity = run => columns(run)*2 + (run.pack===2 ? 2 : 0);
@@ -89,7 +89,7 @@ export function useSupply(run,item) {
 
 export function migrate(state) {
   const r=state.run;
-  if(![undefined,3,4,5,6,10,11].includes(state.schemaVersion) || !r ||
+  if(![undefined,3,4,5,6,10,11,12].includes(state.schemaVersion) || !r ||
     !Number.isFinite(state.cash)||!['A','B'].includes(r.version)||
     !Number.isInteger(r.calls)||r.calls<0||r.calls>200 ||
     !['field','enemy','market','summary'].includes(r.phase)||
@@ -108,7 +108,9 @@ export function migrate(state) {
   }
   state.materials ??= {};
   state.wanted ??= [];
-  state.schemaVersion=11;
+  // Honor the quoted damage if an older save was paused on the fight screen.
+  if(state.schemaVersion<12 && r.phase==='enemy' && Number.isFinite(r.damage))r.classicHit=true;
+  state.schemaVersion=12;
   normalizeKit(state);
   state.run.rulesVersion??=state.run.legacy?2:6;
   state.speed??=1;
