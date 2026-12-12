@@ -265,3 +265,17 @@ body[data-phase=field] #toast{bottom:auto;top:11%;pointer-events:none}
 @media(max-height:750px) and (max-width:880px){
  main .controls{position:static}
 }
+
+/* The port core can add a fourth item after the final encounter. */
+@media(min-width:881px){
+ .layout .loot .cards:has(article:nth-child(4)) article{
+  min-height:clamp(60px,8.45dvh,126px);flex:1 0 auto}
+ .loot .cards:has(article:nth-child(4)) .itemName small{display:none}
+ .loot .cards:has(article:nth-child(4)) .quote small{margin-top:1px}
+}
+@media(max-width:880px){
+ .layout:has(article:nth-child(4))+.controls{position:static}
+}
+@media(max-width:600px){
+ .layout .loot .cards:has(article:nth-child(4)) article{min-height:50px}
+}
