@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T20:00:14.441729+00:00",
-  "attemptedAt": "2026-12-12T20:03:05.323869+00:00",
+  "updatedAt": "2026-12-13T07:00:44.030757+00:00",
+  "attemptedAt": "2026-12-13T07:00:44.030757+00:00",
   "events": [
     {
       "id": "df2806b79bc3dac1",
@@ -1425,8 +1425,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-12T01:51:04.012374+00:00",
-      "stale": true
+      "checkedAt": "2026-12-13T07:00:44.030757+00:00",
+      "stale": false
     },
     {
       "id": "64642f5b1b9eb636",
@@ -1995,8 +1995,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-12T01:51:04.012374+00:00",
-      "stale": true
+      "checkedAt": "2026-12-13T07:00:44.030757+00:00",
+      "stale": false
     },
     {
       "id": "e3d9af97d4202c54",
@@ -2014,8 +2014,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-12T01:51:04.012374+00:00",
-      "stale": true
+      "checkedAt": "2026-12-13T07:00:44.030757+00:00",
+      "stale": false
     },
     {
       "id": "bf15d93ee6eddb98",
@@ -2907,8 +2907,8 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-12T01:51:04.012374+00:00",
-      "stale": true
+      "checkedAt": "2026-12-13T07:00:44.030757+00:00",
+      "stale": false
     },
     {
       "id": "d061763816566f98",
@@ -4138,11 +4138,11 @@
       "id": "Everett",
       "name": "Everett 官方活动",
       "url": "https://www.visiteverett.com/Calendar.aspx",
-      "ok": false,
-      "count": 0,
-      "checkedAt": "2026-12-12T20:03:05.323869+00:00",
-      "lastSuccessAt": "2026-12-12T01:51:04.012374+00:00",
-      "error": "HTTPSConnectionPool(host='www.visiteverett.com', port=443): Max retries exceeded with url: /calendar.aspx?view=list&year=2026&month=12 (Caused by ConnectTimeout",
+      "ok": true,
+      "count": 5,
+      "checkedAt": "2026-12-13T07:00:44.030757+00:00",
+      "lastSuccessAt": "2026-12-13T07:00:44.030757+00:00",
+      "error": null,
       "optional": false
     },
     {
@@ -4171,14 +4171,12 @@
   "timezone": "America/Los_Angeles",
   "through": "2027-01-26",
   "refresh": {
-    "state": "partial",
-    "lastAttemptAt": "2026-12-12T20:03:05.323869+00:00",
-    "lastCompleteAt": "2026-12-12T01:52:20.730782+00:00",
-    "failedSources": [
-      "Everett"
-    ],
-    "attempts": 3,
+    "state": "ok",
+    "lastAttemptAt": "2026-12-13T07:00:44.030757+00:00",
+    "lastCompleteAt": "2026-12-13T07:00:44.030757+00:00",
+    "failedSources": [],
+    "attempts": 1,
     "maxAgeHours": 36,
-    "runId": "49019474831"
+    "runId": "49079501938"
   }
 }
