@@ -63,3 +63,27 @@ dialog.studio{padding:14px 20px;max-height:94dvh}
 @media(max-width:1150px){.symbol .brand{width:19px;height:19px}.grid .symbol{gap:5px}}
 .grid .symbol.long{font-size:12px!important}
 .grid .symbol.long .brand{width:17px;height:17px}
+#overview #clock{position:relative}
+#portrait,#facePreview{display:grid;place-items:center;overflow:hidden;aspect-ratio:1;font-weight:650;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 3px 9px #1e426124}
+#portrait[hidden]{display:none}
+#portrait{position:absolute;right:12px;top:43%;transform:translateY(-50%);width:clamp(38px,4.1vw,62px);font-size:clamp(18px,2vw,30px)}
+#portrait[data-cut=square],#facePreview[data-cut=square]{border-radius:26%}
+#portrait img,#facePreview img{width:100%;height:100%;object-fit:cover;display:block}
+#clock:has(#portrait:not([hidden])) #now{font-size:clamp(36px,4.2vw,65px)}
+#facePreview{width:82px;justify-self:center;font-size:35px}
+#faces{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#panel #faces button{font-size:22px;padding:5px;text-align:center}
+#panel #letters{flex:1}
+#panel #crop label{margin-top:5px}
+#panel #crop input{width:75%}
+#panel #tone,#panel #ink{width:64px;height:32px}
+#panel summary{cursor:pointer}
+#panel details button{margin-top:10px}
+#portrait.double{font-size:15px}
+#facePreview.double{font-size:29px}
+@media(max-width:1050px){#portrait{width:35px;right:8px}#clock:has(#portrait:not([hidden])) #now{font-size:36px}}
+@media(max-width:510px){#faces{grid-template-columns:repeat(4,1fr)}#portrait{top:44%;width:30px;right:6px}#clock:has(#portrait:not([hidden])) #now{font-size:31px}}
+@media(max-height:720px) and (orientation:landscape){#portrait{top:45%;width:38px}#overview #clock{gap:7px}}
+#portrait{top:calc(50px + clamp(18px,2.1vw,32px))}
+@media(max-width:1050px){#portrait{top:68px}}
+@media(max-height:720px) and (orientation:landscape){#portrait{top:calc(46px + clamp(18px,2.1vw,32px))}}

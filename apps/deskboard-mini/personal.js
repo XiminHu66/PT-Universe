@@ -1,0 +1,127 @@
+'use strict';
+const faces=['🐱','🐶','🦊','🐼','🐧','🐳','🦉','🐙','🍀','🌙','💻','📈','🎧','🎮','☕','🪐'];
+function avatar(el,p){
+ el.replaceChildren();
+ el.classList.toggle("double",!p.photo&&typeof Intl.Segmenter==="function"&&[...new Intl.Segmenter().segment(p.face||"🪐")].length>1);
+ el.dataset.cut=p.cut==='方圆'?'square':'round';
+ el.style.background=p.bg||'var(--card)';
+ if(/^data:image\/(jpeg|png|webp);base64,/.test(p.photo||'')){
+  const img=new Image();img.src=p.photo;img.alt='头像';el.append(img)
+ }else{
+  el.textContent=p.face||'🪐';
+  el.style.color=p.bg&&parseInt(p.bg.slice(1,3),16)*.299+parseInt(p.bg.slice(3,5),16)*.587+parseInt(p.bg.slice(5),16)*.114<140?'white':'#172a46'
+ }
+}
+function paintProfile(){
+ const p=pref.profile||{};
+ $('portrait').hidden=!!p.hide;avatar($('portrait'),p)
+}
+function profileUI(){
+ const p={face:'🪐',cut:'圆形',bg:'#f5f9ff',...pref.profile};
+ modal('我的头像','<div id="facePreview"></div><div id="faces">'+faces.map(x=>'<button>'+x+'</button>').join('')+'</div>'+
+ '<div class="actions"><input id="letters" placeholder="文字或 Emoji" maxlength="12"><label class="file">选择照片<input type="file" id="faceFile" accept="image/*"></label></div>'+
+ '<div id="crop" hidden><label>缩放<input type="range" min="1" max="3" step="0.05" value="1" id="zoom"></label><label>左右<input type="range" min="-100" max="100" value="0" id="cx"></label><label>上下<input type="range" min="-100" max="100" value="0" id="cy"></label></div>'+
+ '<label>外形<select id="cut"><option>圆形</option><option>方圆</option></select></label><label>底色<input id="ink" type="color"></label><label>隐藏头像<input type="checkbox" id="hideFace"></label><small id="faceHint">选择照片后只保存压缩的方形头像。已配对时，头像会随看板设置加密同步。</small><div class="actions"><button id="saveFace" class="primary">保存头像</button><button id="clearFace">恢复默认</button></div>');
+ const preview=()=>avatar($('facePreview'),p);
+ const pick=v=>{p.face=v;delete p.photo;$('crop').hidden=true;$('hideFace').checked=false;preview()};
+ $('hideFace').checked=!!p.hide;$('cut').value=p.cut;$('ink').value=p.bg;
+ $('cut').onchange=e=>{p.cut=e.target.value;preview()};
+ $('ink').oninput=e=>{p.bg=e.target.value;preview()};
+ for(const b of $('faces').children)b.onclick=()=>{$('letters').value='';pick(b.textContent)};
+ $('letters').oninput=e=>{const v=e.target.value.trim();if(v)pick(typeof Intl.Segmenter==='function'?[...new Intl.Segmenter().segment(v)].slice(0,2).map(x=>x.segment).join(''):Array.from(v).slice(0,2).join(''))};
+ $('faceFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image(),hint=$('faceHint'),button=$('saveFace');
+  button.disabled=true;
+  try{
+   if(file.size>20000000||file.type.includes('svg'))throw Error();
+   img.src=url;await img.decode();if(!hint.isConnected)return;
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
+   const paint=()=>{
+    const n=Math.min(img.width,img.height)/Number($('zoom').value);
+    const x=(img.width-n)*(100+Number($('cx').value))/200,y=(img.height-n)*(100+Number($('cy').value))/200;
+    const ctx=canvas.getContext('2d');ctx.fillStyle=p.bg;ctx.fillRect(0,0,160,160);ctx.drawImage(img,x,y,n,n,0,0,160,160);
+    p.photo=canvas.toDataURL('image/jpeg',.86);preview()
+   };
+   $('crop').hidden=false;$('hideFace').checked=false;$('letters').value='';
+   for(const k of ['zoom','cx','cy']){$(k).value=k==='zoom'?1:0;$(k).oninput=paint}paint()
+  }catch{hint.textContent='无法读取图片，请试试较小的 JPG 或 PNG。'}
+  finally{button.disabled=false;URL.revokeObjectURL(url)}
+ };
+ $('saveFace').onclick=()=>{p.hide=$('hideFace').checked;change('profile',p);dialog.close()};
+ $('clearFace').onclick=()=>{change('profile',null);dialog.close()};preview()
+}
+function screenUI(){
+ const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ modal('全屏与常亮','<strong>'+(installed?'已从主屏幕独立打开':'当前为浏览器窗口')+'</strong><div>在 iPad Safari 打开此看板，点「分享」→「添加到主屏幕」→ 开启「作为网页 App 打开」→「添加」。回到主屏幕，从新图标打开。</div><small>独立应用的本机数据可能与 Safari 分开。请先保存设备配对码，再到独立应用加入已有空间。</small><div>若仍有浮窗边框，到「设置 → 多任务与手势」选择「全屏幕 App」。系统状态栏和底部手势条可能保留。</div><button id="wideMode" class="primary">'+(document.fullscreenElement?'退出全屏':'尝试系统全屏')+'</button><button id="lit">'+(lock?'关闭常亮':'开启常亮')+'</button><small id="screenHint">也可以点击右侧太阳图标切换常亮。切换应用或锁屏后，系统可能暂停刷新。</small>');
+ $('wideMode').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();dialog.close()}
+  catch{$('screenHint').textContent='此窗口不支持网页全屏，请从主屏幕图标启动。'}
+ };
+ $('lit').onclick=async()=>{await $('awake').onclick();screenUI()}
+}
+const validMeter=v=>typeof v==='string'&&/^[a-f0-9-]{36}\.[\w-]{43}\.[\w-]{43}$/i.test(v);
+const shared=()=>book.options.sharedMeter?.value;
+function useMeter(code,s=null){
+ wallet=code;snapshot=s;save('mini.quota',code);save('mini.balance',s);meter()
+}
+function clearMeterShare(){
+ if(read('mini.fromBoard',false)){useMeter(null);localStorage.removeItem('mini.fromBoard')}
+ delete book.options.sharedMeter;persist()
+}
+function receiveMeter(v){
+ if(!v&&read('mini.fromBoard',false)){useMeter(null);localStorage.removeItem('mini.fromBoard')}
+ if(!validMeter(v)||wallet===v||wallet&&!read('mini.fromBoard',false))return;
+ useMeter(v);save('mini.fromBoard',true);balance().catch(()=>{})
+}
+async function fetchMeter(code){
+ if(!validMeter(code))throw Error();
+ const [blob,key]=await pull(code,'mini-codex-v1');if(!blob)return null;
+ const raw=nacl.secretbox.open(dec(blob.body),dec(blob.nonce),key);if(!raw)throw Error();
+ const s=JSON.parse(new TextDecoder().decode(raw));
+ if(!Number.isFinite(s.checkedAt)||s.checkedAt>Date.now()+60000||s.checkedAt<=0||!Array.isArray(s.rows)||s.rows.length!==2)throw Error();
+ return {checkedAt:s.checkedAt,rows:s.rows.map(r=>({remaining:Number.isFinite(r.remaining)?Math.max(0,Math.min(100,r.remaining)):null,resetAt:Number.isFinite(r.resetAt)?r.resetAt:null}))}
+}
+async function balance(){
+ if(!wallet)return;
+ const current=wallet,s=await fetchMeter(current);
+ if(current===wallet&&s&&(!snapshot||s.checkedAt>snapshot.checkedAt))useMeter(current,s)
+}
+function pair(){
+ const shown=!!(wallet&&snapshot),active=!!(deviceCode&&wallet&&shared()===wallet);
+ modal('Codex · 剩余额度',(shown?snapshot.rows.map((r,i)=>'<div>'+(i?'每周':'5 小时')+' · '+(r.resetAt?stamp(r.resetAt*1000)+' 重置':'重置时间未知')+'</div>').join('')+'<small>手机采样 · '+stamp(snapshot.checkedAt)+'</small>':'')+
+ (!shown?'<strong>在手机上运行 Codex Easy，复制连接码</strong><small>只需一次。在这里粘贴手机生成的码，勿输入 ChatGPT 密码或设备同步码。</small><input id="meterCode" type="password" autocomplete="off" placeholder="粘贴 Codex 连接码"><button id="importMeter" class="primary">连接并读取额度</button>':'')+
+ (wallet?'<button id="check">检查更新</button>':'')+
+ (shown&&deviceCode?'<button id="shareQuota">'+(active?'停止共享额度':'同步额度到已配对设备')+'</button><small>共享的是额度专用读写码，通过现有加密看板传递，不含 ChatGPT 登录信息。已复制的码不会因停止共享而失效。</small>':'')+
+ (wallet?'<button id="unlink">断开本机</button>':'')+
+ '<small id="meterMsg"></small><details><summary>原版 Codex Mini 配对</summary><button id="oldLink">'+(wallet?'复制原有配对码':'创建旧版配对码')+'</button></details>');
+ if($('importMeter'))$('importMeter').onclick=async()=>{
+  const v=$('meterCode').value.trim(),msg=$('meterMsg'),b=$('importMeter');b.disabled=true;
+  try{
+   const s=await fetchMeter(v);if(!msg.isConnected)return;
+   if(!s){msg.textContent='手机尚未上传，请先运行脚本。';return}
+   if(active&&v!==wallet)updateSetting('sharedMeter',null);
+   localStorage.removeItem('mini.fromBoard');useMeter(v,s);pair()
+  }catch{msg.textContent='无法读取，请核对连接码和网络。'}finally{b.disabled=false}
+ };
+ if($('shareQuota'))$('shareQuota').onclick=()=>{updateSetting('sharedMeter',active?null:wallet);pair()};
+ if(wallet){
+  $('check').onclick=async e=>{const b=e.currentTarget;try{await balance();b.textContent=snapshot?'最近采样 '+stamp(snapshot.checkedAt):'等待手机上传'}catch{b.textContent='读取失败，请稍后重试'}};
+  $('unlink').onclick=()=>{if(confirm('清除本机额度和配对？已共享的额度可先停止共享。')){useMeter(null);localStorage.removeItem('mini.fromBoard');dialog.close()}};
+ }
+ $('oldLink').onclick=async e=>{
+  const b=e.currentTarget;b.disabled=true;
+  try{
+   if(!wallet){
+    const id=crypto.randomUUID(),token=enc(crypto.getRandomValues(new Uint8Array(32)));
+    await request('sync/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token})});
+    useMeter([id,token,enc(crypto.getRandomValues(new Uint8Array(32)))].join('.'));pair();$('oldLink').parentElement.open=true;return
+   }
+   try{await navigator.clipboard.writeText(wallet);b.textContent='已复制'}catch{prompt('复制连接码',wallet)}
+  }catch{b.textContent='创建失败，请重试'}finally{b.disabled=false}
+ }
+}
+function initPersonal(){
+ $('portrait').onclick=profileUI;$('quota').onclick=pair;
+ if(deviceCode&&shared()&&read('mini.fromBoard',false))receiveMeter(shared())
+}
