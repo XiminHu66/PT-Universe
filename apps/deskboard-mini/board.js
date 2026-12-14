@@ -136,6 +136,7 @@ function spark(a,color){
 }
 const money=v=>Number.isFinite(v)?v.toFixed(2):'—';
 let failedSymbols=new Set();let quoteState='延迟 · 检查中';
+const priceText=n=>n>=10000?n.toFixed(0):money(n);
 function renderQuotes(){
  const root=$('quotes');root.style.setProperty('--rows',Math.max(8,stocks.length));
  const times=stocks.map(s=>quotes[s]?.at).filter(Boolean);
@@ -143,7 +144,7 @@ function renderQuotes(){
  root.innerHTML=stocks.map(s=>{
  const q=quotes[s],pct=q?.prev?(q.price/q.prev-1)*100:null;
  const color=!pct?'var(--muted)':pct>0?'var(--up)':'var(--down)';
- return '<button class="grid" data-symbol="'+s+'"><strong class="symbol">'+(failedSymbols.has(s)?'· ':'')+s+'</strong><span>'+spark(q?.line||[],color)+'</span><span class="muted">'+money(q?.open)+'</span><strong>'+money(q?.price)+'</strong><em style="color:'+color+'">'+(pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%')+'</em></button>'
+ return '<button class="grid" data-symbol="'+s+'"><strong class="symbol">'+(failedSymbols.has(s)?'· ':'')+s+'</strong><span>'+spark(q?.line||[],color)+'</span><span class="muted">'+priceText(q?.open)+'</span><strong>'+priceText(q?.price)+'</strong><em style="color:'+color+'">'+(pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%')+'</em></button>'
  }).join('');
  root.querySelectorAll('button').forEach(b=>b.onclick=()=>{
  const s=b.dataset.symbol,q=quotes[s];
@@ -155,11 +156,12 @@ async function prices(){
  while(queue.length&&gen===cycle&&!document.hidden){
  const s=queue.shift();
  try{
- const {quote:q}=await request('investment/quote?symbol='+s);
+ const ticker=s.replace(/^(BTC|ETH|SOL|DOGE|XRP)USD$/,'$1-USD');
+ const {quote:q}=await request('investment/quote?symbol='+ticker);
  if(gen!==cycle)return;
  const at=Date.parse(q.lastTradeAt);
- if(!at||q.symbol!==s||!Number.isFinite(q.price)||at<(quotes[s]?.at||0))throw Error();
- const date=day(at,et),history=q.history.filter(r=>r.d<=date),open=history.find(r=>r.d===date)?.o,prev=history.filter(r=>r.d<date).at(-1)?.c;
+ if(!at||q.symbol!==ticker||!Number.isFinite(q.price)||at<(quotes[s]?.at||0))throw Error();
+ const date=day(at,ticker.endsWith("-USD")?"UTC":et),history=q.history.filter(r=>r.d<=date),open=history.find(r=>r.d===date)?.o,prev=history.filter(r=>r.d<date).at(-1)?.c;
  quotes[s]={at,price:q.price,open,prev,line:history.slice(-20).map(r=>r.c)};
  save('mini.quotes',quotes);renderQuotes()
  }catch{failed++;bad.add(s)}
@@ -176,10 +178,23 @@ function renderNews(){
  root.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const n=a[i];modal('华尔街见闻 · '+stamp(n.t),'<div>'+esc(n.title)+'</div><a target="_blank" rel="noopener" href="https://wallstreetcn.com/livenews/'+encodeURIComponent(n.id)+'">阅读原文 ↗</a>')})
 }
 $('pending').onclick=renderNews;
-async function live(){
- const j=await request('live/wallstreet');
+async function headlines(direct=false){
+ let j;
+ if(!direct)j=await request('live/wallstreet',{signal:AbortSignal.timeout(35000)});
+ else{
+ const resp=await fetch('https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&client=pc&limit=30&first_page=true',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});
+ if(!resp.ok)throw Error();
+ j=await resp.json();
+ }
  const fresh=j.data.items.map(x=>({t:Number(x.display_time)*1000,id:String(x.id),score:Number(x.score),title:String(x.content_text||x.content||x.title||'').replace(/<[^>]*>/g,'').trim()})).filter(n=>n.title&&n.t>0&&/^\d+$/.test(n.id));
  if(!fresh.length)throw Error();
+ return fresh;
+}
+async function live(){
+ let timer;
+ const backup=new Promise((resolve,reject)=>{timer=setTimeout(()=>headlines(true).then(resolve,reject),6000)});
+ let fresh;
+ try{fresh=await Promise.any([headlines(),backup])}finally{clearTimeout(timer)}
  const old=feed[0]?.t||0,latest=Math.max(...fresh.map(n=>n.t));
  if(latest>=old){
  const merged=new Map(feed.map(n=>[n.id,n]));fresh.forEach(n=>merged.set(n.id,n));
@@ -199,7 +214,7 @@ async function forecast(){
  if(!Number.isFinite(j.current.temperature_2m))throw Error();
  weather={temp:Math.round(j.current.temperature_2m),c:j.current.weather_code,rain:j.daily?.precipitation_probability_max?.[0]};save('mini.weather',weather);showWeather()
 }
-const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败'}],[prices,300],[forecast,900,()=>showWeather(true)],[balance,300],[syncWatch,300]];
+const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败';if(!feed.length)$('news').innerHTML='<div class="empty">快讯暂不可用，将自动重试。<br><a href="https://wallstreetcn.com/live/global" target="_blank" rel="noopener">打开华尔街见闻 ↗</a></div>'}],[prices,300],[forecast,900,()=>showWeather(true)],[balance,300],[syncWatch,300]];
 function refresh(force=false){
  if(document.hidden)return;
  for(const job of jobs){
