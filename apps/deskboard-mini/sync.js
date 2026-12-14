@@ -2,7 +2,7 @@
 // Dedicated random account per board, using the existing revision-checked document endpoint.
 // Never reuse Daily Nexus, watchlist or Codex identities.
 let deviceCode,book,syncBusy=false,again=false,deferSync,lastSync='';
-const fields=[...styleKeys,'autoMode','layouts','rules','activeRule','theme','icons','space','size','split','color','red','night','plain','focus','nospark','dense','serif','symbols','important'];
+const fields=['profile','sharedMeter',...styleKeys,'autoMode','layouts','rules','activeRule','theme','icons','space','size','split','color','red','night','plain','focus','nospark','dense','serif','symbols','important'];
 let lastEdit=0;
 function version(){lastEdit=Math.max(Date.now(),lastEdit+1);return String(lastEdit).padStart(15,'0')+'-'+crypto.randomUUID()}
 function persist(){
@@ -71,7 +71,7 @@ function mergeBoard(remote,join=false){
    book[group][k]=r;
    if(group==='notes'){notes=true;continue}
    const v=r.value;
-   if(k==='symbols'){
+   if(k==='sharedMeter'){receiveMeter(v)}else if(k==='symbols'){
     if(!syncCode&&Array.isArray(v)){const a=symbols(v);if(a.length&&a.join()!==stocks.join())replace(a,null)}
    }else if(k==='important'){important=!!v;save('mini.important',important);renderNews()}
    else{if(v==null)delete pref[k];else pref[k]=v;appearance=true}
@@ -96,7 +96,7 @@ async function syncBoard(){
  finally{syncBusy=false;if(again){again=false;queueSync()}}
 }
 function devices(){
- modal('设备同步','<small>日程、便签、外观、要闻筛选与独立自选股加密同步。常亮、Codex 和 Daily Nexus 的配对信息仅在本机。已绑定云端自选时沿用该列表。</small><strong id="connection"></strong>'+
+ modal('设备同步','<small>日程、便签、外观、要闻筛选与独立自选股加密同步。常亮与 Daily Nexus 配对仅在本机。Codex 可从额度面板单独开启共享。已绑定云端自选时沿用该列表。</small><strong id="connection"></strong>'+
  (deviceCode?'<button class="primary" id="copyBoard">复制设备配对码</button><button id="nowSync">立即同步</button><button id="disconnect">断开并保留本机内容</button>':'<button class="primary" id="register">创建同步空间</button><small>其他设备已有配对码？粘贴后会合并本机便签，外观优先采用云端设置。</small><input id="joinCode" type="password" autocomplete="off" placeholder="DM1.…"><button id="join">加入已有空间</button>')+
  '<small>配对码可读写整个看板，请勿分享。前台每分钟检查，离线修改保留在本机。同一条记录以最后修改时间为准。</small>');
  statusText($('status').textContent);
@@ -104,7 +104,7 @@ function devices(){
   $('copyBoard').onclick=async()=>{try{await navigator.clipboard.writeText(deviceCode);$('copyBoard').textContent='已复制'}catch{prompt('复制配对码',deviceCode)}};
   $('nowSync').onclick=()=>{statusText('同步中');syncBoard()};
   $('disconnect').onclick=()=>{if(syncBusy){$('connection').textContent='同步中，请稍后再试';return}
-   if(confirm('仅断开此设备？其他设备仍可继续同步。')){deviceCode=lastSync='';localStorage.removeItem('mini.boardCode');statusText('设备同步');devices()}};
+   if(confirm('仅断开此设备？其他设备仍可继续同步。')){clearMeterShare();deviceCode=lastSync='';localStorage.removeItem('mini.boardCode');statusText('设备同步');devices()}};
   return
  }
  async function connect(create){
@@ -116,7 +116,7 @@ function devices(){
     const id=crypto.randomUUID(),token=enc(crypto.getRandomValues(new Uint8Array(32)));
     code=['DM1',id,token,enc(crypto.getRandomValues(new Uint8Array(32)))].join('.');
     await request('sync/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token})});
-    for(const k of fields)if(k!=='symbols'||!syncCode)book.options[k]={value:k==='symbols'?stocks:k==='important'?important:pref[k]??null,rev:version()};
+    for(const k of fields)if(k!=='sharedMeter'&&(k!=='symbols'||!syncCode))book.options[k]={value:k==='symbols'?stocks:k==='important'?important:pref[k]??null,rev:version()};
     persist();await upload(code,book,0)
    }else{
     code=$('joinCode').value.trim();const {doc}=await download(code);

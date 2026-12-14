@@ -162,11 +162,11 @@ function wallEditor(){
 }
 function studio(tab='布局'){
  const icons=tab==='图标';
- modal('个性化','<div class="switch">'+['布局','壁纸','图标'].map(n=>'<button data-page="'+n+'" class="'+(n===tab?'on':'')+'">'+n+'</button>').join('')+'</div>'+
+ modal('个性化','<div class="switch">'+['布局','壁纸','图标','头像'].map(n=>'<button data-page="'+n+'" class="'+(n===tab?'on':'')+'">'+n+'</button>').join('')+'</div>'+
  (tab==='布局'?layoutEditor():icons?'<label>显示股票标志<input type="checkbox" id="logos" '+(pref.logos!==false?'checked':'')+'></label><small>内置常见品牌标志，其他代码显示首字母。自选图片仅保存在本机。</small><div class="brandList">'+stocks.map(s=>'<div class="entry"><b>'+badge(s)+esc(s)+'</b>'+artInput(s,'选图')+'<button data-clear="'+esc(s)+'">还原</button></div>').join('')+'</div>':wallEditor())+
  '<button id="returnSet">返回看板设置</button>');
  dialog.className='studio';$('returnSet').onclick=settings;
- document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>studio(b.dataset.page));
+ document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>b.dataset.page==='头像'?profileUI():studio(b.dataset.page));
  if(tab==='布局'){bindLayout();return}
  if(icons)$('logos').onchange=e=>{change('logos',e.target.checked);studio(tab)};
  else{

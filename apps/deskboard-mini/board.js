@@ -36,7 +36,7 @@ function apply(){
  const k=i.dataset.icon;
  i.innerHTML=pref.icons==='简洁'&&['market','bell','code','feed'].includes(k)?'':pref.icons==='彩色'?glyph[k]:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
  });
- styleBoard();save('mini.pref',pref);
+ styleBoard();paintProfile();save('mini.pref',pref);
 }
 function modal(title,html){dialog.className='';$('title').textContent=title;$('panel').innerHTML=html;if(!dialog.open)dialog.showModal()}
 $('close').onclick=()=>dialog.close();
@@ -46,7 +46,7 @@ function themeNow(){return pref.night&&(hm()>='20:00'||hm()<'07:00')?'深海':pr
 function settings(){
  const options=(k,title,list,value)=>'<label>'+title+'<select id="'+k+'">'+list.map(v=>'<option '+(v==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
  const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+(pref[k]?'checked':'')+'></label>';
- modal('看板设置','<div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
+ modal('看板设置','<div class="actions"><button id="myProfile">头像与图标</button><button id="install">全屏与常亮</button></div><div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
  '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('plain','隐藏时钟插画')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
  options('size','行情与新闻字号',[15,16,17,18],pref.size||16)+options('split','行情宽度 %',[42,46,50],pref.split||46)+options('space','日程区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('focus','隐藏额度，扩大便签')+check('dense','新闻仅显示一行')+check('red','红涨绿跌')+check('nospark','隐藏日线图')+'</div></div>'+
  '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="pair">Codex</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
@@ -54,8 +54,8 @@ function settings(){
  const keys=['icons','size','split','space','red','color','night','plain','focus','serif','dense','nospark'];
  for(const k of keys)$(k).onchange=e=>{pref[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;apply();updateSetting(k,pref[k])};
  document.querySelectorAll('button[data-theme]').forEach(b=>b.onclick=()=>{pref.theme=b.dataset.theme;delete pref.color;apply();updateSetting('theme',pref.theme);updateSetting('color',null);settings()});
- $('restore').onclick=()=>{pref={awake:pref.awake,layouts:pref.layouts,wallpaper:'无'};apply();for(const k of [...keys,'theme',...styleKeys,'autoMode','rules'])updateSetting(k,pref[k]??null);settings()};
- $('studio').onclick=()=>studio();$('devices').onclick=devices;$('sync').onclick=edit;$('pair').onclick=pair;
+ $('restore').onclick=()=>{pref={profile:pref.profile,awake:pref.awake,layouts:pref.layouts,wallpaper:'无'};apply();for(const k of [...keys,'theme',...styleKeys,'autoMode','rules'])updateSetting(k,pref[k]??null);settings()};
+ $('myProfile').onclick=profileUI;$('install').onclick=screenUI;$('studio').onclick=()=>studio();$('devices').onclick=devices;$('sync').onclick=edit;$('pair').onclick=pair;
 }
 $('config').onclick=settings;
 function daily(){
@@ -116,31 +116,8 @@ function meter(){
  $('meters').innerHTML=['5 小时','每周'].map((name,i)=>{
  const row=snapshot?.rows[i],expired=row?.resetAt&&row.resetAt*1000<=Date.now(),v=expired?null:row?.remaining;
  return '<section style="box-shadow:none;border-radius:0"><div>'+name+'<strong>'+(Number.isFinite(v)?Math.round(v)+'%':'—')+'</strong></div><progress max="100" value="'+(v||0)+'" style="--bar:'+(v==null?'transparent':v<=5?'var(--down)':v<=20?'#d69a21':'var(--a)')+'"></progress></section>'
- }).join('')+'<small>'+(snapshot?(stale?'旧快照 · ':'更新于 ')+stamp(snapshot.checkedAt):wallet?'等待首次同步':'点此配对 Scriptable')+'</small>';
+ }).join('')+'<small>'+(snapshot?(stale?'旧快照 · ':'更新于 ')+stamp(snapshot.checkedAt):wallet?'等待首次同步':'点此连接手机')+'</small>';
 }
-async function balance(){
- if(!wallet)return;
- const current=wallet,[blob,key]=await pull(wallet,'mini-codex-v1');if(!blob||current!==wallet)return;
- const raw=nacl.secretbox.open(dec(blob.body),dec(blob.nonce),key);if(!raw)throw Error();
- const s=JSON.parse(new TextDecoder().decode(raw));if(!Number.isFinite(s.checkedAt)||s.checkedAt>Date.now()+60000||!Array.isArray(s.rows)||s.rows.length!==2)return;
- if(!snapshot||s.checkedAt>snapshot.checkedAt){snapshot=s;save('mini.balance',s);meter()}
-}
-function pair(){
- modal('Codex · 剩余额度',(snapshot?snapshot.rows.map((r,i)=>'<div>'+(i?'每周':'5 小时')+' · '+(r.resetAt?stamp(r.resetAt*1000)+' 重置':'重置时间未知')+'</div>').join(''):'')+
- '<small>先在这里创建专用配对码。在 iPhone 的 Scriptable 中运行配套脚本，粘贴配对码。只同步加密的剩余比例、重置时间和采样时间。勿分享配对码。</small>'+
- (wallet?'<button id="copy">复制配对码</button><button id="check">检查更新</button><button id="unlink">断开本机</button>':'<button id="link" class="primary">创建配对码</button>'));
- if(!wallet){$('link').onclick=async e=>{
- const btn=e.currentTarget;btn.disabled=true;
- try{const id=crypto.randomUUID(),token=enc(crypto.getRandomValues(new Uint8Array(32)));
- await request('sync/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token})});
- wallet=[id,token,enc(crypto.getRandomValues(new Uint8Array(32)))].join('.');save('mini.quota',wallet);pair()
- }catch{btn.disabled=false;btn.textContent='注册失败，重试'}};return}
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(wallet);$('copy').textContent='已复制'}catch{prompt('复制配对码',wallet)}};
- $('check').onclick=async e=>{const btn=e.currentTarget;try{await balance();btn.textContent=snapshot?'最近采样 '+stamp(snapshot.checkedAt):'等待手机上传'}catch{btn.textContent='同步失败，请稍后重试'}};
- $('unlink').onclick=()=>{if(confirm('移除本机配对和快照？请同时停用手机端的同步脚本。')){wallet=snapshot=null;save('mini.quota',null);save('mini.balance',null);meter();dialog.close()}};
-}
-$('quota').onclick=pair;
-
 const symbols=a=>[...new Set(a.map(x=>String(x.symbol||x).toUpperCase().split(':').pop()).filter(x=>/^[A-Z][A-Z0-9.-]{0,9}$/.test(x)))].slice(0,10);
 const defaults='NVDA MU AMD AVGO SNDK META GOOGL AAPL QQQ SPY'.split(' ');
 let stocks=symbols(read('mini.stocks',null)||read('deskboard_stocks_v3',defaults)),quotes=read('mini.quotes',{}),syncCode=read('mini.watch',null),cycle=0;
@@ -271,4 +248,4 @@ function tick(){
 }
 function resume(){if(!document.hidden){syncBoard();wake();calendar();refresh(true);tick()}}
 document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}calendar()});
-Object.assign(images,read('mini.art',{}));initBoard();apply();showWeather(true);renderNews();renderQuotes();tick();wake();setInterval(tick,5000);
+Object.assign(images,read('mini.art',{}));initBoard();initPersonal();apply();showWeather(true);renderNews();renderQuotes();tick();wake();setInterval(tick,5000);
