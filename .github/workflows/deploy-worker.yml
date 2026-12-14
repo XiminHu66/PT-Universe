@@ -6,6 +6,7 @@ name: Deploy PT Universe Worker
     - main
     paths:
     - workers/pt-universe-api/**
+    - '!workers/pt-universe-api/tests/nexus-streamline.test.mjs'
     - services/resource-monitor/**
     - apps/anythingllm/providers.json
     - scripts/research/gemini-probe.mjs
@@ -19,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:

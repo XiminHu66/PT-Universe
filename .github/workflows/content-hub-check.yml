@@ -8,6 +8,8 @@ name: Content hub validation
     - apps/shared/**
     - apps/tsugi-checker/**
     - apps/daily-nexus/**
+    - '!apps/daily-nexus/data/**'
+    - '!apps/daily-nexus/project-tracker/**'
     - workers/pt-universe-api/src/content-hub.ts
     - workers/pt-universe-api/src/check-ai.ts
     - workers/pt-universe-api/src/check-relevance.ts
@@ -40,7 +42,7 @@ jobs:
       working-directory: workers/pt-universe-api
     - run: node scripts/content-hub/engine-test.mjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
     - uses: actions/checkout@v4

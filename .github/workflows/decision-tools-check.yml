@@ -8,6 +8,7 @@ name: Decision tools validation
     - apps/life-desk/**
     - apps/meal-orbit/**
     - workers/pt-universe-api/**
+    - '!workers/pt-universe-api/tests/nexus-streamline.test.mjs'
     - apps/_decision/**
     - apps/signal-audit/**
     - apps/watch-inbox/**
@@ -15,6 +16,8 @@ name: Decision tools validation
     - scripts/decision/**
     - scripts/investment/**
     - apps/daily-nexus/**
+    - '!apps/daily-nexus/data/**'
+    - '!apps/daily-nexus/project-tracker/**'
     - .github/workflows/decision-tools-check.yml
   workflow_dispatch: null
 permissions:

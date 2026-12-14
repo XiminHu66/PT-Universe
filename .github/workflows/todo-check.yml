@@ -7,6 +7,8 @@ name: Todo Dashboard validation
     - scripts/idea-pad/**
     - scripts/todo/**
     - apps/daily-nexus/**
+    - '!apps/daily-nexus/data/**'
+    - '!apps/daily-nexus/project-tracker/**'
     - workers/pt-universe-api/src/index.ts
     - workers/pt-universe-api/tests/todo-sync.test.mjs
     - .github/workflows/todo-check.yml
@@ -15,7 +17,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
     - uses: actions/checkout@v4

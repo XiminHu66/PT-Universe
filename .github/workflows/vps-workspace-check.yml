@@ -3,11 +3,13 @@ name: VPS workspace validation
   push:
     paths:
     - apps/daily-nexus/index.html
+    - apps/daily-nexus/project-tracker/**
     - apps/daily-nexus/vps-tab.*
     - apps/daily-nexus/streamline.css
     - apps/daily-nexus/upcoming-policy.js
     - apps/daily-nexus/data/upcoming*.json
     - scripts/daily-nexus/vps-browser-test.cjs
+    - workers/pt-universe-api/tests/nexus-streamline.test.mjs
     - workers/pt-universe-api/tests/vps*.mjs
     - .github/workflows/vps-workspace-check.yml
   workflow_dispatch: null
