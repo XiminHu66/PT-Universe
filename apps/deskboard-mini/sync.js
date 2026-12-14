@@ -2,7 +2,7 @@
 // Dedicated random account per board, using the existing revision-checked document endpoint.
 // Never reuse Daily Nexus, watchlist or Codex identities.
 let deviceCode,book,syncBusy=false,again=false,deferSync,lastSync='';
-const fields=['theme','icons','space','size','split','color','red','night','plain','focus','nospark','dense','serif','symbols','important'];
+const fields=[...styleKeys,'autoMode','layouts','rules','activeRule','theme','icons','space','size','split','color','red','night','plain','focus','nospark','dense','serif','symbols','important'];
 let lastEdit=0;
 function version(){lastEdit=Math.max(Date.now(),lastEdit+1);return String(lastEdit).padStart(15,'0')+'-'+crypto.randomUUID()}
 function persist(){
