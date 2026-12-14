@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#eef2f6">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>DeskBoard Mini</title><link rel="stylesheet" href="board.css">
+</head><body>
+<main>
+<section id="overview">
+<div id="clock"><strong id="now"></strong><div id="date"></div><div id="weather">Kirkland · 天气加载中</div></div>
+<div id="rem"><header><b><i data-icon="bell"></i>今日提醒</b><button id="add" aria-label="管理提醒">＋</button></header><div id="items"></div></div>
+<div id="month"></div>
+<button id="quota"><b><i data-icon="code"></i>Codex 剩余</b><div id="meters"></div></button>
+<div class="tools"><button id="config" aria-label="设置"><i data-icon="gear"></i></button><button id="refresh" aria-label="刷新"><i data-icon="refresh"></i></button><button id="awake" aria-label="保持常亮"><i data-icon="sun"></i></button></div>
+</section>
+<section id="market"><header><b><i data-icon="market"></i>自选行情</b><small id="stamp"></small><button id="edit" aria-label="编辑自选"><i data-icon="edit"></i></button></header>
+<div class="grid labels"><span>代码</span><span>日线</span><span>开盘</span><span>现价</span><span>涨跌幅</span></div><div id="quotes"></div></section>
+<section id="feed"><header><b><i data-icon="feed"></i>华尔街见闻</b><small id="checked"></small><div id="tabs"><button>要闻</button><button>全部</button></div></header><button id="pending" hidden></button><div id="news"></div></section>
+</main>
+<dialog><header><b id="title"></b><button id="close" aria-label="关闭">×</button></header><div id="panel"></div></dialog><output hidden></output>
+<script src="nacl.js"></script><script src="board.js"></script></body></html>
