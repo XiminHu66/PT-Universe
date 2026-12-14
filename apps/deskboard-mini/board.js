@@ -9,7 +9,7 @@ const day=(d=new Date(),timeZone=pt)=>new Date(d).toLocaleDateString('sv-SE',{ti
 const hm=(d=Date.now(),timeZone=pt)=>new Date(d).toLocaleTimeString('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'});
 const stamp=d=>d?(day(d)===day()?'':day(d).slice(5)+' ')+hm(d):'—';
 const themes={
-'雾白':['#eef2f6','#fff','#18283d','#637489','#10776e'],
+'雾白':['#edf1f7','#ffffff','#192b45','#5b6d86','#305dba'],
 '暖杏':['#f1eadd','#fffcf6','#3c302a','#806d5b','#a25430'],
 '松绿':['#dceae2','#f6fcf7','#18372e','#506f62','#216e53'],
 '晴蓝':['#dfebfe','#f9fbff','#142d55','#526b8e','#305cb4'],
@@ -19,7 +19,15 @@ const paths={market:'M3 19h18M4 15l5-6 4 4 7-9m-6 0h6v6',bell:'M5 10a7 7 0 1 1 1
 const glyph={market:'📈',bell:'🔔',code:'💻',feed:'🗞️',gear:'⚙️',edit:'✎',refresh:'↻',sun:'☀️'};
 let pref=read('mini.pref',{}),tasks=read('mini.tasks',[]),wallet=read('mini.quota',null),snapshot=read('mini.balance',null);
 function apply(){
- const t=themes[pref.theme]||themes.雾白,dark=['石墨','深海'].includes(pref.theme);
+ const selected=themeNow();
+ const t=themes[selected]||themes.雾白,dark=['石墨','深海'].includes(selected);
+ document.body.dataset.theme=selected;
+ document.body.dataset.space=pref.space||'舒适';
+ document.body.classList.toggle('plain',pref.plain===true);
+ document.body.classList.toggle('focus',pref.focus===true);
+ document.body.classList.toggle('nospark',pref.nospark===true);
+ document.body.classList.toggle('serif',pref.serif===true);
+ document.body.classList.toggle('dense',pref.dense===true);
  const [up,down]=dark?['#52dfb0','#ff8993']:['#008467','#cb3949'];
  const ratio=Number(pref.split)||46;
  for(const [k,v] of Object.entries({bg:t[0],card:t[1],ink:t[2],muted:t[3],a:pref.color||t[4],up:pref.red?down:up,down:pref.red?up:down,size:(pref.size||16)+'px',ratio:ratio+'fr',other:100-ratio+'fr'}))document.body.style.setProperty('--'+k,v);
@@ -30,23 +38,30 @@ function apply(){
  });
  save('mini.pref',pref);
 }
-function modal(title,html){$('title').textContent=title;$('panel').innerHTML=html;if(!dialog.open)dialog.showModal()}
+function modal(title,html){dialog.className='';$('title').textContent=title;$('panel').innerHTML=html;if(!dialog.open)dialog.showModal()}
 $('close').onclick=()=>dialog.close();
 let toastTimer;
 function toast(s){const x=document.querySelector('output');x.textContent=s;x.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.hidden=true,3000)}
+function themeNow(){return pref.night&&(hm()>='20:00'||hm()<'07:00')?'深海':pref.theme||'雾白'}
 function settings(){
  const options=(k,title,list,value)=>'<label>'+title+'<select id="'+k+'">'+list.map(v=>'<option '+(v==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
- modal('看板设置',options('theme','主题',Object.keys(themes),pref.theme)+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+
- options('size','行情与新闻字号',[15,16,17,18],pref.size||16)+options('split','行情宽度 %',[42,46,50],pref.split||46)+
- '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label><label>红涨绿跌<input type="checkbox" id="red" '+(pref.red?'checked':'')+'></label><button id="restore">恢复默认外观</button><button id="sync">自选与同步</button><button id="pair">Codex 配对</button><small>美西时间 · Kirkland · 行情美东工作日 09:30–16:10 每 5 分钟检查，其余每 30 分钟，快讯每 30 秒检查，天气每 15 分钟检查。点击太阳保持常亮。</small><a href="../../">返回 PT Universe</a>');
- for(const k of ['theme','icons','size','split','red','color'])$(k).onchange=e=>{pref[k]=k==='red'?e.target.checked:e.target.value;if(k==='theme'){delete pref.color;$('color').value=themes[pref.theme][4]}apply()};
- $('restore').onclick=()=>{pref={};apply();settings()};$('sync').onclick=edit;$('pair').onclick=pair;
+ const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+(pref[k]?'checked':'')+'></label>';
+ modal('看板设置','<div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
+ '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('plain','隐藏时钟插画')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
+ options('size','行情与新闻字号',[15,16,17,18],pref.size||16)+options('split','行情宽度 %',[42,46,50],pref.split||46)+options('space','日程区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('focus','隐藏额度，扩大便签')+check('dense','新闻仅显示一行')+check('red','红涨绿跌')+check('nospark','隐藏日线图')+'</div></div>'+
+ '<div class="actions"><button id="devices" class="primary">设备同步</button><button id="sync">自选股</button><button id="pair">Codex</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
+ dialog.className='wide';
+ const keys=['icons','size','split','space','red','color','night','plain','focus','serif','dense','nospark'];
+ for(const k of keys)$(k).onchange=e=>{pref[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;apply();updateSetting(k,pref[k])};
+ document.querySelectorAll('button[data-theme]').forEach(b=>b.onclick=()=>{pref.theme=b.dataset.theme;delete pref.color;apply();updateSetting('theme',pref.theme);updateSetting('color',null);settings()});
+ $('restore').onclick=()=>{pref={awake:pref.awake};apply();for(const k of [...keys,'theme'])updateSetting(k,null);settings()};
+ $('devices').onclick=devices;$('sync').onclick=edit;$('pair').onclick=pair;
 }
 $('config').onclick=settings;
 function daily(){
  return [...read('dn_subscriptions',[]).map(t=>({text:t.name,date:t.nextDate})),...read('dn_maintenance',[]).map(t=>({text:t.name,date:t.due})),...read('dn_tasks',[]).filter(t=>!t.done).map(t=>({text:t.text,date:day()}))].map(t=>({...t,source:true}));
 }
-function list(d){return [...tasks,...daily()].filter(t=>t.date===d||(!t.date&&!t.source)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
+function list(d){return [...tasks,...daily()].filter(t=>t.date===d||(!t.date&&!t.source)).sort((a,b)=>Number(!!a.done)-Number(!!b.done)||Number(!!b.star)-Number(!!a.star)||(a.time||'99').localeCompare(b.time||'99'))}
 let month=day().slice(0,7);
 function calendar(){
  const today=day(),[y,m]=month.split('-').map(Number),first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
@@ -54,21 +69,38 @@ function calendar(){
  $('month').innerHTML='<b><button id="back">‹</button><button id="home">'+y+' 年 '+m+' 月</button><button id="next">›</button></b><div class="days">'+Array.from('日一二三四五六',c=>'<span>'+c+'</span>').join('')+'<span></span>'.repeat(first)+Array.from({length:n},(_,i)=>{
  const d=month+'-'+String(i+1).padStart(2,'0');return '<button data-d="'+d+'" class="'+(today===d?'today ':'')+(dates.has(d)?'dot':'')+'">'+(i+1)+'</button>'}).join('')+'</div>';
  $('home').onclick=()=>{month=today.slice(0,7);calendar()};
- for(const [id,delta] of [['back',-1],['next',1]])$(id).onclick=()=>{month=day(new Date(y,m-1+delta,1,12)).slice(0,7);calendar()};
+ for(const [id,delta] of [['back',-1],['next',1]])$(id).onclick=()=>{month=new Date(Date.UTC(y,m-1+delta,1)).toISOString().slice(0,7);calendar()};
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>manage(b.dataset.d));
- $('items').innerHTML=list(today).filter(t=>!t.done).slice(0,3).map(t=>'<button><time>'+esc(t.time||(t.date?'今日':'便签'))+'</time><span>'+esc(t.text)+'</span></button>').join('')||'<button class="muted">添加提醒或常驻便签</button>';
+ const rows=list(today).filter(t=>!t.done);
+ $('items').innerHTML=rows.map((t,i)=>'<button data-row="'+i+'" class="'+(t.star?'star':'')+'"><time>'+esc(t.star?'★':t.time||(t.date?'今日':'便签'))+'</time><span>'+esc(t.text)+'</span></button>').join('')||'<button id="emptyNote">＋ 写一条便签，或安排今天的行程</button>';
+ $('items').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=rows[b.dataset.row];manage(today,t?.source?null:t)});
 }
-function manage(d=day()){
- const rows=list(d);
- modal('提醒 · '+d,'<div class="entry"><input type="date" id="when" value="'+d+'"><input id="at" type="time"></div><input placeholder="写下提醒…" maxlength="80" id="task"><label>常驻便签<input type="checkbox" id="pin"></label><button class="primary" id="create">添加</button>'+rows.map((t,i)=>'<div class="entry">'+(t.source?'Nexus':'<input type="checkbox" data-ok="'+i+'" '+(t.done?'checked':'')+'>')+'<span>'+esc(t.time)+' '+esc(t.text)+'</span>'+(t.source?'':'<button data-del="'+i+'">移除</button>')+'</div>').join('')+'<small>保存在本机。同步显示同一浏览器中的 Daily Nexus 待办、到期订阅和维护事项。</small>');
- const commit=()=>{save('mini.tasks',tasks);calendar();manage(d)};
- $('create').onclick=()=>{const v=$('task').value.trim();if(!v)return;d=$('when').value||d;tasks.push({date:$('pin').checked?'':d,time:$('at').value,text:v});commit()};
- document.querySelectorAll('[data-ok]').forEach(b=>b.onchange=()=>{rows[b.dataset.ok].done=b.checked;commit()});
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{tasks=tasks.filter(t=>t!==rows[b.dataset.del]);commit()});
+function manage(d=day(),target=null,mode='当日'){
+ const rows=mode==='当日'?list(d):tasks.filter(t=>!t.done).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time).localeCompare(String(b.time)));
+ const selected=target?.id,original=target?.rev;
+ modal('日程与便签','<div class="planner"><div><div class="switch"><button id="single" class="'+(mode==='当日'?'on':'')+'">'+d.slice(5).replace('-',' / ')+'</button><button id="future" class="'+(mode==='全部'?'on':'')+'">全部待办</button><button id="newNote">＋ 新建</button></div><div class="entries">'+rows.map((t,i)=>'<div class="entry '+(selected&&t.id===selected?'picked':'')+'">'+(t.source?'<small>Nexus</small>':'<input aria-label="完成" type="checkbox" data-ok="'+i+'" '+(t.done?'checked':'')+'>')+'<button data-item="'+i+'" '+(t.source?'disabled':'')+'><small>'+esc([t.star?'★':'',t.date||'常驻便签',t.time].filter(Boolean).join(' · '))+'</small><div '+(t.done?'style="text-decoration:line-through"':'')+'>'+esc(t.text)+'</div></button></div>').join('')+(rows.length?'':'<small>暂无安排</small>')+'</div></div><div class="compose"><h4>'+(target?'编辑内容':'新建')+'</h4><textarea id="task" rows="6" maxlength="1800" placeholder="行程、地点、备忘… 支持多行">'+esc(target?.text)+'</textarea><div class="entry"><label>常驻便签<input type="checkbox" id="pin" '+(target&&!target.date?'checked':'')+'></label><label>置顶<input type="checkbox" id="star" '+(target?.star?'checked':'')+'></label></div><div id="schedule"><input aria-label="日期" type="date" id="when" value="'+esc(target?.date||d)+'"><input aria-label="时间" id="at" type="time" value="'+esc(target?.time)+'"></div><div class="actions"><button class="primary" id="create">'+(target?'保存修改':'添加')+'</button>'+(target?'<button id="remove">删除</button>':'')+'</div><small id="hint">以美西时间显示 · Ctrl / ⌘ + Enter 保存</small></div></div>');
+ dialog.className='wide';
+ $('pin').onchange=()=>{$('schedule').hidden=$('pin').checked};$('pin').onchange();
+ $('single').onclick=()=>manage(d);$('future').onclick=()=>manage(d,null,'全部');$('newNote').onclick=()=>manage(d,null,mode);
+ const fresh=()=>!selected||tasks.find(t=>t.id===selected)?.rev===original;
+ function commit(t,remove=false){
+  if(t.id&&tasks.find(x=>x.id===t.id)?.rev!==t.rev){$('hint').textContent='其他设备已修改。请复制草稿后重新打开。';return}
+  writeNote(t,remove);calendar();manage(t.date||d,null,mode)
+ }
+ $('create').onclick=()=>{
+  const text=$('task').value.trim(),pin=$('pin').checked;
+  if(!text||(!pin&&!$('when').value)){$('hint').textContent='请填写内容和日期，或选择常驻便签';return}
+  if(!fresh()){$('hint').textContent='其他设备已修改。请复制草稿后重新打开。';return}
+  commit({...target,text,date:pin?'':$('when').value,time:pin?'':$('at').value,star:$('star').checked})
+ };
+ $('task').onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')$('create').click()};
+ if(target)$('remove').onclick=()=>{if(confirm('删除这条记录？'))commit(target,true)};
+ document.querySelectorAll('[data-ok]').forEach(b=>b.onchange=()=>commit({...rows[b.dataset.ok],done:b.checked}));
+ document.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>manage(d,rows[b.dataset.item],mode));
 }
-$('items').onclick=$('add').onclick=()=>manage();
+$('add').onclick=()=>manage();
 async function request(path,opts={}){
- const r=await fetch(api+path,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(14000),...opts});if(!r.ok)throw Error(r.status);return r.json()
+ const r=await fetch(api+path,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(14000),...opts});if(!r.ok)throw Error(String(r.status));return r.json()
 }
 const enc=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const dec=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
@@ -125,7 +157,7 @@ async function syncWatch(code=syncCode,manual=false){
 }
 function edit(){
  modal('自选行情','<small>最多 10 支美股，按输入顺序展示。独立保存后停止跟随同步列表。</small><input id="tickers" value="'+esc(stocks.join(' '))+'"><button id="set" class="primary">保存独立列表</button><input type="password" autocomplete="off" id="watch" placeholder="Daily Nexus 自选小组件配对码"><button id="follow">'+(syncCode?'更新同步配对':'跟随云端自选')+'</button><small>复用 DesktopFeed 的延迟报价，涨跌幅相对昨收。细线为近 20 个交易日收盘走势。点股票查看成交时间。</small>');
- $('set').onclick=()=>{try{replace(symbols($('tickers').value.split(/[\s,，]+/)),null);dialog.close()}catch{$('set').textContent='输入有效代码'}};
+ $('set').onclick=()=>{try{replace(symbols($('tickers').value.split(/[\s,，]+/)),null);updateSetting('symbols',stocks);dialog.close()}catch{$('set').textContent='输入有效代码'}};
  $('follow').onclick=async()=>{try{if(!$('watch').value)throw Error();await syncWatch($('watch').value.trim(),true);dialog.close()}catch{if($('follow'))$('follow').textContent='同步失败，检查配对码'}};
 }
 $('edit').onclick=edit;
@@ -171,7 +203,7 @@ async function prices(){
 }
 let feed=read('mini.news',[]),important=read('mini.important',true);
 function renderNews(){
- Array.from($('tabs').children).forEach((b,i)=>{b.classList.toggle('on',important===(i===0));b.onclick=()=>{important=i===0;save('mini.important',important);renderNews()}});
+ Array.from($('tabs').children).forEach((b,i)=>{b.classList.toggle('on',important===(i===0));b.onclick=()=>{important=i===0;save('mini.important',important);updateSetting('important',important);renderNews()}});
  const a=feed.filter(n=>!important||n.score>=2),root=$('news');
  $('pending').hidden=true;root.scrollTop=0;
  root.innerHTML=a.map(n=>'<button><time>'+stamp(n.t)+'</time><span class="'+(n.score>=3?'hot':'')+'">'+esc(n.title)+'</span></button>').join('')||'<div class="empty">'+(feed.length?'近期没有要闻，切换到全部查看。':'等待华尔街见闻数据…')+'</div>';
@@ -227,13 +259,14 @@ async function wake(){
  try{lock=await navigator.wakeLock.request('screen');$('awake').classList.add('on');lock.onrelease=()=>{lock=null;$('awake').classList.remove('on')}}catch{toast('常亮不可用，请检查系统自动锁定设置')}
 }
 $('awake').onclick=async()=>{pref.awake=!lock;save('mini.pref',pref);if(lock)await lock.release();else await wake()};
-$('refresh').onclick=()=>{refresh(true);toast('正在检查数据')};
+$('refresh').onclick=()=>{syncBoard();refresh(true);toast('正在检查数据')};
 let lastDay;
 function tick(){
+ if(themeNow()!==document.body.dataset.theme)apply();
  $('now').textContent=hm();$('date').textContent=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long',timeZone:pt})+' · PT';
  if(lastDay!==day()){lastDay=day();month=lastDay.slice(0,7);calendar()}
  meter();refresh()
 }
-function resume(){if(!document.hidden){wake();calendar();refresh(true);tick()}}
-document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('storage',calendar);
-apply();showWeather(true);renderNews();renderQuotes();tick();wake();setInterval(tick,5000);
+function resume(){if(!document.hidden){syncBoard();wake();calendar();refresh(true);tick()}}
+document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}calendar()});
+initBoard();apply();showWeather(true);renderNews();renderQuotes();tick();wake();setInterval(tick,5000);
