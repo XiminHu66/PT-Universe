@@ -3,11 +3,13 @@ name: VPS workspace validation
   push:
     paths:
     - apps/daily-nexus/index.html
+    - apps/daily-nexus/project-tracker/**
     - apps/daily-nexus/vps-tab.*
     - apps/daily-nexus/streamline.css
     - apps/daily-nexus/upcoming-policy.js
     - apps/daily-nexus/data/upcoming*.json
     - scripts/daily-nexus/vps-browser-test.cjs
+    - workers/pt-universe-api/tests/nexus-streamline.test.mjs
     - workers/pt-universe-api/tests/vps*.mjs
     - .github/workflows/vps-workspace-check.yml
   workflow_dispatch: null
@@ -30,7 +32,7 @@ jobs:
     - run: TZ=America/Los_Angeles node scripts/daily-nexus/navigation-test.cjs
     - run: python -m unittest discover -s scripts/labs -p 'test_upcoming.py'
     - run: npm install --no-save --package-lock=false playwright@1.58.2
-    - run: npx playwright install --with-deps chromium
+    - run: npx playwright install --with-deps --only-shell chromium
     - run: node scripts/daily-nexus/vps-browser-test.cjs
     - uses: actions/upload-artifact@v4
       if: (always()) && (failure() || github.event_name == 'workflow_dispatch')

@@ -7,25 +7,17 @@ name: Media Vault validation
     - scripts/media-vault/**
     - services/media-engine/**
     - workers/pt-universe-api/**
+    - '!workers/pt-universe-api/tests/nexus-streamline.test.mjs'
     - .github/workflows/media-vault-check.yml
 permissions:
   contents: read
 jobs:
-  engine:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-    - uses: actions/checkout@v4
-    - run: python -m unittest discover -s scripts/media-vault -p 'test_*.py'
-    - run: docker build -t media-vault-engine services/media-engine
-    - name: Verify runtime tools
-      run: docker run --rm --entrypoint sh media-vault-engine -c 'yt-dlp --version && aria2c --version && node --version
-        && test -x /usr/local/bin/novel-adapter'
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
     - uses: actions/checkout@v4
+    - run: python -m unittest discover -s scripts/media-vault -p 'test_*.py'
     - uses: actions/setup-node@v4
       with:
         node-version: '24'

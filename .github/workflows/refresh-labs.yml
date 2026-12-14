@@ -91,7 +91,7 @@ jobs:
         name: labs-${{ matrix.target }}
         path: collected/
         if-no-files-found: warn
-        retention-days: 3
+        retention-days: 1
   publish:
     needs:
     - gate
@@ -129,21 +129,13 @@ jobs:
           done
           exit 1
         fi
-    outputs:
-      changed: ${{ steps.snapshot_change.outputs.changed }}
-  report:
-    needs:
-    - gate
-    - collect
-    - publish
-    if: always() && needs.gate.outputs.run == 'yes'
-    runs-on: ubuntu-latest
-    steps:
     - name: Report failures after publishing available data
+      if: always()
       env:
         COLLECT: ${{ needs.collect.result }}
-        PUBLISH: ${{ needs.publish.result }}
+        PUBLISH: ${{ job.status }}
       run: |
         echo "Collection: $COLLECT; publication: $PUBLISH. Pages is handled by the shared publication workflow." >> "$GITHUB_STEP_SUMMARY"
         if [[ "$COLLECT" == failure || "$COLLECT" == cancelled || "$PUBLISH" != success ]]; then exit 1; fi
-    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.snapshot_change.outputs.changed }}

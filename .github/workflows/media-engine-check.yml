@@ -1,0 +1,22 @@
+name: Media engine validation
+'on':
+  pull_request:
+    paths:
+    - services/media-engine/**
+    - .github/workflows/media-engine-check.yml
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+    - run: docker build -t media-vault-engine services/media-engine
+    - name: Verify runtime tools
+      run: docker run --rm --entrypoint sh media-vault-engine -c 'yt-dlp --version && aria2c --version && node --version
+        && test -x /usr/local/bin/novel-adapter'

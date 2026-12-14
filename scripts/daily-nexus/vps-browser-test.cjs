@@ -65,6 +65,8 @@ let browser;
  await board.locator('#save').click();
  await board.locator('#detailBody').getByText('新入口已验证',{exact:true}).waitFor();
  await board.getByRole('button',{name:'关闭详情'}).click();
+ // The iframe restores focus asynchronously on the dialog close event.
+ await board.locator('.card button:focus').waitFor({timeout:5000});
  const readingTab=tabList.getByRole('tab',{name:'阅读台'});
  await tab.press('ArrowRight');
  assert.equal(await readingTab.getAttribute('aria-selected'),'true');

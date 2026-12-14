@@ -8,6 +8,8 @@ name: Content hub validation
     - apps/shared/**
     - apps/tsugi-checker/**
     - apps/daily-nexus/**
+    - '!apps/daily-nexus/data/**'
+    - '!apps/daily-nexus/project-tracker/**'
     - workers/pt-universe-api/src/content-hub.ts
     - workers/pt-universe-api/src/check-ai.ts
     - workers/pt-universe-api/src/check-relevance.ts
@@ -40,7 +42,7 @@ jobs:
       working-directory: workers/pt-universe-api
     - run: node scripts/content-hub/engine-test.mjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
     - uses: actions/checkout@v4
@@ -48,7 +50,7 @@ jobs:
       with:
         node-version: '24'
     - run: npm install --no-save --package-lock=false playwright@1.58.2
-    - run: npx playwright install --with-deps chromium
+    - run: npx playwright install --with-deps --only-shell chromium
     - run: node scripts/content-hub/browser-test.cjs
     - uses: actions/upload-artifact@v4
       if: (always()) && (failure() || github.event_name == 'workflow_dispatch')

@@ -38,6 +38,8 @@ def validate(root):
             if not isinstance(timeout, int) or not 1 <= timeout <= 45:
                 errors.append(f'{path.name}/{key}: timeout must be 1..45 minutes')
             for st in job.get('steps', []):
+                if 'playwright install' in str(st.get('run', '')) and job.get('runs-on') == 'ubuntu-latest':
+                    errors.append(f'{path.name}/{key}: pin a supported Ubuntu image for Playwright')
                 use = st.get('uses', '')
                 if 'actions/upload-artifact@' in use or 'actions/upload-pages-artifact@' in use:
                     w = st.get('with', {}); days = w.get('retention-days')
