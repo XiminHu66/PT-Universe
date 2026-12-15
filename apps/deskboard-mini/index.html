@@ -4,22 +4,31 @@
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest?v=19"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <title>DeskBoard Mini</title><link rel="stylesheet" href="board.css?v=19">
-<link rel="stylesheet" href="studio.css?v=19"><link rel="stylesheet" href="mini.css?v=19"><style>#quotes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;background:var(--line);overflow:hidden}#quotes>div{position:relative;overflow:hidden;background:var(--card)}#quotes iframe{position:absolute;inset:0;transform-origin:top left;max-width:none}
-#marketChart{min-height:0;flex:1;border-top:1px solid var(--line)}
+<link rel="stylesheet" href="studio.css?v=19"><link rel="stylesheet" href="mini.css?v=19"><style>
+#market{--marketInset:10px;--marketLine:color-mix(in srgb,var(--line) 75%,transparent);--marketSurface:color-mix(in srgb,var(--card) 98%,var(--a))}
+#market header{gap:7px}
+#quotes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:hidden;margin:0 var(--marketInset);background:var(--marketSurface);border-radius:11px}
+#quotes>div{position:relative;display:flex;overflow:hidden;min-width:0}
+#quotes>div+div{border-inline-start:1px solid var(--marketLine)}
+.quoteFrame{position:relative;flex:1;min-width:0;overflow:hidden}
+#quotes iframe{position:absolute;inset:0;transform-origin:top left;max-width:none;display:block;border:0}
+.chartRail{flex:none;width:44px;min-width:0;position:relative}
+#quotes .chartPick{height:var(--pitch);min-height:0;position:relative;display:grid;place-items:center;width:100%;padding:0;background:transparent;color:var(--muted);border:0;border-radius:8px;outline-offset:-3px}
+#quotes .chartPick .brand{display:grid;width:23px;height:23px;border-radius:6px;place-items:center;position:relative;z-index:1;transform:translateX(9px)}
+#quotes .chartPick .pickGlyph{position:relative;z-index:1;transform:translateX(9px)}
+#quotes .chartPick .brand+.pickGlyph{display:none}
+#quotes .chartPick:not(:disabled):is([aria-pressed=true],:hover,:focus-visible){color:var(--a)}
+#quotes .chartPick:not(:disabled):is([aria-pressed=true],:hover,:focus-visible)::before{content:"";width:28px;height:28px;background:var(--tint);position:absolute;border-radius:7px;transform:translateX(8px)}
+#quotes .chartPick:disabled{cursor:default}
+#marketChart{min-height:0;flex:1;border-top:1px solid var(--marketLine);margin:7px var(--marketInset) var(--marketInset);border-radius:10px;overflow:hidden}
 #marketChart[hidden]{display:none}
 #marketChart iframe{width:100%;height:100%;display:block;border:0}
-#chartTicker{font:inherit;font-size:15px;color:var(--a);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;max-width:105px}
-#market header{gap:7px}
-#quotes>div{display:flex}
-.quoteFrame{position:relative;flex:1;min-width:0;overflow:hidden}
-.chartRail{flex:none;width:44px}
-#quotes .chartPick{height:var(--pitch);min-height:0;display:grid;place-items:center;width:100%;color:var(--muted);border-bottom:1px solid var(--line);outline-offset:-3px}
-#quotes .chartPick:is([aria-pressed=true],:hover,:focus-visible){background:var(--tint);color:var(--a)}
-#quotes .chartPick{position:relative}
-#quotes .chartPick .brand{display:grid;width:26px;height:26px;border-radius:6px;place-items:center}
-#quotes .chartPick .brand+svg{width:14px;height:14px;position:absolute;bottom:6%;right:2px;background:var(--card);border-radius:3px;color:var(--a)}
 #chartPreview iframe{width:100%;height:min(52dvh,420px);display:block;border:0}
+#chartTicker{font:inherit;font-size:15px;color:var(--a);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;max-width:105px}
+#stamp{white-space:nowrap;font-size:13px}
 @container(max-width:460px){#stamp{display:none}}
+@container(max-width:400px){#quotes{margin-inline:4px}#quotes .chartRail{width:44px}}
+@media(min-width:700px) and (orientation:portrait) and (min-height:1024px){main{grid-template-rows:160px var(--portraitMarket,536px) minmax(0,1fr)}}
 </style></head><body>
 <div id="wall"></div><main>
 <section id="overview">
@@ -32,5 +41,5 @@
 <section id="feed"><header><b><i data-icon="feed"></i>华尔街见闻</b><small id="checked"></small><div id="tabs"><button>要闻</button><button>全部</button></div></header><button id="pending" hidden></button><div id="news"></div></section>
 </main>
 <dialog><header><b id="title"></b><button id="close" aria-label="关闭">×</button></header><div id="panel"></div></dialog><output hidden></output>
-<script src="nacl.js"></script><script src="brands.js?v=19"></script><script src="studio.js?v=19"></script><script src="sync.js?v=19"></script><script src="personal.js?v=19"></script><script src="board.js?v=21"></script></body></html>
+<script src="nacl.js"></script><script src="brands.js?v=19"></script><script src="studio.js?v=19"></script><script src="sync.js?v=19"></script><script src="personal.js?v=19"></script><script src="board.js?v=25"></script></body></html>
 
