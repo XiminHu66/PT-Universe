@@ -96,7 +96,14 @@ dialog.studio{padding:14px 20px;max-height:94dvh}
 #overview .tools{gap:0;justify-content:space-evenly}
 #overview .tools button{height:clamp(36px,5.4vh,46px)}
 #overview #expandBoard{color:var(--a)}
-:fullscreen main{padding-top:12px}
+main{--actualTop:max(var(--topRoom,12px),env(safe-area-inset-top,0px));padding-top:var(--actualTop)}
+@media(min-width:881px) and (orientation:landscape){
+ main{grid-template-rows:clamp(168px,calc(100dvh - 503px - var(--actualTop) - max(0px,env(safe-area-inset-bottom,0px) - 14px)),var(--height)) minmax(0,1fr)}
+ #quotes button{min-height:34px}
+ .extraRoom #overview #clock{padding-top:12px;row-gap:2px}
+ .extraRoom #clock #weather{margin-top:3px}
+ .extraRoom #overview .tools button{height:38px}
+}
 @container (max-width:199px){
  #clock #date{font-size:10px}
  #clock #now{font-size:20cqw}

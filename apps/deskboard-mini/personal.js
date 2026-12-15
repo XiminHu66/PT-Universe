@@ -55,8 +55,18 @@ function profileUI(){
  $('clearFace').onclick=()=>{change('profile',null);dialog.close()};preview()
 }
 function fullActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function applePad(){return /iPad/.test(navigator.userAgent)||(/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints>1)}
+function installedPad(){return applePad()&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)}
+function roomKey(){return 'mini.top.'+(fullActive()?'web':installedPad()?'home':'page')}
+function positionBoard(){
+ const chosen=Number(read(roomKey(),0));
+ const top=[12,32,48,72,92].includes(chosen)?chosen:applePad()&&fullActive()?72:installedPad()?32:12;
+ document.documentElement.style.setProperty('--topRoom',top+'px');
+ document.documentElement.classList.toggle('extraRoom',top>32)
+}
 function reflectFull(){
- const on=fullActive(),name=on?'退出全屏':fullMethod()?'进入全屏':'全屏与常亮';
+ positionBoard();
+ const on=fullActive(),name=on?'退出全屏':fullMethod()&&!installedPad()?'进入全屏':'显示与常亮';
  $('expandBoard').setAttribute('aria-label',name);$('expandBoard').title=name;
  $('expandBoard').classList.toggle('on',on);
  $('expandPath').setAttribute('d',on?'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6');
@@ -70,6 +80,7 @@ function fullMethod(){
 }
 async function toggleFull(){
  const el=document.documentElement,was=fullActive(),method=fullMethod();
+ if(!was&&installedPad()){screenUI();return}
  if(!was&&!method){screenUI('unsupported');return}
  if(dialog.open)dialog.close();
  try{
@@ -81,19 +92,18 @@ async function toggleFull(){
  }catch(e){screenUI(was?'exit':'denied',e?.name)}
 }
 function screenUI(reason='',error=''){
- const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
- const active=fullActive(),available=!!fullMethod();
- const msg=active?'网页已进入全屏':!available?'当前窗口不支持网页全屏':reason==='denied'?'浏览器拒绝了全屏请求':reason==='unchanged'?'请求后未检测到全屏':standalone?'从主屏幕打开的独立窗口':'浏览器窗口';
- const url=new URL('./',location.href).href;
- modal('全屏与常亮','<strong>'+msg+'</strong>'+
+ const active=fullActive(),key=roomKey(),top=Number(read(key,0));
+ const msg=active?'网页全屏':installedPad()?'主屏幕独立窗口':reason==='denied'?'浏览器拒绝了全屏请求':reason==='unchanged'?'未检测到全屏切换':!fullMethod()?'当前窗口不支持网页全屏':'浏览器窗口';
+ modal('显示与常亮','<strong>'+msg+'</strong>'+
  (error?'<small>浏览器返回 '+esc(error)+'</small>':'')+
- '<div>iPad 顶部的日期、Wi-Fi 和电量由系统控制。主屏幕应用已隐藏 Safari 工具栏，进入网页全屏后仍可能显示系统状态栏。</div>'+
- (active||available&&!reason?'<button id="wideMode" class="primary">'+(active?'退出网页全屏':'进入网页全屏')+'</button>':'')+
- '<div>想隐藏状态栏？复制看板地址，在支持隐藏系统状态栏的 iPad 全屏浏览器里打开。无需卸载本应用。</div>'+
- '<button class="primary" id="copyAddress">复制看板地址</button><small>新浏览器有独立存储。先确认显示效果，再决定是否通过「设备同步」加入已有空间。复制的地址不含配对码。</small>'+
- '<button id="lit">'+(lock?'关闭常亮':'开启常亮')+'</button>');
+ '<div>iPad 顶部的日期和电量由系统控制。用主屏幕图标启动即可隐藏 Safari 工具栏，无需再点全屏。Safari 全屏左上角的 × 是系统退出按钮。</div>'+
+ '<label>顶部留白<select id="topRoom">'+[[0,'自动'],[12,'紧凑 · 12'],[32,'标准 · 32'],[48,'加高 · 48'],[72,'避开退出键 · 72'],[92,'最大 · 92']].map(([v,label])=>'<option value="'+v+'" '+(v===top?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+ '<small>只对本机当前显示模式生效，保留系统安全区。</small>'+
+ (active||fullMethod()&&!reason&&!installedPad()?'<button id="wideMode" class="primary">'+(active?'退出网页全屏':'进入网页全屏')+'</button>':'')+
+ '<button id="lit">'+(lock?'关闭常亮':'开启常亮')+'</button><button id="copyAddress">复制看板地址</button>');
+ $('topRoom').onchange=e=>{save(key,+e.target.value);positionBoard()};
  if($('wideMode'))$('wideMode').onclick=()=>toggleFull();
- $('copyAddress').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(url);b.textContent='已复制看板地址'}catch{prompt('复制看板地址',url)}};
+ $('copyAddress').onclick=async e=>{const b=e.currentTarget,url=new URL('./',location.href).href;try{await navigator.clipboard.writeText(url);b.textContent='已复制看板地址'}catch{prompt('复制看板地址',url)}};
  $('lit').onclick=async()=>{await $('awake').onclick();screenUI(reason,error)}
 }
 const validMeter=v=>typeof v==='string'&&/^[a-f0-9-]{36}\.[\w-]{43}\.[\w-]{43}$/i.test(v);
@@ -159,6 +169,7 @@ function pair(){
 }
 function initPersonal(){
  $('expandBoard').onclick=()=>toggleFull();
+ window.addEventListener('pageshow',reflectFull);document.addEventListener('visibilitychange',positionBoard);
  for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,reflectFull);
  reflectFull();
  $('portrait').onclick=profileUI;$('quota').onclick=pair;
