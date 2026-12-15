@@ -1,12 +1,12 @@
 'use strict';
 const styleKeys=['order','reverse','logos','wallpaper','blur','opacity','skyMotion'];
 const layoutKeys=[...styleKeys,'theme','icons','color','plain','night','space','split','focus','nospark','dense','size','serif','red'];
-const widgets={clock:'时间天气',rem:'日程便签',month:'月历',quota:'Codex'};
+const widgets={clock:'头像时钟',rem:'便签',quota:'Codex'};
 const colors={默认:'',工作:'#3864d5',家庭:'#098c72',旅行:'#be7620',个人:'#9460cf',重要:'#cf445d'};
 const preset={
  '日常':{space:'舒适',split:'46',theme:'雾白'},
  '盘中':{space:'紧凑',split:'50',dense:true,theme:'晴蓝',wallpaper:'海湾'},
- '周末':{space:'加大',split:'42',focus:true,theme:'松绿',wallpaper:'森林',order:['clock','month','rem','quota']},
+ '周末':{space:'加大',split:'42',focus:true,theme:'松绿',wallpaper:'森林',order:['clock','rem','quota']},
  '夜读':{space:'舒适',split:'42',theme:'深海',serif:true,nospark:true,wallpaper:'暮色'}
 };
 const modes=['盘中','工作日休市','周末与假日'];
@@ -89,32 +89,17 @@ function styleBoard(){
  document.body.classList.toggle('glass',!!(img||skies[bg]));
  document.body.style.setProperty('--opacity',(pref.opacity??87)+'%');
  document.body.classList.toggle('reverse',!!pref.reverse);
- document.body.classList.toggle('still',pref.skyMotion===false);
- const clockWeight=pref.profile?.hide?19:({small:21,large:25}[pref.profile?.size]||23);
- const sizes={clock:clockWeight,rem:pref.focus?75-clockWeight:59-clockWeight,month:19,quota:18};
- $('overview').style.setProperty('--layout',ordered().filter(k=>!pref.focus||k!=='quota').map(k=>sizes[k]+'fr').join(' ')+' 48px');
+ const clockWeight=pref.profile?.hide?17:({small:23,large:27}[pref.profile?.size]||25);
+ const sizes={clock:clockWeight,rem:pref.focus?100-clockWeight:85-clockWeight,quota:15};
+ $('overview').style.setProperty('--layout',ordered().filter(k=>!pref.focus||k!=='quota').map(k=>sizes[k]+'fr').join(' ')+' 80px');
  ordered().forEach((k,i)=>$(k).style.order=i);
- paintSky();renderQuotes()
+ renderQuotes()
 }
-let lastScene;
-function paintSky(){
- const now=hm(),c=weather?.c;
- const night=now<(weather?.sunrise?.slice(11,16)||'07:00')||now>=(weather?.sunset?.slice(11,16)||'19:00');
- const kind=c>=95?'storm':(c>=71&&c<=77||c===85||c===86)?'snow':c>=51?'rain':c>=45?'fog':c>=2?'cloud':c==null?'unknown':'clear';
- const key=kind+night;if(key===lastScene)return;lastScene=key;
- const svg=$('clock').querySelector('svg');
- svg.dataset.scene=kind;svg.dataset.night=String(night);
- const light=night?'<path fill="#9da8ef" d="M192 17a17 17 0 1 0 16 24 18 18 0 0 1-16-24"/><path stroke="#939cda" stroke-width="3" stroke-linecap="round" d="M140 17h.1M216 6h.1M100 30h.1"/>':'<circle cx="189" cy="31" r="17" fill="#ffb641"/>';
- const cloud='<path class="cloud" fill="'+(night?'#9baccd':'#fdfefe')+'" d="M128 45a11 11 0 0 1 11-11 18 18 0 0 1 35-1 13 13 0 0 1 21 10q0 9-12 9h-44q-11 0-11-7Z"/>';
- const drops=Array.from({length:6},(_,i)=>'<path class="fall" style="animation-delay:-'+i*.17+'s" stroke="currentColor" stroke-width="'+(kind==='snow'?4:2)+'" stroke-linecap="round" d="M'+(136+i*10)+' 56l-2 '+(kind==='snow'?1:7)+'"/>').join('');
- svg.innerHTML=(kind==='unknown'?'':light)+(kind==='clear'||kind==='unknown'?'':cloud)+(['snow','rain','storm'].includes(kind)?drops:'')+(kind==='storm'?'<path fill="#efa72e" d="M161 47l-9 16h8l-3 12 14-19h-9l5-9Z"/>':'')+(kind==='fog'?'<path stroke="currentColor" opacity=".4" stroke-width="4" d="M56 40h70M100 54h105"/>':'')+'<g fill="currentColor"><path opacity=".12" d="M0 42 Q45 29 114 70 T240 31V105H0Z"/><path opacity=".22" d="M0 65 Q70 40 142 78 T240 47V105H0Z"/><path opacity=".35" d="M0 85 Q107 105 240 64V105H0Z"/></g>'
-}
-
 function layoutEditor(){
  const names=Object.keys(plans()),opts=chosen=>names.map(n=>'<option '+(n===chosen?'selected':'')+'>'+esc(n)+'</option>').join('');
- return '<h4>顶部组件顺序</h4><small>按住拖动，或用箭头移动。窄屏使用固定顺序。</small><div id="sorter">'+ordered().map((k,i)=>'<div data-widget="'+k+'"><span>⠿</span>'+widgets[k]+'<div><button aria-label="左移" data-move="-1" '+(!i?'disabled':'')+'>‹</button><button aria-label="右移" data-move="1" '+(i===3?'disabled':'')+'>›</button></div></div>').join('')+'</div>'+
+ return '<h4>顶部组件顺序</h4><small>按住拖动，或用箭头移动。窄屏使用固定顺序。</small><div id="sorter">'+ordered().map((k,i)=>'<div data-widget="'+k+'"><span>⠿</span>'+widgets[k]+'<div><button aria-label="左移" data-move="-1" '+(!i?'disabled':'')+'>‹</button><button aria-label="右移" data-move="1" '+(i===2?'disabled':'')+'>›</button></div></div>').join('')+'</div>'+
  '<label>左侧新闻，右侧行情<input type="checkbox" id="reverse" '+(pref.reverse?'checked':'')+'></label><div class="actions"><input id="layoutName" maxlength="18" placeholder="给当前布局命名"><button id="savePlan" class="primary">保存布局</button></div>'+
- '<div class="actions"><select id="plan">'+opts('日常')+'</select><button id="usePlan">使用并切为手动</button><button id="dropPlan">删除</button></div><small>保存当前配色、字号、布局与壁纸选项，不含自选列表、日程或图片文件。</small>'+
+ '<div class="actions"><select id="plan">'+opts('日常')+'</select><button id="usePlan">使用并切为手动</button><button id="dropPlan">删除</button></div><small>保存当前配色、字号、布局与壁纸选项，不含自选列表、便签或图片文件。</small>'+
  '<label>按美股时段自动切换<input type="checkbox" id="automatic" '+(pref.autoMode?'checked':'')+'></label>'+modes.map((m,i)=>'<label>'+(period()===i?'● ':'')+m+'<select data-rule="'+i+'">'+opts(rule(i))+'</select></label>').join('')+'<small>美东常规交易时段，含 2026–2028 年 NYSE 公布的休市和提前收盘日。之后按工作日估算。更改时段后立即套用当前方案。</small>'
 }
 function bindLayout(){
@@ -157,9 +142,9 @@ function bindLayout(){
 }
 function artInput(id,label){return '<label class="file">'+label+'<input type="file" data-art="'+id+'" accept="image/jpeg,image/png,image/webp,image/avif"></label>'}
 function wallEditor(){
- return '<h4>背景与天气</h4><div id="paints">'+['无',...Object.keys(skies),'照片'].map(n=>'<button class="'+((pref.wallpaper||'无')===n?'chosen':'')+'" data-paint="'+n+'"><span style="background:'+(skies[n]||'var(--bg)')+'"></span>'+n+'</button>').join('')+'</div><div class="actions">'+artInput('_wall','选择照片')+'<button data-clear="_wall">移除照片</button></div>'+
+ return '<h4>背景</h4><div id="paints">'+['无',...Object.keys(skies),'照片'].map(n=>'<button class="'+((pref.wallpaper||'无')===n?'chosen':'')+'" data-paint="'+n+'"><span style="background:'+(skies[n]||'var(--bg)')+'"></span>'+n+'</button>').join('')+'</div><div class="actions">'+artInput('_wall','选择照片')+'<button data-clear="_wall">移除照片</button></div>'+
  '<label>背景模糊<input type="range" id="blur" min="0" max="30" value="'+(pref.blur??0)+'"><span id="blurLabel">'+(pref.blur??0)+' px</span></label><label>卡片不透明度<input type="range" id="opacity" min="55" max="100" value="'+(pref.opacity??87)+'"><span id="opacityLabel">'+(pref.opacity??87)+' %</span></label>'+
- '<label>显示天气插画<input id="illustrate" type="checkbox" '+(!pref.plain?'checked':'')+'></label><label>云层、雨雪动效<input id="skyMotion" type="checkbox" '+(pref.skyMotion!==false?'checked':'')+'></label><small>插画随 Kirkland 天气和日出日落切换，遵循系统减少动态效果设置。照片与图标仅保存在此设备，请在 iPad 上单独选取。</small>'
+ '<small>照片与图标仅保存在此设备。</small>'
 }
 function studio(tab='布局'){
  const icons=tab==='图标';
@@ -179,8 +164,8 @@ function studio(tab='布局'){
    $(k).oninput=e=>{pref[k]=+e.target.value;$(k+'Label').textContent=pref[k]+(k==='blur'?' px':' %');styleBoard()};
    $(k).onchange=()=>change(k,pref[k])
   }
-  $('illustrate').onchange=e=>change('plain',!e.target.checked);
-  $('skyMotion').onchange=e=>change('skyMotion',e.target.checked)
+
+
  }
  document.querySelectorAll('[data-art]').forEach(el=>el.onchange=async()=>{
   try{await uploadArt(el.files[0],el.dataset.art);if(!icons)change('wallpaper','照片');else change('logos',true);studio(tab)}

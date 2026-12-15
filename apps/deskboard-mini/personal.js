@@ -135,14 +135,19 @@ async function balance(){
 }
 function pair(){
  const shown=!!(wallet&&snapshot),active=!!(deviceCode&&wallet&&shared()===wallet);
- modal('Codex · 剩余额度',(shown?snapshot.rows.map((r,i)=>'<div>'+(i?'每周':'5 小时')+' · '+(r.resetAt?stamp(r.resetAt*1000)+' 重置':'重置时间未知')+'</div>').join('')+'<small>手机采样 · '+stamp(snapshot.checkedAt)+'</small>':'')+
- (!shown?'<strong>在手机上运行 Codex Easy，复制连接码</strong><small>只需一次。在这里粘贴手机生成的码，勿输入 ChatGPT 密码或设备同步码。</small><input id="meterCode" type="password" autocomplete="off" placeholder="粘贴 Codex 连接码"><button id="importMeter" class="primary">连接并读取额度</button>':'')+
+ modal(shown?'Codex · 已连接':'连接 Codex 额度',(shown?snapshot.rows.map((r,i)=>'<div>'+(i?'每周':'5 小时')+' · '+(r.resetAt?stamp(r.resetAt*1000)+' 重置':'重置时间未知')+'</div>').join('')+'<small>脚本采样 · '+stamp(snapshot.checkedAt)+'</small>':'')+
+ (!shown?'<div class="linkSteps"><b>1　打开 Scriptable</b><div>在已登录的 iPhone 或 iPad 运行 Codex Easy。首次选择「连接并复制」，已连接时选「复制连接码」。</div><a href="scriptable:///run/Codex%20Easy">在本机运行 Codex Easy ↗</a><small>仅适用于已安装同名脚本的设备。其他设备请直接在手机上运行。</small><b>2　粘贴额度连接码</b><input id="meterCode" type="password" autocomplete="off" placeholder="粘贴后自动验证"><small>使用手机脚本生成的码。请勿输入 ChatGPT 密码或 DM1 设备同步码。</small><button id="importMeter" class="primary">连接并验证</button></div>':'')+
  (wallet?'<button id="check">检查更新</button>':'')+
  (shown&&deviceCode?'<button id="shareQuota">'+(active?'停止共享额度':'同步额度到已配对设备')+'</button><small>共享的是额度专用读写码，通过现有加密看板传递，不含 ChatGPT 登录信息。已复制的码不会因停止共享而失效。</small>':'')+
  (wallet?'<button id="unlink">断开本机</button>':'')+
  '<small id="meterMsg"></small><details><summary>原版 Codex Mini 配对</summary><button id="oldLink">'+(wallet?'复制原有配对码':'创建旧版配对码')+'</button></details>');
+ if($('meterCode'))$('meterCode').oninput=e=>{
+  const code=e.target.value.trim();
+  $('meterMsg').textContent=code.startsWith('DM1.')?'这是看板设备码，请复制 Codex Easy 的额度连接码。':'';
+  if(validMeter(code))$('importMeter').click()
+ };
  if($('importMeter'))$('importMeter').onclick=async()=>{
-  const v=$('meterCode').value.trim(),msg=$('meterMsg'),b=$('importMeter');b.disabled=true;
+  const v=$('meterCode').value.trim(),msg=$('meterMsg'),b=$('importMeter');b.disabled=true;msg.textContent='正在验证加密快照…';
   try{
    const s=await fetchMeter(v);if(!msg.isConnected)return;
    if(!s){msg.textContent='手机尚未上传，请先运行脚本。';return}
@@ -173,5 +178,9 @@ function initPersonal(){
  for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,reflectFull);
  reflectFull();
  $('portrait').onclick=profileUI;$('quota').onclick=pair;
+ const openLink=()=>{if(location.hash==='#codex')pair()};
+ window.addEventListener('hashchange',openLink);
+ dialog.addEventListener('close',()=>{if(location.hash==='#codex')history.replaceState(null,'',location.pathname)});
+ openLink();
  if(deviceCode&&shared()&&read('mini.fromBoard',false))receiveMeter(shared())
 }
