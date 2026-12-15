@@ -29,7 +29,7 @@ function apply(){
  document.body.classList.toggle('serif',pref.serif===true);
  document.body.classList.toggle('dense',pref.dense===true);
  const [up,down]=dark?['#52dfb0','#ff8993']:['#008467','#cb3949'];
- const ratio=Number(pref.split)||54;
+ const ratio=Number(pref.split)||49;
  for(const [k,v] of Object.entries({bg:t[0],card:t[1],ink:t[2],muted:t[3],a:pref.color||t[4],up:pref.red?down:up,down:pref.red?up:down,size:(+pref.size>=19?+pref.size:24)+'px',ratio:ratio+'fr',other:100-ratio+'fr'}))document.body.style.setProperty('--'+k,v);
  document.querySelector('meta[name=theme-color]').content=t[0];
  document.querySelectorAll('i[data-icon]').forEach(i=>{
@@ -48,7 +48,7 @@ function settings(){
  const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+((k==='nospark'?pref[k]!==false:pref[k])?'checked':'')+'></label>';
  modal('看板设置','<div class="actions"><button id="myProfile">头像与图标</button><button id="install">全屏与常亮</button></div><div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
  '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
- options('size','正文字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('nospark','隐藏顶部走势图')+'</div></div>'+
+ options('size','正文字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[40,42,44,46,48,49,50,52,54,56],pref.split||49)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('nospark','隐藏顶部走势图')+'</div></div>'+
  '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
  dialog.className='wide';
  const keys=['icons','size','split','space','color','night','serif','dense','nospark'];
@@ -116,11 +116,14 @@ function edit(){
  $('follow').onclick=async()=>{try{if(!$('watch').value)throw Error();await syncWatch($('watch').value.trim(),true);dialog.close()}catch{if($('follow'))$('follow').textContent='同步失败，检查配对码'}};
 }
 $('edit').onclick=edit;
+const marketNames={
+ NVDA:'英伟达 · AI 芯片',MU:'美光科技 · 存储芯片',AMD:'超威半导体 · 处理器',AVGO:'博通 · 半导体与软件',SNDK:'闪迪 · 闪存',META:'Meta · 社交平台',GOOGL:'谷歌母公司 · Alphabet',GOOG:'谷歌母公司 · Alphabet',AAPL:'苹果 · 消费电子',QQQ:'纳斯达克 100 ETF',SPY:'标普 500 ETF',MSFT:'微软 · 云计算',AMZN:'亚马逊 · 电商与云计算',TSLA:'特斯拉 · 电动汽车',TSM:'台积电 · 晶圆代工',ASML:'阿斯麦 · 光刻设备',SMH:'VanEck 半导体 ETF',SOXX:'iShares 半导体 ETF',IWM:'罗素 2000 ETF'
+};
 let widgetKey='';
 function fitWatchlist(){
  const root=$('quotes'),frame=root.firstElementChild;
  if(!frame||!root.clientHeight)return;
- const z=Math.min(1.45,Math.max(.9,Math.min(root.clientHeight/(stocks.length*60+34),root.clientWidth/365)));
+ const z=Math.min(1.45,Math.max(.9,Math.min(root.clientHeight/(stocks.length*60+34),root.clientWidth/512)));
  frame.style.width=100/z+'%';
  frame.style.height=100/z+'%';
  frame.style.transform='scale('+z+')';
@@ -130,7 +133,7 @@ function renderQuotes(force=false){
  const root=$('quotes');
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
  showChart:pref.nospark===false,showSymbolLogo:pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
- tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s}))}]};
+ tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:marketNames[s]}))}]};
  const key=JSON.stringify(config);
  if(!force&&key===widgetKey)return;
  widgetKey=key;
