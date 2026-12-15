@@ -3,6 +3,7 @@ const faces=['🐱','🐶','🦊','🐼','🐧','🐳','🦉','🐙','🍀','�
 function avatar(el,p){
  el.replaceChildren();
  el.classList.toggle("double",!p.photo&&typeof Intl.Segmenter==="function"&&[...new Intl.Segmenter().segment(p.face||"🪐")].length>1);
+ el.dataset.size=['small','large'].includes(p.size)?p.size:'normal';
  el.dataset.cut=p.cut==='方圆'?'square':'round';
  el.style.background=p.bg||'var(--card)';
  if(/^data:image\/(jpeg|png|webp);base64,/.test(p.photo||'')){
@@ -14,17 +15,19 @@ function avatar(el,p){
 }
 function paintProfile(){
  const p=pref.profile||{};
- $('portrait').hidden=!!p.hide;avatar($('portrait'),p)
+ $('portrait').hidden=!!p.hide;avatar($('portrait'),{cut:'方圆',...p})
 }
 function profileUI(){
- const p={face:'🪐',cut:'圆形',bg:'#f5f9ff',...pref.profile};
+ const p={face:'🪐',cut:'方圆',bg:'#f5f9ff',...pref.profile};
  modal('我的头像','<div id="facePreview"></div><div id="faces">'+faces.map(x=>'<button>'+x+'</button>').join('')+'</div>'+
  '<div class="actions"><input id="letters" placeholder="文字或 Emoji" maxlength="12"><label class="file">选择照片<input type="file" id="faceFile" accept="image/*"></label></div>'+
  '<div id="crop" hidden><label>缩放<input type="range" min="1" max="3" step="0.05" value="1" id="zoom"></label><label>左右<input type="range" min="-100" max="100" value="0" id="cx"></label><label>上下<input type="range" min="-100" max="100" value="0" id="cy"></label></div>'+
- '<label>外形<select id="cut"><option>圆形</option><option>方圆</option></select></label><label>底色<input id="ink" type="color"></label><label>隐藏头像<input type="checkbox" id="hideFace"></label><small id="faceHint">选择照片后只保存压缩的方形头像。已配对时，头像会随看板设置加密同步。</small><div class="actions"><button id="saveFace" class="primary">保存头像</button><button id="clearFace">恢复默认</button></div>');
+ '<label>头像大小<select id="avatarSize"><option value="small">紧凑</option><option value="normal">标准</option><option value="large">大号</option></select></label><label>外形<select id="cut"><option>圆形</option><option>方圆</option></select></label><label>底色<input id="ink" type="color"></label><label>隐藏头像<input type="checkbox" id="hideFace"></label><small id="faceHint">选择照片后只保存压缩的方形头像。已配对时，头像会随看板设置加密同步。</small><div class="actions"><button id="saveFace" class="primary">保存头像</button><button id="clearFace">恢复默认</button></div>');
  const preview=()=>avatar($('facePreview'),p);
  const pick=v=>{p.face=v;delete p.photo;$('crop').hidden=true;$('hideFace').checked=false;preview()};
  $('hideFace').checked=!!p.hide;$('cut').value=p.cut;$('ink').value=p.bg;
+ $('avatarSize').value=p.size||'normal';
+ $('avatarSize').onchange=e=>{p.size=e.target.value;preview()};
  $('cut').onchange=e=>{p.cut=e.target.value;preview()};
  $('ink').oninput=e=>{p.bg=e.target.value;preview()};
  for(const b of $('faces').children)b.onclick=()=>{$('letters').value='';pick(b.textContent)};
@@ -51,13 +54,33 @@ function profileUI(){
  $('saveFace').onclick=()=>{p.hide=$('hideFace').checked;change('profile',p);dialog.close()};
  $('clearFace').onclick=()=>{change('profile',null);dialog.close()};preview()
 }
-function screenUI(){
- const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
- modal('全屏与常亮','<strong>'+(installed?'已从主屏幕独立打开':'当前为浏览器窗口')+'</strong><div>在 iPad Safari 打开此看板，点「分享」→「添加到主屏幕」→ 开启「作为网页 App 打开」→「添加」。回到主屏幕，从新图标打开。</div><small>独立应用的本机数据可能与 Safari 分开。请先保存设备配对码，再到独立应用加入已有空间。</small><div>若仍有浮窗边框，到「设置 → 多任务与手势」选择「全屏幕 App」。系统状态栏和底部手势条可能保留。</div><button id="wideMode" class="primary">'+(document.fullscreenElement?'退出全屏':'尝试系统全屏')+'</button><button id="lit">'+(lock?'关闭常亮':'开启常亮')+'</button><small id="screenHint">也可以点击右侧太阳图标切换常亮。切换应用或锁屏后，系统可能暂停刷新。</small>');
- $('wideMode').onclick=async()=>{
-  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();dialog.close()}
-  catch{$('screenHint').textContent='此窗口不支持网页全屏，请从主屏幕图标启动。'}
- };
+function fullActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function reflectFull(){
+ const on=fullActive(),name=on?'退出全屏':'进入全屏';
+ $('expandBoard').setAttribute('aria-label',name);$('expandBoard').title=name;
+ $('expandBoard').classList.toggle('on',on);
+ $('expandPath').setAttribute('d',on?'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6');
+ if($('wideMode'))$('wideMode').textContent=name
+}
+async function toggleFull(){
+ const root=document.documentElement,was=fullActive();
+ if(dialog.open)dialog.close();
+ try{
+  if(was)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else if(root.requestFullscreen&&document.fullscreenEnabled!==false)await root.requestFullscreen({navigationUI:'hide'});
+  else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen();
+  else throw Error();
+  reflectFull();
+  if(!was&&!fullActive())setTimeout(()=>{if(!fullActive()&&!dialog.open)screenUI(true)},750)
+ }catch{screenUI(true)}
+}
+function screenUI(blocked=false){
+ const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+ modal('全屏与常亮','<strong>'+(fullActive()?'系统全屏已启用':installed?'独立窗口':'浏览器窗口')+'</strong>'+
+ (blocked?'<div>系统未允许此次切换。请先将看板窗口最大化，或在 Safari 打开看板后点右上角四角图标。</div>':'')+
+ '<button id="wideMode" class="primary">'+(fullActive()?'退出全屏':'进入全屏')+'</button><small>点首页四角图标可快速切换。系统可能在切换 App 后退出全屏，返回时再点一次。日期、电量和手势条是否隐藏由 iPadOS 决定。</small>'+
+ '<div>安装时，用 Safari 分享 → 添加到主屏幕 → 作为网页 App 打开。从主屏幕图标启动。若窗口未铺满屏幕，在设置 → 多任务与手势中选择全屏幕 App。</div><small>如需重装，请先保存设备配对码和本机图片。仅更新页面无需卸载。</small><button id="lit">'+(lock?'关闭常亮':'开启常亮')+'</button>');
+ $('wideMode').onclick=()=>toggleFull();
  $('lit').onclick=async()=>{await $('awake').onclick();screenUI()}
 }
 const validMeter=v=>typeof v==='string'&&/^[a-f0-9-]{36}\.[\w-]{43}\.[\w-]{43}$/i.test(v);
@@ -122,6 +145,9 @@ function pair(){
  }
 }
 function initPersonal(){
+ $('expandBoard').onclick=()=>toggleFull();
+ for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,reflectFull);
+ reflectFull();
  $('portrait').onclick=profileUI;$('quota').onclick=pair;
  if(deviceCode&&shared()&&read('mini.fromBoard',false))receiveMeter(shared())
 }
