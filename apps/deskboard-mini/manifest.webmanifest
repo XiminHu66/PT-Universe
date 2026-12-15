@@ -1,1 +1,1 @@
-{"name":"DeskBoard Mini","short_name":"DeskBoard","display":"fullscreen","start_url":"./","scope":"./","id":"./","background_color":"#eef2f6","theme_color":"#eef2f6","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name":"DeskBoard Mini","short_name":"DeskBoard","display":"standalone","start_url":"./","scope":"./","id":"./","background_color":"#eef2f6","theme_color":"#eef2f6","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
