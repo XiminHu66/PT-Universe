@@ -96,7 +96,7 @@ async function pull(code,scope){
  return [JSON.parse(r.ciphertext),dec(key),id];
 }
 function meter(){
- const stale=snapshot&&Date.now()-snapshot.checkedAt>2400000;
+ const stale=snapshot&&Date.now()-snapshot.checkedAt>900000;
  $('meters').innerHTML=!snapshot?'<span class="linkMeter">'+(wallet?'等待同步 ›':'连接额度 ›')+'</span>':['5 小时','每周'].map((name,i)=>{
   const row=snapshot.rows[i],v=row?.resetAt&&row.resetAt*1000<=Date.now()?null:row?.remaining;
   const tone=v==null?'var(--muted)':v<=5?'var(--down)':v<=20?'#c68216':'var(--ink)';
@@ -198,7 +198,7 @@ async function live(){
  }
  $('checked').textContent=(latest<old?'旧源':Date.now()-latest>1800000?'暂无更新':'检查')+' · '+hm()
 }
-const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败';if(!feed.length)$('news').innerHTML='<div class="empty">快讯暂不可用，将自动重试。<br><a href="https://wallstreetcn.com/live/global" target="_blank" rel="noopener">打开华尔街见闻 ↗</a></div>'}],[prices,300],[balance,300],[syncWatch,300]];
+const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败';if(!feed.length)$('news').innerHTML='<div class="empty">快讯暂不可用，将自动重试。<br><a href="https://wallstreetcn.com/live/global" target="_blank" rel="noopener">打开华尔街见闻 ↗</a></div>'}],[prices,300],[balance,60],[syncWatch,300]];
 function refresh(force=false){
  if(document.hidden)return;
  for(const job of jobs){

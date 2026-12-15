@@ -133,32 +133,34 @@ async function balance(){
  const current=wallet,s=await fetchMeter(current);
  if(current===wallet&&s&&(!snapshot||s.checkedAt>snapshot.checkedAt))useMeter(current,s)
 }
-function pair(){
+function pair(replace=false){
+ replace=replace===true;
  const shown=!!(wallet&&snapshot),active=!!(deviceCode&&wallet&&shared()===wallet);
- modal(shown?'Codex · 已连接':'连接 Codex 额度',(shown?snapshot.rows.map((r,i)=>'<div>'+(i?'每周':'5 小时')+' · '+(r.resetAt?stamp(r.resetAt*1000)+' 重置':'重置时间未知')+'</div>').join('')+'<small>脚本采样 · '+stamp(snapshot.checkedAt)+'</small>':'')+
- (!shown?'<div class="linkSteps"><b>1　打开 Scriptable</b><div>在已登录的 iPhone 或 iPad 运行 Codex Easy。首次选择「连接并复制」，已连接时选「复制连接码」。</div><a href="scriptable:///run/Codex%20Easy">在本机运行 Codex Easy ↗</a><small>仅适用于已安装同名脚本的设备。其他设备请直接在手机上运行。</small><b>2　粘贴额度连接码</b><input id="meterCode" type="password" autocomplete="off" placeholder="粘贴后自动验证"><small>使用手机脚本生成的码。请勿输入 ChatGPT 密码或 DM1 设备同步码。</small><button id="importMeter" class="primary">连接并验证</button></div>':'')+
+ modal(shown?'Codex · 已连接':'连接 Codex 额度',(shown?snapshot.rows.map((r,i)=>'<div>'+(i?'每周':'5 小时')+' · '+(r.resetAt?stamp(r.resetAt*1000)+' 重置':'重置时间未知')+'</div>').join('')+'<small>额度采样 · '+stamp(snapshot.checkedAt)+'</small>':'')+
+ ((!shown||replace)?'<div class="linkSteps"><b>1　登录私有 VPS</b><a id="vpsLogin" href="https://pt-vps-tools.h1nano.chatgpt.site/hub/codex" target="_blank" rel="noreferrer noopener">打开 Codex 授权中心 ↗</a><small>点击「使用 ChatGPT 登录」，只在 OpenAI 官方网页输入一次性设备码。授权后回到私有中心，点「检查状态」。</small><b>2　连接这块看板</b><div>在私有中心点「显示看板连接码」，复制后在这里粘贴一次。</div><input id="meterCode" type="password" autocomplete="off" placeholder="看板连接码 · 自动验证"><small>不要粘贴设备验证码、密码或登录令牌。原 Scriptable 连接码也可用。</small><button id="importMeter" class="primary">验证连接</button></div>':'<a href="https://pt-vps-tools.h1nano.chatgpt.site/hub/codex" target="_blank" rel="noopener noreferrer">VPS 授权中心 · 刷新或退出登录 ↗</a><button id="replaceMeter">更换额度来源 / 转到 VPS</button>')+
  (wallet?'<button id="check">检查更新</button>':'')+
  (shown&&deviceCode?'<button id="shareQuota">'+(active?'停止共享额度':'同步额度到已配对设备')+'</button><small>共享的是额度专用读写码，通过现有加密看板传递，不含 ChatGPT 登录信息。已复制的码不会因停止共享而失效。</small>':'')+
  (wallet?'<button id="unlink">断开本机</button>':'')+
  '<small id="meterMsg"></small><details><summary>原版 Codex Mini 配对</summary><button id="oldLink">'+(wallet?'复制原有配对码':'创建旧版配对码')+'</button></details>');
+ if($('replaceMeter'))$('replaceMeter').onclick=()=>pair(true);
  if($('meterCode'))$('meterCode').oninput=e=>{
   const code=e.target.value.trim();
-  $('meterMsg').textContent=code.startsWith('DM1.')?'这是看板设备码，请复制 Codex Easy 的额度连接码。':'';
+  $('meterMsg').textContent=code.startsWith('DM1.')?'这是看板设备码，请复制私有中心的看板连接码。':'';
   if(validMeter(code))$('importMeter').click()
  };
  if($('importMeter'))$('importMeter').onclick=async()=>{
   const v=$('meterCode').value.trim(),msg=$('meterMsg'),b=$('importMeter');b.disabled=true;msg.textContent='正在验证加密快照…';
   try{
    const s=await fetchMeter(v);if(!msg.isConnected)return;
-   if(!s){msg.textContent='手机尚未上传，请先运行脚本。';return}
-   if(active&&v!==wallet)updateSetting('sharedMeter',null);
+   if(!s){msg.textContent='尚未收到额度，请在授权中心检查状态。';return}
+   if(active&&v!==wallet)updateSetting('sharedMeter',confirm('要让已经共享额度的设备一起切换吗？')?v:null);
    localStorage.removeItem('mini.fromBoard');useMeter(v,s);pair()
   }catch{msg.textContent='无法读取，请核对连接码和网络。'}finally{b.disabled=false}
  };
  if($('shareQuota'))$('shareQuota').onclick=()=>{updateSetting('sharedMeter',active?null:wallet);pair()};
  if(wallet){
-  $('check').onclick=async e=>{const b=e.currentTarget;try{await balance();b.textContent=snapshot?'最近采样 '+stamp(snapshot.checkedAt):'等待手机上传'}catch{b.textContent='读取失败，请稍后重试'}};
-  $('unlink').onclick=()=>{if(confirm('清除本机额度和配对？已共享的额度可先停止共享。')){useMeter(null);localStorage.removeItem('mini.fromBoard');dialog.close()}};
+  $('check').onclick=async e=>{const b=e.currentTarget;try{await balance();b.textContent=snapshot?'最近采样 '+stamp(snapshot.checkedAt):'等待新快照'}catch{b.textContent='读取失败，请稍后重试'}};
+  $('unlink').onclick=()=>{if(confirm('仅清除本机额度和配对，VPS 登录仍保留。是否继续？已共享的额度可先停止共享。')){useMeter(null);localStorage.removeItem('mini.fromBoard');dialog.close()}};
  }
  $('oldLink').onclick=async e=>{
   const b=e.currentTarget;b.disabled=true;
