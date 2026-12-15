@@ -194,8 +194,18 @@ function renderQuotes(force=false){
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
  showChart:false,showSymbolLogo:!!pref.nospark&&pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
  tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:marketNames[s]?.split(" · ")[0]}))}]};
- const key=JSON.stringify([config,pref.logos]);
- if(!force&&key===widgetKey){fitWatchlist();return;}
+ const key=JSON.stringify(config);
+ if(!force&&key===widgetKey){
+  // A local logo upload or reset does not change the provider subscriptions.
+  for(const button of root.querySelectorAll('.chartPick')){
+   const ticker=button.value.split(':').pop(),icon=button.querySelector('.brand');
+   if(pref.logos===false){icon?.remove();continue}
+   if(icon&&icon.getAttribute('src')===(images[ticker]||null))continue;
+   icon?.remove();
+   button.insertAdjacentHTML('afterbegin',badge(ticker));
+  }
+  fitWatchlist();return;
+ }
  widgetKey=key;
 
  const list=config.tabs[0].symbols,mid=Math.ceil(list.length/2);
