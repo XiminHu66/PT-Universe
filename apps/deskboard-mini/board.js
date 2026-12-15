@@ -117,6 +117,7 @@ function edit(){
 }
 $('edit').onclick=edit;
 const marketNames={
+ BTCUSD:'比特币',UNH:'联合健康',HOOD:'Robinhood',NOW:'ServiceNow',MRVL:'迈威尔',
  NVDA:'英伟达 · AI 芯片',MU:'美光科技 · 存储芯片',AMD:'超威半导体 · 处理器',AVGO:'博通 · 半导体与软件',SNDK:'闪迪 · 闪存',META:'Meta · 社交平台',GOOGL:'谷歌母公司 · Alphabet',GOOG:'谷歌母公司 · Alphabet',AAPL:'苹果 · 消费电子',QQQ:'纳斯达克 100 ETF',SPY:'标普 500 ETF',MSFT:'微软 · 云计算',AMZN:'亚马逊 · 电商与云计算',TSLA:'特斯拉 · 电动汽车',TSM:'台积电 · 晶圆代工',ASML:'阿斯麦 · 光刻设备',SMH:'VanEck 半导体 ETF',SOXX:'iShares 半导体 ETF',IWM:'罗素 2000 ETF'
 };
 let widgetKey='',boardPaused=document.hidden;
@@ -140,18 +141,24 @@ function fitWatchlist(){
  const room=root.parentElement.clientHeight-root.parentElement.querySelector('header').offsetHeight;
  if(!room||!root.children.length)return;
  const rows=Math.ceil(stocks.length/root.children.length);
- const needed=Math.ceil((rows*60+34)*Math.min(1.65,root.firstElementChild.clientWidth/270));
+ const roomy=matchMedia('(min-width:881px) and (orientation:landscape)').matches;
+ const ideal=roomy?1.04:1.21;
+ const widths=Array.from(root.children,slot=>slot.lastElementChild.clientWidth);
+ const fitWidth=Math.min(...widths);
+ if(!fitWidth)return;
+ const needed=Math.ceil((rows*60+40)*Math.min(ideal,fitWidth/205));
  const visible=!pref.nospark&&room-needed>=145;
  root.style.flex=visible?'0 0 '+needed+'px':'1';
  $('marketChart').hidden=$('chartTicker').hidden=!visible;
  if(visible||pref.nospark)closeChartPreview();
- if(visible)drawMarketChart();
- else $('marketChart').replaceChildren();
+ if(!visible)$('marketChart').replaceChildren();
+ drawMarketChart();
  for(const slot of root.children){
   const [controls,box]=slot.children;
   const frame=box.firstElementChild;
-  controls.hidden=!!pref.nospark;
-  const z=Math.min(1.65,root.clientHeight/(rows*60+40),slot.clientWidth/270,box.clientWidth/226);
+  for(const button of controls.children)button.disabled=!!pref.nospark;
+  const z=Math.min(ideal,root.clientHeight/(rows*60+40),box.clientWidth/205);
+
   if(z<=0)continue;
   controls.style.setProperty('--pitch',60*z+'px');
   frame.style.width=100/z+'%';
@@ -165,7 +172,7 @@ function closeChartPreview(){
  box.remove();
  if(dialog.open)dialog.close();
 }
-dialog.addEventListener('close',()=>$('chartPreview')?.remove());
+dialog.addEventListener('close',()=>{if(!dialog.open)$('chartPreview')?.remove()});
 function showSymbol(symbol){
  if(boardPaused||document.hidden||pref.nospark)return;
  $('chartTicker').value=symbol;
@@ -175,12 +182,15 @@ function showSymbol(symbol){
  }
  drawMarketChart();
 }
+// The mini chart needs a qualified symbol for these listings; the quote lists are unchanged.
+const chartListings={UNH:'NYSE:UNH',HOOD:'NASDAQ:HOOD',NOW:'NYSE:NOW',MRVL:'NASDAQ:MRVL',MSFT:'NASDAQ:MSFT'};
 function drawMarketChart(){
  if(boardPaused||document.hidden)return;
  const box=$('marketChart').hidden?$('chartPreview'):$('marketChart'),symbol=$('chartTicker').value;
- if(!symbol||!box)return;
+ if(!symbol)return;
  for(const b of $('quotes').querySelectorAll('.chartPick'))b.setAttribute('aria-pressed',String(b.value===symbol));
- const config={symbol,width:'100%',height:'100%',dateRange:'1D',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',isTransparent:false,autosize:true,largeChartUrl:''};
+ if(!box)return;
+ const config={symbol:chartListings[symbol]||symbol,width:'100%',height:'100%',dateRange:'1D',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',isTransparent:false,autosize:true,largeChartUrl:''};
  const url='https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/?locale=zh_CN#'+encodeURIComponent(JSON.stringify(config));
  if(box.firstChild?.src===url)return;
  const f=document.createElement('iframe');f.title=symbol+' 分时走势';f.src=url;box.replaceChildren(f);
@@ -192,7 +202,7 @@ function renderQuotes(force=false){
  if(boardPaused||document.hidden)return;
  const root=$('quotes');
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
- showChart:false,showSymbolLogo:!!pref.nospark&&pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
+ showChart:false,showSymbolLogo:false,showFloatingTooltip:true,dateRange:'1D',isTransparent:true,
  tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:marketNames[s]?.split(" · ")[0]}))}]};
  const key=JSON.stringify(config);
  if(!force&&key===widgetKey){
@@ -228,7 +238,7 @@ function renderQuotes(force=false){
   btn.title='查看 '+ticker+' 分时走势';
   btn.setAttribute('aria-label',btn.title);
   btn.setAttribute('aria-pressed',String(s===select.value));
-  btn.innerHTML=badge(ticker)+'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg>';
+  btn.innerHTML=badge(ticker)+'<span class="tickerCode"'+(ticker.length>=5?' data-long':'')+'>'+esc(ticker)+'</span>';
   btn.onclick=()=>showSymbol(s);
   controls.append(btn);
  }
@@ -237,7 +247,7 @@ function renderQuotes(force=false){
  });
  const link=document.createElement('a');
  link.href='https://www.tradingview.com/markets/stocks-usa/';
- link.target='_blank';link.rel='noopener noreferrer';link.textContent='TradingView ↗';
+ link.target='_blank';link.rel='noopener noreferrer';link.textContent='行情 · TradingView';
  link.style.color='inherit';
  $('stamp').replaceChildren(link);
  root.replaceChildren(...slots);fitWatchlist();
