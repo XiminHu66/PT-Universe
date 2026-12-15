@@ -119,8 +119,22 @@ $('edit').onclick=edit;
 const marketNames={
  NVDA:'英伟达 · AI 芯片',MU:'美光科技 · 存储芯片',AMD:'超威半导体 · 处理器',AVGO:'博通 · 半导体与软件',SNDK:'闪迪 · 闪存',META:'Meta · 社交平台',GOOGL:'谷歌母公司 · Alphabet',GOOG:'谷歌母公司 · Alphabet',AAPL:'苹果 · 消费电子',QQQ:'纳斯达克 100 ETF',SPY:'标普 500 ETF',MSFT:'微软 · 云计算',AMZN:'亚马逊 · 电商与云计算',TSLA:'特斯拉 · 电动汽车',TSM:'台积电 · 晶圆代工',ASML:'阿斯麦 · 光刻设备',SMH:'VanEck 半导体 ETF',SOXX:'iShares 半导体 ETF',IWM:'罗素 2000 ETF'
 };
-let widgetKey='';
+let widgetKey='',boardPaused=document.hidden;
+function pauseBoard(){
+ if(boardPaused)return;
+ boardPaused=true;
+ widgetKey='';
+ $('quotes').replaceChildren();
+ $('marketChart').replaceChildren();
+}
+function restoreBoard(){
+ if(document.hidden||!boardPaused)return;
+ boardPaused=false;
+ renderQuotes();
+ resume();
+}
 function fitWatchlist(){
+ if(boardPaused||document.hidden)return;
  const root=$('quotes');
  const room=root.parentElement.clientHeight-root.parentElement.querySelector('header').offsetHeight;
  if(!room||!root.children.length)return;
@@ -140,6 +154,7 @@ function fitWatchlist(){
  }
 }
 function drawMarketChart(){
+ if(boardPaused||document.hidden||$('marketChart').hidden)return;
  const box=$('marketChart'),symbol=$('chartTicker').value;
  if(!symbol)return;
  const config={symbol,width:'100%',height:'100%',dateRange:'1D',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',isTransparent:false,autosize:true,largeChartUrl:''};
@@ -151,6 +166,7 @@ $('chartTicker').onchange=drawMarketChart;
 const watchObserver=new ResizeObserver(fitWatchlist);
 watchObserver.observe($('market'));watchObserver.observe($('quotes'));
 function renderQuotes(force=false){
+ if(boardPaused||document.hidden)return;
  const root=$('quotes');
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
  showChart:false,showSymbolLogo:pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
@@ -229,10 +245,14 @@ async function wake(){
 $('awake').onclick=async()=>{pref.awake=!lock;save('mini.pref',pref);if(lock)await lock.release();else await wake()};
 $('refresh').onclick=()=>{syncBoard();renderQuotes(true);refresh(true);toast('正在检查数据')};
 function tick(){
+ if(boardPaused||document.hidden)return;
  autoLayout();if(themeNow()!==document.body.dataset.theme)apply();
  $('now').textContent=hm();refresh()
 }
-function resume(){if(!document.hidden){syncBoard();wake();showNote();refresh(true);tick()}}
-document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}showNote()});
+function resume(){if(!boardPaused&&!document.hidden){syncBoard();wake();showNote();tick()}}
+document.addEventListener('visibilitychange',()=>document.hidden?pauseBoard():restoreBoard());
+window.addEventListener('pagehide',pauseBoard);
+window.addEventListener('pageshow',restoreBoard);
+window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}showNote()});
 Object.assign(images,read('mini.art',{}));initBoard();initPersonal();apply();showNote();renderNews();renderQuotes();tick();wake();setInterval(tick,5000);
 
