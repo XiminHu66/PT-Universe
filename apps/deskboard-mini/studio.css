@@ -66,10 +66,8 @@ dialog.studio{padding:14px 20px;max-height:94dvh}
 #overview #clock{position:relative}
 #portrait,#facePreview{display:grid;place-items:center;overflow:hidden;aspect-ratio:1;font-weight:650;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 3px 9px #1e426124}
 #portrait[hidden]{display:none}
-#portrait{position:absolute;right:12px;top:43%;transform:translateY(-50%);width:clamp(38px,4.1vw,62px);font-size:clamp(18px,2vw,30px)}
 #portrait[data-cut=square],#facePreview[data-cut=square]{border-radius:26%}
 #portrait img,#facePreview img{width:100%;height:100%;object-fit:cover;display:block}
-#clock:has(#portrait:not([hidden])) #now{font-size:clamp(36px,4.2vw,65px)}
 #facePreview{width:82px;justify-self:center;font-size:35px}
 #faces{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 #panel #faces button{font-size:22px;padding:5px;text-align:center}
@@ -79,11 +77,40 @@ dialog.studio{padding:14px 20px;max-height:94dvh}
 #panel #tone,#panel #ink{width:64px;height:32px}
 #panel summary{cursor:pointer}
 #panel details button{margin-top:10px}
-#portrait.double{font-size:15px}
 #facePreview.double{font-size:29px}
-@media(max-width:1050px){#portrait{width:35px;right:8px}#clock:has(#portrait:not([hidden])) #now{font-size:36px}}
-@media(max-width:510px){#faces{grid-template-columns:repeat(4,1fr)}#portrait{top:44%;width:30px;right:6px}#clock:has(#portrait:not([hidden])) #now{font-size:31px}}
-@media(max-height:720px) and (orientation:landscape){#portrait{top:45%;width:38px}#overview #clock{gap:7px}}
-#portrait{top:calc(50px + clamp(18px,2.1vw,32px))}
-@media(max-width:1050px){#portrait{top:68px}}
-@media(max-height:720px) and (orientation:landscape){#portrait{top:calc(46px + clamp(18px,2.1vw,32px))}}
+
+/* Size the identity and time as a pair using the clock panel's actual width. */
+#overview #clock{display:grid;container-type:inline-size;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;align-items:center;justify-content:stretch;gap:5px 14px;padding-top:18px}
+#clock #date{grid-area:1/2;font-size:clamp(12px,5.7cqw,16px);line-height:1.35;white-space:nowrap}
+#clock #now{grid-area:2/2;font-size:clamp(32px,20.2cqw,70px);letter-spacing:-.045em;line-height:1.05}
+#clock #weather{grid-area:3/1/4/3;margin-top:7px;font-size:clamp(12px,6cqw,16px)}
+#clock #portrait{grid-area:1/1/3/2;position:static;align-self:center;justify-self:start;transform:none;--face:min(34cqw,88px);width:var(--face);font-size:calc(var(--face) * .56)}
+#clock #portrait[data-size=small]{--face:min(30cqw,66px)}
+#clock #portrait[data-size=large]{--face:min(37cqw,100px)}
+#clock #portrait.double{font-size:calc(var(--face) * .36)}
+#portrait[data-cut=square],#facePreview[data-cut=square]{border-radius:31%}
+#facePreview[data-size=small]{width:58px;font-size:28px}
+#facePreview[data-size=large]{width:94px;font-size:43px}
+#facePreview.double{font-size:25px}
+#clock:has(#portrait[hidden]) #now,#clock:has(#portrait[hidden]) #date{grid-column:1/3}
+#overview .tools{gap:0;justify-content:space-evenly}
+#overview .tools button{height:clamp(36px,5.4vh,46px)}
+#overview #expandBoard{color:var(--a)}
+:fullscreen main{padding-top:12px}
+@container (max-width:199px){
+ #clock #date{font-size:10px}
+ #clock #now{font-size:20cqw}
+ #clock #weather{font-size:11px}
+}
+@media(max-width:1050px){#overview #clock{column-gap:9px}}
+@media(max-width:510px){#faces{grid-template-columns:repeat(4,1fr)}#overview #clock{column-gap:5px}}
+@media(min-width:881px) and (orientation:landscape){
+ #overview #clock{padding-top:clamp(12px,2.5vh,26px)}
+ #clock #portrait{--face:min(34cqw,10.2vh,88px)}
+ #clock #portrait[data-size=large]{--face:min(37cqw,12vh,100px)}
+ #clock #now{font-size:min(20.2cqw,6.7vh,70px)}
+ #clock svg{height:30%}
+ body[data-space=紧凑] #overview #clock{padding-top:12px}
+ body[data-space=紧凑] #clock #weather{margin-top:1px}
+}
+@media(min-width:881px) and (max-height:710px){#quotes button{min-height:35px}}

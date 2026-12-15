@@ -90,7 +90,8 @@ function styleBoard(){
  document.body.style.setProperty('--opacity',(pref.opacity??87)+'%');
  document.body.classList.toggle('reverse',!!pref.reverse);
  document.body.classList.toggle('still',pref.skyMotion===false);
- const sizes={clock:20,rem:pref.focus?55:37,month:20,quota:19};
+ const clockWeight=pref.profile?.hide?19:({small:21,large:25}[pref.profile?.size]||23);
+ const sizes={clock:clockWeight,rem:pref.focus?75-clockWeight:59-clockWeight,month:19,quota:18};
  $('overview').style.setProperty('--layout',ordered().filter(k=>!pref.focus||k!=='quota').map(k=>sizes[k]+'fr').join(' ')+' 48px');
  ordered().forEach((k,i)=>$(k).style.order=i);
  paintSky();renderQuotes()
