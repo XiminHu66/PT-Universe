@@ -56,32 +56,45 @@ function profileUI(){
 }
 function fullActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function reflectFull(){
- const on=fullActive(),name=on?'退出全屏':'进入全屏';
+ const on=fullActive(),name=on?'退出全屏':fullMethod()?'进入全屏':'全屏与常亮';
  $('expandBoard').setAttribute('aria-label',name);$('expandBoard').title=name;
  $('expandBoard').classList.toggle('on',on);
  $('expandPath').setAttribute('d',on?'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6');
  if($('wideMode'))$('wideMode').textContent=name
 }
+function fullMethod(){
+ const el=document.documentElement;
+ if(document.fullscreenEnabled!==false&&typeof el.requestFullscreen==='function')return 'requestFullscreen';
+ if(document.webkitFullscreenEnabled!==false&&typeof el.webkitRequestFullscreen==='function')return 'webkitRequestFullscreen';
+ return ''
+}
 async function toggleFull(){
- const root=document.documentElement,was=fullActive();
+ const el=document.documentElement,was=fullActive(),method=fullMethod();
+ if(!was&&!method){screenUI('unsupported');return}
  if(dialog.open)dialog.close();
  try{
   if(was)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  else if(root.requestFullscreen&&document.fullscreenEnabled!==false)await root.requestFullscreen({navigationUI:'hide'});
-  else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen();
-  else throw Error();
+  else if(method==='requestFullscreen')await el.requestFullscreen({navigationUI:'hide'});
+  else await el.webkitRequestFullscreen();
   reflectFull();
-  if(!was&&!fullActive())setTimeout(()=>{if(!fullActive()&&!dialog.open)screenUI(true)},750)
- }catch{screenUI(true)}
+  if(!was&&!fullActive())setTimeout(()=>{if(!fullActive()&&!dialog.open)screenUI('unchanged')},900)
+ }catch(e){screenUI(was?'exit':'denied',e?.name)}
 }
-function screenUI(blocked=false){
- const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
- modal('全屏与常亮','<strong>'+(fullActive()?'系统全屏已启用':installed?'独立窗口':'浏览器窗口')+'</strong>'+
- (blocked?'<div>系统未允许此次切换。请先将看板窗口最大化，或在 Safari 打开看板后点右上角四角图标。</div>':'')+
- '<button id="wideMode" class="primary">'+(fullActive()?'退出全屏':'进入全屏')+'</button><small>点首页四角图标可快速切换。系统可能在切换 App 后退出全屏，返回时再点一次。日期、电量和手势条是否隐藏由 iPadOS 决定。</small>'+
- '<div>安装时，用 Safari 分享 → 添加到主屏幕 → 作为网页 App 打开。从主屏幕图标启动。若窗口未铺满屏幕，在设置 → 多任务与手势中选择全屏幕 App。</div><small>如需重装，请先保存设备配对码和本机图片。仅更新页面无需卸载。</small><button id="lit">'+(lock?'关闭常亮':'开启常亮')+'</button>');
- $('wideMode').onclick=()=>toggleFull();
- $('lit').onclick=async()=>{await $('awake').onclick();screenUI()}
+function screenUI(reason='',error=''){
+ const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+ const active=fullActive(),available=!!fullMethod();
+ const msg=active?'网页已进入全屏':!available?'当前窗口不支持网页全屏':reason==='denied'?'浏览器拒绝了全屏请求':reason==='unchanged'?'请求后未检测到全屏':standalone?'从主屏幕打开的独立窗口':'浏览器窗口';
+ const url=new URL('./',location.href).href;
+ modal('全屏与常亮','<strong>'+msg+'</strong>'+
+ (error?'<small>浏览器返回 '+esc(error)+'</small>':'')+
+ '<div>iPad 顶部的日期、Wi-Fi 和电量由系统控制。主屏幕应用已隐藏 Safari 工具栏，进入网页全屏后仍可能显示系统状态栏。</div>'+
+ (active||available&&!reason?'<button id="wideMode" class="primary">'+(active?'退出网页全屏':'进入网页全屏')+'</button>':'')+
+ '<div>想隐藏状态栏？复制看板地址，在支持隐藏系统状态栏的 iPad 全屏浏览器里打开。无需卸载本应用。</div>'+
+ '<button class="primary" id="copyAddress">复制看板地址</button><small>新浏览器有独立存储。先确认显示效果，再决定是否通过「设备同步」加入已有空间。复制的地址不含配对码。</small>'+
+ '<button id="lit">'+(lock?'关闭常亮':'开启常亮')+'</button>');
+ if($('wideMode'))$('wideMode').onclick=()=>toggleFull();
+ $('copyAddress').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(url);b.textContent='已复制看板地址'}catch{prompt('复制看板地址',url)}};
+ $('lit').onclick=async()=>{await $('awake').onclick();screenUI(reason,error)}
 }
 const validMeter=v=>typeof v==='string'&&/^[a-f0-9-]{36}\.[\w-]{43}\.[\w-]{43}$/i.test(v);
 const shared=()=>book.options.sharedMeter?.value;
