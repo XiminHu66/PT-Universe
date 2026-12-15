@@ -17,20 +17,20 @@ const themes={
 '深海':['#091528','#122139','#edf4ff','#a2b7d2','#63d8c4']};
 const paths={market:'M3 19h18M4 15l5-6 4 4 7-9m-6 0h6v6',bell:'M5 10a7 7 0 1 1 14 0v4l2 3H3l2-3zM10 20q2 3 4 0',code:'M7 7l-5 5 5 5m10-10 5 5-5 5M14 3l-4 18',feed:'M5 5h16v13q0 3-3 3H5q-3 0-3-3V9h3v9M9 9h8m-8 4h8m-8 4h5',refresh:'M20 10A8 8 0 1 0 20 15M20 4v6h-6',sun:'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',gear:'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',edit:'M3 17l13-13 4 4-13 13H3zM13 7l4 4'};
 const glyph={market:'📈',bell:'🔔',code:'💻',feed:'🗞️',gear:'⚙️',edit:'✎',refresh:'↻',sun:'☀️'};
-let pref=read('mini.pref',{}),tasks=read('mini.tasks',[]),wallet=read('mini.quota',null),snapshot=read('mini.balance',null);
+let pref=read('mini.pref',{}),tasks=read('mini.tasks',[]);
 function apply(){
  const selected=themeNow();
  const t=themes[selected]||themes.雾白,dark=['石墨','深海'].includes(selected);
  document.body.dataset.theme=selected;
  document.body.dataset.space=pref.space||'舒适';
  document.body.classList.toggle('plain',pref.plain===true);
- document.body.classList.toggle('focus',pref.focus===true);
+
  document.body.classList.toggle('nospark',pref.nospark===true);
  document.body.classList.toggle('serif',pref.serif===true);
  document.body.classList.toggle('dense',pref.dense===true);
  const [up,down]=dark?['#52dfb0','#ff8993']:['#008467','#cb3949'];
- const ratio=Number(pref.split)||46;
- for(const [k,v] of Object.entries({bg:t[0],card:t[1],ink:t[2],muted:t[3],a:pref.color||t[4],up:pref.red?down:up,down:pref.red?up:down,size:(+pref.size>=19?+pref.size:20)+'px',ratio:ratio+'fr',other:100-ratio+'fr'}))document.body.style.setProperty('--'+k,v);
+ const ratio=Number(pref.split)||50;
+ for(const [k,v] of Object.entries({bg:t[0],card:t[1],ink:t[2],muted:t[3],a:pref.color||t[4],up:pref.red?down:up,down:pref.red?up:down,size:(+pref.size>=19?+pref.size:24)+'px',ratio:ratio+'fr',other:100-ratio+'fr'}))document.body.style.setProperty('--'+k,v);
  document.querySelector('meta[name=theme-color]').content=t[0];
  document.querySelectorAll('i[data-icon]').forEach(i=>{
  const k=i.dataset.icon;
@@ -48,14 +48,14 @@ function settings(){
  const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+(pref[k]?'checked':'')+'></label>';
  modal('看板设置','<div class="actions"><button id="myProfile">头像与图标</button><button id="install">全屏与常亮</button></div><div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
  '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
- options('size','行情与新闻字号',[19,20,21,22],+pref.size>=19?pref.size:20)+options('split','行情宽度 %',[42,46,50],pref.split||46)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('focus','隐藏额度，扩大便签')+check('dense','新闻仅显示一行')+check('red','红涨绿跌')+check('nospark','隐藏日线图')+'</div></div>'+
- '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="pair">Codex 连接</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
+ options('size','正文与行情字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50],pref.split||50)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('red','红涨绿跌')+check('nospark','隐藏日线图')+'</div></div>'+
+ '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
  dialog.className='wide';
- const keys=['icons','size','split','space','red','color','night','plain','focus','serif','dense','nospark'];
+ const keys=['icons','size','split','space','red','color','night','serif','dense','nospark'];
  for(const k of keys)$(k).onchange=e=>{pref[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;apply();updateSetting(k,pref[k])};
  document.querySelectorAll('button[data-theme]').forEach(b=>b.onclick=()=>{pref.theme=b.dataset.theme;delete pref.color;apply();updateSetting('theme',pref.theme);updateSetting('color',null);settings()});
  $('restore').onclick=()=>{pref={profile:pref.profile,awake:pref.awake,layouts:pref.layouts,wallpaper:'无'};apply();for(const k of [...keys,'theme',...styleKeys,'autoMode','rules'])updateSetting(k,pref[k]??null);settings()};
- $('myProfile').onclick=profileUI;$('install').onclick=screenUI;$('studio').onclick=()=>studio();$('devices').onclick=devices;$('sync').onclick=edit;$('pair').onclick=pair;
+ $('myProfile').onclick=profileUI;$('install').onclick=screenUI;$('studio').onclick=()=>studio();$('devices').onclick=devices;$('sync').onclick=edit;
 }
 $('config').onclick=settings;
 // A stable id keeps the one shared note separate from all older records.
@@ -94,14 +94,6 @@ async function pull(code,scope){
  if(!/^[a-f0-9-]{36}$/i.test(id)||!token||dec(key).length!==32)throw Error();
  const r=await request('sync/'+id+'/'+scope,{headers:{Authorization:'Bearer '+token}});
  return [JSON.parse(r.ciphertext),dec(key),id];
-}
-function meter(){
- const stale=snapshot&&Date.now()-snapshot.checkedAt>900000;
- $('meters').innerHTML=!snapshot?'<span class="linkMeter">'+(wallet?'等待同步 ›':'连接额度 ›')+'</span>':['5 小时','每周'].map((name,i)=>{
-  const row=snapshot.rows[i],v=row?.resetAt&&row.resetAt*1000<=Date.now()?null:row?.remaining;
-  const tone=v==null?'var(--muted)':v<=5?'var(--down)':v<=20?'#c68216':'var(--ink)';
-  return '<div>'+name+'<strong style="color:'+tone+'">'+(Number.isFinite(v)?Math.round(v)+'%':'—')+'</strong></div>'
- }).join('')+(stale?'<small>旧快照</small>':'')
 }
 const symbols=a=>[...new Set(a.map(x=>String(x.symbol||x).toUpperCase().split(':').pop()).filter(x=>/^[A-Z][A-Z0-9.-]{0,9}$/.test(x)))].slice(0,10);
 const defaults='NVDA MU AMD AVGO SNDK META GOOGL AAPL QQQ SPY'.split(' ');
@@ -198,7 +190,7 @@ async function live(){
  }
  $('checked').textContent=(latest<old?'旧源':Date.now()-latest>1800000?'暂无更新':'检查')+' · '+hm()
 }
-const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败';if(!feed.length)$('news').innerHTML='<div class="empty">快讯暂不可用，将自动重试。<br><a href="https://wallstreetcn.com/live/global" target="_blank" rel="noopener">打开华尔街见闻 ↗</a></div>'}],[prices,300],[balance,60],[syncWatch,300]];
+const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败';if(!feed.length)$('news').innerHTML='<div class="empty">快讯暂不可用，将自动重试。<br><a href="https://wallstreetcn.com/live/global" target="_blank" rel="noopener">打开华尔街见闻 ↗</a></div>'}],[prices,300],[syncWatch,300]];
 function refresh(force=false){
  if(document.hidden)return;
  for(const job of jobs){
@@ -214,7 +206,7 @@ $('awake').onclick=async()=>{pref.awake=!lock;save('mini.pref',pref);if(lock)awa
 $('refresh').onclick=()=>{syncBoard();refresh(true);toast('正在检查数据')};
 function tick(){
  autoLayout();if(themeNow()!==document.body.dataset.theme)apply();
- $('now').textContent=hm();meter();refresh()
+ $('now').textContent=hm();refresh()
 }
 function resume(){if(!document.hidden){syncBoard();wake();showNote();refresh(true);tick()}}
 document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}showNote()});

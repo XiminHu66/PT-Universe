@@ -106,83 +106,10 @@ function screenUI(reason='',error=''){
  $('copyAddress').onclick=async e=>{const b=e.currentTarget,url=new URL('./',location.href).href;try{await navigator.clipboard.writeText(url);b.textContent='已复制看板地址'}catch{prompt('复制看板地址',url)}};
  $('lit').onclick=async()=>{await $('awake').onclick();screenUI(reason,error)}
 }
-const validMeter=v=>typeof v==='string'&&/^[a-f0-9-]{36}\.[\w-]{43}\.[\w-]{43}$/i.test(v);
-const shared=()=>book.options.sharedMeter?.value;
-function useMeter(code,s=null){
- wallet=code;snapshot=s;save('mini.quota',code);save('mini.balance',s);meter()
-}
-function clearMeterShare(){
- if(read('mini.fromBoard',false)){useMeter(null);localStorage.removeItem('mini.fromBoard')}
- delete book.options.sharedMeter;persist()
-}
-function receiveMeter(v){
- if(!v&&read('mini.fromBoard',false)){useMeter(null);localStorage.removeItem('mini.fromBoard')}
- if(!validMeter(v)||wallet===v||wallet&&!read('mini.fromBoard',false))return;
- useMeter(v);save('mini.fromBoard',true);balance().catch(()=>{})
-}
-async function fetchMeter(code){
- if(!validMeter(code))throw Error();
- const [blob,key]=await pull(code,'mini-codex-v1');if(!blob)return null;
- const raw=nacl.secretbox.open(dec(blob.body),dec(blob.nonce),key);if(!raw)throw Error();
- const s=JSON.parse(new TextDecoder().decode(raw));
- if(!Number.isFinite(s.checkedAt)||s.checkedAt>Date.now()+60000||s.checkedAt<=0||!Array.isArray(s.rows)||s.rows.length!==2)throw Error();
- return {checkedAt:s.checkedAt,rows:s.rows.map(r=>({remaining:Number.isFinite(r.remaining)?Math.max(0,Math.min(100,r.remaining)):null,resetAt:Number.isFinite(r.resetAt)?r.resetAt:null}))}
-}
-async function balance(){
- if(!wallet)return;
- const current=wallet,s=await fetchMeter(current);
- if(current===wallet&&s&&(!snapshot||s.checkedAt>snapshot.checkedAt))useMeter(current,s)
-}
-function pair(replace=false){
- replace=replace===true;
- const shown=!!(wallet&&snapshot),active=!!(deviceCode&&wallet&&shared()===wallet);
- modal(shown?'Codex · 已连接':'连接 Codex 额度',(shown?snapshot.rows.map((r,i)=>'<div>'+(i?'每周':'5 小时')+' · '+(r.resetAt?stamp(r.resetAt*1000)+' 重置':'重置时间未知')+'</div>').join('')+'<small>额度采样 · '+stamp(snapshot.checkedAt)+'</small>':'')+
- ((!shown||replace)?'<div class="linkSteps"><b>1　登录私有 VPS</b><a id="vpsLogin" href="https://pt-vps-tools.h1nano.chatgpt.site/hub/codex" target="_blank" rel="noreferrer noopener">打开 Codex 授权中心 ↗</a><small>点击「使用 ChatGPT 登录」，只在 OpenAI 官方网页输入一次性设备码。授权后回到私有中心，点「检查状态」。</small><b>2　连接这块看板</b><div>在私有中心点「显示看板连接码」，复制后在这里粘贴一次。</div><input id="meterCode" type="password" autocomplete="off" placeholder="看板连接码 · 自动验证"><small>不要粘贴设备验证码、密码或登录令牌。原 Scriptable 连接码也可用。</small><button id="importMeter" class="primary">验证连接</button></div>':'<a href="https://pt-vps-tools.h1nano.chatgpt.site/hub/codex" target="_blank" rel="noopener noreferrer">VPS 授权中心 · 刷新或退出登录 ↗</a><button id="replaceMeter">更换额度来源 / 转到 VPS</button>')+
- (wallet?'<button id="check">检查更新</button>':'')+
- (shown&&deviceCode?'<button id="shareQuota">'+(active?'停止共享额度':'同步额度到已配对设备')+'</button><small>共享的是额度专用读写码，通过现有加密看板传递，不含 ChatGPT 登录信息。已复制的码不会因停止共享而失效。</small>':'')+
- (wallet?'<button id="unlink">断开本机</button>':'')+
- '<small id="meterMsg"></small><details><summary>原版 Codex Mini 配对</summary><button id="oldLink">'+(wallet?'复制原有配对码':'创建旧版配对码')+'</button></details>');
- if($('replaceMeter'))$('replaceMeter').onclick=()=>pair(true);
- if($('meterCode'))$('meterCode').oninput=e=>{
-  const code=e.target.value.trim();
-  $('meterMsg').textContent=code.startsWith('DM1.')?'这是看板设备码，请复制私有中心的看板连接码。':'';
-  if(validMeter(code))$('importMeter').click()
- };
- if($('importMeter'))$('importMeter').onclick=async()=>{
-  const v=$('meterCode').value.trim(),msg=$('meterMsg'),b=$('importMeter');b.disabled=true;msg.textContent='正在验证加密快照…';
-  try{
-   const s=await fetchMeter(v);if(!msg.isConnected)return;
-   if(!s){msg.textContent='尚未收到额度，请在授权中心检查状态。';return}
-   if(active&&v!==wallet)updateSetting('sharedMeter',confirm('要让已经共享额度的设备一起切换吗？')?v:null);
-   localStorage.removeItem('mini.fromBoard');useMeter(v,s);pair()
-  }catch{msg.textContent='无法读取，请核对连接码和网络。'}finally{b.disabled=false}
- };
- if($('shareQuota'))$('shareQuota').onclick=()=>{updateSetting('sharedMeter',active?null:wallet);pair()};
- if(wallet){
-  $('check').onclick=async e=>{const b=e.currentTarget;try{await balance();b.textContent=snapshot?'最近采样 '+stamp(snapshot.checkedAt):'等待新快照'}catch{b.textContent='读取失败，请稍后重试'}};
-  $('unlink').onclick=()=>{if(confirm('仅清除本机额度和配对，VPS 登录仍保留。是否继续？已共享的额度可先停止共享。')){useMeter(null);localStorage.removeItem('mini.fromBoard');dialog.close()}};
- }
- $('oldLink').onclick=async e=>{
-  const b=e.currentTarget;b.disabled=true;
-  try{
-   if(!wallet){
-    const id=crypto.randomUUID(),token=enc(crypto.getRandomValues(new Uint8Array(32)));
-    await request('sync/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token})});
-    useMeter([id,token,enc(crypto.getRandomValues(new Uint8Array(32)))].join('.'));pair();$('oldLink').parentElement.open=true;return
-   }
-   try{await navigator.clipboard.writeText(wallet);b.textContent='已复制'}catch{prompt('复制连接码',wallet)}
-  }catch{b.textContent='创建失败，请重试'}finally{b.disabled=false}
- }
-}
 function initPersonal(){
  $('expandBoard').onclick=()=>toggleFull();
  window.addEventListener('pageshow',reflectFull);document.addEventListener('visibilitychange',positionBoard);
  for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,reflectFull);
  reflectFull();
- $('portrait').onclick=profileUI;$('quota').onclick=pair;
- const openLink=()=>{if(location.hash==='#codex')pair()};
- window.addEventListener('hashchange',openLink);
- dialog.addEventListener('close',()=>{if(location.hash==='#codex')history.replaceState(null,'',location.pathname)});
- openLink();
- if(deviceCode&&shared()&&read('mini.fromBoard',false))receiveMeter(shared())
+ $('portrait').onclick=profileUI;
 }

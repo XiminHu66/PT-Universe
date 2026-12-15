@@ -1,8 +1,8 @@
 'use strict';
 // Dedicated random account per board, using the existing revision-checked document endpoint.
-// Never reuse Daily Nexus, watchlist or Codex identities.
+// Never reuse Daily Nexus, watchlist identities.
 let deviceCode,book,syncBusy=false,again=false,deferSync,lastSync='';
-const fields=['profile','sharedMeter',...styleKeys,'autoMode','layouts','rules','activeRule','theme','icons','space','size','split','color','red','night','plain','focus','nospark','dense','serif','symbols','important'];
+const fields=['profile',...styleKeys,'autoMode','layouts','rules','activeRule','theme','icons','space','size','split','color','red','night','plain','focus','nospark','dense','serif','symbols','important'];
 let lastEdit=0;
 function version(){lastEdit=Math.max(Date.now(),lastEdit+1);return String(lastEdit).padStart(15,'0')+'-'+crypto.randomUUID()}
 function persist(){
@@ -28,6 +28,7 @@ function statusText(text){
 function initBoard(){
  deviceCode=read('mini.boardCode','');
  book=read('mini.book',null);
+ if(book?.options?.sharedMeter){delete book.options.sharedMeter;persist()}
  if(!book){
   book={kind:'deskboard-mini/1',notes:{},options:{}};
   for(const t of tasks){const id=crypto.randomUUID();book.notes[id]={...t,id,rev:version()}}
@@ -71,7 +72,7 @@ function mergeBoard(remote,join=false){
    book[group][k]=r;
    if(group==='notes'){notes=true;continue}
    const v=r.value;
-   if(k==='sharedMeter'){receiveMeter(v)}else if(k==='symbols'){
+   if(k==='symbols'){
     if(!syncCode&&Array.isArray(v)){const a=symbols(v);if(a.length&&a.join()!==stocks.join())replace(a,null)}
    }else if(k==='important'){important=!!v;save('mini.important',important);renderNews()}
    else{if(v==null)delete pref[k];else pref[k]=v;appearance=true}
@@ -104,7 +105,7 @@ function devices(){
   $('copyBoard').onclick=async()=>{try{await navigator.clipboard.writeText(deviceCode);$('copyBoard').textContent='已复制'}catch{prompt('复制配对码',deviceCode)}};
   $('nowSync').onclick=()=>{statusText('同步中');syncBoard()};
   $('disconnect').onclick=()=>{if(syncBusy){$('connection').textContent='同步中，请稍后再试';return}
-   if(confirm('仅断开此设备？其他设备仍可继续同步。')){clearMeterShare();deviceCode=lastSync='';localStorage.removeItem('mini.boardCode');statusText('设备同步');devices()}};
+   if(confirm('仅断开此设备？其他设备仍可继续同步。')){deviceCode=lastSync='';localStorage.removeItem('mini.boardCode');statusText('设备同步');devices()}};
   return
  }
  async function connect(create){
@@ -116,7 +117,7 @@ function devices(){
     const id=crypto.randomUUID(),token=enc(crypto.getRandomValues(new Uint8Array(32)));
     code=['DM1',id,token,enc(crypto.getRandomValues(new Uint8Array(32)))].join('.');
     await request('sync/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,token})});
-    for(const k of fields)if(k!=='sharedMeter'&&(k!=='symbols'||!syncCode))book.options[k]={value:k==='symbols'?stocks:k==='important'?important:pref[k]??null,rev:version()};
+    for(const k of fields)if((k!=='symbols'||!syncCode))book.options[k]={value:k==='symbols'?stocks:k==='important'?important:pref[k]??null,rev:version()};
     persist();await upload(code,book,0)
    }else{
     code=$('joinCode').value.trim();const {doc}=await download(code);
