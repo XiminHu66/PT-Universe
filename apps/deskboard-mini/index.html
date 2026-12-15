@@ -10,6 +10,15 @@
 #marketChart iframe{width:100%;height:100%;display:block;border:0}
 #chartTicker{font:inherit;font-size:15px;color:var(--a);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;max-width:105px}
 #market header{gap:7px}
+#quotes>div{display:flex}
+.quoteFrame{position:relative;flex:1;min-width:0;overflow:hidden}
+.chartRail{flex:none;width:44px}
+#quotes .chartPick{height:var(--pitch);min-height:0;display:grid;place-items:center;width:100%;color:var(--muted);border-bottom:1px solid var(--line);outline-offset:-3px}
+#quotes .chartPick:is([aria-pressed=true],:hover,:focus-visible){background:var(--tint);color:var(--a)}
+#quotes .chartPick{position:relative}
+#quotes .chartPick .brand{display:grid;width:26px;height:26px;border-radius:6px;place-items:center}
+#quotes .chartPick .brand+svg{width:14px;height:14px;position:absolute;bottom:6%;right:2px;background:var(--card);border-radius:3px;color:var(--a)}
+#chartPreview iframe{width:100%;height:min(52dvh,420px);display:block;border:0}
 @container(max-width:460px){#stamp{display:none}}
 </style></head><body>
 <div id="wall"></div><main>
@@ -23,5 +32,5 @@
 <section id="feed"><header><b><i data-icon="feed"></i>华尔街见闻</b><small id="checked"></small><div id="tabs"><button>要闻</button><button>全部</button></div></header><button id="pending" hidden></button><div id="news"></div></section>
 </main>
 <dialog><header><b id="title"></b><button id="close" aria-label="关闭">×</button></header><div id="panel"></div></dialog><output hidden></output>
-<script src="nacl.js"></script><script src="brands.js?v=19"></script><script src="studio.js?v=19"></script><script src="sync.js?v=19"></script><script src="personal.js?v=19"></script><script src="board.js?v=20"></script></body></html>
+<script src="nacl.js"></script><script src="brands.js?v=19"></script><script src="studio.js?v=19"></script><script src="sync.js?v=19"></script><script src="personal.js?v=19"></script><script src="board.js?v=21"></script></body></html>
 
