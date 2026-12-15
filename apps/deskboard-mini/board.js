@@ -29,7 +29,7 @@ function apply(){
  document.body.classList.toggle('serif',pref.serif===true);
  document.body.classList.toggle('dense',pref.dense===true);
  const [up,down]=dark?['#52dfb0','#ff8993']:['#008467','#cb3949'];
- const ratio=Number(pref.split)||50;
+ const ratio=Number(pref.split)||54;
  for(const [k,v] of Object.entries({bg:t[0],card:t[1],ink:t[2],muted:t[3],a:pref.color||t[4],up:pref.red?down:up,down:pref.red?up:down,size:(+pref.size>=19?+pref.size:24)+'px',ratio:ratio+'fr',other:100-ratio+'fr'}))document.body.style.setProperty('--'+k,v);
  document.querySelector('meta[name=theme-color]').content=t[0];
  document.querySelectorAll('i[data-icon]').forEach(i=>{
@@ -48,7 +48,7 @@ function settings(){
  const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+(pref[k]?'checked':'')+'></label>';
  modal('看板设置','<div class="actions"><button id="myProfile">头像与图标</button><button id="install">全屏与常亮</button></div><div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
  '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
- options('size','正文与行情字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50],pref.split||50)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('red','红涨绿跌')+check('nospark','隐藏日线图')+'</div></div>'+
+ options('size','正文与行情字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('red','红涨绿跌')+check('nospark','隐藏日线图')+'</div></div>'+
  '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
  dialog.className='wide';
  const keys=['icons','size','split','space','red','color','night','serif','dense','nospark'];
