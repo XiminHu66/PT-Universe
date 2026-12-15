@@ -167,7 +167,10 @@ function fitWatchlist(){
 
   if(z<=0)continue;
   controls.style.setProperty('--pitch',60*z+'px');
-  frame.style.width=100/z+'%';
+  // Reclaim 12 CSS px of empty leading inset without covering quote content or moving attribution.
+  const leadingInset=12;
+  frame.style.left=-leadingInset*z+'px';
+  frame.style.width='calc('+100/z+'% + '+leadingInset+'px)';
   frame.style.height=100/z+'%';
   frame.style.transform='scale('+z+')';
  }
