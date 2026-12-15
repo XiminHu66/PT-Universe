@@ -121,3 +121,48 @@ body.nospark #market .grid{grid-template-columns:1.24fr 1fr 1.05fr 1fr}
  body.nospark #market .grid>:nth-child(2){display:none}
  body.nospark #market #quotes .grid,body.nospark #market .grid.labels{grid-template-columns:1.24fr 1fr 1.05fr 1fr}
 }
+
+/* Landscape: keep the market at full height beside the reading column. */
+@media(min-width:881px) and (orientation:landscape){
+ main,.reverse main{
+  --info:100px;
+  --memo:116px;
+  grid-template-rows:calc(var(--info) + var(--memo)) minmax(0,1fr);
+ }
+ body[data-space=紧凑] main{--memo:84px}
+ body[data-space=加大] main{--memo:154px}
+ #market{grid-area:1/1/3/2}
+ #overview{grid-area:1/2}
+ #feed{grid-area:2/2}
+ .reverse #market{grid-area:1/2/3/3}
+ .reverse #overview{grid-area:1/1}
+ .reverse #feed{grid-area:2/1}
+ #overview,.focus #overview{container-type:inline-size;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:var(--info) var(--memo)}
+ #overview #clock{grid-area:1/1;justify-content:flex-start;padding:0 18px;border:0;gap:15px}
+ #overview .tools{grid-area:1/2;grid-template-columns:repeat(4,43px);padding-right:10px}
+ #overview #rem{grid-area:2/1/3/3;height:100%;padding:7px 18px 8px;border-right:0;border-top:1px solid var(--line)}
+ #overview.noteFirst{grid-template-rows:var(--memo) var(--info)}
+ #overview.noteFirst #clock{grid-row:2}
+ #overview.noteFirst .tools{grid-row:2}
+ #overview.noteFirst #rem{grid-row:1;border-top:0;border-bottom:1px solid var(--line)}
+ #overview #clock #now{font-size:min(21cqw,66px)}
+ #clock #portrait{--face:min(30cqw,74px)}
+ #clock #portrait[data-size=large]{--face:min(32cqw,86px)}
+ #clock #portrait[data-size=small]{--face:min(23cqw,56px)}
+ #items #sheet{line-height:1.33;font-size:min(var(--size),23px)}
+ #quotes .grid{font-size:min(4.55cqw,calc(var(--size) + 2px))}
+ #quotes .grid strong:not(.symbol){font-size:1.09em}
+ #quotes .grid strong.symbol{font-size:.89em!important}
+ #quotes .grid em{padding-block:7px}
+ #market .labels{height:40px;font-size:18px}
+ #news button{padding-block:12px;line-height:1.42;gap:12px}
+ #feed{container-type:inline-size}
+ @container (max-width:459px){
+  #overview .tools{grid-template-columns:repeat(2,42px)}
+  #overview .tools button{height:40px}
+  #checked{display:none}
+ }
+ @container (max-width:523px){
+  #quotes .grid{font-size:min(5cqw,calc(var(--size) + 2px))}
+ }
+}
