@@ -2,22 +2,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DeskBoard"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#eef2f6">
 <meta name="referrer" content="no-referrer">
-<link rel="manifest" href="manifest.webmanifest?v=18"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<title>DeskBoard Mini</title><link rel="stylesheet" href="board.css?v=18">
-<link rel="stylesheet" href="studio.css?v=18"><link rel="stylesheet" href="mini.css?v=18"><style>#quotes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;background:var(--line);overflow:hidden}#quotes>div{position:relative;overflow:hidden;background:var(--card)}#quotes iframe{position:absolute;inset:0;transform-origin:top left;max-width:none}@media(min-width:700px) and (orientation:portrait) and (min-height:1024px){main{grid-template-rows:160px min(56dvh,640px) minmax(0,1fr)}}
-@media(min-width:881px) and (orientation:landscape){
- main:has(.tableOnly){grid-template-rows:var(--info) minmax(0,1fr) calc(var(--memo) + 8vh)}
- main:has(.tableOnly) #overview{display:contents}
- main:has(.tableOnly) #overview #clock{grid-area:1/2;background:var(--card);border-radius:16px}
- main:has(.tableOnly) #overview .tools{grid-area:1/2;justify-self:end;align-self:center;z-index:5;position:relative}
- main:has(.tableOnly) #overview #rem{grid-area:3/1/4/3;border:0;border-radius:16px;background:var(--card)}
- main:has(.tableOnly) #feed{grid-area:2/2}
- main:has(.tableOnly) #market{grid-area:1/1/3/2}
- .reverse main:has(.tableOnly) #market{grid-column:2}
- .reverse main:has(.tableOnly) #overview :is(#clock,.tools),.reverse main:has(.tableOnly) #feed{grid-column:1}
- main:has(.tableOnly) #overview #clock #now{font-size:50px}
-}
-@media(min-width:700px) and (orientation:portrait) and (min-height:1024px){main:has(.tableOnly){grid-template-rows:160px 47dvh minmax(0,1fr)}}
+<link rel="manifest" href="manifest.webmanifest?v=19"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>DeskBoard Mini</title><link rel="stylesheet" href="board.css?v=19">
+<link rel="stylesheet" href="studio.css?v=19"><link rel="stylesheet" href="mini.css?v=19"><style>#quotes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;background:var(--line);overflow:hidden}#quotes>div{position:relative;overflow:hidden;background:var(--card)}#quotes iframe{position:absolute;inset:0;transform-origin:top left;max-width:none}
+#marketChart{min-height:0;flex:1;border-top:1px solid var(--line)}
+#marketChart[hidden]{display:none}
+#marketChart iframe{width:100%;height:100%;display:block;border:0}
+#chartTicker{font:inherit;font-size:15px;color:var(--a);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;max-width:105px}
+#market header{gap:7px}
+@container(max-width:460px){#stamp{display:none}}
 </style></head><body>
 <div id="wall"></div><main>
 <section id="overview">
@@ -25,10 +18,10 @@
 <div id="rem"><header><b><i data-icon="edit"></i>便签</b><button id="status">设备同步</button><button id="add" aria-label="编辑便签">编辑</button></header><div id="items"></div></div>
 <div class="tools"><button id="expandBoard" aria-label="进入全屏" title="进入全屏"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="expandPath"/></svg></button><button id="config" aria-label="设置"><i data-icon="gear"></i></button><button id="refresh" aria-label="刷新"><i data-icon="refresh"></i></button><button id="awake" aria-label="保持常亮"><i data-icon="sun"></i></button></div>
 </section>
-<section id="market"><header><b><i data-icon="market"></i>自选行情</b><small id="stamp"></small><button id="edit" aria-label="编辑自选"><i data-icon="edit"></i></button></header>
-<div id="quotes"></div></section>
+<section id="market"><header><b><i data-icon="market"></i>自选行情</b><select id="chartTicker" aria-label="切换走势图股票"></select><small id="stamp"></small><button id="edit" aria-label="编辑自选"><i data-icon="edit"></i></button></header>
+<div id="quotes"></div><div id="marketChart" hidden></div></section>
 <section id="feed"><header><b><i data-icon="feed"></i>华尔街见闻</b><small id="checked"></small><div id="tabs"><button>要闻</button><button>全部</button></div></header><button id="pending" hidden></button><div id="news"></div></section>
 </main>
 <dialog><header><b id="title"></b><button id="close" aria-label="关闭">×</button></header><div id="panel"></div></dialog><output hidden></output>
-<script src="nacl.js"></script><script src="brands.js?v=18"></script><script src="studio.js?v=18"></script><script src="sync.js?v=18"></script><script src="personal.js?v=18"></script><script src="board.js?v=18"></script></body></html>
+<script src="nacl.js"></script><script src="brands.js?v=19"></script><script src="studio.js?v=19"></script><script src="sync.js?v=19"></script><script src="personal.js?v=19"></script><script src="board.js?v=19"></script></body></html>
 
