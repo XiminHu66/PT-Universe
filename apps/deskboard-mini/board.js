@@ -45,10 +45,10 @@ function toast(s){const x=document.querySelector('output');x.textContent=s;x.hid
 function themeNow(){return pref.night&&(hm()>='20:00'||hm()<'07:00')?'深海':pref.theme||'雾白'}
 function settings(){
  const options=(k,title,list,value)=>'<label>'+title+'<select id="'+k+'">'+list.map(v=>'<option '+(v==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
- const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+(pref[k]?'checked':'')+'></label>';
+ const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+((pref[k])?'checked':'')+'></label>';
  modal('看板设置','<div class="actions"><button id="myProfile">头像与图标</button><button id="install">全屏与常亮</button></div><div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
  '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
- options('size','正文字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('nospark','隐藏行情图')+'</div></div>'+
+ options('size','正文字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[40,42,44,46,48,49,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('nospark','隐藏下方走势图')+'</div></div>'+
  '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
  dialog.className='wide';
  const keys=['icons','size','split','space','color','night','serif','dense','nospark'];
@@ -116,25 +116,85 @@ function edit(){
  $('follow').onclick=async()=>{try{if(!$('watch').value)throw Error();await syncWatch($('watch').value.trim(),true);dialog.close()}catch{if($('follow'))$('follow').textContent='同步失败，检查配对码'}};
 }
 $('edit').onclick=edit;
-let widgetKey='';
+const marketNames={
+ NVDA:'英伟达 · AI 芯片',MU:'美光科技 · 存储芯片',AMD:'超威半导体 · 处理器',AVGO:'博通 · 半导体与软件',SNDK:'闪迪 · 闪存',META:'Meta · 社交平台',GOOGL:'谷歌母公司 · Alphabet',GOOG:'谷歌母公司 · Alphabet',AAPL:'苹果 · 消费电子',QQQ:'纳斯达克 100 ETF',SPY:'标普 500 ETF',MSFT:'微软 · 云计算',AMZN:'亚马逊 · 电商与云计算',TSLA:'特斯拉 · 电动汽车',TSM:'台积电 · 晶圆代工',ASML:'阿斯麦 · 光刻设备',SMH:'VanEck 半导体 ETF',SOXX:'iShares 半导体 ETF',IWM:'罗素 2000 ETF'
+};
+let widgetKey='',boardPaused=document.hidden;
+function pauseBoard(){
+ if(boardPaused)return;
+ boardPaused=true;
+ widgetKey='';
+ $('quotes').replaceChildren();
+ $('marketChart').replaceChildren();
+}
+function restoreBoard(){
+ if(document.hidden||!boardPaused)return;
+ boardPaused=false;
+ renderQuotes();
+ resume();
+}
+function fitWatchlist(){
+ if(boardPaused||document.hidden)return;
+ const root=$('quotes');
+ const room=root.parentElement.clientHeight-root.parentElement.querySelector('header').offsetHeight;
+ if(!room||!root.children.length)return;
+ const rows=Math.ceil(stocks.length/root.children.length);
+ const needed=Math.ceil((rows*60+34)*Math.min(1.65,root.firstElementChild.clientWidth/270));
+ const visible=!pref.nospark&&room-needed>=145;
+ root.style.flex=visible?'0 0 '+needed+'px':'1';
+ $('marketChart').hidden=$('chartTicker').hidden=!visible;
+ if(visible)drawMarketChart();
+ else $('marketChart').replaceChildren();
+ for(const slot of root.children){
+  const frame=slot.firstElementChild;
+  const z=Math.min(1.65,Math.max(.82,Math.min(root.clientHeight/(Math.ceil(stocks.length/root.children.length)*60+40),slot.clientWidth/270)));
+  frame.style.width=100/z+'%';
+  frame.style.height=100/z+'%';
+  frame.style.transform='scale('+z+')';
+ }
+}
+function drawMarketChart(){
+ if(boardPaused||document.hidden||$('marketChart').hidden)return;
+ const box=$('marketChart'),symbol=$('chartTicker').value;
+ if(!symbol)return;
+ const config={symbol,width:'100%',height:'100%',dateRange:'1D',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',isTransparent:false,autosize:true,largeChartUrl:''};
+ const url='https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/?locale=zh_CN#'+encodeURIComponent(JSON.stringify(config));
+ if(box.firstChild?.src===url)return;
+ const f=document.createElement('iframe');f.title=symbol+' 分时走势';f.src=url;box.replaceChildren(f);
+}
+$('chartTicker').onchange=drawMarketChart;
+const watchObserver=new ResizeObserver(fitWatchlist);
+watchObserver.observe($('market'));watchObserver.observe($('quotes'));
 function renderQuotes(force=false){
+ if(boardPaused||document.hidden)return;
  const root=$('quotes');
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
- showChart:!pref.nospark,showSymbolLogo:pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
- tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:s}))}]};
+ showChart:false,showSymbolLogo:pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
+ tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:marketNames[s]?.split(" · ")[0]}))}]};
  const key=JSON.stringify(config);
- if(!force&&key===widgetKey)return;
+ if(!force&&key===widgetKey){fitWatchlist();return;}
  widgetKey=key;
+
+ const list=config.tabs[0].symbols,mid=Math.ceil(list.length/2);
+ const select=$('chartTicker'),old=select.value;
+ select.replaceChildren(...list.map((item,i)=>new Option(stocks[i],item.s)));
+ if(list.some(item=>item.s===old))select.value=old;
+ const groups=list.length>1?[list.slice(0,mid),list.slice(mid)]:[list];
+ const slots=groups.map((symbols,i)=>{
+ const slot=document.createElement('div');
  const frame=document.createElement('iframe');
- frame.title='TradingView 自选行情';
+ frame.title='TradingView 自选行情 '+(i+1);
  frame.style='width:100%;height:100%;display:block;border:0';
- frame.src='https://www.tradingview-widget.com/embed-widget/market-overview/?locale=zh_CN#'+encodeURIComponent(key);
+ frame.src='https://www.tradingview-widget.com/embed-widget/market-overview/?locale=zh_CN#'+encodeURIComponent(JSON.stringify({...config,tabs:[{title:'自选',symbols}]}));
+ slot.append(frame);
+ return slot;
+ });
  const link=document.createElement('a');
  link.href='https://www.tradingview.com/markets/stocks-usa/';
  link.target='_blank';link.rel='noopener noreferrer';link.textContent='TradingView ↗';
  link.style.color='inherit';
  $('stamp').replaceChildren(link);
- root.replaceChildren(frame);
+ root.replaceChildren(...slots);fitWatchlist();
 }
 let feed=read('mini.news',[]),important=read('mini.important',true);
 function renderNews(){
@@ -185,10 +245,14 @@ async function wake(){
 $('awake').onclick=async()=>{pref.awake=!lock;save('mini.pref',pref);if(lock)await lock.release();else await wake()};
 $('refresh').onclick=()=>{syncBoard();renderQuotes(true);refresh(true);toast('正在检查数据')};
 function tick(){
+ if(boardPaused||document.hidden)return;
  autoLayout();if(themeNow()!==document.body.dataset.theme)apply();
  $('now').textContent=hm();refresh()
 }
-function resume(){if(!document.hidden){syncBoard();wake();showNote();refresh(true);tick()}}
-document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}showNote()});
+function resume(){if(!boardPaused&&!document.hidden){syncBoard();wake();showNote();tick()}}
+document.addEventListener('visibilitychange',()=>document.hidden?pauseBoard():restoreBoard());
+window.addEventListener('pagehide',pauseBoard);
+window.addEventListener('pageshow',restoreBoard);
+window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}showNote()});
 Object.assign(images,read('mini.art',{}));initBoard();initPersonal();apply();showNote();renderNews();renderQuotes();tick();wake();setInterval(tick,5000);
 
