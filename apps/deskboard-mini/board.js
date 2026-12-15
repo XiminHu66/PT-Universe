@@ -45,10 +45,10 @@ function toast(s){const x=document.querySelector('output');x.textContent=s;x.hid
 function themeNow(){return pref.night&&(hm()>='20:00'||hm()<'07:00')?'深海':pref.theme||'雾白'}
 function settings(){
  const options=(k,title,list,value)=>'<label>'+title+'<select id="'+k+'">'+list.map(v=>'<option '+(v==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
- const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+(pref[k]?'checked':'')+'></label>';
+ const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+((k==='nospark'?pref[k]!==false:pref[k])?'checked':'')+'></label>';
  modal('看板设置','<div class="actions"><button id="myProfile">头像与图标</button><button id="install">全屏与常亮</button></div><div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
  '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
- options('size','正文字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('nospark','隐藏行情图')+'</div></div>'+
+ options('size','正文字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('nospark','隐藏顶部走势图')+'</div></div>'+
  '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
  dialog.className='wide';
  const keys=['icons','size','split','space','color','night','serif','dense','nospark'];
@@ -117,11 +117,20 @@ function edit(){
 }
 $('edit').onclick=edit;
 let widgetKey='';
+function fitWatchlist(){
+ const root=$('quotes'),frame=root.firstElementChild;
+ if(!frame||!root.clientHeight)return;
+ const z=Math.min(1.45,Math.max(.9,Math.min(root.clientHeight/(stocks.length*60+34),root.clientWidth/365)));
+ frame.style.width=100/z+'%';
+ frame.style.height=100/z+'%';
+ frame.style.transform='scale('+z+')';
+}
+new ResizeObserver(fitWatchlist).observe($('quotes'));
 function renderQuotes(force=false){
  const root=$('quotes');
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
- showChart:!pref.nospark,showSymbolLogo:pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
- tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:s}))}]};
+ showChart:pref.nospark===false,showSymbolLogo:pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
+ tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s}))}]};
  const key=JSON.stringify(config);
  if(!force&&key===widgetKey)return;
  widgetKey=key;
@@ -134,7 +143,7 @@ function renderQuotes(force=false){
  link.target='_blank';link.rel='noopener noreferrer';link.textContent='TradingView ↗';
  link.style.color='inherit';
  $('stamp').replaceChildren(link);
- root.replaceChildren(frame);
+ root.replaceChildren(frame);fitWatchlist();
 }
 let feed=read('mini.news',[]),important=read('mini.important',true);
 function renderNews(){
