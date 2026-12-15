@@ -118,7 +118,7 @@ function edit(){
 $('edit').onclick=edit;
 const marketNames={
  BTCUSD:'比特币',UNH:'联合健康',HOOD:'Robinhood',NOW:'ServiceNow',MRVL:'迈威尔',
- NVDA:'英伟达 · AI 芯片',MU:'美光科技 · 存储芯片',AMD:'超威半导体 · 处理器',AVGO:'博通 · 半导体与软件',SNDK:'闪迪 · 闪存',META:'Meta · 社交平台',GOOGL:'谷歌母公司 · Alphabet',GOOG:'谷歌母公司 · Alphabet',AAPL:'苹果 · 消费电子',QQQ:'纳斯达克 100 ETF',SPY:'标普 500 ETF',MSFT:'微软 · 云计算',AMZN:'亚马逊 · 电商与云计算',TSLA:'特斯拉 · 电动汽车',TSM:'台积电 · 晶圆代工',ASML:'阿斯麦 · 光刻设备',SMH:'VanEck 半导体 ETF',SOXX:'iShares 半导体 ETF',IWM:'罗素 2000 ETF'
+ NVDA:'英伟达 · AI 芯片',MU:'美光科技 · 存储芯片',AMD:'超威半导体 · 处理器',AVGO:'博通 · 半导体与软件',SNDK:'闪迪 · 闪存',META:'脸书母公司 · 社交平台',GOOGL:'谷歌母公司 · Alphabet',GOOG:'谷歌母公司 · Alphabet',AAPL:'苹果 · 消费电子',QQQ:'纳斯达克 100 ETF',SPY:'标普 500 ETF',MSFT:'微软 · 云计算',AMZN:'亚马逊 · 电商与云计算',TSLA:'特斯拉 · 电动汽车',TSM:'台积电 · 晶圆代工',ASML:'阿斯麦 · 光刻设备',SMH:'VanEck 半导体 ETF',SOXX:'iShares 半导体 ETF',IWM:'罗素 2000 ETF'
 };
 let widgetKey='',boardPaused=document.hidden;
 function pauseBoard(){
@@ -202,7 +202,8 @@ function renderQuotes(force=false){
  if(boardPaused||document.hidden)return;
  const root=$('quotes');
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
- showChart:false,showSymbolLogo:false,showFloatingTooltip:true,dateRange:'1D',isTransparent:true,
+ // The board shows the ticker in its own chart button; the quote embeds need only the company name.
+ showChart:false,showSymbolLogo:false,showFloatingTooltip:true,onlyDescription:true,dateRange:'1D',isTransparent:true,
  tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:marketNames[s]?.split(" · ")[0]}))}]};
  const key=JSON.stringify(config);
  if(!force&&key===widgetKey){
