@@ -36,7 +36,7 @@ function apply(){
  const k=i.dataset.icon;
  i.innerHTML=pref.icons==='简洁'&&['market','bell','code','feed'].includes(k)?'':pref.icons==='彩色'?glyph[k]:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
  });
- styleBoard();paintProfile();save('mini.pref',pref);
+ styleBoard();paintProfile();renderQuotes();save('mini.pref',pref);
 }
 function modal(title,html){dialog.className='';$('title').textContent=title;$('panel').innerHTML=html;if(!dialog.open)dialog.showModal()}
 $('close').onclick=()=>dialog.close();
@@ -48,10 +48,10 @@ function settings(){
  const check=(k,t)=>'<label>'+t+'<input id="'+k+'" type="checkbox" '+(pref[k]?'checked':'')+'></label>';
  modal('看板设置','<div class="actions"><button id="myProfile">头像与图标</button><button id="install">全屏与常亮</button></div><div class="tune"><div><h4>外观</h4><div class="swatches">'+Object.entries(themes).map(([k,t])=>'<button data-theme="'+k+'" class="'+(k===(pref.theme||'雾白')?'chosen':'')+'" style="--sw:'+t[0]+';--tone:'+t[4]+'">'+k+'</button>').join('')+'</div>'+
  '<label>强调色<input type="color" id="color" value="'+(pref.color||themes[pref.theme||'雾白'][4])+'"></label>'+options('icons','图标风格',['线条','彩色','简洁'],pref.icons)+check('night','夜间深色 · 20:00–07:00 PT')+check('serif','新闻使用宋体')+'</div><div><h4>信息密度</h4>'+
- options('size','正文与行情字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('red','红涨绿跌')+check('nospark','隐藏日线图')+'</div></div>'+
+ options('size','正文字号',[19,20,21,22,23,24,25,26,28],+pref.size>=19?pref.size:24)+options('split','行情宽度 %',[42,46,50,52,54,56],pref.split||54)+options('space','便签区高度',['紧凑','舒适','加大'],pref.space||'舒适')+check('dense','新闻仅显示一行')+check('nospark','隐藏行情图')+'</div></div>'+
  '<div class="actions"><button id="studio" class="primary">个性化与布局</button><button id="devices">设备同步</button><button id="sync">自选股</button><button id="restore">重置外观</button></div><small>设置自动保存。点击太阳图标保持本机常亮。</small><a href="../../">返回 PT Universe</a>');
  dialog.className='wide';
- const keys=['icons','size','split','space','red','color','night','serif','dense','nospark'];
+ const keys=['icons','size','split','space','color','night','serif','dense','nospark'];
  for(const k of keys)$(k).onchange=e=>{pref[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;apply();updateSetting(k,pref[k])};
  document.querySelectorAll('button[data-theme]').forEach(b=>b.onclick=()=>{pref.theme=b.dataset.theme;delete pref.color;apply();updateSetting('theme',pref.theme);updateSetting('color',null);settings()});
  $('restore').onclick=()=>{pref={profile:pref.profile,awake:pref.awake,layouts:pref.layouts,wallpaper:'无'};apply();for(const k of [...keys,'theme',...styleKeys,'autoMode','rules'])updateSetting(k,pref[k]??null);settings()};
@@ -97,11 +97,11 @@ async function pull(code,scope){
 }
 const symbols=a=>[...new Set(a.map(x=>String(x.symbol||x).toUpperCase().split(':').pop()).filter(x=>/^[A-Z][A-Z0-9.-]{0,9}$/.test(x)))].slice(0,10);
 const defaults='NVDA MU AMD AVGO SNDK META GOOGL AAPL QQQ SPY'.split(' ');
-let stocks=symbols(read('mini.stocks',null)||read('deskboard_stocks_v3',defaults)),quotes=read('mini.quotes',{}),syncCode=read('mini.watch',null),cycle=0;
+let stocks=symbols(read('mini.stocks',null)||read('deskboard_stocks_v3',defaults)),syncCode=read('mini.watch',null);
 if(!stocks.length)stocks=defaults;
 function replace(a,code){
  if(!a.length)throw Error();
- stocks=a;syncCode=code;save('mini.watch',code);save('mini.stocks',a);renderQuotes();prices()
+ stocks=a;syncCode=code;save('mini.watch',code);save('mini.stocks',a);renderQuotes()
 }
 async function syncWatch(code=syncCode,manual=false){
  if(!code)return;
@@ -111,50 +111,30 @@ async function syncWatch(code=syncCode,manual=false){
  if(manual||code===syncCode&&a.join()!=stocks.join())replace(a,code);
 }
 function edit(){
- modal('自选行情','<small>最多 10 支美股，按输入顺序展示。独立保存后停止跟随同步列表。</small><input id="tickers" value="'+esc(stocks.join(' '))+'"><button id="set" class="primary">保存独立列表</button><input type="password" autocomplete="off" id="watch" placeholder="Daily Nexus 自选小组件配对码"><button id="follow">'+(syncCode?'更新同步配对':'跟随云端自选')+'</button><small>复用 DesktopFeed 的延迟报价，涨跌幅相对昨收。细线为近 20 个交易日收盘走势。点股票查看成交时间。</small>');
+ modal('自选行情','<small>最多 10 支美股，按输入顺序展示。独立保存后停止跟随同步列表。</small><input id="tickers" value="'+esc(stocks.join(' '))+'"><button id="set" class="primary">保存独立列表</button><input type="password" autocomplete="off" id="watch" placeholder="Daily Nexus 自选小组件配对码"><button id="follow">'+(syncCode?'更新同步配对':'跟随云端自选')+'</button><small>TradingView 提供行情，报价可能延迟。</small>');
  $('set').onclick=()=>{try{replace(symbols($('tickers').value.split(/[\s,，]+/)),null);updateSetting('symbols',stocks);dialog.close()}catch{$('set').textContent='输入有效代码'}};
  $('follow').onclick=async()=>{try{if(!$('watch').value)throw Error();await syncWatch($('watch').value.trim(),true);dialog.close()}catch{if($('follow'))$('follow').textContent='同步失败，检查配对码'}};
 }
 $('edit').onclick=edit;
-function spark(a,color){
- if(a.length<2)return '';
- const lo=Math.min(...a),hi=Math.max(...a),pts=a.map((v,i)=>[i*74/(a.length-1),hi===lo?13:24-22*(v-lo)/(hi-lo)].join(',')).join(' ');
- return '<svg viewBox="0 0 74 27" style="color:'+color+'"><polygon points="0,27 '+pts+' 74,27" fill="currentColor" opacity=".07"/><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
-}
-const money=v=>Number.isFinite(v)?v.toFixed(2):'—';
-let failedSymbols=new Set();let quoteState='延迟 · 检查中';
-const priceText=n=>n>=10000?n.toFixed(0):money(n);
-function renderQuotes(){
- const root=$('quotes');root.style.setProperty('--rows',Math.max(8,stocks.length));
- const times=stocks.map(s=>quotes[s]?.at).filter(Boolean);
- $('stamp').textContent=quoteState+(times.length?' · '+stamp(Math.max(...times)):'');
- root.innerHTML=stocks.map(s=>{
- const q=quotes[s],pct=q?.prev?(q.price/q.prev-1)*100:null;
- const color=!pct?'var(--muted)':pct>0?'var(--up)':'var(--down)';
- return '<button class="grid" data-symbol="'+s+'"><strong class="symbol '+(s.length>=6?'long':'')+'">'+badge(s)+(failedSymbols.has(s)?'· ':'')+s+'</strong><span>'+spark(q?.line||[],color)+'</span><span class="muted">'+priceText(q?.open)+'</span><strong>'+priceText(q?.price)+'</strong><em style="color:'+color+'">'+(pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%')+'</em></button>'
- }).join('');
- root.querySelectorAll('button').forEach(b=>b.onclick=()=>{
- const s=b.dataset.symbol,q=quotes[s];
- modal(s,(failedSymbols.has(s)?'刷新失败 · ':'')+(q?'最近成交 · '+stamp(q.at)+' PT<br>现价 '+money(q.price)+' · 昨收 '+money(q.prev)+'<br>开盘 '+money(q.open):'暂无有效行情')+'<small>Yahoo Finance 延迟行情 · 最近 20 个交易日</small><a target="_blank" rel="noopener" href="https://finance.yahoo.com/quote/'+s+'/">查看详情 ↗</a>')});
-}
-async function prices(){
- const gen=++cycle,queue=stocks.slice();let failed=0;const bad=new Set();
- async function work(){
- while(queue.length&&gen===cycle&&!document.hidden){
- const s=queue.shift();
- try{
- const ticker=s.replace(/^(BTC|ETH|SOL|DOGE|XRP)USD$/,'$1-USD');
- const {quote:q}=await request('investment/quote?symbol='+ticker);
- if(gen!==cycle)return;
- const at=Date.parse(q.lastTradeAt);
- if(!at||q.symbol!==ticker||!Number.isFinite(q.price)||at<(quotes[s]?.at||0))throw Error();
- const date=day(at,ticker.endsWith("-USD")?"UTC":et),history=q.history.filter(r=>r.d<=date),open=history.find(r=>r.d===date)?.o,prev=history.filter(r=>r.d<date).at(-1)?.c;
- quotes[s]={at,price:q.price,open,prev,line:history.slice(-20).map(r=>r.c)};
- save('mini.quotes',quotes);renderQuotes()
- }catch{failed++;bad.add(s)}
- }}
- await Promise.all([work(),work(),work()]);
- if(gen===cycle){failedSymbols=bad;quoteState=failed?'延迟 · '+failed+' 项异常':'延迟 · 最新成交';renderQuotes()}
+let widgetKey='';
+function renderQuotes(force=false){
+ const root=$('quotes');
+ const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
+ showChart:!pref.nospark,showSymbolLogo:pref.logos!==false,showFloatingTooltip:true,dateRange:'1D',isTransparent:false,
+ tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:s}))}]};
+ const key=JSON.stringify(config);
+ if(!force&&key===widgetKey)return;
+ widgetKey=key;
+ const frame=document.createElement('iframe');
+ frame.title='TradingView 自选行情';
+ frame.style='width:100%;height:100%;display:block;border:0';
+ frame.src='https://www.tradingview-widget.com/embed-widget/market-overview/?locale=zh_CN#'+encodeURIComponent(key);
+ const link=document.createElement('a');
+ link.href='https://www.tradingview.com/markets/stocks-usa/';
+ link.target='_blank';link.rel='noopener noreferrer';link.textContent='TradingView ↗';
+ link.style.color='inherit';
+ $('stamp').replaceChildren(link);
+ root.replaceChildren(frame);
 }
 let feed=read('mini.news',[]),important=read('mini.important',true);
 function renderNews(){
@@ -190,12 +170,12 @@ async function live(){
  }
  $('checked').textContent=(latest<old?'旧源':Date.now()-latest>1800000?'暂无更新':'检查')+' · '+hm()
 }
-const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败';if(!feed.length)$('news').innerHTML='<div class="empty">快讯暂不可用，将自动重试。<br><a href="https://wallstreetcn.com/live/global" target="_blank" rel="noopener">打开华尔街见闻 ↗</a></div>'}],[prices,300],[syncWatch,300]];
+const jobs=[[live,30,()=>{$('checked').textContent=feed.length?'缓存 · '+stamp(feed[0].t):'连接失败';if(!feed.length)$('news').innerHTML='<div class="empty">快讯暂不可用，将自动重试。<br><a href="https://wallstreetcn.com/live/global" target="_blank" rel="noopener">打开华尔街见闻 ↗</a></div>'}],[syncWatch,300]];
 function refresh(force=false){
  if(document.hidden)return;
  for(const job of jobs){
  if(job.busy||!force&&Date.now()<job.next)continue;
- job.busy=true;job[0]().then(()=>job.next=Date.now()+(job[0]===prices && ([0,6].includes(new Date(day(Date.now(),et)+'T12:00:00Z').getUTCDay())||hm(Date.now(),et)<'09:30'||hm(Date.now(),et)>'16:10')?1800:job[1])*1000).catch(()=>{job[2]?.();job.next=Date.now()+60000}).finally(()=>job.busy=false)
+ job.busy=true;job[0]().then(()=>job.next=Date.now()+job[1]*1000).catch(()=>{job[2]?.();job.next=Date.now()+60000}).finally(()=>job.busy=false)
  }}
 let lock;
 async function wake(){
@@ -203,7 +183,7 @@ async function wake(){
  try{lock=await navigator.wakeLock.request('screen');$('awake').classList.add('on');lock.onrelease=()=>{lock=null;$('awake').classList.remove('on')}}catch{toast('常亮不可用，请检查系统自动锁定设置')}
 }
 $('awake').onclick=async()=>{pref.awake=!lock;save('mini.pref',pref);if(lock)await lock.release();else await wake()};
-$('refresh').onclick=()=>{syncBoard();refresh(true);toast('正在检查数据')};
+$('refresh').onclick=()=>{syncBoard();renderQuotes(true);refresh(true);toast('正在检查数据')};
 function tick(){
  autoLayout();if(themeNow()!==document.body.dataset.theme)apply();
  $('now').textContent=hm();refresh()
@@ -211,3 +191,4 @@ function tick(){
 function resume(){if(!document.hidden){syncBoard();wake();showNote();refresh(true);tick()}}
 document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('storage',e=>{if(e.key==='mini.book')book=read(e.key,book);if(e.key==='mini.boardCode')deviceCode=read(e.key,'');if(e.key==='mini.tasks')tasks=read(e.key,[]);if(e.key==='mini.pref'){pref=read(e.key,{});apply()}showNote()});
 Object.assign(images,read('mini.art',{}));initBoard();initPersonal();apply();showNote();renderNews();renderQuotes();tick();wake();setInterval(tick,5000);
+
