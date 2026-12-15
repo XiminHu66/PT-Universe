@@ -1,12 +1,12 @@
 'use strict';
 const styleKeys=['order','reverse','logos','wallpaper','blur','opacity','skyMotion'];
 const layoutKeys=[...styleKeys,'theme','icons','color','plain','night','space','split','focus','nospark','dense','size','serif','red'];
-const widgets={clock:'头像时钟',rem:'便签',quota:'Codex'};
+const widgets={clock:'头像时钟',rem:'便签'};
 const colors={默认:'',工作:'#3864d5',家庭:'#098c72',旅行:'#be7620',个人:'#9460cf',重要:'#cf445d'};
 const preset={
  '日常':{space:'舒适',split:'46',theme:'雾白'},
  '盘中':{space:'紧凑',split:'50',dense:true,theme:'晴蓝',wallpaper:'海湾'},
- '周末':{space:'加大',split:'42',focus:true,theme:'松绿',wallpaper:'森林',order:['clock','rem','quota']},
+ '周末':{space:'加大',split:'42',focus:true,theme:'松绿',wallpaper:'森林',order:['clock','rem']},
  '夜读':{space:'舒适',split:'42',theme:'深海',serif:true,nospark:true,wallpaper:'暮色'}
 };
 const modes=['盘中','工作日休市','周末与假日'];
@@ -89,15 +89,15 @@ function styleBoard(){
  document.body.classList.toggle('glass',!!(img||skies[bg]));
  document.body.style.setProperty('--opacity',(pref.opacity??87)+'%');
  document.body.classList.toggle('reverse',!!pref.reverse);
- const clockWeight=pref.profile?.hide?17:({small:23,large:27}[pref.profile?.size]||25);
- const sizes={clock:clockWeight,rem:pref.focus?100-clockWeight:85-clockWeight,quota:15};
- $('overview').style.setProperty('--layout',ordered().filter(k=>!pref.focus||k!=='quota').map(k=>sizes[k]+'fr').join(' ')+' 80px');
+ const clockWeight=pref.profile?.hide?17:({small:26,large:31}[pref.profile?.size]||29);
+ const sizes={clock:clockWeight,rem:100-clockWeight};
+ $('overview').style.setProperty('--layout',ordered().map(k=>sizes[k]+'fr').join(' ')+' 92px');
  ordered().forEach((k,i)=>$(k).style.order=i);
  renderQuotes()
 }
 function layoutEditor(){
  const names=Object.keys(plans()),opts=chosen=>names.map(n=>'<option '+(n===chosen?'selected':'')+'>'+esc(n)+'</option>').join('');
- return '<h4>顶部组件顺序</h4><small>按住拖动，或用箭头移动。窄屏使用固定顺序。</small><div id="sorter">'+ordered().map((k,i)=>'<div data-widget="'+k+'"><span>⠿</span>'+widgets[k]+'<div><button aria-label="左移" data-move="-1" '+(!i?'disabled':'')+'>‹</button><button aria-label="右移" data-move="1" '+(i===2?'disabled':'')+'>›</button></div></div>').join('')+'</div>'+
+ return '<h4>顶部组件顺序</h4><small>按住拖动，或用箭头移动。窄屏使用固定顺序。</small><div id="sorter">'+ordered().map((k,i)=>'<div data-widget="'+k+'"><span>⠿</span>'+widgets[k]+'<div><button aria-label="左移" data-move="-1" '+(!i?'disabled':'')+'>‹</button><button aria-label="右移" data-move="1" '+(i===ordered().length-1?'disabled':'')+'>›</button></div></div>').join('')+'</div>'+
  '<label>左侧新闻，右侧行情<input type="checkbox" id="reverse" '+(pref.reverse?'checked':'')+'></label><div class="actions"><input id="layoutName" maxlength="18" placeholder="给当前布局命名"><button id="savePlan" class="primary">保存布局</button></div>'+
  '<div class="actions"><select id="plan">'+opts('日常')+'</select><button id="usePlan">使用并切为手动</button><button id="dropPlan">删除</button></div><small>保存当前配色、字号、布局与壁纸选项，不含自选列表、便签或图片文件。</small>'+
  '<label>按美股时段自动切换<input type="checkbox" id="automatic" '+(pref.autoMode?'checked':'')+'></label>'+modes.map((m,i)=>'<label>'+(period()===i?'● ':'')+m+'<select data-rule="'+i+'">'+opts(rule(i))+'</select></label>').join('')+'<small>美东常规交易时段，含 2026–2028 年 NYSE 公布的休市和提前收盘日。之后按工作日估算。更改时段后立即套用当前方案。</small>'
