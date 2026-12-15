@@ -138,16 +138,22 @@ function restoreBoard(){
 function fitWatchlist(){
  if(boardPaused||document.hidden)return;
  const root=$('quotes');
- const room=root.parentElement.clientHeight-root.parentElement.querySelector('header').offsetHeight;
+ const headerHeight=root.parentElement.querySelector('header').offsetHeight;
+ const room=root.parentElement.clientHeight-headerHeight;
  if(!room||!root.children.length)return;
  const rows=Math.ceil(stocks.length/root.children.length);
  const roomy=matchMedia('(min-width:881px) and (orientation:landscape)').matches;
- const ideal=roomy?1.04:1.21;
+ const ideal=roomy?Math.min(1.17,1+Math.max(0,root.clientWidth-500)/2600):1.18;
+ // Size the embedded table in its own CSS pixels so its label doesn't truncate in narrow columns.
+ const labelWidth=238+Math.max(0,...stocks.map(s=>s.length-6))*16;
  const widths=Array.from(root.children,slot=>slot.lastElementChild.clientWidth);
  const fitWidth=Math.min(...widths);
  if(!fitWidth)return;
- const needed=Math.ceil((rows*60+40)*Math.min(ideal,fitWidth/205));
- const visible=!pref.nospark&&room-needed>=145;
+ const needed=Math.ceil((rows*60+40)*Math.min(ideal,fitWidth/labelWidth));
+ const portrait=matchMedia('(min-width:700px) and (orientation:portrait) and (min-height:1024px)').matches;
+ const tightPortrait=portrait&&stocks.length>=9;
+ const visible=!pref.nospark&&!tightPortrait&&room-needed>=145;
+ if(portrait)root.closest('main').style.setProperty('--portraitMarket',tightPortrait?needed+headerHeight+'px':'536px');
  root.style.flex=visible?'0 0 '+needed+'px':'1';
  $('marketChart').hidden=$('chartTicker').hidden=!visible;
  if(visible||pref.nospark)closeChartPreview();
@@ -157,7 +163,7 @@ function fitWatchlist(){
   const [controls,box]=slot.children;
   const frame=box.firstElementChild;
   for(const button of controls.children)button.disabled=!!pref.nospark;
-  const z=Math.min(ideal,root.clientHeight/(rows*60+40),box.clientWidth/205);
+  const z=Math.min(ideal,root.clientHeight/(rows*60+40),box.clientWidth/labelWidth);
 
   if(z<=0)continue;
   controls.style.setProperty('--pitch',60*z+'px');
@@ -202,9 +208,9 @@ function renderQuotes(force=false){
  if(boardPaused||document.hidden)return;
  const root=$('quotes');
  const config={width:'100%',height:'100%',locale:'zh_CN',colorTheme:['深海','石墨'].includes(themeNow())?'dark':'light',
- // The board shows the ticker in its own chart button; the quote embeds need only the company name.
+ // Display the exact ticker once in the provider's label field, retaining the original quote symbol.
  showChart:false,showSymbolLogo:false,showFloatingTooltip:true,onlyDescription:true,dateRange:'1D',isTransparent:true,
- tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:marketNames[s]?.split(" · ")[0]}))}]};
+ tabs:[{title:'自选',symbols:stocks.map(s=>({s:s==='SPY'?'AMEX:SPY':defaults.includes(s)?'NASDAQ:'+s:s,d:s}))}]};
  const key=JSON.stringify(config);
  if(!force&&key===widgetKey){
   // A local logo upload or reset does not change the provider subscriptions.
@@ -237,9 +243,11 @@ function renderQuotes(force=false){
   const btn=document.createElement('button'),ticker=s.split(':').pop();
   btn.className='chartPick';btn.type='button';btn.value=s;
   btn.title='查看 '+ticker+' 分时走势';
-  btn.setAttribute('aria-label',btn.title);
+  const company=marketNames[ticker]?.split(' · ')[0];
+  if(company)btn.title+=' · '+company;
+  btn.setAttribute('aria-label','查看 '+ticker+' 分时走势');
   btn.setAttribute('aria-pressed',String(s===select.value));
-  btn.innerHTML=badge(ticker)+'<span class="tickerCode"'+(ticker.length>=5?' data-long':'')+'>'+esc(ticker)+'</span>';
+  btn.innerHTML=badge(ticker)+'<svg class="pickGlyph" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg>';
   btn.onclick=()=>showSymbol(s);
   controls.append(btn);
  }
