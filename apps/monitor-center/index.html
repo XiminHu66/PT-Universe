@@ -1,5 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="PT Universe 私人购物价格、USCIS案件与酒店订后监控中心"><title>监控中心 · PT Universe</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<html lang="zh-CN"><head><script>
+try{
+ const key='pt.phone.return.v41',r=JSON.parse(sessionStorage.getItem(key)||'null')
+ if(r?.kind==='monitor'&&r.until>Date.now()&&new URLSearchParams(location.hash.slice(1)).has('monitor-session')){
+  sessionStorage.removeItem(key)
+  document.addEventListener('DOMContentLoaded',()=>location.replace('../monitor-center/phone.html?v=41'),{once:true})
+ }
+}catch{}
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="PT Universe 私人购物价格、USCIS案件与酒店订后监控中心"><title>监控中心 · PT Universe</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
 <body>
 <header class="app-header"><a class="brand" href="../../"><span class="brand-mark">P<span>t</span></span><span>PT UNIVERSE <small>/ 监控中心</small></span></a><div class="header-tools"><span class="connection"><i id="connection-dot"></i><span id="connection-text">尚未连接</span></span><button id="connect" class="text-button">连接私有后台 ↗</button><a href="./phone.html" class="secondary">手机同步</a><button id="settings" class="secondary">通知与设置</button></div></header>
 <main><header class="page-header"><div><div class="eyebrow">PERSONAL WATCHLIST</div><h1 id="page-title">我的监控</h1><p id="page-subtitle">关注价格和进度，有变化时再来处理。</p></div><div class="header-actions"><span id="today"></span><button class="primary" id="add">＋ 添加监控 <kbd>N</kbd></button></div></header>

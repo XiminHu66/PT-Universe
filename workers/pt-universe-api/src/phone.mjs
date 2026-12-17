@@ -76,7 +76,7 @@ export async function phoneRoute(req,env,url){
  const op=url.pathname.slice('/api/phone/'.length),t=Date.now(),auth=req.headers.get('authorization')||''
  if(url.search||(req.headers.has('origin')&&req.headers.get('origin')!==ORIGIN))return denied()
  const token=auth.replace(/^Bearer /,''),q=sql=>env.DB.prepare(sql)
- if(op==='version'&&req.method==='GET')return json({version:4})
+ if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true})
  if(op==='snapshot'&&req.method==='GET'){
   if(!/^[a-f0-9]{64}$/.test(token))return denied()
   const h=await hash(token)
@@ -97,25 +97,37 @@ export async function phoneRoute(req,env,url){
  if(req.method!=='POST'||!['pair','claim','save','revoke','settings'].includes(op))return json({error:'unknown'},404)
  if(op==='claim'){
   if(!/^[a-f0-9]{64}$/.test(token))return denied()
+  const digest=await hash(token)
+  // Legacy pending codes have no duration suffix. Compare the entire value on redemption.
+  const pending=await q('SELECT code FROM pt_phone4 WHERE id=1 AND deadline>?').bind(t).first()
+  const [expected,duration='90']=String(pending?.code||'').split(':')
+  const days=Number(duration)
+  if(expected!==digest||!Number.isInteger(days)||days<1||days>365)return denied()
   const key=random()
-  const r=await q("UPDATE pt_phone4 SET device=?,expires=?,code='',deadline=0 WHERE id=1 AND code=? AND deadline>?").bind(await hash(key),t+90*86400000,await hash(token),t).run()
-  return r.meta.changes?json({key}):denied()
+  const r=await q("UPDATE pt_phone4 SET device=?,expires=?,code='',deadline=0 WHERE id=1 AND code=? AND deadline>?").bind(await hash(key),t+days*86400000,pending.code,t).run()
+  return r.meta.changes?json({key,expires:t+days*86400000}):denied()
  }
  if(!await verifyMonitorToken(token))return denied()
  if(Number(req.headers.get('content-length'))>5200)return json({error:'size'},413)
  const raw=await req.text();if(raw.length>5200)return json({error:'size'},413)
- const body=JSON.parse(raw||'{}')
- if(op==='settings'){
+ let body
+ try{body=JSON.parse(raw||'{}')}catch{return json({error:'无效请求'},400)}
+ if(!body||typeof body!=='object')return json({error:'无效请求'},400)
+ if(op==='settings'||op==='pair'){
   await q("CREATE TABLE IF NOT EXISTS pt_phone4(id INTEGER PRIMARY KEY,code TEXT DEFAULT '',deadline INTEGER DEFAULT 0,device TEXT DEFAULT '',expires INTEGER DEFAULT 0,due INTEGER DEFAULT 0,snapshot TEXT DEFAULT 'null',manual TEXT DEFAULT 'null')").run()
   await q('INSERT OR IGNORE INTO pt_phone4(id) VALUES(1)').run()
+ }
+ if(op==='settings'){
   const row=await q('SELECT manual,expires FROM pt_phone4 WHERE id=1').first()
   return json({manual:JSON.parse(row.manual),expires:row.expires})
  }
  if(op==='pair'){
   if(typeof body.resource!=='string'||!await verifyResourceToken(body.resource))return json({error:'请在同一标签页连接资源后台后返回'},403)
-  const code=random()
-  await q('UPDATE pt_phone4 SET code=?,deadline=? WHERE id=1').bind(await hash(code),t+300000).run()
-  return json({code})
+  const {days=90,minutes=5}=body
+  if(!Number.isInteger(days)||days<1||days>365||!Number.isInteger(minutes)||minutes<1||minutes>30)return json({error:'授权限 1–365 天，配对码限 1–30 分钟'},400)
+  const code=random(),deadline=t+minutes*60000
+  await q('UPDATE pt_phone4 SET code=?,deadline=? WHERE id=1').bind((await hash(code))+":"+days,deadline).run()
+  return json({code,days,minutes,deadline})
  }
  if(op==='revoke'){
   await q("UPDATE pt_phone4 SET code='',device='',deadline=0,expires=0 WHERE id=1").run()

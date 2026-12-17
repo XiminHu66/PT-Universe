@@ -1,32 +1,91 @@
-import {connected,connect} from './connection.mjs'
-import {resourceSession,connectResources,RESOURCE_API} from '../resource-center/auth.mjs?v=4'
+import {usable,connect} from './connection.mjs'
+import {resourceSession,connectResources,RESOURCE_API,clearResourceSession} from '../resource-center/auth.mjs?v=4'
 const $=id=>document.getElementById(id),note=s=>$('notice').textContent=s
-const mon=connected(),res=!!resourceSession()
-$('sessions').textContent='监控中心 · '+(mon?'已登录':'未连接')+'　资源概览 · '+(res?'已登录':'未连接')
-$('monitor').disabled=mon;$('resource').disabled=res;$('read').disabled=!res
-$('monitor').onclick=()=>connect()
-$('resource').onclick=()=>connectResources(true)
-const guard=fn=>async e=>{e?.preventDefault();try{await fn()}catch(x){note(x.message||'连接失败')}}
-async function api(op,body={}){
- const r=await fetch(RESOURCE_API.replace(/resources$/,'phone/')+op,{method:'POST',credentials:'omit',cache:'no-store',headers:{authorization:'Bearer '+sessionStorage.getItem('pt.monitor.session.v1'),'content-type':'application/json'},body:JSON.stringify(body)})
- const d=await r.json();if(!r.ok)throw Error(d.error||'请重新登录');return d
+const mk='pt.monitor.session.v1',pref='pt.phone.preferences.v41'
+const fields=['route','price','month','date']
+let seq=0,deadline=0,busy=false,ready=false,dirty=false,loading=null
+function sessions(){
+ const mon=usable(sessionStorage.getItem(mk)),res=!!resourceSession()
+ $('sessions').textContent='监控中心 · '+(mon?'已登录':'未连接')+'　资源概览 · '+(res?'已登录':'未连接')
+ $('monitor').textContent=mon?'重新登录监控中心':'登录监控中心'
+ $('resource').textContent=res?'重新登录资源概览':'登录资源概览'
+ $('read').disabled=!res
+ $('save').disabled=$('revoke').disabled=!mon||!ready
+ $('pair').textContent=busy?'正在生成…':!mon?'先登录监控中心':!res?'继续登录资源概览':'生成配对码'
+ $('pair').disabled=busy
+ return {mon,res}
 }
-let seq=0
-function clearCode(){$('code').hidden=true;$('code').value='';seq++}
+const guard=fn=>async e=>{e?.preventDefault();try{await fn()}catch(x){note(x.message||'连接失败');$('hint').textContent=x.message||'连接失败'}}
+function prefs(){
+ const days=Number($('days').value),minutes=Number($('minutes').value)
+ sessionStorage.setItem(pref,JSON.stringify({days,minutes}))
+ return {days,minutes}
+}
+function login(kind){
+ prefs()
+ sessionStorage.setItem('pt.phone.return.v41',JSON.stringify({kind,until:Date.now()+600000}))
+ note('正在跳转，请在当前标签页继续…')
+ if(kind==='monitor')connect();else connectResources(true)
+}
+$('monitor').onclick=guard(()=>login('monitor'))
+$('resource').onclick=guard(()=>login('resource'))
+async function api(op,body={}){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000)
+ try{
+ const r=await fetch(RESOURCE_API.replace(/resources$/,'phone/')+op,{method:'POST',credentials:'omit',cache:'no-store',headers:{authorization:'Bearer '+sessionStorage.getItem(mk),'content-type':'application/json'},body:JSON.stringify(body),signal:c.signal})
+ if(r.status===401){sessionStorage.removeItem(mk);ready=false;sessions();throw Error('监控中心会话失效，点配对区按钮重新登录')}
+ if(r.status===403){clearResourceSession();sessions();throw Error('资源会话失效，请重新登录资源概览')}
+ if(r.status>=500)throw Error('后台暂不可用（HTTP '+r.status+'），请点检查设备状态重试')
+ const d=await r.json();if(!r.ok)throw Error(d.error||'请求失败');return d
+ }catch(e){if(e.name==='AbortError'||e instanceof TypeError)throw Error('网络连接失败或超时，请点检查设备状态重试');throw e}
+ finally{clearTimeout(timer)}
+}
+function clearCode(){$('code').hidden=$('again').hidden=true;$('code').value='';deadline=0;seq++}
+async function sync(){
+ const {mon,res}=sessions()
+ if(!mon){ready=false;note('请先登录监控中心');return}
+ if(loading)return loading
+ loading=(async()=>{
+ const d=await api('settings')
+ if(!dirty)for(const k of fields)$(k).value=d.manual?.[k]||''
+ $('device').textContent=d.expires>Date.now()?'设备授权至 '+new Date(d.expires).toLocaleString():'未配对或已过期'
+ ready=true;sessions()
+ if(!busy&&!deadline)note(res?'两项授权已就绪，可以生成配对码':'请继续登录资源概览')
+ })()
+ try{await loading}finally{loading=null}
+}
+$('check').onclick=guard(async()=>{clearCode();$('hint').textContent='';await sync()})
+$('edit').oninput=()=>dirty=true
 $('copy').onclick=guard(async()=>{
  const r=await fetch('./PT-Monitor-4.txt',{cache:'no-store'})
  const s=await r.text();if(!r.ok||!s.startsWith('// Variables'))throw Error('脚本尚未发布')
  try{await navigator.clipboard.writeText(s);note('脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
 })
+async function copyCode(){
+ if(!deadline||Date.now()>=deadline){clearCode();throw Error('配对码已到期，请重新生成')}
+ const code=$('code');code.select()
+ try{await navigator.clipboard.writeText(code.value);note('配对码已复制，请在 Scriptable 中选择配对')}catch{code.focus();code.select();note('请长按配对码，全选并复制')}
+}
+$('again').onclick=guard(copyCode)
 $('pair').onclick=guard(async()=>{
- clearCode();const {code}=await api('pair',{resource:resourceSession()})
- $('code').hidden=false;$('code').value=code;$('code').select()
- const current=seq;setTimeout(()=>{if(current===seq)clearCode()},300000)
- try{await navigator.clipboard.writeText(code);note('配对码已复制，5 分钟有效')}catch{note('请复制已选中的配对码')}
+ if(busy)return
+ const {mon,res}=sessions()
+ if(!mon||!res)return login(mon?'resource':'monitor')
+ for(const k of ['days','minutes'])if(!$(k).reportValidity())return
+ clearCode();busy=true;sessions()
+ try{
+ const chosen=prefs()
+ $('hint').textContent='正在生成一次性配对码…'
+ const d=await api('pair',{...chosen,resource:resourceSession()})
+ if(!/^[a-f0-9]{64}$/.test(d.code)||!d.deadline)throw Error('服务版本未同步，请稍后刷新')
+ $('code').hidden=$('again').hidden=false;$('code').value=d.code;deadline=d.deadline
+ $('hint').textContent='配对码到期 '+new Date(deadline).toLocaleTimeString()+' · 兑换后授权 '+d.days+' 天'
+ const current=seq;setTimeout(()=>{if(current===seq){clearCode();$('hint').textContent='配对码已到期，如未兑换请重新生成'}},Math.max(0,deadline-Date.now()))
+ await copyCode()
+ }finally{busy=false;sessions()}
 })
-$('revoke').onclick=guard(async()=>{if(!confirm('撤销当前设备和待用配对码？'))return;await api('revoke');clearCode();$('device').textContent='未配对';note('设备已撤销')})
-const fields=['route','price','month','date']
-$('edit').onsubmit=guard(async()=>{await api('save',Object.fromEntries(fields.map(k=>[k,$(k).value.trim().toUpperCase()])));note('已保存。手机运行脚本可立即读取。')})
+$('revoke').onclick=guard(async()=>{if(!confirm('撤销当前设备和待用配对码？'))return;await api('revoke');clearCode();$('hint').textContent='';$('device').textContent='未配对';note('设备已撤销')})
+$('edit').onsubmit=guard(async()=>{await api('save',Object.fromEntries(fields.map(k=>[k,$(k).value.trim().toUpperCase()])));dirty=false;note('已保存。手机运行脚本可立即读取。')})
 let report=''
 $('read').onclick=guard(async()=>{
  $('read').disabled=true;$('report').disabled=true;note('读取官方用量中…');$('usage').replaceChildren()
@@ -49,10 +108,16 @@ $('read').onclick=guard(async()=>{
  }finally{$('read').disabled=false}
 })
 $('report').onclick=guard(async()=>{await navigator.clipboard.writeText(report);note('已复制用量与采样时间，不含账号和令牌')})
-if(mon)guard(async()=>{
- const d=await api('settings');for(const k of fields)$(k).value=d.manual?.[k]||''
- $('device').textContent=d.expires>Date.now()?'授权至 '+new Date(d.expires).toLocaleString():'未配对'
- $('pair').disabled=!res;$('revoke').disabled=$('save').disabled=false
- note(res?'可以配对和编辑':'可以编辑，配对前还需连接资源概览')
+function restore(){
+ if(deadline&&Date.now()>=deadline)clearCode()
+ const {mon,res}=sessions()
+ if(!mon||!res){clearCode();$('hint').textContent='请在当前标签页完成两项登录'}
+ if(!ready&&mon)guard(sync)()
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)restore()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()})
+guard(async()=>{
+ const x=JSON.parse(sessionStorage.getItem(pref)||'null')
+ if(x)for(const k of ['days','minutes'])if(x[k])$(k).value=x[k]
+ await sync()
 })()
-else note('请先登录监控中心')
