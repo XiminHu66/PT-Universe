@@ -17,3 +17,10 @@ assert.equal((await monitorRoute(req(),env,publicKey)).status,503);
 for(const [path,method]of [['/evidence/00000000-0000-4000-8000-000000000000','GET'],['/sources/00000000-0000-4000-8000-000000000000/check','POST']])assert.ok(allowedMonitorPath(path,method));
 for(const p of ['/../state','/state?x=1','/sources/%2e%2e/admin','/knowledge/status'])assert.equal(allowedMonitorPath(p,'GET'),false);
 console.log('PASS: monitor-specific signatures, expiry and nonce; scope isolation; origin, route and body limits; transport failure remains private');
+
+// Keep Personal Watch regressions in the existing deployment validation.
+await import('./phone.test.mjs');
+await import('./personal-watch.test.mjs');
+await import('./personal-visa.test.mjs');
+await import('./personal-watch-ui.test.mjs');
+await import('./personal-traffic-glance.test.mjs');
