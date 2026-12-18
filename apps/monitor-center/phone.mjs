@@ -89,9 +89,9 @@ for(const [id,keys] of [['clearFlight',['route','price']],['clearVisa',['month',
  $(id).onclick=()=>{for(const k of keys)$(k).value='';dirty=true;preview()}
 }
 $('copy').onclick=guard(async()=>{
- const r=await fetch('./PT-Monitor-4.txt?v=452',{cache:'no-store'})
- const s=await r.text();if(!r.ok||!s.startsWith('// Variables')||!s.includes('// PT Monitor 4.5.2 •'))throw Error('脚本尚未发布')
- try{await navigator.clipboard.writeText(s);note('4.5.2 脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
+ const r=await fetch('./PT-Monitor-4.txt?v=453',{cache:'no-store'})
+ const s=await r.text();if(!r.ok||!s.startsWith('// Variables')||!s.includes('// PT Monitor 4.5.3 •'))throw Error('脚本尚未发布')
+ try{await navigator.clipboard.writeText(s);note('4.5.3 脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
 })
 async function copyCode(){
  if(!deadline||Date.now()>=deadline){clearCode();throw Error('配对码已到期，请重新生成')}
