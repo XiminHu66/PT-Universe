@@ -176,8 +176,11 @@ const probe=guard(async()=>{
   const r=await fetch(RESOURCE_API.replace(/resources$/,'phone/status'),{credentials:'omit',cache:'no-store',headers:{authorization:'Bearer '+key},signal:AbortSignal.timeout(15000)})
   if(r.status===401){clearResourceSession();sessions();$('pollStatus').textContent='请重新登录资源概览，手机设备授权不受影响。';return}
   if(!r.ok)throw Error()
-  const {live,expires}=await r.json(),status={ok:'正常',partial:'部分覆盖或下限',authorization_required:'上游权限不足或凭据已过期',needs_authorization:'缺少后台凭据',missing_limit:'缺少套餐基准',unavailable:'接口暂时不可用',rate_limited:'上游限流',response_too_large:'响应超限'}
-  $('pollStatus').textContent=expires<=Date.now()?'没有有效的手机授权。请先配对。':!live?'已授权，等待首次计划采样。':(Date.now()-live.at>2100000?'计划采样延迟 · ':'最近采样尝试 · ')+showTime(live.at)
+  const {live,expires,attemptAt}=await r.json(),status={ok:'正常',partial:'部分覆盖或下限',authorization_required:'上游权限不足或凭据已过期',needs_authorization:'缺少后台凭据',missing_limit:'缺少套餐基准',inventory_unavailable:'账单可读，但缺少仓库可见性清单',unavailable:'接口暂时不可用',rate_limited:'上游限流',response_too_large:'响应超限'}
+  const now=Date.now(),incomplete=attemptAt>(live?.at||0)
+  $('pollStatus').textContent=expires<=now?'没有有效的手机授权。请先配对。':incomplete
+   ?(now-attemptAt<=180000?'后台正在采样 · ':'后台采样未完成 · ')+showTime(attemptAt)+(live?'；上次完成 '+showTime(live.at):'')
+   :!live?'已授权，等待首次计划采样。':(now-live.at>2100000?'计划采样延迟 · ':'最近采样完成 · ')+showTime(live.at)
   if(!live)return
   for(const [id,name,metrics] of [['cloudflare','Cloudflare',{'cf-requests':'请求','cf-kv-write':'KV 写','cf-d1-read':'D1 读'}],['billing','GitHub Actions',{'gh-compute-usage':'月度用量'}],['storage','GitHub 存储',{'gh-artifacts':'产物','gh-cache':'缓存'}],['browser','Browser',{'cf-browser':'会话用量'}]]){
    const box=document.createElement('div'),b=document.createElement('b'),v=document.createElement('span'),health=live.health?.[id]
