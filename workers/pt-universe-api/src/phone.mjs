@@ -85,7 +85,7 @@ function retainCounters(previous,next){
  next.lower=[...lower]
  return next
 }
-// Only the existing paired-device and monitor-owner routes return the Personal Watch selection.
+// Only the existing paired-device snapshot returns the Personal Watch selection.
 function visiblePersonal(raw){
  const visa=raw?.visaBulletin
  if(!raw?.traffic&&!visa)return null
@@ -98,7 +98,7 @@ export async function phoneRoute(req,env,url){
  const op=url.pathname.slice('/api/phone/'.length),t=Date.now(),auth=req.headers.get('authorization')||''
  if(url.search||(req.headers.has('origin')&&req.headers.get('origin')!==ORIGIN))return denied()
  const token=auth.replace(/^Bearer /,''),q=sql=>env.DB.prepare(sql)
- if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15,personalWatch:"weekend-traffic-tide-visa"})
+ if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15})
  if(op==='status'&&req.method==='GET'){
   if(!await verifyResourceToken(token))return denied()
   try{
@@ -136,7 +136,7 @@ export async function phoneRoute(req,env,url){
    data.pollAt=live.at;data.health=live.health
   }
   const personal=visiblePersonal(combined?.personal)
-  if(personal)data={at:t,values:{},times:{},lower:[],...data,personal}
+  if(personal&&data)data={...data,personal}
   return json({data,manual:JSON.parse(row.manual),expires:row.expires})
  }
  if(req.method!=='POST'||!['pair','claim','save','revoke','settings'].includes(op))return json({error:'unknown'},404)
@@ -163,9 +163,9 @@ export async function phoneRoute(req,env,url){
   await q('INSERT OR IGNORE INTO pt_phone4(id) VALUES(1)').run()
  }
  if(op==='settings'){
-  const row=await q('SELECT manual,expires,snapshot,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1').first()
+  const row=await q('SELECT manual,expires,snapshot FROM pt_phone4 WHERE id=1').first()
   const snapshot=JSON.parse(row.snapshot)
-  return json({manual:JSON.parse(row.manual),expires:row.expires,watch:snapshot?.watch||null,personal:visiblePersonal(JSON.parse(row.live||'null')?.personal)})
+  return json({manual:JSON.parse(row.manual),expires:row.expires,watch:snapshot?.watch||null})
  }
  if(op==='pair'){
   if(typeof body.resource!=='string'||!await verifyResourceToken(body.resource))return json({error:'请在同一标签页连接资源后台后返回'},403)

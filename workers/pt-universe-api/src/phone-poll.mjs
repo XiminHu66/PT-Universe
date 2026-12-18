@@ -3,6 +3,7 @@
 import {ResourceCollector} from '../../../services/resource-monitor/collector.mjs'
 import {cloudflareDatasets} from '../../../services/resource-monitor/cloudflare.mjs'
 import {actionsUsage} from '../../../services/resource-monitor/actions.mjs'
+import {samplePersonalWatch} from './personal-watch.mjs'
 const SLOT=900000, HOUR=3600000
 const valid=n=>Number.isFinite(n)&&n>=0
 const date=t=>new Date(t).toISOString()
@@ -10,7 +11,7 @@ const origin='https://api.github.com'
 function failure(e){
  return ['authorization_required','rate_limited','response_too_large'].includes(e?.code)?e.code:'unavailable'
 }
-export async function pollPhone(env,scheduled,history,clock=Date.now,fetcher=fetch,samplePersonal=null){
+export async function pollPhone(env,scheduled,history,clock=Date.now,fetcher=fetch,samplePersonal=samplePersonalWatch){
  const now=clock(),slot=Math.floor(scheduled/SLOT)
  if(!Number.isSafeInteger(slot)||now-scheduled>300000||now<scheduled-30000)return 'late'
  const q=s=>env.DB.prepare(s)

@@ -43,9 +43,3 @@ UI checks do not establish live collection support. The receipt adapter now wait
 Verification detection now uses rendered page signals rather than incidental CAPTCHA-related words in scripts or product descriptions. Price extraction prefers a unique current main-buybox amount and excludes crossed-out list prices. Multiple current prices still fail as ambiguous. Real source verification failures remain failures, retain prior observations, and back off for at least 24 hours. The UI labels these sources as blocked, shows the next retry and links to the original page. Fresh shopping observations can be confirmed from the list; stale observations still require a new successful check.
 
 20 backend tests cover these behaviors, including native setter events and button submission without a form, modern result headings, true versus incidental challenge markers, distinct offers, and challenge backoff. No test fixture receipt is a real case. The cloud browser was blocked by the official USCIS site during investigation; the adapter cannot guarantee access from the VPS or any particular network. The deployment check reports sanitized real-monitor outcomes and must not be interpreted as full source support merely because the service health check passes.
-
-## PT Monitor 4.5 · Personal Watch
-
-- 手机同步页 `phone.html` 用当前登录读取已存的周末 WSDOT 公告与中国大陆出生 EB-1 表 A/B。周末公告限定西雅图及 Eastside 主要路线并保留官方公告文字，不把不确定的生效时间当成精确时间。
-- 潮汐默认 Edmonds（NOAA 9447427）。网页或 Scriptable 主菜单按需查询下次高潮、低潮（美西、英尺 MLLW），最多使用同一浏览器标签页或手机本机的 12 小时缓存。加载页面、刷新组件、监控后台均不触发 NOAA。潮汐预测不代表海况或安全结论。
-- 已配对的 Scriptable 用户只需复制完整 4.5 脚本覆盖旧版本，不改已有授权、钥匙串键或小组件参数；`watch-live` 继续使用已有设备快照，`resource` 与 Codex 不变。旧商品与酒店监控保留在独立管理页。

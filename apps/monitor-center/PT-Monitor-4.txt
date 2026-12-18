@@ -196,7 +196,7 @@ const secretbox=(()=>{const module={exports:{}},require=undefined,self={};
 
 return module.exports.secretbox})()
 const API='https://pt-universe-api.summer07-nanjolno.workers.dev/api/'
-const settings=base+'monitor-center/phone.html?v=45.1',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
+const settings=base+'monitor-center/phone.html?v=44.1',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
 const param=String(args.widgetParameter||'resource').trim().toLowerCase()
 let failure='',info=''
 function storeDB(){fm.writeString(path,JSON.stringify(db))}
@@ -327,6 +327,18 @@ async function queryTides(){
  a.message=rows.length?rows.map(x=>(x.type==='H'?'高潮 ':'低潮 ')+ptTime(x.at)+' · '+x.height.toFixed(2)+' ft').join('\n')+'\n读取 '+ptTime(db.tide.checkedAt)+' · 美西时间 / MLLW\n不是海况或安全预警。':'暂时没有可用的潮位预报。请到 NOAA 官方站点查询。'
  a.addAction('打开 NOAA 官方站点');a.addCancelAction('关闭');if(await a.presentAlert()===0)Safari.open(noaa)
 }
+async function personalDetails(){
+ const [roads,,visa]=personalRows(false),glance=glanceRows(false)
+ const a=new Alert()
+ a.title='周末施工与绿卡排期'
+ a.message=[roads[1],...glance.routes.map(r=>[r.road,r.direction,r.label,r.segment,r.time].filter(Boolean).join(' · ')),
+  glance.other?[glance.other.road,glance.other.label,glance.other.segment,glance.other.time].filter(Boolean).join(' · '):'',
+  '',visa[0],visa[1],visa[2]].join('\n')
+ a.addAction('打开 WSDOT 实时地图');a.addAction('打开国务院排期公告');a.addCancelAction('关闭')
+ const n=await a.presentAlert()
+ if(n===0)Safari.open('https://wsdot.com/Travel/Real-time/Map/')
+ if(n===1)Safari.open(bulletin)
+}
 async function popup(title,message){
  const a=new Alert();a.title=title;a.message=message;a.addAction('好');await a.presentAlert()
 }
@@ -340,7 +352,7 @@ async function menu(){
  options.forEach(t=>a.addAction(t));a.addCancelAction('关闭');const i=await a.presentSheet()
  if(i<0)return
  if(i===10)return queryTides()
- if(i===11)return Safari.open(settings+'#watch')
+ if(i===11)return personalDetails()
  if(i===9)return popup('资源采样时间 · 本地时间',counterNote())
  if(i===1)return Safari.open(settings)
  if(i===0||i===5){

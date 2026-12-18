@@ -98,7 +98,7 @@ const fetcher=async (url,opt)=>{
  }
  throw Error('unexpected')
 }
-const tick=()=>pollPhone(feed,stamp,async()=>{historyReads++;return {quotas:[{id:'cf-browser',used:2,observedAt:new Date(stamp).toISOString()}]}},()=>stamp,fetcher)
+const tick=()=>pollPhone(feed,stamp,async()=>{historyReads++;return {quotas:[{id:'cf-browser',used:2,observedAt:new Date(stamp).toISOString()}]}},()=>stamp,fetcher,null)
 await Promise.all([tick(),tick(),tick()])
 assert.equal(queries,3)
 for(let i=1;i<4;i++){stamp+=900000;await tick()}
@@ -172,10 +172,27 @@ const row2=db.prepare('SELECT snapshot FROM pt_phone4 WHERE id=2').get()
 const savedPersonal={traffic:{status:'ok',events:[],checkedAt:Date.now()},visaBulletin:{status:'ok',month:'2026-12',finalAction:'2023-08-01',datesForFiling:'2024-07-01',url:'https://travel.state.gov/bulletin',_cache:{etag:'do-not-expose'}}}
 db.prepare('UPDATE pt_phone4 SET snapshot=? WHERE id=2').run(JSON.stringify({...JSON.parse(row2.snapshot),personal:savedPersonal}))
 assert.equal((await call('snapshot',personalKey)).data.personal.visaBulletin.month,'2026-12')
-assert.equal((await call('settings')).personal.traffic.status,'ok')
+assert.equal((await call('settings')).personal,undefined)
 assert.equal((await call('settings','resource')).status,401)
 assert(!JSON.stringify(await call('status','resource')).includes('visaBulletin'))
 assert(!JSON.stringify(await call('snapshot',personalKey)).includes('do-not-expose'))
 assert(!JSON.stringify(await call('settings')).includes('do-not-expose'))
 await call('revoke');assert.equal((await call('snapshot',personalKey)).status,401)
 console.log('PASS Personal Watch uses existing owner/device only, no Resource Overview or source cache metadata exposure')
+
+// Production callers still call pollPhone with no new arguments; its private default sampler runs.
+const p5=await call('pair','admin',{resource:'resource'})
+const device5=(await call('claim',p5.code)).key
+const slot37=Math.floor(Date.now()/3600000)*3600000+37*60000
+db.prepare("UPDATE pt_phone4 SET due=0,snapshot='null' WHERE id=2").run()
+let publicReads=0
+await pollPhone({DB},slot37,async()=>null,()=>slot37,async url=>{
+ assert.equal(new URL(url).hostname,'data.wsdot.wa.gov')
+ publicReads++;return Response.json({features:[]})
+})
+assert.equal(publicReads,2)
+assert.equal((await call('snapshot',device5)).data.personal.traffic.status,'ok')
+assert.equal((await call('status','resource')).live.personal,undefined)
+assert.equal((await call('settings')).personal,undefined)
+await call('revoke')
+console.log('PASS unchanged Worker entry reaches the private default sampler, one existing persisted row and no shared settings payload')

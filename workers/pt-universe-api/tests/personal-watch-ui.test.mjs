@@ -2,65 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-import {trafficDisplay,roadGlance,visaDate,sourceURL,VisaSite,WSDOTSite,tideEndpoint,decodeTides,nextTides} from '../../../apps/monitor-center/personal-view.mjs'
-
-test('WSDOT unavailable/expired/partial are distinct from empty results',()=>{
- const now=Date.parse('2026-12-19T21:30Z')
- const one={status:'ok',windowEnd:now+12*3600000,total:27,partial:true,observedAt:now-180000,events:[{title:'Ended',endAt:now-1},{title:'Official alert without structured date',endAt:null}]}
- assert.equal(trafficDisplay(one,now).state,'ok')
- assert.equal(trafficDisplay(one,now).total,27)
- assert.equal(trafficDisplay(one,now).partial,true)
- assert.deepEqual(trafficDisplay(one,now).events.map(x=>x.title),['Official alert without structured date'])
- assert.deepEqual(trafficDisplay(one,one.windowEnd).events,[])
- assert.equal(trafficDisplay(one,one.windowEnd).state,'expired')
- assert.equal(trafficDisplay({status:'unavailable'},now).state,'unavailable')
- assert.equal(trafficDisplay({status:'stale',windowEnd:now+1,events:[{title:'last sighting'}]},now).state,'stale')
-})
-test('three-road glance shows exact known direction and timing, never no-traffic or ended active status',()=>{
- const now=Date.parse('2026-12-19T21:30Z')
- const glance={routes:[
-  {road:'I-405',kind:'ramp',direction:'SB',segment:'NE 160th',timingLabel:'周六 22:00',endAt:now+10000},
-  {road:'I-90',kind:'none',direction:null,segment:null,count:0},
-  {road:'I-5',kind:'lane',direction:'NB',segment:'NE 130th–145th',timingLabel:'周五 23:00',endAt:now-100}
- ],other:{road:'SR-520',kind:'construction',direction:'WB',timingLabel:'周五 23:00',endAt:now-100}}
- const good=roadGlance({state:'ok',glance},now)
- assert.equal(good.rows[0].label,'匝道封闭')
- assert.equal(good.rows[0].direction,'南向')
- assert.equal(good.rows[0].time,'周六 22:00')
- assert.equal(good.rows[1].label,'未见公告')
- assert.equal(good.rows[1].tone,'muted')
- assert.equal(good.rows[2].label,'已到原结束时刻')
- assert.equal(good.rows[2].time,'待更新')
- assert.equal(good.other,null)
- assert.equal(roadGlance({state:'ok',partial:true,glance},now).rows[1].label,'覆盖不完整')
- assert.equal(roadGlance({state:'stale',glance},now).rows[0].label,'旧 · 匝道封闭')
- assert(roadGlance({state:'ok'},now).rows.every(x=>x.label==='待更新'))
- assert(roadGlance({state:'expired',glance},now).rows.every(x=>x.label==='待下个周末'))
-})
-test('uses exact authoritative link hosts and canonical date placeholders',()=>{
- assert.equal(sourceURL('javascript:alert(1)',VisaSite),VisaSite)
- assert.equal(sourceURL('https://travel.state.gov.evil.test/',VisaSite),VisaSite)
- assert.equal(sourceURL('https://user@travel.state.gov/',VisaSite),VisaSite)
- assert.equal(sourceURL('https://travel.state.gov/content/example.html',VisaSite),'https://travel.state.gov/content/example.html')
- assert.equal(sourceURL('https://www.wsdot.wa.gov/Travel',WSDOTSite),'https://www.wsdot.wa.gov/Travel')
- assert.equal(visaDate('C'),'无截止日（C）')
- assert.equal(visaDate('U'),'不可用（U）')
- assert.equal(visaDate('2023-06-01'),'2023-06-01')
-})
-test('NOAA parser preserves signed heights, converts UTC unambiguously and expires client cache',()=>{
- const now=Date.parse('2026-12-19T20:00Z')
- const q=new URL(tideEndpoint(now))
- assert.equal(q.hostname,'api.tidesandcurrents.noaa.gov')
- assert.equal(q.searchParams.get('time_zone'),'gmt')
- assert.equal(q.searchParams.get('station'),'9447427')
- assert.equal(q.searchParams.get('interval'),'hilo')
- assert.throws(()=>decodeTides({error:{message:'no station'}},now))
- const v=decodeTides({predictions:[{t:'2026-12-20 01:15',v:'10.75',type:'H'},{t:'2026-12-20 07:30',v:'-0.52',type:'L'}]},now)
- assert.equal(v.rows[1].height,-0.52)
- assert.equal(v.rows[0].at,Date.parse('2026-12-20T01:15Z'))
- assert.equal(nextTides(v,now+1).length,2)
- assert.equal(nextTides(v,now+43200000).length,0)
-})
 test('Scriptable widget draws all modes with no automatic NOAA or additional quota queries',async ()=>{
  const code=fs.readFileSync(new URL('../../../apps/monitor-center/PT-Monitor-4.txt',import.meta.url),'utf8')
  const now=Date.now(),drawn=[],requests=[],save=[],shown=[],safari=[]
@@ -110,6 +51,10 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
  assert.equal(requests.filter(r=>r.includes('noaa.gov')).length,1)
  assert.equal(shown.length,2)
  assert(shown[0].includes('10.78 ft'))
+ cfg.menu=11
+ await run()
+ assert(shown.at(-1).includes('NE 160th')&&shown.at(-1).includes('A 2023-01-01'))
+ assert.equal(requests.length,2)
  cfg.run=true
  await run()
  assert.equal(requests.filter(r=>r.includes('noaa.gov')).length,1)

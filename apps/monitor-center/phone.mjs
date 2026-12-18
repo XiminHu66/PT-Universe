@@ -1,103 +1,43 @@
 import {usable,connect} from './connection.mjs'
-import {WSDOTSite,VisaSite,validAt,pacific,weekendLabel,sourceURL,trafficDisplay,roadGlance,visaDate,tideEndpoint,decodeTides,nextTides} from './personal-view.mjs?v=45.1'
 import {resourceSession,connectResources,RESOURCE_API,clearResourceSession} from '../resource-center/auth.mjs?v=4'
 const $=id=>document.getElementById(id),note=s=>$('notice').textContent=s
 const mk='pt.monitor.session.v1',pref='pt.phone.preferences.v41'
-let personal=null,loaded=false,seq=0,deadline=0,busy=false,ready=false,loading=null
+const fields=['route','price','month','date']
+let saved=null,watch=null
 const showTime=at=>new Date(at).toLocaleString()
-const formatPT=at=>pacific(at)+' 美西'
-const el=(tag,content)=>Object.assign(document.createElement(tag),{textContent:content})
-function badge(id,content,tone='muted'){const n=$(id);n.textContent=content;n.dataset.tone=tone}
-function sourceStamp(row){
- return [validAt(row?.observedAt)?'数据读取 '+formatPT(row.observedAt):'尚无成功读取',validAt(row?.checkedAt)&&row.checkedAt!==row.observedAt?'最近检查 '+formatPT(row.checkedAt):''].filter(Boolean).join(' · ')
+function record(){
+ const v=Object.fromEntries(fields.map(k=>[k,$(k).value.trim().toUpperCase()]))
+ v.route=v.route.replace(/\s*(?:→|–|—)\s*/,'-')
+ return v
 }
-function renderRoadBrief(roads){
- const {rows,other}=roadGlance(roads)
- const list=$('roads-glance');list.replaceChildren()
- for(const r of rows){
-  const li=el('li',''),head=el('div',''),id=el('b',r.road),direction=el('small',r.direction||'')
-  li.className='road-brief';li.dataset.tone=r.tone;head.className='road-brief-head';head.append(id);if(r.direction)head.append(direction)
-  li.append(head,el('strong',r.label))
-  if(r.segment)li.append(el('span',r.segment))
-  if(r.time)li.append(el('small',r.time))
-  else if(['full','ramp','lane','construction','notices'].includes(r.kind))li.append(el('small','时间见原公告'))
-  if(r.count)li.append(el('small','共 '+r.count+' 条'))
-  list.append(li)
- }
- const m=$('roads-other')
- m.replaceChildren();m.hidden=!other
- if(other){
-  m.append(el('b','其他重点 · '+other.road),el('span',[other.label,other.direction,other.segment,other.time||'时间见原公告'].filter(Boolean).join(' · ')))
+function preview(){
+ const v=record()
+ $('shoppingValue').textContent=watch?watch.shopping+' 件':'待同步'
+ $('hotelValue').textContent=watch?'共 '+watch.hotel+' 单':'订后报价'
+ $('offers').textContent=watch?(watch.due?'24h 内截止':watch.offers+' 条机会'):'待同步'
+ $('routeValue').textContent=v.route.replace('-',' → ')||'航线'
+ $('priceValue').textContent=v.price?'$'+v.price:'待设置'
+ $('monthValue').textContent=v.month?v.month+' · EB-1 A':'EB-1 中国 · 表 A'
+ $('dateValue').textContent=v.date||'待设置'
+ $('previewState').textContent=dirty?'未保存':ready?'已读取':'未连接'
+ $('undo').disabled=!ready||!dirty
+ if(ready){
+ $('sample').textContent=watch?'商品和酒店快照 · '+showTime(watch.at)+(Date.now()-watch.at>3600000?'（旧记录）':''):'暂无商品或酒店快照，请先运行已配对的手机脚本。'
+ $('saveState').textContent=dirty?'仅预览，尚未保存。':saved?.at?'上次保存 · '+showTime(saved.at):'每行两项一起填写，清空后保存会删除对应记录。'
  }
 }
-function renderPersonal(){
- const roads=trafficDisplay(personal?.traffic),visa=personal?.visaBulletin
- const window=weekendLabel(roads.windowStart,roads.windowEnd)
- $('roads-window').textContent=[window,'I‑5、I‑90、I‑405、SR‑520、SR‑522、SR‑99；不是全州路况。'].filter(Boolean).join(' · ')
- renderRoadBrief(roads)
- $('roads-source').href=sourceURL(roads.url,WSDOTSite)
- $('roads-time').textContent=loaded?sourceStamp(roads):''
- const count=Math.max(roads.events.length,Number.isSafeInteger(roads.total)&&roads.total>=0?roads.total:0)
- const roadLabel={ok:count?(roads.partial?'至少 ':'')+count+' 条相关公告':roads.partial?'仅部分覆盖':'未见匹配公告',stale:'旧记录',expired:'等待新周末',unavailable:'暂不可用',pending:loaded?'待首次检查':'待读取'}
- badge('roads-status',roadLabel[roads.state],roads.state==='ok'?(!count&&!roads.partial?'muted':'warn'):roads.state==='stale'||roads.state==='unavailable'?'warn':'muted')
- const list=$('roads-events')
- $('roads-list').hidden=!roads.events.length
- $('roads-summary').textContent='展开 '+roads.events.length+' 条公告'+(count>roads.events.length?' · 完整清单见 WSDOT':'')+' · 时间以原公告为准'
- list.replaceChildren()
- for(const event of roads.events){
-  const row=el('li',''),kind=event.kind==='closure'?'封路':event.kind==='construction'?'施工':'公告'
-  const link=el('a',kind+' · '+event.title),range=el('small',[
-   event.road,event.timing==='verify'?'日期待看原公告':'',validAt(event.updatedAt)?'源站更新 '+formatPT(event.updatedAt):'',validAt(event.startAt)?'开始 '+formatPT(event.startAt):'',validAt(event.endAt)?'结束 '+formatPT(event.endAt):''
-  ].filter(Boolean).join(' · '))
-  link.href=sourceURL(event.url,WSDOTSite);link.target='_blank';link.rel='noopener noreferrer'
-  row.append(link);if(range.textContent)row.append(range);list.append(row)
- }
- const visaValid=!!visa&&/^\d{4}-\d{2}$/.test(visa.month)&&validAt(visa.observedAt)
- const visaFresh=visaValid&&visa.status==='ok'
- badge('visa-status',visaValid?visa.month+(visaFresh?' 刊':' · 旧记录'):visa?.status==='unavailable'?'暂不可用':loaded?'待首次检查':'待读取',visaFresh?'ok':visa?'warn':'muted')
- $('visa-a').textContent=visaValid?visaDate(visa.finalAction):'—'
- $('visa-b').textContent=visaValid?visaDate(visa.datesForFiling):'—'
- $('visa-source').href=sourceURL(visa?.url,VisaSite)
- $('visa-time').textContent=loaded?sourceStamp(visa):''
- $('sample').textContent=loaded?'这里只读已保存的记录，不触发 WSDOT 或排期采集。':'连接监控中心后可以加载已保存的道路和排期记录。'
+function resetEdit(){
+ for(const k of fields)$(k).value=saved?.[k]||''
+ dirty=false;preview()
 }
-const tideKey='pt.monitor.tides.edmonds.v1'
-let tide=null
-try{tide=JSON.parse(sessionStorage.getItem(tideKey)||'null')}catch{}
-function renderTide(){
- const rows=nextTides(tide),list=$('tide-values')
- list.replaceChildren();list.hidden=!rows.length
- badge('tide-status',rows.length?'潮位预报':'按需查询',rows.length?'ok':'muted')
- for(const row of rows){
-  const pair=el('div',''),name=el('dt',row.type==='H'?'下次高潮':'下次低潮'),value=el('dd',pacific(row.at)),height=el('small',row.height.toFixed(2)+' ft · MLLW')
-  value.append(height);pair.append(name,value);list.append(pair)
- }
- $('tide-time').textContent=rows.length?'NOAA 预报读取 '+formatPT(tide.checkedAt)+' · 时间为美西。潮位预报不是海况或安全预警。':'只在点击查询时访问 NOAA。不后台刷新。潮位预报不是海况或安全预警。'
-}
-$('tide-read').onclick=async()=>{
- const button=$('tide-read')
- if(button.disabled)return
- if(nextTides(tide).length===2){renderTide();return}
- button.disabled=true;$('tide-time').textContent='正在查询 NOAA…'
- try{
-  const r=await fetch(tideEndpoint(),{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)})
-  if(!r.ok)throw Error('NOAA 读取失败')
-  tide=decodeTides(await r.json())
-  try{sessionStorage.setItem(tideKey,JSON.stringify(tide))}catch{}
-  renderTide()
- }catch{
-  renderTide();$('tide-time').textContent='暂时读不到 NOAA 预报，可打开 NOAA 官方站点查看。'
- }finally{button.disabled=false}
-}
-renderTide();renderPersonal()
+let seq=0,deadline=0,busy=false,ready=false,dirty=false,loading=null
 function sessions(){
  const mon=usable(sessionStorage.getItem(mk)),res=!!resourceSession()
  $('sessions').textContent='监控中心 · '+(mon?'已登录':'未连接')+'　资源概览 · '+(res?'已登录':'未连接')
  $('monitor').textContent=mon?'重新登录监控中心':'登录监控中心'
  $('resource').textContent=res?'重新登录资源概览':'登录资源概览'
  $('read').disabled=!res
- $('reload').disabled=!mon||!!loading
- $('revoke').disabled=!mon||!ready
+ $('save').disabled=$('revoke').disabled=!mon||!ready
  $('pair').textContent=busy?'正在生成…':!mon?'先登录监控中心':!res?'继续登录资源概览':'生成配对码'
  $('pair').disabled=busy
  return {mon,res}
@@ -120,7 +60,7 @@ async function api(op,body={}){
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000)
  try{
  const r=await fetch(RESOURCE_API.replace(/resources$/,'phone/')+op,{method:'POST',credentials:'omit',cache:'no-store',headers:{authorization:'Bearer '+sessionStorage.getItem(mk),'content-type':'application/json'},body:JSON.stringify(body),signal:c.signal})
- if(r.status===401){sessionStorage.removeItem(mk);ready=false;loaded=false;personal=null;renderPersonal();sessions();throw Error('监控中心会话失效，点配对区按钮重新登录')}
+ if(r.status===401){sessionStorage.removeItem(mk);ready=false;sessions();throw Error('监控中心会话失效，点配对区按钮重新登录')}
  if(r.status===403){clearResourceSession();sessions();throw Error('资源会话失效，请重新登录资源概览')}
  if(r.status>=500)throw Error('后台暂不可用（HTTP '+r.status+'），请点检查设备状态重试')
  const d=await r.json();if(!r.ok)throw Error(d.error||'请求失败');return d
@@ -130,21 +70,26 @@ async function api(op,body={}){
 function clearCode(){$('code').hidden=$('again').hidden=true;$('code').value='';deadline=0;seq++}
 async function sync(){
  const {mon,res}=sessions()
- if(!mon){ready=false;loaded=false;personal=null;renderPersonal();note('管理个人记录需要登录监控中心。已配对的手机可独立同步。');return}
+ if(!mon){ready=false;note('管理个人记录需要登录监控中心。已配对的手机可独立同步。');return}
  if(loading)return loading
  loading=(async()=>{
  const d=await api('settings')
- personal=d.personal;loaded=true
+ saved=d.manual;watch=d.watch;if(!dirty)resetEdit()
  $('device').textContent=d.expires>Date.now()?'设备授权至 '+new Date(d.expires).toLocaleString():'未配对或已过期'
- ready=true;sessions();renderPersonal()
+ ready=true;sessions();preview()
  if(!busy&&!deadline)note(res?'两项网页授权已就绪。已有配对无需更改。':'资源网页会话未连接。手机配对不受影响。')
  })()
- try{await loading}finally{loading=null;sessions()}
+ try{await loading}finally{loading=null}
 }
 $('check').onclick=guard(async()=>{clearCode();$('hint').textContent='';await sync()})
+$('edit').oninput=()=>{dirty=true;preview()}
+$('undo').onclick=resetEdit
 $('reload').onclick=guard(sync)
+for(const [id,keys] of [['clearFlight',['route','price']],['clearVisa',['month','date']]]){
+ $(id).onclick=()=>{for(const k of keys)$(k).value='';dirty=true;preview()}
+}
 $('copy').onclick=guard(async()=>{
- const r=await fetch('./PT-Monitor-4.txt?v=45.1',{cache:'no-store'})
+ const r=await fetch('./PT-Monitor-4.txt?v=44',{cache:'no-store'})
  const s=await r.text();if(!r.ok||!s.startsWith('// Variables'))throw Error('脚本尚未发布')
  try{await navigator.clipboard.writeText(s);note('脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
 })
@@ -172,6 +117,19 @@ $('pair').onclick=guard(async()=>{
  }finally{busy=false;sessions()}
 })
 $('revoke').onclick=guard(async()=>{if(!confirm('撤销当前设备和待用配对码？'))return;await api('revoke');clearCode();$('hint').textContent='';$('device').textContent='未配对';note('设备已撤销')})
+$('edit').onsubmit=guard(async()=>{
+ if(!ready||loading)return note('请先读取已存记录')
+ const v=record()
+ if((v.route||v.price)&&(!/^[A-Z]{3}-[A-Z]{3}$/.test(v.route)||!/^\d{1,5}(\.\d{1,2})?$/.test(v.price)))return note('请同时填写航线和美元总价，例如 SEA-DFW 和 299')
+ if(!!v.month!==!!v.date)return note('请同时填写公告月份和日期，或将两项都清空')
+ if(((saved?.route&&!v.route)||(saved?.month&&!v.month))&&!confirm('确认删除已清空的记录？'))return
+ $('save').disabled=true
+ try{
+ await api('save',v)
+ saved={...v,at:Date.now()};dirty=JSON.stringify(record())!==JSON.stringify(v);preview()
+ note(dirty?'已保存上一版，当前更改待保存':'已保存。手机运行脚本并点「立即同步并检查用量」。')
+ }finally{sessions()}
+})
 let report=''
 $('read').onclick=guard(async()=>{
  $('read').disabled=true;$('report').disabled=true;note('读取官方用量中…');$('usage').replaceChildren()
@@ -199,7 +157,6 @@ function restore(){
  const {mon,res}=sessions()
  if(!mon||!res){clearCode();$('hint').textContent='请在当前标签页完成两项登录'}
  if(!ready&&mon)guard(sync)()
- renderPersonal();renderTide()
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)restore()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()})

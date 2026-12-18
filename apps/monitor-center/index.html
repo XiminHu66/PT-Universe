@@ -4,7 +4,7 @@ try{
  const key='pt.phone.return.v41',r=JSON.parse(sessionStorage.getItem(key)||'null')
  if(r?.kind==='monitor'&&r.until>Date.now()&&new URLSearchParams(location.hash.slice(1)).has('monitor-session')){
   sessionStorage.removeItem(key)
-  document.addEventListener('DOMContentLoaded',()=>location.replace('../monitor-center/phone.html?v=45'),{once:true})
+  document.addEventListener('DOMContentLoaded',()=>location.replace('../monitor-center/phone.html?v=41'),{once:true})
  }
 }catch{}
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="PT Universe 私人购物价格、USCIS案件与酒店订后监控中心"><title>监控中心 · PT Universe</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
