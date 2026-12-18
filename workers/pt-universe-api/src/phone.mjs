@@ -89,14 +89,23 @@ export async function phoneRoute(req,env,url){
  const op=url.pathname.slice('/api/phone/'.length),t=Date.now(),auth=req.headers.get('authorization')||''
  if(url.search||(req.headers.has('origin')&&req.headers.get('origin')!==ORIGIN))return denied()
  const token=auth.replace(/^Bearer /,''),q=sql=>env.DB.prepare(sql)
- if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true})
+ if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15})
+ if(op==='status'&&req.method==='GET'){
+  if(!await verifyResourceToken(token))return denied()
+  try{
+   const owner=await q('SELECT expires,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1').first()
+   return json({expires:owner?.expires||0,live:JSON.parse(owner?.live||'null')?.public||null})
+  }catch(e){if(String(e).includes('no such table: pt_phone4'))return json({expires:0,live:null});throw e}
+ }
  if(op==='snapshot'&&req.method==='GET'){
   if(!/^[a-f0-9]{64}$/.test(token))return denied()
   const h=await hash(token)
-  const row=await q('SELECT snapshot,manual,due FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,t).first()
+  const row=await q('SELECT snapshot,manual,due,expires,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,t).first()
   if(!row)return denied()
   let data=JSON.parse(row.snapshot)
-  if(row.due<=t){
+  const live=JSON.parse(row.live||'null')?.public
+  const pressure=Object.entries(live?.usage||{}).some(([k,v])=>k.startsWith('cf-kv-')&&v.at.slice(0,10)===day(t)&&v.used>=.8*v.limit)
+  if(row.due<=t&&!pressure){
    const lock=await q('UPDATE pt_phone4 SET due=? WHERE id=1 AND device=? AND due<=?').bind(t+1800000,h,t).run()
    if(lock.meta.changes){
     const fresh=retainCounters(data,await samplePhone(env,t))
@@ -105,7 +114,17 @@ export async function phoneRoute(req,env,url){
     data=fresh
    }
   }
-  return json({data,manual:JSON.parse(row.manual)})
+  if(live){
+   data=retainCounters(live,data||{values:{},times:{},lower:[],at:live.at})
+   const usage={}
+   for(const src of [data.usage,live.usage])for(const [id,v] of Object.entries(src||{})){
+    if(v.at.slice(0,10)===day(t)&&(!usage[id]||v.at>=usage[id].at))usage[id]=v
+   }
+   data.usage=usage
+   data.hot=Object.entries(usage).some(([k,v])=>k.startsWith('cf-kv-')&&v.used>=.8*v.limit)
+   data.pollAt=live.at;data.health=live.health
+  }
+  return json({data,manual:JSON.parse(row.manual),expires:row.expires})
  }
  if(req.method!=='POST'||!['pair','claim','save','revoke','settings'].includes(op))return json({error:'unknown'},404)
  if(op==='claim'){
