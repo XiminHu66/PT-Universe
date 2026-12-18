@@ -1,3 +1,4 @@
+import {deriveRoadGlance} from './personal-traffic-glance.mjs'
 // WSDOT public Travel Center layers. Their dates are prose, not structured timestamps.
 const SERVICE='https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/TravelInfoRoadAlerts/FeatureServer/'
 export const WSDOT_MAP='https://wsdot.com/Travel/Real-time/Map/'
@@ -95,8 +96,8 @@ export async function refreshTraffic(previous,{now=Date.now(),fetcher=fetch}={})
   // Do not overlap two outward streams with the existing provider batch.
   const point=await load(0,fetcher),line=await load(1,fetcher)
   const all=normalizeTraffic([...point.rows,...line.rows],w,now)
-  return {...base,status:'ok',observedAt:now,events:all.slice(0,20),total:all.length,partial:point.limited||line.limited}
+  return {...base,status:'ok',observedAt:now,events:all.slice(0,20),total:all.length,partial:point.limited||line.limited,glance:deriveRoadGlance(all,w,now,{partial:point.limited||line.limited})}
  }catch{
-  return {...base,...(previous?.windowStart===w.windowStart&&previous?.observedAt?{status:'stale',observedAt:previous.observedAt,events:previous.events,total:previous.total,partial:previous.partial}:{status:'unavailable',observedAt:null,events:[],total:0,partial:false})}
+  return {...base,...(previous?.windowStart===w.windowStart&&previous?.observedAt?{status:'stale',observedAt:previous.observedAt,events:previous.events,total:previous.total,partial:previous.partial,glance:previous.glance}:{status:'unavailable',observedAt:null,events:[],total:0,partial:false})}
  }
 }

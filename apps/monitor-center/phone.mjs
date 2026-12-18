@@ -1,5 +1,5 @@
 import {usable,connect} from './connection.mjs'
-import {WSDOTSite,VisaSite,validAt,pacific,weekendLabel,sourceURL,trafficDisplay,visaDate,tideEndpoint,decodeTides,nextTides} from './personal-view.mjs?v=45'
+import {WSDOTSite,VisaSite,validAt,pacific,weekendLabel,sourceURL,trafficDisplay,roadGlance,visaDate,tideEndpoint,decodeTides,nextTides} from './personal-view.mjs?v=45.1'
 import {resourceSession,connectResources,RESOURCE_API,clearResourceSession} from '../resource-center/auth.mjs?v=4'
 const $=id=>document.getElementById(id),note=s=>$('notice').textContent=s
 const mk='pt.monitor.session.v1',pref='pt.phone.preferences.v41'
@@ -11,15 +11,35 @@ function badge(id,content,tone='muted'){const n=$(id);n.textContent=content;n.da
 function sourceStamp(row){
  return [validAt(row?.observedAt)?'数据读取 '+formatPT(row.observedAt):'尚无成功读取',validAt(row?.checkedAt)&&row.checkedAt!==row.observedAt?'最近检查 '+formatPT(row.checkedAt):''].filter(Boolean).join(' · ')
 }
+function renderRoadBrief(roads){
+ const {rows,other}=roadGlance(roads)
+ const list=$('roads-glance');list.replaceChildren()
+ for(const r of rows){
+  const li=el('li',''),head=el('div',''),id=el('b',r.road),direction=el('small',r.direction||'')
+  li.className='road-brief';li.dataset.tone=r.tone;head.className='road-brief-head';head.append(id);if(r.direction)head.append(direction)
+  li.append(head,el('strong',r.label))
+  if(r.segment)li.append(el('span',r.segment))
+  if(r.time)li.append(el('small',r.time))
+  else if(['full','ramp','lane','construction','notices'].includes(r.kind))li.append(el('small','时间见原公告'))
+  if(r.count)li.append(el('small','共 '+r.count+' 条'))
+  list.append(li)
+ }
+ const m=$('roads-other')
+ m.replaceChildren();m.hidden=!other
+ if(other){
+  m.append(el('b','其他重点 · '+other.road),el('span',[other.label,other.direction,other.segment,other.time||'时间见原公告'].filter(Boolean).join(' · ')))
+ }
+}
 function renderPersonal(){
  const roads=trafficDisplay(personal?.traffic),visa=personal?.visaBulletin
  const window=weekendLabel(roads.windowStart,roads.windowEnd)
  $('roads-window').textContent=[window,'I‑5、I‑90、I‑405、SR‑520、SR‑522、SR‑99；不是全州路况。'].filter(Boolean).join(' · ')
+ renderRoadBrief(roads)
  $('roads-source').href=sourceURL(roads.url,WSDOTSite)
  $('roads-time').textContent=loaded?sourceStamp(roads):''
  const count=Math.max(roads.events.length,Number.isSafeInteger(roads.total)&&roads.total>=0?roads.total:0)
  const roadLabel={ok:count?(roads.partial?'至少 ':'')+count+' 条相关公告':roads.partial?'仅部分覆盖':'未见匹配公告',stale:'旧记录',expired:'等待新周末',unavailable:'暂不可用',pending:loaded?'待首次检查':'待读取'}
- badge('roads-status',roadLabel[roads.state],roads.state==='ok'?(!count&&!roads.partial?'ok':'warn'):roads.state==='stale'||roads.state==='unavailable'?'warn':'muted')
+ badge('roads-status',roadLabel[roads.state],roads.state==='ok'?(!count&&!roads.partial?'muted':'warn'):roads.state==='stale'||roads.state==='unavailable'?'warn':'muted')
  const list=$('roads-events')
  $('roads-list').hidden=!roads.events.length
  $('roads-summary').textContent='展开 '+roads.events.length+' 条公告'+(count>roads.events.length?' · 完整清单见 WSDOT':'')+' · 时间以原公告为准'
@@ -124,7 +144,7 @@ async function sync(){
 $('check').onclick=guard(async()=>{clearCode();$('hint').textContent='';await sync()})
 $('reload').onclick=guard(sync)
 $('copy').onclick=guard(async()=>{
- const r=await fetch('./PT-Monitor-4.txt?v=45',{cache:'no-store'})
+ const r=await fetch('./PT-Monitor-4.txt?v=45.1',{cache:'no-store'})
  const s=await r.text();if(!r.ok||!s.startsWith('// Variables'))throw Error('脚本尚未发布')
  try{await navigator.clipboard.writeText(s);note('脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
 })

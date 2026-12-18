@@ -50,3 +50,34 @@ export function nextTides(data,now=Date.now()){
  if(!validAt(data?.checkedAt)||now<data.checkedAt||now-data.checkedAt>=43200000||!Array.isArray(data.rows))return []
  return ['H','L'].map(type=>data.rows.find(r=>r?.type===type&&validAt(r.at)&&r.at>=now&&Number.isFinite(r.height))).filter(Boolean)
 }
+
+// Route details are produced by the bounded WSDOT sampler. Never guess a direction
+// or time from the headline or treat an incomplete provider result as clear roads.
+export const mainRoads=['I-405','I-90','I-5']
+const directions={NB:'北向',SB:'南向',EB:'东向',WB:'西向'}
+const roadKinds={full:'全线封闭',ramp:'匝道封闭',lane:'车道关闭',construction:'施工',notices:'有相关公告',none:'未见公告',unknown:'待核实'}
+function cleanField(value,limit){
+ return typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,limit):''
+}
+export function roadGlance(traffic,now=Date.now()){
+ const actionable=['full','ramp','lane','construction','notices']
+ const format=(row,road)=>{
+  const kind=Object.hasOwn(roadKinds,row?.kind)?row.kind:'unknown'
+  const eligible=['ok','stale'].includes(traffic.state)
+  const direction=eligible&&Object.hasOwn(directions,row?.direction)?directions[row.direction]:''
+  const segment=eligible?cleanField(row?.segment,100):''
+  const time=eligible?cleanField(row?.timingLabel,80):''
+  if(!eligible||!row||(kind==='none'&&(traffic.state!=='ok'||traffic.partial))){
+   const status={pending:'待读取',unavailable:'暂不可用',expired:'待下个周末',stale:'旧记录不足',ok:traffic.partial?'覆盖不完整':'待更新'}
+   return {road,label:status[traffic.state]||'待核实',tone:'muted',segment:'',time:''}
+  }
+  if(validAt(row.endAt)&&row.endAt<=now&&actionable.includes(kind))return {road,label:'已到原结束时刻',tone:'muted',direction,segment,time:'待更新'}
+  const label=(traffic.state==='stale'?'旧 · ':'')+roadKinds[kind]
+  return {road,label,tone:traffic.state==='stale'?'muted':actionable.includes(kind)?'warn':'muted',direction,segment,time:time+(time&&row.nightly?' · 夜间重复':''),count:Number.isSafeInteger(row.count)&&row.count>1?row.count:null,kind}
+ }
+ const from=Array.isArray(traffic.glance?.routes)?traffic.glance.routes:[]
+ const rows=mainRoads.map(road=>format(from.find(x=>x?.road===road),road))
+ const other=traffic.glance?.other
+ const otherRoad=/^SR-(?:99|520|522)$/.test(other?.road||'')?other.road:''
+ return {rows,other:otherRoad&&actionable.includes(other.kind)&&(!validAt(other.endAt)||other.endAt>now)&&['ok','stale'].includes(traffic.state)?format(other,otherRoad):null}
+}

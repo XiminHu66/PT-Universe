@@ -23,3 +23,4 @@ await import('./phone.test.mjs');
 await import('./personal-watch.test.mjs');
 await import('./personal-visa.test.mjs');
 await import('./personal-watch-ui.test.mjs');
+await import('./personal-traffic-glance.test.mjs');

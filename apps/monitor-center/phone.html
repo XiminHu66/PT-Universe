@@ -4,11 +4,12 @@
 body{max-width:960px;color:#142c40;background:#f3f6fa}nav,.shortcuts,.top,.update{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-margin-top:90px;box-shadow:0 3px 14px #18395806}h2{font-size:20px}section p,.update p{font-size:14px;margin:8px 0}.update{background:white;padding:14px 18px;border-radius:16px;margin-top:12px}.update div{flex:1 1 360px}
 #notice{z-index:3}.watch-lead{margin:0!important}.watch-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.watch-card{min-width:0;background:#f5f8fc;border:1px solid #dce5ef;border-radius:14px;padding:12px 14px;scroll-margin-top:80px}.watch-card:first-child{grid-column:1/-1}.watch-head,.watch-actions{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.watch-actions{justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:6px 12px}.watch-card h3{font-size:17px;margin:0}.watch-eyebrow,.watch-meta,.road-list small{color:#53647b;font-size:12px}.watch-card .watch-meta{font-size:12px}.watch-badge{color:#07665c;background:#dcf3ec;font-size:12px;padding:3px 8px;border-radius:8px;white-space:nowrap}.watch-badge[data-tone="muted"]{color:#44556b;background:#e4ebf4}.watch-badge[data-tone="warn"]{color:#843f0a;background:#ffefcf}.road-list{list-style:none;padding:0;margin:10px 0}.road-list li{margin:0;padding:6px 0;border-top:1px solid #dae3ee;overflow-wrap:anywhere}.road-list a,.road-list small{display:block}.pair-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.pair-values[hidden]{display:none}.pair-values div{border-top:1px solid #dae3ee;padding-top:5px}.pair-values dt{color:#53647b;font-size:12px}.pair-values dd{margin:1px 0 0;font-size:16px;font-variant-numeric:tabular-nums;font-weight:650}.pair-values dd small{display:block;font-size:12px;font-weight:400}
+.road-glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:9px 0;padding:0}.road-brief{border:1px solid #dce5ef;border-radius:9px;background:#fff;padding:8px;margin:0;overflow-wrap:anywhere;font-size:13px}.road-brief-head{display:flex;align-items:baseline;gap:4px 6px;flex-wrap:wrap}.road-brief-head b{font-size:15px}.road-brief>span,.road-brief>small,.road-brief>strong{display:block}.road-brief>strong{font-size:13px;color:#44556b}.road-brief[data-tone=warn]>strong{color:#843f0a}.road-brief[data-tone=ok]>strong{color:#07665c}.road-brief>small,.road-brief-head small,.road-other{font-size:12px;color:#53647b}.road-other{overflow-wrap:anywhere;margin:8px 0}.road-other span{margin-left:6px}.road-other b{color:#142c40}@media(max-width:340px){.road-brief{padding:5px}.road-brief-head b{font-size:13px}}
 @media(max-width:650px){.watch-cards{grid-template-columns:1fr}section{padding:14px}body{padding:15px 10px 50px}h1{font-size:24px}.update{padding:12px}.top button{font-size:14px}}
 #sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}#sources div{background:#f3f6fa;border-radius:12px;padding:12px}#sources span,#sources small{display:block}#sources small{font-size:12px}#sources span{font-size:14px;color:#07665c}#sources .warn{color:#a04400}</style>
 <nav><a href="#watch">个人监控</a><a href="#pairing">手机配对</a><a href="#usagePanel">用量</a><a href="../resource-center/">资源概览 ↗</a></nav>
-<h1>PT Monitor <small>4.5</small></h1><div id="notice">正在加载 4.5 · 若长时间未变化，请刷新并允许本站脚本。</div>
-<div class="update"><div><b>Resource Monitor · 4.5</b><p>有效配对期间后台独立采样。网页退出后仍会采集，手机不必重新配对。灰色 * 是历史值。</p></div><button id="copy">复制完整 Scriptable 脚本</button></div><textarea id="src" hidden readonly></textarea><details id="guide"><summary>首次连接 · 完整教程和常见问题</summary><ol>
+<h1>PT Monitor <small>4.5.1</small></h1><div id="notice">正在加载 4.5.1 · 若长时间未变化，请刷新并允许本站脚本。</div>
+<div class="update"><div><b>Resource Monitor · 4.5.1</b><p>有效配对期间后台独立采样。网页退出后仍会采集，手机不必重新配对。灰色 * 是历史值。</p></div><button id="copy">复制完整 Scriptable 脚本</button></div><textarea id="src" hidden readonly></textarea><details id="guide"><summary>首次连接 · 完整教程和常见问题</summary><ol>
 <li>用 iPhone Safari 打开本页，点「复制完整 Scriptable 脚本」，在 Scriptable 新建或替换脚本，保存为 PT-Monitor。复制脚本无需登录。</li>
 <li>回到同一个 Safari 标签页，点配对区的登录按钮。监控中心和资源概览都显示已登录后，即可生成配对码。也可以只在电脑完成两项登录，通过自己的安全剪贴板将配对码转到手机。</li>
 <li>设定天数和分钟数，点「生成配对码」，确认已复制。此码不要发给任何人。运行手机脚本，点「配对」，粘贴并连接。无需输入网站密码。</li>
@@ -30,6 +31,8 @@ nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-m
 <article class="watch-card" id="road-card">
 <div class="watch-head"><div><div class="watch-eyebrow">WSDOT · 西雅图 / Eastside</div><h3>周末封路与施工</h3></div><span class="watch-badge" id="roads-status">待读取</span></div>
 <p id="roads-window">I‑5、I‑90、I‑405、SR‑520、SR‑522、SR‑99；不是全州路况。</p>
+<ul id="roads-glance" class="road-glance" aria-label="三条主要路线周末概览"></ul>
+<div id="roads-other" class="road-other" hidden></div>
 <details id="roads-list" hidden><summary id="roads-summary">查看公告</summary><ul id="roads-events" class="road-list"></ul></details>
 <p id="roads-time" class="watch-meta"></p>
 <div class="watch-actions"><a id="roads-source" href="https://wsdot.com/Travel/Real-time/Map/" target="_blank" rel="noopener noreferrer">WSDOT 实时地图 ↗</a><a href="https://wsdot.wa.gov/about/news" target="_blank" rel="noopener noreferrer">WSDOT 官方公告 ↗</a></div>
@@ -56,4 +59,4 @@ nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-m
 <p>在 Scriptable 粘贴脚本并运行，选择「配对」。复制上方配对码后在手机粘贴。新码生成后，上一枚未使用的码失效。新设备配对成功后旧设备失效。不要分享配对码。</p></section>
 <section id="usagePanel"><h2>Cloudflare 当日用量</h2><p>UTC 日界 · 官方 Analytics 样本对比免费额度。点击读取复用资源页缓存，缓存缺失或过期会查询官方服务。组件不会触发此查询。</p>
 <button id="read" disabled>读取用量</button> <button id="report" class="alt" disabled>复制脱敏报告</button><div id="usage"></div></section>
-<script type="module" src="phone.mjs?v=45"></script></html>
+<script type="module" src="phone.mjs?v=45.1"></script></html>

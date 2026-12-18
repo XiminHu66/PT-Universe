@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-import {trafficDisplay,visaDate,sourceURL,VisaSite,WSDOTSite,tideEndpoint,decodeTides,nextTides} from '../../../apps/monitor-center/personal-view.mjs'
+import {trafficDisplay,roadGlance,visaDate,sourceURL,VisaSite,WSDOTSite,tideEndpoint,decodeTides,nextTides} from '../../../apps/monitor-center/personal-view.mjs'
 
 test('WSDOT unavailable/expired/partial are distinct from empty results',()=>{
  const now=Date.parse('2026-12-19T21:30Z')
@@ -15,6 +15,27 @@ test('WSDOT unavailable/expired/partial are distinct from empty results',()=>{
  assert.equal(trafficDisplay(one,one.windowEnd).state,'expired')
  assert.equal(trafficDisplay({status:'unavailable'},now).state,'unavailable')
  assert.equal(trafficDisplay({status:'stale',windowEnd:now+1,events:[{title:'last sighting'}]},now).state,'stale')
+})
+test('three-road glance shows exact known direction and timing, never no-traffic or ended active status',()=>{
+ const now=Date.parse('2026-12-19T21:30Z')
+ const glance={routes:[
+  {road:'I-405',kind:'ramp',direction:'SB',segment:'NE 160th',timingLabel:'周六 22:00',endAt:now+10000},
+  {road:'I-90',kind:'none',direction:null,segment:null,count:0},
+  {road:'I-5',kind:'lane',direction:'NB',segment:'NE 130th–145th',timingLabel:'周五 23:00',endAt:now-100}
+ ],other:{road:'SR-520',kind:'construction',direction:'WB',timingLabel:'周五 23:00',endAt:now-100}}
+ const good=roadGlance({state:'ok',glance},now)
+ assert.equal(good.rows[0].label,'匝道封闭')
+ assert.equal(good.rows[0].direction,'南向')
+ assert.equal(good.rows[0].time,'周六 22:00')
+ assert.equal(good.rows[1].label,'未见公告')
+ assert.equal(good.rows[1].tone,'muted')
+ assert.equal(good.rows[2].label,'已到原结束时刻')
+ assert.equal(good.rows[2].time,'待更新')
+ assert.equal(good.other,null)
+ assert.equal(roadGlance({state:'ok',partial:true,glance},now).rows[1].label,'覆盖不完整')
+ assert.equal(roadGlance({state:'stale',glance},now).rows[0].label,'旧 · 匝道封闭')
+ assert(roadGlance({state:'ok'},now).rows.every(x=>x.label==='待更新'))
+ assert(roadGlance({state:'expired',glance},now).rows.every(x=>x.label==='待下个周末'))
 })
 test('uses exact authoritative link hosts and canonical date placeholders',()=>{
  assert.equal(sourceURL('javascript:alert(1)',VisaSite),VisaSite)
@@ -48,7 +69,7 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
  const cfg={run:true,menu:-1,get mode(){return this.run?'watch-live':'resource'}}
  const q={}
  const p={
-  traffic:{status:'ok',total:32,observedAt:now-50000,windowEnd:now+86400000,events:[{kind:'closure',title:'Fixture road'}]},
+  traffic:{status:'ok',total:32,observedAt:now-50000,windowEnd:now+86400000,events:[{kind:'closure',title:'Fixture road'}],glance:{routes:[{road:'I-405',kind:'ramp',direction:'SB',segment:'NE 160th',timingLabel:'周五 21:00'},{road:'I-90',kind:'ramp',direction:'EB',segment:'Factoria Blvd',timingLabel:'周五 21:00'},{road:'I-5',kind:'lane',direction:'NB',segment:'NE 130th–145th',timingLabel:'周六 22:00'}]}},
   visaBulletin:{status:'ok',month:'2027-01',observedAt:now-50000,finalAction:'2023-01-01',datesForFiling:'2023-06-01'}
  }
  class FauxDraw {
@@ -81,6 +102,7 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
  assert.equal(requests.length,1)
  assert.equal(requests[0].endsWith('/phone/snapshot'),true)
  assert(drawn.some(t=>t.includes('32 条相关公告')))
+ for(const wanted of ['I-405 南向','I-90 东向','I-5 北向','NE 160th','Factoria Blvd','NE 130th–145th','周六 22:00'])assert(drawn.includes(wanted),wanted)
  assert(drawn.some(t=>t.includes('A 2023-01-01    B 2023-06-01')))
  assert(drawn.some(t=>t.includes('在 Scriptable 菜单查潮位')))
  cfg.run=false;cfg.menu=10
