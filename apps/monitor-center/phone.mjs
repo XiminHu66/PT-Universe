@@ -88,11 +88,33 @@ $('reload').onclick=guard(sync)
 for(const [id,keys] of [['clearFlight',['route','price']],['clearVisa',['month','date']]]){
  $(id).onclick=()=>{for(const k of keys)$(k).value='';dirty=true;preview()}
 }
-$('copy').onclick=guard(async()=>{
- const r=await fetch('./PT-Monitor-4.txt?v=454',{cache:'no-store'})
- const s=await r.text();if(!r.ok||!s.startsWith('// Variables')||!s.includes('// PT Monitor 4.5.4 •'))throw Error('脚本尚未发布')
- try{await navigator.clipboard.writeText(s);note('4.5.4 脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
-})
+for(const [id,file,marker,label] of [
+ ['copy','PT-Monitor-4.txt?v=454','// PT Monitor 4.5.4 •','中号 PT Monitor 4.5.4'],
+ ['copyLarge','PT-Board-Large.txt?v=110','// PT Board 1.1 • large','大号 PT Board 1.1']
+]){
+ $(id).onclick=guard(async()=>{
+  const src=$('src')
+  src.hidden=true;src.value=''
+  $('copy').disabled=$('copyLarge').disabled=true
+  try{
+   const code=fetch('./'+file,{cache:'no-store',credentials:'omit',redirect:'error'}).then(async r=>{
+    const s=await r.text()
+    if(!r.ok||!s.startsWith('// Variables')||!s.includes(marker)||!s.trim().endsWith('Script.complete()'))throw Error(label+' 暂未发布，请刷新后重试')
+    return s
+   })
+   try{
+    // Safari needs the clipboard call within the tap, before the fetch resolves.
+    if(typeof ClipboardItem!=='undefined'&&navigator.clipboard?.write){
+     await navigator.clipboard.write([new ClipboardItem({'text/plain':code.then(s=>new Blob([s],{type:'text/plain'}))})])
+    }else await navigator.clipboard.writeText(await code)
+    note(label+' 已复制，'+(id==='copyLarge'?'请新建 PT Board，保留中号脚本':'请粘贴到 PT Monitor'))
+   }catch{
+    src.value=await code;src.hidden=false;src.focus();src.select();src.setSelectionRange(0,src.value.length)
+    note(label+' 已选中，请长按复制')
+   }
+  }finally{$('copy').disabled=$('copyLarge').disabled=false}
+ })
+}
 async function copyCode(){
  if(!deadline||Date.now()>=deadline){clearCode();throw Error('配对码已到期，请重新生成')}
  const code=$('code');code.select()
