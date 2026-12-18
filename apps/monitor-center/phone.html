@@ -7,8 +7,8 @@ nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-m
 @media(max-width:740px){.watchgrid{grid-template-columns:1fr;gap:14px}section{padding:14px}body{padding:15px 10px 50px}h1{font-size:24px}.preview{padding:10px}.row{font-size:13px}.row strong{font-size:12px}.inputs{gap:8px}.inputs input{padding:7px;font-size:16px}.update{padding:12px}.top button{font-size:14px}}
 #sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}#sources div{background:#f3f6fa;border-radius:12px;padding:12px}#sources span,#sources small{display:block}#sources small{font-size:12px}#sources span{font-size:14px;color:#07665c}#sources .warn{color:#a04400}</style>
 <nav><a href="#watch">个人监控</a><a href="#pairing">手机配对</a><a href="#usagePanel">用量</a><a href="../resource-center/">资源概览 ↗</a></nav>
-<h1>PT Monitor <small>4.5.3</small></h1><div id="notice">正在加载 4.5.3 · 若长时间未变化，请刷新并允许本站脚本。</div>
-<div class="update"><div><b>Resource Monitor · 4.5.3</b><p>有效配对期间后台独立采样。网页退出后仍会采集，手机不必重新配对。灰色 * 是历史值。</p></div><button id="copy">复制完整 Scriptable 脚本</button></div><textarea id="src" hidden readonly></textarea><details id="guide"><summary>首次连接 · 完整教程和常见问题</summary><ol>
+<h1>PT Monitor <small>4.5.4</small></h1><div id="notice">正在加载 4.5.4 · 若长时间未变化，请刷新并允许本站脚本。</div>
+<div class="update"><div><b>Resource Monitor · 4.5.4</b><p>有效配对期间后台独立采样。网页退出后仍会采集，手机不必重新配对。灰色 * 是历史值。</p></div><button id="copy">复制完整 Scriptable 脚本</button></div><textarea id="src" hidden readonly></textarea><details id="guide"><summary>首次连接 · 完整教程和常见问题</summary><ol>
 <li>用 iPhone Safari 打开本页，点「复制完整 Scriptable 脚本」，在 Scriptable 新建或替换脚本，保存为 PT-Monitor。复制脚本无需登录。</li>
 <li>回到同一个 Safari 标签页，点配对区的登录按钮。监控中心和资源概览都显示已登录后，即可生成配对码。也可以只在电脑完成两项登录，通过自己的安全剪贴板将配对码转到手机。</li>
 <li>设定天数和分钟数，点「生成配对码」，确认已复制。此码不要发给任何人。运行手机脚本，点「配对」，粘贴并连接。无需输入网站密码。</li>
@@ -41,7 +41,7 @@ nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-m
 <div class="inputs"><label>航线<input id="route" placeholder="SEA-DFW" maxlength="7" autocapitalize="characters"></label><label>总价（美元）<input id="price" type="number" min="0" max="99999.99" step=".01" placeholder="299"></label></div>
 <div class="top"><b>EB-1 中国 · 表 A</b><button type="button" class="link" id="clearVisa">清空排期</button></div>
 <div class="inputs"><label>公告月份<input id="month" type="month" placeholder="YYYY-MM"></label><label>日期、C 或 U<input id="date" placeholder="YYYY-MM-DD" maxlength="10"></label></div>
-<p>机票与排期由你录入。<a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">查看官方公告 ↗</a></p>
+<p>此处为手动记录。Personal Watch 自动读取 EB-1 中国表 A。<a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">查看官方公告 ↗</a></p>
 <button id="save" disabled>保存到后台</button><button id="undo" type="button" class="alt" disabled>还原</button>
 <p id="saveState" role="status">先登录监控中心。保存后可在手机脚本点「立即同步并检查用量」。</p></form></div></section>
 <section id="pairing"><h2>iPhone 配对</h2><p id="device"></p>
@@ -51,4 +51,4 @@ nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-m
 <p>在 Scriptable 粘贴脚本并运行，选择「配对」。复制上方配对码后在手机粘贴。新码生成后，上一枚未使用的码失效。新设备配对成功后旧设备失效。不要分享配对码。</p></section>
 <section id="usagePanel"><h2>Cloudflare 当日用量</h2><p>UTC 日界 · 官方 Analytics 样本对比免费额度。点击读取复用资源页缓存，缓存缺失或过期会查询官方服务。组件不会触发此查询。</p>
 <button id="read" disabled>读取用量</button> <button id="report" class="alt" disabled>复制脱敏报告</button><div id="usage"></div></section>
-<script type="module" src="phone.mjs?v=453"></script></html>
+<script type="module" src="phone.mjs?v=454"></script></html>

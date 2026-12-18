@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: blue; icon-glyph: chart-line;
-// PT Monitor 4.5.3 • resource | watch-live
+// PT Monitor 4.5.4 • resource | watch-live
 const fm=FileManager.local(), path=fm.joinPath(fm.documentsDirectory(),"pt-phone-v4.json")
 const ids=['gh-compute-usage','gh-artifacts','gh-cache','vps-memory','vps-disk','vps-cpu','cf-requests','cf-kv-write','cf-d1-read','cf-browser','five','week']
 let db={}
@@ -196,7 +196,7 @@ const secretbox=(()=>{const module={exports:{}},require=undefined,self={};
 
 return module.exports.secretbox})()
 const API='https://pt-universe-api.summer07-nanjolno.workers.dev/api/'
-const settings=base+'monitor-center/phone.html?v=453',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
+const settings=base+'monitor-center/phone.html?v=454',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
 const param=String(args.widgetParameter||'resource').trim().toLowerCase()
 let failure='',info=''
 function storeDB(){fm.writeString(path,JSON.stringify(db))}
@@ -244,23 +244,69 @@ const publicPath=fm.joinPath(fm.documentsDirectory(),'pt-watch-public.json')
 let pub={}
 try{if(fm.fileExists(publicPath))pub=JSON.parse(fm.readString(publicPath))||{}}catch{}
 if(!pub.tide&&db.tide)pub.tide=db.tide
+// Last verified DOS issue, only for a first run without a working source.
+const initialA={month:'2026-12',finalAction:'2023-08-01',observedAt:Date.parse('2026-12-18T22:32:15Z'),status:'stale'}
+function validMonth(m){
+ if(typeof m!=='string'||!/^20\d\d-(0[1-9]|1[0-2])$/.test(m))return false
+ const d=new Date(Date.now())
+ return m>=initialA.month&&m<=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)).toISOString().slice(0,7)
+}
 function usableVisa(v){
- return validAt(v?.observedAt)&&/^20\d\d-(0[1-9]|1[0-2])$/.test(v.month)&&shortDate(v.finalAction)!=='—'&&shortDate(v.datesForFiling)!=='—'
+ if(!validAt(v?.observedAt)||!validMonth(v.month))return false
+ const a=v.finalAction
+ if(a==='C'||a==='U')return true
+ if(typeof a!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(a))return false
+ const n=Date.parse(a+'T00:00:00Z')
+ return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===a
 }
 function rememberVisa(v){
  if(!usableVisa(v))return
  const old=pub.visa
- if(!usableVisa(old)||v.month>old.month||v.month===old.month&&(v.checkedAt||v.observedAt)>=(old.checkedAt||old.observedAt))pub.visa=v
+ if(usableVisa(old)&&(v.month<old.month||v.month===old.month&&
+    (v.status!=='ok'||(v.checkedAt||v.observedAt)<(old.checkedAt||old.observedAt))))return
+ const {month,finalAction,observedAt,checkedAt,status}=v
+ pub.visa={month,finalAction,observedAt,checkedAt,status}
+ if(status==='ok'&&(checkedAt||observedAt)>=pub.aAttempt)pub.visaError=''
 }
 function currentVisa(){
- const v=db.personal?.visaBulletin
- rememberVisa(v)
- if(!usableVisa(pub.visa))return v
- const last=pub.visa
- return Date.now()-(last.checkedAt||last.observedAt)>43200000||pub.visaError&&pub.visaAttempt>(last.checkedAt||last.observedAt)?{...last,status:'stale'}:last
+ const last=usableVisa(pub.visa)?pub.visa:initialA
+ return Date.now()-(last.checkedAt||last.observedAt)>43200000||pub.visaError?{...last,status:'stale'}:last
+}
+async function publicJSON(url){
+ const r=new Request(url)
+ r.timeoutInterval=5;r.onRedirect=()=>null
+ const body=await r.loadString()
+ if(r.response.statusCode!==200||body.length>150000)throw Error('feed')
+ return JSON.parse(body)
+}
+function readPrimaryA(data,now){
+ const month=data.bulletin
+ const matches=data.rows.filter(x=>x.bulletin===month&&x.kind==='employment'&&x.country==='CN'&&x.category==='EB1'&&x.chart==='final_action')
+ if(matches.length!==1)throw Error('row')
+ const row=matches[0]
+ const finalAction=row.status==='current'?'C':row.status==='unavailable'?'U':row.status==='date'&&!['C','U'].includes(row.date)?row.date:null
+ const v={month,finalAction,status:'ok',observedAt:now,checkedAt:now}
+ if(!usableVisa(v))throw Error('invalid')
+ return v
+}
+async function verifiedA(now){
+ const last=currentVisa()
+ try{
+  const a=readPrimaryA(await publicJSON('https://raw.githubusercontent.com/armanckeser/visa-bulletin-data/main/data/latest.json'),now)
+  if(a.month===last.month&&a.finalAction===last.finalAction)return a
+  if(a.month>last.month){
+   // visa-bulletin-cn by xjokerabab / yiminshuju.com, CC BY 4.0. Compare only.
+   const b=await publicJSON('https://raw.githubusercontent.com/xjokerabab/visa-bulletin-cn/main/data/'+a.month+'.json')
+   const rows=b.rows.filter(x=>x.category==='EB-1'&&x.chargeability==='CHN'&&x.chart==='A')
+   if(b.month===a.month&&rows.length===1&&rows[0].cutoff_date===a.finalAction)return a
+  }
+ }catch{}
+ const official=await readOfficialVisa(now)
+ if(!usableVisa(official)||official.month<last.month)throw Error('old')
+ return official
 }
 async function readOfficialVisa(now){
- // Same strict parser as personal-visa.mjs, bundled for a single paste in Scriptable.
+ // Verify the employment final action table independently of filing dates.
 const ROOT='https://travel.state.gov'
 const PATH='/content/travel/en/legal/visa-law0/visa-bulletin'
 const VISA_BULLETIN_INDEX=ROOT+PATH+'.html'
@@ -337,25 +383,14 @@ function parseVisaBulletin(html,expected){
  const titles=[...html.matchAll(/<h1\b[^>]*>([^<]{1,160})<\/h1\s*>/gi)].map(x=>text(x[1]).toLowerCase()).filter(x=>x.startsWith('visa bulletin for '))
  if(titles.length!==1||titles[0]!=='visa bulletin for '+monthNames[Number(m[2])-1]+' '+m[1])throw fail('title_mismatch')
  const headings=[]
- const markers={
-  'AFINALACTIONDATESFOREMPLOYMENTBASEDPREFERENCECASES':'finalAction',
-  'BDATESFORFILINGOFEMPLOYMENTBASEDVISAAPPLICATIONS':'datesForFiling'
- }
  for(const p of html.matchAll(/<(p|h[2-5])\b[^>]{0,240}>([\s\S]{0,360}?)<\/\1\s*>/gi)){
-  const key=markers[tight(p[2])]
-  if(key)headings.push({key,end:p.index+p[0].length})
+  if(tight(p[2])==='AFINALACTIONDATESFOREMPLOYMENTBASEDPREFERENCECASES')headings.push(p.index+p[0].length)
  }
- if(headings.length!==2||headings[0].key!=='finalAction'||headings[1].key!=='datesForFiling')throw fail('table_unrecognized')
- const lower=html.toLowerCase(),out={}
- for(let i=0;i<headings.length;i++){
-  const h=headings[i],start=lower.indexOf('<table',h.end),end=lower.indexOf('</table>',start)
-  if(start<0||end<0||start-h.end>7000||end-start>24000||(i===0&&end>=headings[1].end))throw fail('table_unrecognized')
-  out[h.key]=firstChina(html.slice(start,end))
- }
- return out
+ if(headings.length!==1)throw fail('table_unrecognized')
+ const lower=html.toLowerCase(),start=lower.indexOf('<table',headings[0]),end=lower.indexOf('</table>',start)
+ if(start<0||end<0||start-headings[0]>7000||end-start>24000||/dates\s+for\s+filing/i.test(lower.slice(headings[0],start)))throw fail('table_unrecognized')
+ return {finalAction:firstChina(html.slice(start,end))}
 }
-
-
  async function html(url){
   const r=new Request(url)
   r.timeoutInterval=6;r.onRedirect=()=>null
@@ -364,7 +399,7 @@ function parseVisaBulletin(html,expected){
   return body
  }
  const paperInfo=findLatestVisaBulletin(await html(VISA_BULLETIN_INDEX),now)
- if(pub.visa?.month>paperInfo.month)throw fail('index_regressed')
+ if(usableVisa(pub.visa)&&pub.visa.month>paperInfo.month)throw fail('index_regressed')
  const dates=parseVisaBulletin(await html(paperInfo.url),paperInfo.month)
  return {...paperInfo,...dates,status:'ok',observedAt:now,checkedAt:now}
 }
@@ -372,11 +407,11 @@ async function syncPublic(){
  const now=Date.now(),v=db.personal?.visaBulletin
  const before=JSON.stringify(pub)
  rememberVisa(v)
- const needs=!usableVisa(v)||v.status!=='ok'||now-(v.checkedAt||v.observedAt)>43200000
+ const needs=!usableVisa(v)||v.status!=='ok'||now-(v.checkedAt||v.observedAt)>21600000||v.month<currentVisa().month
  const tasks=[refreshTides()]
- if(needs&&(!pub.visaAttempt||now-pub.visaAttempt>=(pub.visaError?3600000:21600000))){
-  pub.visaAttempt=now
-  tasks.push(readOfficialVisa(now).then(value=>{rememberVisa(value);pub.visaError=''}).catch(e=>{pub.visaError=e.reason||'网络请求失败'}))
+ if(needs&&(!pub.aAttempt||now-pub.aAttempt>=21600000)){
+  pub.aAttempt=now
+  tasks.push(verifiedA(now).then(value=>{rememberVisa(value);pub.visaError=''}).catch(()=>{pub.visaError='保留上次核验值'}))
  }
  await Promise.all(tasks)
  if(JSON.stringify(pub)!==before)fm.writeString(publicPath,JSON.stringify(pub))
@@ -433,7 +468,7 @@ function glanceRows(demo=false){
  return {routes:['I-405','I-90','I-5'].map(road=>build(xs.find(x=>x?.road===road),road)),other:shown&&(!validAt(other?.endAt)||other.endAt>now)&&/^SR-(99|520|522)$/.test(other?.road||'')&&['full','ramp','lane','construction','notices'].includes(other.kind)?build(other,other.road):null}
 }
 function personalRows(demo=false){
- if(demo)return [['周末封路与施工','有 2 条公告 · 1 封路 / 1 施工','WSDOT · 示例',2],['钓鱼潮汐 · Edmonds','高 12/19 15:35 · 低 12/19 22:40','NOAA · 示例',1],['绿卡排期 · EB-1 中国','A 2023-01-01    B 2023-06-01','示例 · 非实际排期',1]]
+ if(demo)return [['周末封路与施工','有 2 条公告 · 1 封路 / 1 施工','WSDOT · 示例',2],['钓鱼潮汐 · Edmonds','高 12/19 15:35 · 低 12/19 22:40','NOAA · 示例',1],['EB-1 中国 · 表 A','2023-01-01','示例 · 非实际排期',1]]
  const r=db.personal?.traffic,v=currentVisa()
  const now=Date.now(),roads=roadRows(r,now),window=validAt(r?.windowEnd)&&now<r.windowEnd,known=validAt(r?.observedAt)&&Array.isArray(r?.events)
  const n=roads.filter(e=>e.kind==='closure').length
@@ -444,11 +479,10 @@ function personalRows(demo=false){
  else if(r?.status==='ok'&&known){road=total?(r.partial?'至少 ':'')+total+' 条相关公告'+(n?' · 含封路':''):r.partial?'来源仅部分覆盖':'已列范围内未见匹配公告';tone=total||r.partial?2:0}
  else if(r?.status==='unavailable'){road='暂不可用 · 请看 WSDOT';tone=2}
  const tide=nextTides(now),tideText=tide.map(x=>(x.type==='H'?'高 ':'低 ')+ptTime(x.at)).join(' · ')
- const visaKnown=validAt(v?.observedAt)&&/^\d{4}-\d{2}$/.test(v?.month||'')
  return [
   ['周末封路与施工',road,window&&known?'WSDOT · '+ptTime(r.observedAt):'WSDOT · 西雅图东区',tone],
   ['钓鱼潮汐 · Edmonds',tideText||pub.tideError||'等待自动更新',tide.length?'NOAA · '+ptTime(pub.tide.checkedAt):'NOAA · 自动',tide.length?1:0],
-  ['绿卡排期 · EB-1 中国',visaKnown?'A '+shortDate(v.finalAction)+'    B '+shortDate(v.datesForFiling)+(v.status==='ok'?'':' · 旧'):(pub.visaError?'官网读取失败 · 1h 后重试':'等待自动更新'),visaKnown?v.month+' · '+ptTime(v.observedAt,true):'美国国务院',visaKnown&&v.status==='ok'?1:v?2:0]
+  ['EB-1 中国 · 表 A',shortDate(v.finalAction),v.month+(v.status==='ok'?'':' · 缓存'),v.status==='ok'?1:0]
  ]
 }
 async function refreshTides(){
@@ -496,7 +530,7 @@ async function popup(title,message){
  const a=new Alert();a.title=title;a.message=message;a.addAction('好');await a.presentAlert()
 }
 async function menu(){
- const a=new Alert();a.title='PT Monitor 4.5.3'
+ const a=new Alert();a.title='PT Monitor 4.5.4'
  const sources={cloudflare:'Cloudflare',billing:'GitHub 账单',storage:'GitHub 存储',browser:'Browser'}
  const problems={needs_authorization:'未配置后台凭据',authorization_required:'后台凭据或权限不足',missing_limit:'套餐额度未配置',unavailable:'接口无数据',rate_limited:'请求受限',response_too_large:'响应过大'}
  const diagnostics=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
@@ -527,12 +561,12 @@ async function menu(){
  }
  if([0,2,5].includes(i)){
  failure='';info='';await refresh(true);await syncPublic()
- if(failure)return popup('同步失败',failure+'。已保留本机记录。')
+ if(failure){const row=personalRows()[2];return popup('后台同步失败',failure+'。\n'+row.slice(0,3).join(' · '))}
  const [roads,tide,visa]=personalRows(),g=glanceRows()
  const readings=Object.entries(db.usage||{}).filter(([k])=>['cf-requests','cf-kv-write','cf-d1-read'].includes(k)).map(([k,v])=>k+' '+v.used+' / '+v.limit)
  const issues=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
  const gh=db.resource?.times?.['gh-compute-usage']
- return popup('同步结果 · 4.5.3',[roads[1],g.routes.map(x=>x.road+' '+x.label).join(' · '),roads[2],visa[1]+' · '+visa[2],pub.visaError?'国务院官网 · '+pub.visaError:'',tide[1],db.pollAt?'后台采样 '+ptTime(db.pollAt):'等待后台采样',gh?'GitHub Actions 采样 '+ptTime(gh):'GitHub Actions 暂无读数',...issues,...readings,readings.length?'':'Cloudflare 暂无当日用量',db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',info,quotaNote()].filter(Boolean).join('\n'))
+ return popup('同步结果 · 4.5.4',[roads[1],g.routes.map(x=>x.road+' '+x.label).join(' · '),roads[2],visa[0]+' '+visa[1]+' · '+visa[2],tide[1],db.pollAt?'后台采样 '+ptTime(db.pollAt):'等待后台采样',gh?'GitHub Actions 采样 '+ptTime(gh):'GitHub Actions 暂无读数',...issues,...readings,readings.length?'':'Cloudflare 暂无当日用量',db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',info,quotaNote()].filter(Boolean).join('\n'))
  }
  if(i===6){
  const b=new Alert();b.title='移除本机凭据？';b.message='如需远端撤销，请在设置页点撤销设备。';b.addDestructiveAction('移除');b.addCancelAction('取消')
