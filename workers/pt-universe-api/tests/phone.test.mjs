@@ -13,9 +13,9 @@ async function monitorTransport(e,p,m){assert.equal(p,'/state');assert.equal(m,'
 async function readVpsSnapshot(){reads++;return {sampleAt:now,cpu:{percent:12}}}
 const hash=async x=>Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from(x))).toString('hex')
 const {phoneRoute}=new Function('verifyMonitorToken','verifyResourceToken','monitorTransport','readVpsSnapshot','sanitizeVpsSnapshot','hash',fs.readFileSync(new URL('../src/phone.mjs',import.meta.url),'utf8').replace(/^import.*$/gm,'').replaceAll('export async','async')+';return {phoneRoute}')(k=>k==='admin',k=>k==='resource',monitorTransport,readVpsSnapshot,v=>v,hash)
-async function call(op,token='admin',body={}){
+async function call(op,token='admin',body={},recover){
  const url=new URL('https://localhost/api/phone/'+op)
- const r=await phoneRoute(new Request(url,{method:['snapshot','status'].includes(op)?'GET':'POST',headers:{authorization:'Bearer '+token},body:['snapshot','status'].includes(op)?undefined:JSON.stringify(body)}),env,url)
+ const r=await phoneRoute(new Request(url,{method:['snapshot','status'].includes(op)?'GET':'POST',headers:{authorization:'Bearer '+token},body:['snapshot','status'].includes(op)?undefined:JSON.stringify(body)}),env,url,recover)
  return {status:r.status,...await r.json()}
 }
 assert.equal((await call('settings','bad')).status,401)
@@ -114,5 +114,30 @@ const degraded=await call('snapshot',liveKey)
 assert.equal(degraded.data.health.cloudflare.state,'authorization_required')
 assert.equal(degraded.data.times['cf-kv-write'],sampleTime)
 stamp+=900000;await tick();assert.equal(queries,15)
+db.exec('DELETE FROM pt_phone4 WHERE id=2')
+stamp=Date.now();fail=false
+let attempts=0
+const recover=()=>{attempts++;return tick()}
+const refresh=(token=liveKey)=>call('snapshot',token,{},recover)
+assert.equal((await refresh('a'.repeat(64))).status,401)
+assert.equal(attempts,0)
+const before=queries
+const recovered=await refresh()
+assert.equal(recovered.data.pollAt,stamp)
+assert.equal(recovered.data.values['cf-kv-write'],12.5)
+assert.equal(recovered.data.values['gh-compute-usage'],25)
+await refresh()
+assert.equal(attempts,1)
+assert.equal(await tick(),'duplicate')
+const old=stamp-1500000
+db.prepare("UPDATE pt_phone4 SET snapshot=json_set(snapshot,'$.public.at',?) WHERE id=2").run(old)
+await refresh()
+assert.equal(attempts,1)
+db.exec('UPDATE pt_phone4 SET due=due-1 WHERE id=2')
+assert.equal((await call('snapshot',liveKey,{},async()=>{throw Error('offline')})).data.pollAt,old)
+await Promise.all([refresh(),refresh(),tick()])
+assert.equal(queries,before+6)
+assert.equal((await refresh()).data.pollAt,stamp)
+console.log('PASS authenticated cold start, shared slot, overdue recovery, concurrent cron and failed poll fallback')
 await call('revoke');stamp+=900000;assert.equal(await tick(),'inactive')
 console.log('PASS scheduled live merge, hourly limits, duplicate lock, permission errors, backoff and revoked device')

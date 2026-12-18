@@ -1,4 +1,4 @@
-// Single-owner widget. Never call a quota collector on a cache miss.
+// Single-owner widget. Recovery shares the scheduled lease, independent of legacy cache misses.
 import {verifyMonitorToken} from './monitor'
 import {verifyResourceToken} from './resources'
 import {hash,monitorTransport,readVpsSnapshot} from './knowledge'
@@ -85,11 +85,11 @@ function retainCounters(previous,next){
  next.lower=[...lower]
  return next
 }
-export async function phoneRoute(req,env,url){
+export async function phoneRoute(req,env,url,recover=undefined){
  const op=url.pathname.slice('/api/phone/'.length),t=Date.now(),auth=req.headers.get('authorization')||''
  if(url.search||(req.headers.has('origin')&&req.headers.get('origin')!==ORIGIN))return denied()
  const token=auth.replace(/^Bearer /,''),q=sql=>env.DB.prepare(sql)
- if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15})
+ if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15,recoverMissedSlot:true})
  if(op==='status'&&req.method==='GET'){
   if(!await verifyResourceToken(token))return denied()
   try{
@@ -100,10 +100,20 @@ export async function phoneRoute(req,env,url){
  if(op==='snapshot'&&req.method==='GET'){
   if(!/^[a-f0-9]{64}$/.test(token))return denied()
   const h=await hash(token)
-  const row=await q('SELECT snapshot,manual,due,expires,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,t).first()
+  const row=await q('SELECT snapshot,manual,due,expires,(SELECT due FROM pt_phone4 WHERE id=2) AS lastSlot,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,t).first()
   if(!row)return denied()
   let data=JSON.parse(row.snapshot)
-  const live=JSON.parse(row.live||'null')?.public
+  let live=JSON.parse(row.live||'null')?.public
+  // Start only on a missed poll. A partial source keeps its normal retry/backoff.
+  // Run in parallel with the older VPS/watch refresh, within Scriptable's 16s timeout.
+  let recovery
+  if(recover&&(!live?.at||t-live.at>1200000)&&(row.lastSlot||0)<Math.floor(t/900000)){
+   let timer
+   recovery=Promise.race([
+    Promise.resolve().then(recover).then(Boolean,()=>false),
+    new Promise(resolve=>{timer=setTimeout(()=>resolve(false),7000)})
+   ]).finally(()=>clearTimeout(timer))
+  }
   const pressure=Object.entries(live?.usage||{}).some(([k,v])=>k.startsWith('cf-kv-')&&v.at.slice(0,10)===day(t)&&v.used>=.8*v.limit)
   if(row.due<=t&&!pressure){
    const lock=await q('UPDATE pt_phone4 SET due=? WHERE id=1 AND device=? AND due<=?').bind(t+1800000,h,t).run()
@@ -113,6 +123,11 @@ export async function phoneRoute(req,env,url){
     await q('UPDATE pt_phone4 SET snapshot=? WHERE id=1 AND due=?').bind(JSON.stringify(fresh),t+1800000).run()
     data=fresh
    }
+  }
+  if(recovery&&await recovery){
+   const updated=await q('SELECT (SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,Date.now()).first()
+   if(!updated)return denied()
+   live=JSON.parse(updated.live||'null')?.public||live
   }
   if(live){
    data=retainCounters(live,data||{values:{},times:{},lower:[],at:live.at})
