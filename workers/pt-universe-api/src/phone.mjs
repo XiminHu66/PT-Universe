@@ -72,11 +72,24 @@ function clean(v){
  if(out.date.length>1&&(!Number.isFinite(Date.parse(out.date))||new Date(out.date).toISOString().slice(0,10)!==out.date))return null
  return out
 }
+// Keep the latest valid measurement per counter. A snapshot time is not a sample time.
+function retainCounters(previous,next){
+ const lower=new Set(next.lower||[])
+ for(const id of ['gh-compute-usage','gh-artifacts','gh-cache','cf-requests','cf-kv-write','cf-d1-read','cf-browser']){
+  const valid=r=>Number.isFinite(r?.values?.[id])&&r.values[id]>=0&&r.values[id]<=100&&Number.isSafeInteger(r.times?.[id])&&r.times[id]>0&&r.times[id]<=Date.now()+60000
+  if(!valid(previous)||(valid(next)&&next.times[id]>=previous.times[id]))continue
+  next.values[id]=previous.values[id]
+  next.times[id]=previous.times[id]
+  if(previous.lower?.includes(id))lower.add(id);else lower.delete(id)
+ }
+ next.lower=[...lower]
+ return next
+}
 export async function phoneRoute(req,env,url){
  const op=url.pathname.slice('/api/phone/'.length),t=Date.now(),auth=req.headers.get('authorization')||''
  if(url.search||(req.headers.has('origin')&&req.headers.get('origin')!==ORIGIN))return denied()
  const token=auth.replace(/^Bearer /,''),q=sql=>env.DB.prepare(sql)
- if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true})
+ if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true})
  if(op==='snapshot'&&req.method==='GET'){
   if(!/^[a-f0-9]{64}$/.test(token))return denied()
   const h=await hash(token)
@@ -86,7 +99,7 @@ export async function phoneRoute(req,env,url){
   if(row.due<=t){
    const lock=await q('UPDATE pt_phone4 SET due=? WHERE id=1 AND device=? AND due<=?').bind(t+1800000,h,t).run()
    if(lock.meta.changes){
-    const fresh=await samplePhone(env,t)
+    const fresh=retainCounters(data,await samplePhone(env,t))
     if(!fresh.watch&&data?.watch)fresh.watch=data.watch
     await q('UPDATE pt_phone4 SET snapshot=? WHERE id=1 AND due=?').bind(JSON.stringify(fresh),t+1800000).run()
     data=fresh
@@ -118,8 +131,9 @@ export async function phoneRoute(req,env,url){
   await q('INSERT OR IGNORE INTO pt_phone4(id) VALUES(1)').run()
  }
  if(op==='settings'){
-  const row=await q('SELECT manual,expires FROM pt_phone4 WHERE id=1').first()
-  return json({manual:JSON.parse(row.manual),expires:row.expires})
+  const row=await q('SELECT manual,expires,snapshot FROM pt_phone4 WHERE id=1').first()
+  const snapshot=JSON.parse(row.snapshot)
+  return json({manual:JSON.parse(row.manual),expires:row.expires,watch:snapshot?.watch||null})
  }
  if(op==='pair'){
   if(typeof body.resource!=='string'||!await verifyResourceToken(body.resource))return json({error:'请在同一标签页连接资源后台后返回'},403)

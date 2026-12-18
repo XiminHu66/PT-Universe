@@ -3,6 +3,33 @@ import {resourceSession,connectResources,RESOURCE_API,clearResourceSession} from
 const $=id=>document.getElementById(id),note=s=>$('notice').textContent=s
 const mk='pt.monitor.session.v1',pref='pt.phone.preferences.v41'
 const fields=['route','price','month','date']
+let saved=null,watch=null
+const showTime=at=>new Date(at).toLocaleString()
+function record(){
+ const v=Object.fromEntries(fields.map(k=>[k,$(k).value.trim().toUpperCase()]))
+ v.route=v.route.replace(/\s*(?:→|–|—)\s*/,'-')
+ return v
+}
+function preview(){
+ const v=record()
+ $('shoppingValue').textContent=watch?watch.shopping+' 件':'待同步'
+ $('hotelValue').textContent=watch?'共 '+watch.hotel+' 单':'订后报价'
+ $('offers').textContent=watch?(watch.due?'24h 内截止':watch.offers+' 条机会'):'待同步'
+ $('routeValue').textContent=v.route.replace('-',' → ')||'航线'
+ $('priceValue').textContent=v.price?'$'+v.price:'待设置'
+ $('monthValue').textContent=v.month?v.month+' · EB-1 A':'EB-1 中国 · 表 A'
+ $('dateValue').textContent=v.date||'待设置'
+ $('previewState').textContent=dirty?'未保存':ready?'已读取':'未连接'
+ $('undo').disabled=!ready||!dirty
+ if(ready){
+ $('sample').textContent=watch?'商品和酒店快照 · '+showTime(watch.at)+(Date.now()-watch.at>3600000?'（旧记录）':''):'暂无商品或酒店快照，请先运行已配对的手机脚本。'
+ $('saveState').textContent=dirty?'仅预览，尚未保存。':saved?.at?'上次保存 · '+showTime(saved.at):'每行两项一起填写，清空后保存会删除对应记录。'
+ }
+}
+function resetEdit(){
+ for(const k of fields)$(k).value=saved?.[k]||''
+ dirty=false;preview()
+}
 let seq=0,deadline=0,busy=false,ready=false,dirty=false,loading=null
 function sessions(){
  const mon=usable(sessionStorage.getItem(mk)),res=!!resourceSession()
@@ -47,17 +74,22 @@ async function sync(){
  if(loading)return loading
  loading=(async()=>{
  const d=await api('settings')
- if(!dirty)for(const k of fields)$(k).value=d.manual?.[k]||''
+ saved=d.manual;watch=d.watch;if(!dirty)resetEdit()
  $('device').textContent=d.expires>Date.now()?'设备授权至 '+new Date(d.expires).toLocaleString():'未配对或已过期'
- ready=true;sessions()
+ ready=true;sessions();preview()
  if(!busy&&!deadline)note(res?'两项授权已就绪，可以生成配对码':'请继续登录资源概览')
  })()
  try{await loading}finally{loading=null}
 }
 $('check').onclick=guard(async()=>{clearCode();$('hint').textContent='';await sync()})
-$('edit').oninput=()=>dirty=true
+$('edit').oninput=()=>{dirty=true;preview()}
+$('undo').onclick=resetEdit
+$('reload').onclick=guard(sync)
+for(const [id,keys] of [['clearFlight',['route','price']],['clearVisa',['month','date']]]){
+ $(id).onclick=()=>{for(const k of keys)$(k).value='';dirty=true;preview()}
+}
 $('copy').onclick=guard(async()=>{
- const r=await fetch('./PT-Monitor-4.txt',{cache:'no-store'})
+ const r=await fetch('./PT-Monitor-4.txt?v=43',{cache:'no-store'})
  const s=await r.text();if(!r.ok||!s.startsWith('// Variables'))throw Error('脚本尚未发布')
  try{await navigator.clipboard.writeText(s);note('脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
 })
@@ -85,7 +117,19 @@ $('pair').onclick=guard(async()=>{
  }finally{busy=false;sessions()}
 })
 $('revoke').onclick=guard(async()=>{if(!confirm('撤销当前设备和待用配对码？'))return;await api('revoke');clearCode();$('hint').textContent='';$('device').textContent='未配对';note('设备已撤销')})
-$('edit').onsubmit=guard(async()=>{await api('save',Object.fromEntries(fields.map(k=>[k,$(k).value.trim().toUpperCase()])));dirty=false;note('已保存。手机运行脚本可立即读取。')})
+$('edit').onsubmit=guard(async()=>{
+ if(!ready||loading)return note('请先读取已存记录')
+ const v=record()
+ if((v.route||v.price)&&(!/^[A-Z]{3}-[A-Z]{3}$/.test(v.route)||!/^\d{1,5}(\.\d{1,2})?$/.test(v.price)))return note('请同时填写航线和美元总价，例如 SEA-DFW 和 299')
+ if(!!v.month!==!!v.date)return note('请同时填写公告月份和日期，或将两项都清空')
+ if(((saved?.route&&!v.route)||(saved?.month&&!v.month))&&!confirm('确认删除已清空的记录？'))return
+ $('save').disabled=true
+ try{
+ await api('save',v)
+ saved={...v,at:Date.now()};dirty=JSON.stringify(record())!==JSON.stringify(v);preview()
+ note(dirty?'已保存上一版，当前更改待保存':'已保存。手机运行脚本并点「立即同步并检查用量」。')
+ }finally{sessions()}
+})
 let report=''
 $('read').onclick=guard(async()=>{
  $('read').disabled=true;$('report').disabled=true;note('读取官方用量中…');$('usage').replaceChildren()
