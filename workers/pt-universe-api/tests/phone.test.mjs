@@ -196,3 +196,32 @@ assert.equal((await call('status','resource')).live.personal,undefined)
 assert.equal((await call('settings')).personal,undefined)
 await call('revoke')
 console.log('PASS unchanged Worker entry reaches the private default sampler, one existing persisted row and no shared settings payload')
+
+const {repairPersonal}=await import('../src/personal-watch.mjs')
+const pair6=await call('pair','admin',{resource:'resource'})
+const key6=(await call('claim',pair6.code)).key
+db.exec("UPDATE pt_phone4 SET due=9999999999999 WHERE id=1")
+db.prepare("UPDATE pt_phone4 SET snapshot=?,deadline=0 WHERE id=2").run(JSON.stringify({public:{at:Date.now(),values:{},times:{}},personal:{traffic:{status:'unavailable'},visaBulletin:{status:'unavailable'}}}))
+let attempts=0,trafficReads=0,visaReads=0
+async function manual(token){
+ const url=new URL('https://localhost/api/phone/snapshot')
+ const resp=await phoneRoute(new Request(url,{headers:{authorization:'Bearer '+token,'X-PT-Refresh':'manual'}}),env,url,async(digest,overdue)=>{
+  attempts++
+  assert.equal(overdue,false)
+  await repairPersonal(env,digest,Date.now(),async url=>{
+   if(url.includes('wsdot.wa.gov')){trafficReads++;return Response.json({features:[]})}
+   visaReads++;throw Error('offline')
+  })
+ })
+ return {status:resp.status,...await resp.json()}
+}
+assert.equal((await manual('0'.repeat(64))).status,401)
+assert.equal(attempts,0)
+await Promise.all([manual(key6),manual(key6)])
+const fixed=await manual(key6)
+assert.equal(fixed.data.personal.traffic.status,'ok')
+assert.equal(fixed.data.personal.visaBulletin.status,'unavailable')
+assert.deepEqual([trafficReads,visaReads],[2,1])
+await call('revoke')
+assert.equal((await manual(key6)).status,401)
+console.log('PASS manual sync device gate, concurrent recovery, independent upstream failure and one-hour lock')

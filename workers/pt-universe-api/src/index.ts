@@ -2,6 +2,8 @@
 import {phoneRoute} from './phone.mjs';
 // @ts-ignore Dependency-free scheduled reader.
 import {pollPhone} from './phone-poll.mjs';
+// @ts-ignore Same paired-device sampler as the scheduled Worker.
+import {repairPersonal} from './personal-watch.mjs';
 import {readResourceBrowser} from './resources-browser';
 import {readVpsGameSnapshot} from './knowledge';
 import {onDemandRoute} from './on-demand-data';
@@ -710,7 +712,14 @@ export default {
         return new Response(null,{status:204,headers:cors(request)});
       }
       const dealLab=await dealLabRoute(request,env);if(dealLab){const headers=new Headers(dealLab.headers);for(const [key,value] of Object.entries(cors(request)))headers.set(key,value);return new Response(dealLab.body,{status:dealLab.status,headers})}
-      if(url.pathname.startsWith('/api/phone/')){const result=await phoneRoute(request,env,url);const headers=new Headers(result.headers);for(const [key,value] of Object.entries(cors(request)))headers.set(key,value);return new Response(result.body,{status:result.status,headers})}
+      if(url.pathname.startsWith('/api/phone/')){const result=await phoneRoute(request,env,url,(digest:string,overdue:boolean)=>{
+        const task=(async()=>{
+          if(overdue)await pollPhone(env,Date.now(),()=>readResourceBrowser(env.BROWSER));
+          await repairPersonal(env,digest,Date.now());
+        })().catch(()=>null);
+        ctx?.waitUntil(task);
+        return task;
+      });const headers=new Headers(result.headers);for(const [key,value] of Object.entries(cors(request)))headers.set(key,value);return new Response(result.body,{status:result.status,headers})}
       const monitor=await monitorRoute(request,env);if(monitor){const headers=new Headers(monitor.headers);for(const [key,value] of Object.entries(cors(request)))headers.set(key,value);return new Response(monitor.body,{status:monitor.status,headers})}
       const resources=await resourcesRoute(request,env,undefined,()=>readResourceBrowser(env.BROWSER));if(resources){const headers=new Headers(resources.headers);for(const [key,value] of Object.entries(cors(request)))headers.set(key,value);return new Response(resources.body,{status:resources.status,headers})}
       const vps=await vpsRoute(request,env);if(vps){const headers=new Headers(vps.headers);for(const [key,value] of Object.entries(cors(request)))headers.set(key,value);return new Response(vps.body,{status:vps.status,headers})}

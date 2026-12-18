@@ -94,11 +94,11 @@ function visiblePersonal(raw){
   visaBulletin:visa?{status:visa.status,month:visa.month,finalAction:visa.finalAction,datesForFiling:visa.datesForFiling,url:visa.url,observedAt:visa.observedAt,checkedAt:visa.checkedAt}:null
  }
 }
-export async function phoneRoute(req,env,url){
+export async function phoneRoute(req,env,url,recover){
  const op=url.pathname.slice('/api/phone/'.length),t=Date.now(),auth=req.headers.get('authorization')||''
  if(url.search||(req.headers.has('origin')&&req.headers.get('origin')!==ORIGIN))return denied()
  const token=auth.replace(/^Bearer /,''),q=sql=>env.DB.prepare(sql)
- if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15})
+ if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15,manualSync:452})
  if(op==='status'&&req.method==='GET'){
   if(!await verifyResourceToken(token))return denied()
   try{
@@ -114,7 +114,15 @@ export async function phoneRoute(req,env,url){
   const row=await q('SELECT snapshot,manual,due,expires,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,t).first()
   if(!row)return denied()
   let data=JSON.parse(row.snapshot)
-  const combined=JSON.parse(row.live||'null'),live=combined?.public
+  let combined=JSON.parse(row.live||'null'),live=combined?.public
+  let pending
+  if(recover&&req.headers.get('X-PT-Refresh')==='manual'){
+   let timer
+   pending=Promise.race([
+    Promise.resolve().then(()=>recover(h,!live?.at||t-live.at>1200000)).catch(()=>null),
+    new Promise(resolve=>{timer=setTimeout(resolve,10500)})
+   ]).finally(()=>clearTimeout(timer))
+  }
   const pressure=Object.entries(live?.usage||{}).some(([k,v])=>k.startsWith('cf-kv-')&&v.at.slice(0,10)===day(t)&&v.used>=.8*v.limit)
   if(row.due<=t&&!pressure){
    const lock=await q('UPDATE pt_phone4 SET due=? WHERE id=1 AND device=? AND due<=?').bind(t+1800000,h,t).run()
@@ -124,6 +132,12 @@ export async function phoneRoute(req,env,url){
     await q('UPDATE pt_phone4 SET snapshot=? WHERE id=1 AND due=?').bind(JSON.stringify(fresh),t+1800000).run()
     data=fresh
    }
+  }
+  if(pending){
+   await pending
+   const latest=await q('SELECT (SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,Date.now()).first()
+   if(!latest)return denied()
+   combined=JSON.parse(latest.live||'null');live=combined?.public
   }
   if(live){
    data=retainCounters(live,data||{values:{},times:{},lower:[],at:live.at})

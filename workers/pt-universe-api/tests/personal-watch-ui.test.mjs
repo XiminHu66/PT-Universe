@@ -24,6 +24,7 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
  class FauxRequest {
   constructor(url){this.url=url;requests.push(url);this.response={statusCode:200}}
   async loadString(){
+   if(this.url.endsWith('/phone/snapshot'))assert.equal(this.headers['X-PT-Refresh'],cfg.menu===2?'manual':undefined)
    if(this.url.endsWith('/phone/snapshot'))return JSON.stringify({data:{at:now,personal:p,values:{},times:{}},expires:now+86400000})
    if(this.url.includes('noaa.gov'))return JSON.stringify({predictions:[{t:season,v:'10.78',type:'H'},{t:later,v:'0.75',type:'L'}]})
    assert.fail('unexpected '+this.url)
@@ -66,4 +67,9 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
  assert.equal(requests.length,2)
  assert.equal(safari.length,0)
  assert(save.length>=2)
+ cfg.run=false;cfg.menu=2
+ await run()
+ assert.equal(requests.length,3)
+ assert(shown.at(-1).includes('I-405')&&shown.at(-1).includes('32 条相关公告')&&shown.at(-1).includes('A 2023-01-01'),shown.at(-1))
+ assert(shown.at(-1).includes('Cloudflare 暂无当日用量'))
 })
