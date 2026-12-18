@@ -17,7 +17,7 @@ assert.deepEqual(merged.map(x=>x.id),['10','12','5'])
 assert.deepEqual(merged.map(x=>x.timing),['dated','dated','verify'])
 assert.equal(merged[0].kind,'closure');assert.equal(merged[0].startAt,null)
 let calls=[]
-const fetcher=async url=>{calls.push(url);return Response.json({features:(calls.length%2?[a,d]:[b]).map(attributes=>({attributes}))})}
+const fetcher=async (url,opts)=>{assert.equal(opts.redirect,'manual');calls.push(url);return Response.json({features:(calls.length%2?[a,d]:[b]).map(attributes=>({attributes}))})}
 const good=await refreshTraffic(null,{now,fetcher})
 assert.equal(good.status,'ok');assert.equal(good.total,2);assert.equal(calls.length,2)
 for(const url of calls){const u=new URL(url);assert.equal(u.hostname,'data.wsdot.wa.gov');assert.equal(u.searchParams.get('returnGeometry'),'false');assert.equal(u.searchParams.get('resultRecordCount'),'120');assert.ok(u.searchParams.get('geometry'))}
@@ -35,3 +35,21 @@ assert.equal(await samplePersonalWatch(saved,now+900000,{now:now+900000,fetcher}
 assert.equal(await samplePersonalWatch(saved,now+3600000,{now:now+3600000,fetcher}),saved)
 assert.equal(calls.length,readCount+2)
 console.log('PASS weekend Pacific and DST, exact roads, dated vs unknown, de-duplication, conditional selection, stale retention and no old-window leaks')
+
+// Manual redirect policy never follows a 3xx, even when the response points elsewhere.
+let redirected=0
+const denied=await refreshTraffic(null,{now,fetcher:async(url,opts)=>{
+ assert.equal(new URL(url).hostname,'data.wsdot.wa.gov');assert.equal(opts.redirect,'manual');redirected++
+ return Response.redirect('https://external.test/')
+}})
+assert.equal(denied.status,'unavailable');assert.equal(redirected,1)
+// Each pre-fix failure gets one retry in its old hourly slot, not every slot.
+let retries=0
+const failingFetcher=async()=>{retries++;return new Response(null,{status:503})}
+const old={traffic:denied,visaBulletin:{status:'unavailable',checkedAt:now-15*60000}}
+const afterVisa=await samplePersonalWatch(old,now+45*60000,{now:now+45*60000,fetcher:failingFetcher})
+assert.equal(afterVisa.redirectRecovery,1);assert.equal(retries,1)
+const afterRoad=await samplePersonalWatch(afterVisa,now+3600000,{now:now+3600000,fetcher:failingFetcher})
+assert.equal(afterRoad.redirectRecovery,3);assert.equal(retries,2)
+for(const mins of [105,120])assert.equal(await samplePersonalWatch(afterRoad,now+mins*60000,{now:now+mins*60000,fetcher:failingFetcher}),afterRoad)
+assert.equal(retries,2)

@@ -33,7 +33,7 @@ test('reads independent EB-1 China A and B cells, ignores unrelated text and nor
 test('baseline and 304 retain observation timestamp; changed month not masked by unchanged A/B cutoffs',async()=>{
  const calls=[]
  const first=await refreshVisaBulletin(null,{now,fetcher:async(url,opts)=>{
-  calls.push(url);assert.equal(opts.method,'GET');assert.equal(opts.redirect,'error')
+  calls.push(url);assert.equal(opts.method,'GET');assert.equal(opts.redirect,'manual')
   return url===VISA_BULLETIN_INDEX?html(index(nov,dec),{etag:'index1'}):html(bulletin(),{'last-modified':'Thu, 17 Dec 2026 10:00:00 GMT'})
  }})
  assert.deepEqual(calls,[VISA_BULLETIN_INDEX,dec]);assert.equal(first.status,'ok');assert.equal(first.observedAt,now)
@@ -78,7 +78,11 @@ test('rejects compressed/streaming bodies beyond bound, unexpected media and una
  assert.equal(large.reason,'response_too_large')
  const non=await refreshVisaBulletin(null,{now,fetcher:async()=>Response.json({})})
  assert.equal(non.reason,'non_html')
- const redirect=await refreshVisaBulletin(null,{now,fetcher:async()=>Response.redirect('https://external.test/')})
- assert.equal(redirect.reason,'http_302')
+ let redirectCount=0
+ const redirect=await refreshVisaBulletin(null,{now,fetcher:async(url,opts)=>{
+  assert.equal(url,VISA_BULLETIN_INDEX);assert.equal(opts.redirect,'manual');redirectCount++
+  return Response.redirect('https://external.test/')
+ }})
+ assert.equal(redirect.reason,'http_302');assert.equal(redirectCount,1)
 })
 
