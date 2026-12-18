@@ -7,9 +7,13 @@ nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-m
 @media(max-width:740px){.watchgrid{grid-template-columns:1fr;gap:14px}section{padding:14px}body{padding:15px 10px 50px}h1{font-size:24px}.preview{padding:10px}.row{font-size:13px}.row strong{font-size:12px}.inputs{gap:8px}.inputs input{padding:7px;font-size:16px}.update{padding:12px}.top button{font-size:14px}}
 #sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}#sources div{background:#f3f6fa;border-radius:12px;padding:12px}#sources span,#sources small{display:block}#sources small{font-size:12px}#sources span{font-size:14px;color:#07665c}#sources .warn{color:#a04400}</style>
 <nav><a href="#watch">个人监控</a><a href="#pairing">手机配对</a><a href="#usagePanel">用量</a><a href="../resource-center/">资源概览 ↗</a></nav>
-<h1>PT Monitor <small>4.4</small></h1><div id="notice">正在加载 4.4 · 若长时间未变化，请刷新并允许本站脚本。</div>
-<div class="update"><div><b>Resource Monitor · 4.4</b><p>有效配对期间后台独立采样。网页退出后仍会采集，手机不必重新配对。灰色 * 是历史值。</p></div><button id="copy">复制完整 Scriptable 脚本</button></div><textarea id="src" hidden readonly></textarea><details id="guide"><summary>首次连接 · 完整教程和常见问题</summary><ol>
-<li>用 iPhone Safari 打开本页，点「复制完整 Scriptable 脚本」，在 Scriptable 新建或替换脚本，保存为 PT-Monitor。复制脚本无需登录。</li>
+<h1>PT Monitor</h1><div id="notice">正在加载 · 若长时间未变化，请刷新并允许本站脚本。</div>
+<div class="update" id="scriptable-update"><div><b>Scriptable 更新 · <span id="release-version">4.5.1</span></b><p>已配对不用重新配对。Safari 不会自动覆盖手机里的脚本，请用下面的文件更新。</p><p id="release-status" role="status" aria-live="polite"></p></div><div class="shortcuts"><button type="button" id="download-js">下载更新文件</button><button type="button" class="alt" id="download-scriptable">下载 Scriptable 导入包</button></div></div>
+<details id="guide" open><summary>如何更新 · 无需复制代码</summary><ol>
+<li>已经有脚本、开启了 iCloud：点「下载更新文件」。在 iPhone「文件」里把 <code>PT-Monitor.js</code> 移到「iCloud 云盘 → Scriptable」，选择「替换」。如果旧脚本名称不同，先把下载文件改成旧脚本同名，保留 <code>.js</code> 后缀。</li>
+<li>没有用 iCloud 或首次安装：点「下载 Scriptable 导入包」。在「文件」里长按该文件，点「共享 → Scriptable」，按 App 提示导入。若 App 新增了副本而没有覆盖，编辑原有小组件并选中刚导入的脚本，保留原来的参数。</li>
+<li>更新后打开 Scriptable 运行一次，点「立即同步并检查用量」。旧配对不用重做。</li>
+</ol></details><details><summary>首次连接与排错</summary><ol>
 <li>回到同一个 Safari 标签页，点配对区的登录按钮。监控中心和资源概览都显示已登录后，即可生成配对码。也可以只在电脑完成两项登录，通过自己的安全剪贴板将配对码转到手机。</li>
 <li>设定天数和分钟数，点「生成配对码」，确认已复制。此码不要发给任何人。运行手机脚本，点「配对」，粘贴并连接。无需输入网站密码。</li>
 <li>回来点「检查设备状态」，核对到期时间。添加两个中号 Scriptable 小组件，选相同脚本，参数分别填 resource 和 watch-live。更换授权时长需重新生成并兑换，旧设备在兑换成功时才失效。</li>
@@ -48,7 +52,43 @@ nav{margin-bottom:16px;font-size:14px}a{font-weight:600}section,.update{scroll-m
 <div class="dur"><label>设备授权天数<input id="days" type="number" min="1" max="365" step="1" inputmode="numeric" value="90" required><small>1–365 天，从兑换时算起</small></label><label>配对码有效分钟<input id="minutes" type="number" min="1" max="30" step="1" inputmode="numeric" value="5" required><small>1–30 分钟，仅用一次</small></label></div>
 <p id="hint" role="status"></p><button id="pair">生成配对码</button><button id="revoke" class="alt" disabled>撤销设备</button>
 <input hidden readonly id="code" aria-label="一次性配对码"><button id="again" hidden>复制配对码</button><button id="check" class="alt">检查设备状态</button>
-<p>在 Scriptable 粘贴脚本并运行，选择「配对」。复制上方配对码后在手机粘贴。新码生成后，上一枚未使用的码失效。新设备配对成功后旧设备失效。不要分享配对码。</p></section>
+<p>在 Scriptable 运行已安装的脚本，选择「配对」。复制上方配对码后在手机粘贴。新码生成后，上一枚未使用的码失效。新设备配对成功后旧设备失效。不要分享配对码。</p></section>
 <section id="usagePanel"><h2>Cloudflare 当日用量</h2><p>UTC 日界 · 官方 Analytics 样本对比免费额度。点击读取复用资源页缓存，缓存缺失或过期会查询官方服务。组件不会触发此查询。</p>
 <button id="read" disabled>读取用量</button> <button id="report" class="alt" disabled>复制脱敏报告</button><div id="usage"></div></section>
-<script type="module" src="phone.mjs?v=44.1"></script></html>
+<script type="module" src="phone.mjs?v=45.1-web"></script><script>
+(() => {
+  const version = document.getElementById('release-version')
+  const status = document.getElementById('release-status')
+  const buttons = ['download-js','download-scriptable'].map(id => document.getElementById(id))
+  async function download(native) {
+    buttons.forEach(b => b.disabled = true)
+    status.textContent = '正在从网站取最新发布版…'
+    try {
+      const response = await fetch(new URL('./PT-Monitor-4.txt', location.href), {cache:'no-store', credentials:'omit', redirect:'error'})
+      if (!response.ok) throw new Error('release HTTP '+response.status)
+      const script = await response.text()
+      const match = script.slice(0,512).match(/^\/\/ PT Monitor (\d+\.\d+\.\d+)\s*•\s*resource\s*\|\s*watch-live\s*$/m)
+      if (!match || !script.startsWith('// Variables used by Scriptable.') || script.length < 10000 || !script.includes('Script.complete()')) throw new Error('invalid release')
+      const file = native
+        ? new Blob([JSON.stringify({name:'PT-Monitor',script,icon:{color:'blue',glyph:'chart-line'},always_run_in_app:false,share_sheet_inputs:[]})], {type:'application/octet-stream'})
+        : new Blob([script], {type:'application/octet-stream'})
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(file)
+      link.download = native ? 'PT-Monitor.scriptable' : 'PT-Monitor.js'
+      document.body.append(link)
+      link.click()
+      const url = link.href
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url),60000)
+      version.textContent = match[1]
+      status.textContent = native ? '已发起下载：到「文件」共享给 Scriptable。' : '已发起下载：到「文件」用同名文件替换旧脚本。'
+    } catch {
+      status.textContent = '没有取到可用更新，未下载任何文件。请稍后重试。'
+    } finally {
+      buttons.forEach(b => b.disabled = false)
+    }
+  }
+  buttons[0].addEventListener('click', () => download(false))
+  buttons[1].addEventListener('click', () => download(true))
+})()
+</script></html>
