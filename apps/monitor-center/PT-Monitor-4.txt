@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: blue; icon-glyph: chart-line;
-// PT Monitor 4.5.2 • resource | watch-live
+// PT Monitor 4.5.3 • resource | watch-live
 const fm=FileManager.local(), path=fm.joinPath(fm.documentsDirectory(),"pt-phone-v4.json")
 const ids=['gh-compute-usage','gh-artifacts','gh-cache','vps-memory','vps-disk','vps-cpu','cf-requests','cf-kv-write','cf-d1-read','cf-browser','five','week']
 let db={}
@@ -196,7 +196,7 @@ const secretbox=(()=>{const module={exports:{}},require=undefined,self={};
 
 return module.exports.secretbox})()
 const API='https://pt-universe-api.summer07-nanjolno.workers.dev/api/'
-const settings=base+'monitor-center/phone.html?v=452',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
+const settings=base+'monitor-center/phone.html?v=453',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
 const param=String(args.widgetParameter||'resource').trim().toLowerCase()
 let failure='',info=''
 function storeDB(){fm.writeString(path,JSON.stringify(db))}
@@ -218,6 +218,10 @@ async function refresh(force=false){
  const {data,expires}=await request('phone/snapshot',Keychain.get(device),false,force)
  if(!data?.at)throw Error('首次同步中，请稍后重试')
  const next={...db,expires,pollAt:data.pollAt,health:data.health,received:Date.now(),resource:retainCounters(db.resource,{at:data.at,values:data.values||{},times:data.times||{},lower:data.lower}),hot:data.hot,usage:data.usage}
+ const prior=pub.visa
+ rememberVisa(db.personal?.visaBulletin)
+ rememberVisa(data.personal?.visaBulletin)
+ if(prior!==pub.visa&&JSON.stringify(prior)!==JSON.stringify(pub.visa))fm.writeString(publicPath,JSON.stringify(pub))
  if(Object.prototype.hasOwnProperty.call(data,'personal'))next.personal=data.personal
  db=next
  const localQuota=readQuotaWindows();if(Keychain.contains(meter)&&(localQuota.source!=='AI-Usage-GPT'||localQuota.stale)){
@@ -235,6 +239,148 @@ async function refresh(force=false){
  storeDB()
  }catch(e){failure=e.message||'连接失败'}
 }
+// Local public data stays separate from paired resource snapshots.
+const publicPath=fm.joinPath(fm.documentsDirectory(),'pt-watch-public.json')
+let pub={}
+try{if(fm.fileExists(publicPath))pub=JSON.parse(fm.readString(publicPath))||{}}catch{}
+if(!pub.tide&&db.tide)pub.tide=db.tide
+function usableVisa(v){
+ return validAt(v?.observedAt)&&/^20\d\d-(0[1-9]|1[0-2])$/.test(v.month)&&shortDate(v.finalAction)!=='—'&&shortDate(v.datesForFiling)!=='—'
+}
+function rememberVisa(v){
+ if(!usableVisa(v))return
+ const old=pub.visa
+ if(!usableVisa(old)||v.month>old.month||v.month===old.month&&(v.checkedAt||v.observedAt)>=(old.checkedAt||old.observedAt))pub.visa=v
+}
+function currentVisa(){
+ const v=db.personal?.visaBulletin
+ rememberVisa(v)
+ if(!usableVisa(pub.visa))return v
+ const last=pub.visa
+ return Date.now()-(last.checkedAt||last.observedAt)>43200000||pub.visaError&&pub.visaAttempt>(last.checkedAt||last.observedAt)?{...last,status:'stale'}:last
+}
+async function readOfficialVisa(now){
+ // Same strict parser as personal-visa.mjs, bundled for a single paste in Scriptable.
+const ROOT='https://travel.state.gov'
+const PATH='/content/travel/en/legal/visa-law0/visa-bulletin'
+const VISA_BULLETIN_INDEX=ROOT+PATH+'.html'
+const MAX_BYTES=300000
+const monthNames=['january','february','march','april','may','june','july','august','september','october','november','december']
+const fail=reason=>Object.assign(Error(reason),{reason})
+const yymm=(y,m)=>y+'-'+String(m).padStart(2,'0')
+
+function paper(href){
+ if(typeof href!=='string'||href.length>250)return null
+ const path=href.startsWith(ROOT)?href.slice(ROOT.length):href
+ if(!path.startsWith(PATH+'/'))return null
+ const match=/^(20\d\d)\/visa-bulletin-for-([a-z]+)-(20\d\d)\.html$/.exec(path.slice(PATH.length+1))
+ if(!match)return null
+ const m=1+monthNames.indexOf(match[2]),y=Number(match[3])
+ if(!m||Number(match[1])!==y+(m>=10?1:0))return null
+ return {month:yymm(y,m),url:ROOT+path}
+}
+
+function findLatestVisaBulletin(html,now=Date.now()){
+ if(typeof html!=='string'||html.length>MAX_BYTES)throw fail('response_too_large')
+ const time=new Date(now),m=time.getUTCMonth()+1
+ // Allow next month's actual link, but never accept an unrelated future archive.
+ const max=m===12?yymm(time.getUTCFullYear()+1,1):yymm(time.getUTCFullYear(),m+1)
+ let latest=null
+ const anchors=/<a\b[^<>]{0,1200}?\bhref\s*=\s*(["'])([^"'<>]{1,250})\1/gi
+ for(const a of html.matchAll(anchors)){
+  if(!a[2].includes('/visa-bulletin-for-'))continue
+  const p=paper(a[2])
+  if(p&&p.month<=max&&(!latest||p.month>latest.month))latest=p
+ }
+ if(!latest)throw fail('index_unrecognized')
+ return latest
+}
+
+const text=s=>s.replace(/<[^>]{1,500}>/g,' ').replace(/&(?:nbsp|#160|#xa0);/gi,' ')
+ .replace(/&(?:ndash|mdash|#8211|#8212|#x2013|#x2014);/gi,'-').replace(/\s+/g,' ').trim()
+const tight=s=>text(s).toUpperCase().replace(/[^A-Z0-9]/g,'')
+function cutoff(s){
+ const t=text(s).toUpperCase().replace(/\s/g,'')
+ if(t==='C'||t==='U')return t
+ const field=/^(\d{1,2})([A-Z]{3})(\d{2}|20\d{2})$/.exec(t)
+ if(!field)throw fail('cutoff_unrecognized')
+ const d=Number(field[1]),m=1+monthNames.findIndex(k=>k.slice(0,3).toUpperCase()===field[2])
+ const yy=Number(field[3]),y=field[3].length===2?(yy>=90?1900:2000)+yy:yy
+ const date=new Date(Date.UTC(y,m-1,d))
+ if(!m||!d||date.getUTCMonth()!==m-1||date.getUTCDate()!==d)throw fail('cutoff_unrecognized')
+ return date.toISOString().slice(0,10)
+}
+function firstChina(table){
+ let index=-1,found=null
+ for(const row of table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/gi)){
+  const cells=[...row[1].matchAll(/<(td|th)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi)]
+  if(!cells.length)continue
+  const family=tight(cells[0][3])
+  if(family==='EMPLOYMENTBASED'){
+   if(index>=0||cells.some(x=>/\b(?:rowspan|colspan)\s*=/i.test(x[2])))throw fail('table_unrecognized')
+   const headers=cells.map(x=>tight(x[3]))
+   index=headers.indexOf('CHINAMAINLANDBORN')
+   if(index<1||headers.lastIndexOf('CHINAMAINLANDBORN')!==index)throw fail('table_unrecognized')
+  }else if(index>=0&&family==='1ST'){
+   if(!cells[index]||found||cells.some(x=>/\b(?:rowspan|colspan)\s*=/i.test(x[2])))throw fail('table_unrecognized')
+   found=cutoff(cells[index][3])
+  }
+ }
+ if(!found)throw fail('table_unrecognized')
+ return found
+}
+
+function parseVisaBulletin(html,expected){
+ if(typeof html!=='string'||html.length>MAX_BYTES)throw fail('response_too_large')
+ const m=/^(20\d\d)-(0[1-9]|1[0-2])$/.exec(expected)
+ if(!m)throw fail('title_mismatch')
+ const titles=[...html.matchAll(/<h1\b[^>]*>([^<]{1,160})<\/h1\s*>/gi)].map(x=>text(x[1]).toLowerCase()).filter(x=>x.startsWith('visa bulletin for '))
+ if(titles.length!==1||titles[0]!=='visa bulletin for '+monthNames[Number(m[2])-1]+' '+m[1])throw fail('title_mismatch')
+ const headings=[]
+ const markers={
+  'AFINALACTIONDATESFOREMPLOYMENTBASEDPREFERENCECASES':'finalAction',
+  'BDATESFORFILINGOFEMPLOYMENTBASEDVISAAPPLICATIONS':'datesForFiling'
+ }
+ for(const p of html.matchAll(/<(p|h[2-5])\b[^>]{0,240}>([\s\S]{0,360}?)<\/\1\s*>/gi)){
+  const key=markers[tight(p[2])]
+  if(key)headings.push({key,end:p.index+p[0].length})
+ }
+ if(headings.length!==2||headings[0].key!=='finalAction'||headings[1].key!=='datesForFiling')throw fail('table_unrecognized')
+ const lower=html.toLowerCase(),out={}
+ for(let i=0;i<headings.length;i++){
+  const h=headings[i],start=lower.indexOf('<table',h.end),end=lower.indexOf('</table>',start)
+  if(start<0||end<0||start-h.end>7000||end-start>24000||(i===0&&end>=headings[1].end))throw fail('table_unrecognized')
+  out[h.key]=firstChina(html.slice(start,end))
+ }
+ return out
+}
+
+
+ async function html(url){
+  const r=new Request(url)
+  r.timeoutInterval=6;r.onRedirect=()=>null
+  const body=await r.loadString()
+  if(r.response.statusCode!==200)throw fail('HTTP '+r.response.statusCode)
+  return body
+ }
+ const paperInfo=findLatestVisaBulletin(await html(VISA_BULLETIN_INDEX),now)
+ if(pub.visa?.month>paperInfo.month)throw fail('index_regressed')
+ const dates=parseVisaBulletin(await html(paperInfo.url),paperInfo.month)
+ return {...paperInfo,...dates,status:'ok',observedAt:now,checkedAt:now}
+}
+async function syncPublic(){
+ const now=Date.now(),v=db.personal?.visaBulletin
+ const before=JSON.stringify(pub)
+ rememberVisa(v)
+ const needs=!usableVisa(v)||v.status!=='ok'||now-(v.checkedAt||v.observedAt)>43200000
+ const tasks=[refreshTides()]
+ if(needs&&(!pub.visaAttempt||now-pub.visaAttempt>=(pub.visaError?3600000:21600000))){
+  pub.visaAttempt=now
+  tasks.push(readOfficialVisa(now).then(value=>{rememberVisa(value);pub.visaError=''}).catch(e=>{pub.visaError=e.reason||'网络请求失败'}))
+ }
+ await Promise.all(tasks)
+ if(JSON.stringify(pub)!==before)fm.writeString(publicPath,JSON.stringify(pub))
+}
 const noaa='https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=9447427'
 const ptFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 function validAt(at){return Number.isSafeInteger(at)&&at>0&&at<8640000000000000}
@@ -244,8 +390,8 @@ function ptTime(at,dateOnly=false){
  return p.month+'/'+p.day+(dateOnly?'':' '+p.hour+':'+p.minute)
 }
 function nextTides(now=Date.now()){
- const q=db.tide
- if(!validAt(q?.checkedAt)||now<q.checkedAt||now-q.checkedAt>=43200000||!Array.isArray(q.rows))return []
+ const q=pub.tide
+ if(!validAt(q?.checkedAt)||now<q.checkedAt||!Array.isArray(q.rows))return []
  return ['H','L'].map(type=>q.rows.find(r=>r?.type===type&&validAt(r.at)&&r.at>=now&&Number.isFinite(r.height))).filter(Boolean)
 }
 function roadRows(row,now=Date.now()){
@@ -288,7 +434,7 @@ function glanceRows(demo=false){
 }
 function personalRows(demo=false){
  if(demo)return [['周末封路与施工','有 2 条公告 · 1 封路 / 1 施工','WSDOT · 示例',2],['钓鱼潮汐 · Edmonds','高 12/19 15:35 · 低 12/19 22:40','NOAA · 示例',1],['绿卡排期 · EB-1 中国','A 2023-01-01    B 2023-06-01','示例 · 非实际排期',1]]
- const {traffic,visaBulletin:v}=db.personal||{},r=traffic
+ const r=db.personal?.traffic,v=currentVisa()
  const now=Date.now(),roads=roadRows(r,now),window=validAt(r?.windowEnd)&&now<r.windowEnd,known=validAt(r?.observedAt)&&Array.isArray(r?.events)
  const n=roads.filter(e=>e.kind==='closure').length
  const total=Math.max(roads.length,Number.isSafeInteger(r?.total)&&r.total>=0?r.total:0)
@@ -301,16 +447,18 @@ function personalRows(demo=false){
  const visaKnown=validAt(v?.observedAt)&&/^\d{4}-\d{2}$/.test(v?.month||'')
  return [
   ['周末封路与施工',road,window&&known?'WSDOT · '+ptTime(r.observedAt):'WSDOT · 西雅图东区',tone],
-  ['钓鱼潮汐 · Edmonds',tideText||'在 Scriptable 菜单查潮位',tide.length?'NOAA · '+ptTime(db.tide.checkedAt):'NOAA · 按需',tide.length?1:0],
-  ['绿卡排期 · EB-1 中国',visaKnown?'A '+shortDate(v.finalAction)+'    B '+shortDate(v.datesForFiling)+(v.status==='ok'?'':' · 旧'):(v?.status==='unavailable'?'暂不可用 · 请看官方公告':'待首次检查'),visaKnown?v.month+' · '+ptTime(v.observedAt,true):'美国国务院',visaKnown&&v.status==='ok'?1:v?2:0]
+  ['钓鱼潮汐 · Edmonds',tideText||pub.tideError||'等待自动更新',tide.length?'NOAA · '+ptTime(pub.tide.checkedAt):'NOAA · 自动',tide.length?1:0],
+  ['绿卡排期 · EB-1 中国',visaKnown?'A '+shortDate(v.finalAction)+'    B '+shortDate(v.datesForFiling)+(v.status==='ok'?'':' · 旧'):(pub.visaError?'官网读取失败 · 1h 后重试':'等待自动更新'),visaKnown?v.month+' · '+ptTime(v.observedAt,true):'美国国务院',visaKnown&&v.status==='ok'?1:v?2:0]
  ]
 }
-async function queryTides(){
+async function refreshTides(){
  const now=Date.now(),day=at=>new Date(at).toISOString().slice(0,10).replace(/-/g,'')
- if(nextTides(now).length<2){
+ if(nextTides(now).length===2&&now-pub.tide.checkedAt<43200000)return
+ if(!pub.tideAttempt||now-pub.tideAttempt>=3600000){
+  pub.tideAttempt=now
   try{
    const q=new Request('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date='+day(now)+'&end_date='+day(now+172800000)+'&station=9447427&product=predictions&datum=MLLW&time_zone=gmt&interval=hilo&units=english&application=PTMonitor&format=json')
-   q.timeoutInterval=10;q.onRedirect=()=>null
+   q.timeoutInterval=6;q.onRedirect=()=>null
    const response=JSON.parse(await q.loadString())
    if(q.response.statusCode!==200||!Array.isArray(response.predictions))throw Error('NOAA')
    const rows=response.predictions.flatMap(entry=>{
@@ -320,12 +468,16 @@ async function queryTides(){
     return validAt(at)&&at>=now&&Math.abs(height)<100?[{at,height,type}]:[]
    }).sort((a,b)=>a.at-b.at)
    if(!rows.some(x=>x.type==='H')||!rows.some(x=>x.type==='L'))throw Error('NOAA')
-   db.tide={checkedAt:now,rows:rows.slice(0,12)};storeDB()
-  }catch{}
+   pub.tide={checkedAt:now,rows:rows.slice(0,12)};pub.tideError=''
+  }catch{pub.tideError='NOAA 暂无预报'}
  }
+}
+async function queryTides(){
+ await refreshTides()
+ fm.writeString(publicPath,JSON.stringify(pub))
  const rows=nextTides(),a=new Alert()
  a.title='NOAA · Edmonds 潮位预报'
- a.message=rows.length?rows.map(x=>(x.type==='H'?'高潮 ':'低潮 ')+ptTime(x.at)+' · '+x.height.toFixed(2)+' ft').join('\n')+'\n读取 '+ptTime(db.tide.checkedAt)+' · 美西时间 / MLLW\n不是海况或安全预警。':'暂时没有可用的潮位预报。请到 NOAA 官方站点查询。'
+ a.message=rows.length?rows.map(x=>(x.type==='H'?'高潮 ':'低潮 ')+ptTime(x.at)+' · '+x.height.toFixed(2)+' ft').join('\n')+'\n读取 '+ptTime(pub.tide.checkedAt)+' · 美西时间 / MLLW\n不是海况或安全预警。':'暂时没有可用的潮位预报。请到 NOAA 官方站点查询。'
  a.addAction('打开 NOAA 官方站点');a.addCancelAction('关闭');if(await a.presentAlert()===0)Safari.open(noaa)
 }
 async function personalDetails(){
@@ -344,7 +496,7 @@ async function popup(title,message){
  const a=new Alert();a.title=title;a.message=message;a.addAction('好');await a.presentAlert()
 }
 async function menu(){
- const a=new Alert();a.title='PT Monitor 4.5.2'
+ const a=new Alert();a.title='PT Monitor 4.5.3'
  const sources={cloudflare:'Cloudflare',billing:'GitHub 账单',storage:'GitHub 存储',browser:'Browser'}
  const problems={needs_authorization:'未配置后台凭据',authorization_required:'后台凭据或权限不足',missing_limit:'套餐额度未配置',unavailable:'接口无数据',rate_limited:'请求受限',response_too_large:'响应过大'}
  const diagnostics=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
@@ -353,6 +505,7 @@ async function menu(){
  options.forEach(t=>a.addAction(t));a.addCancelAction('关闭');const i=await a.presentSheet()
  if(i<0)return
  if(i===10)return queryTides()
+ if(i===4||i===11)await syncPublic()
  if(i===11)return personalDetails()
  if(i===9)return popup('资源采样时间 · 本地时间',counterNote())
  if(i===1)return Safari.open(settings)
@@ -373,23 +526,24 @@ async function menu(){
  }
  }
  if([0,2,5].includes(i)){
- failure='';info='';await refresh(true)
+ failure='';info='';await refresh(true);await syncPublic()
  if(failure)return popup('同步失败',failure+'。已保留本机记录。')
  const [roads,tide,visa]=personalRows(),g=glanceRows()
  const readings=Object.entries(db.usage||{}).filter(([k])=>['cf-requests','cf-kv-write','cf-d1-read'].includes(k)).map(([k,v])=>k+' '+v.used+' / '+v.limit)
  const issues=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
  const gh=db.resource?.times?.['gh-compute-usage']
- return popup('同步结果 · 4.5.2',[roads[1],g.routes.map(x=>x.road+' '+x.label).join(' · '),roads[2],visa[1]+' · '+visa[2],tide[1],db.pollAt?'后台采样 '+ptTime(db.pollAt):'等待后台采样',gh?'GitHub Actions 采样 '+ptTime(gh):'GitHub Actions 暂无读数',...issues,...readings,readings.length?'':'Cloudflare 暂无当日用量',db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',info,quotaNote()].filter(Boolean).join('\n'))
+ return popup('同步结果 · 4.5.3',[roads[1],g.routes.map(x=>x.road+' '+x.label).join(' · '),roads[2],visa[1]+' · '+visa[2],pub.visaError?'国务院官网 · '+pub.visaError:'',tide[1],db.pollAt?'后台采样 '+ptTime(db.pollAt):'等待后台采样',gh?'GitHub Actions 采样 '+ptTime(gh):'GitHub Actions 暂无读数',...issues,...readings,readings.length?'':'Cloudflare 暂无当日用量',db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',info,quotaNote()].filter(Boolean).join('\n'))
  }
  if(i===6){
  const b=new Alert();b.title='移除本机凭据？';b.message='如需远端撤销，请在设置页点撤销设备。';b.addDestructiveAction('移除');b.addCancelAction('取消')
- if(await b.presentAlert()===0){for(const k of [device,meter])if(Keychain.contains(k))Keychain.remove(k);db={};storeDB()}return
+ if(await b.presentAlert()===0){if(fm.fileExists(publicPath))fm.remove(publicPath);for(const k of [device,meter])if(Keychain.contains(k))Keychain.remove(k);db={};storeDB()}return
  }
  await widget(i===4||i===8,i>=7).presentMedium()
 }
 if(config.runsInWidget){
  const demo=param.endsWith('-demo')
  if(!demo)await refresh()
+ if(!demo&&['watch','watch-live'].includes(param))await syncPublic()
  Script.setWidget(widget(['watch','watch-live','watch-demo'].includes(param),demo))
 }else{
  try{await refresh();await menu()}catch(e){await popup('PT Monitor',e.message||'连接失败')}

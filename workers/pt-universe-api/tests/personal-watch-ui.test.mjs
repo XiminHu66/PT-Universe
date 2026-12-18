@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-test('Scriptable widget draws all modes with no automatic NOAA or additional quota queries',async ()=>{
+test('Scriptable widget draws all modes with automatic cached NOAA and bounded fallback for missing bulletins',async ()=>{
  const code=fs.readFileSync(new URL('../../../apps/monitor-center/PT-Monitor-4.txt',import.meta.url),'utf8')
  const now=Date.now(),drawn=[],requests=[],save=[],shown=[],safari=[]
  const season=new Date(now+6*3600000).toISOString().slice(0,16).replace('T',' ')
@@ -27,6 +27,13 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
    if(this.url.endsWith('/phone/snapshot'))assert.equal(this.headers['X-PT-Refresh'],cfg.menu===2?'manual':undefined)
    if(this.url.endsWith('/phone/snapshot'))return JSON.stringify({data:{at:now,personal:p,values:{},times:{}},expires:now+86400000})
    if(this.url.includes('noaa.gov'))return JSON.stringify({predictions:[{t:season,v:'10.78',type:'H'},{t:later,v:'0.75',type:'L'}]})
+   if(this.url.startsWith('https://travel.state.gov/')){
+    assert.equal(this.headers,undefined)
+    if(cfg.offline)throw Error('offline')
+    if(this.url.endsWith('visa-bulletin.html'))return '<a href="/content/travel/en/legal/visa-law0/visa-bulletin/2026/visa-bulletin-for-july-2026.html">July</a>'
+    const table=d=>'<table><tr><th>Employment-Based</th><th>China-mainland born</th></tr><tr><td>1st</td><td>'+d+'</td></tr></table>'
+    return '<h1>Visa Bulletin for July 2026</h1><p>A. Final Action Dates for Employment Based Preference Cases</p>'+table('05MAY23')+'<p>B. Dates for Filing of Employment Based Visa Applications</p>'+table('01JUL24')
+   }
    assert.fail('unexpected '+this.url)
   }
  }
@@ -34,19 +41,19 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
   Intl, Date, console,
   args:{get widgetParameter(){return cfg.mode}},
   config:{get runsInWidget(){return cfg.run}},
-  FileManager:{local:()=>({documentsDirectory:()=>'',joinPath:(_,s)=>s,fileExists:s=>s==='pt-phone-v4.json'&&!!q.db,readString:()=>q.db,writeString:(_,s)=>{q.db=s;save.push(s)}})},
+  FileManager:{local:()=>({documentsDirectory:()=>'',joinPath:(_,s)=>s,fileExists:s=>!!q[s],readString:s=>q[s],writeString:(k,s)=>{q[k]=s;save.push(s)}})},
   Keychain:{contains:k=>k==='pt.monitor.v4.device',get:()=>'synthetic'},
   Script:{setWidget(){},complete(){}}, URLScheme:{forRunningScript:()=>''}, ListWidget:class{setPadding(){} addImage(){return {applyFittingContentMode(){},centerAlignImage(){}}}},
   Color:class{},Rect:class{},Size:class{},DrawContext:FauxDraw, Font:{boldSystemFont(){},systemFont(){}}, Image:{fromData(){}},Data:{fromBase64String(){}}, Alert:FauxAlert, Request:FauxRequest,Safari:{open:u=>safari.push(u)}
  }
  const run=()=>vm.runInNewContext('(async()=>{'+code+'})()',mocks)
  await run()
- assert.equal(requests.length,1)
+ assert.equal(requests.length,2)
  assert.equal(requests[0].endsWith('/phone/snapshot'),true)
  assert(drawn.some(t=>t.includes('32 条相关公告')))
  for(const wanted of ['I-405 南向','I-90 东向','I-5 北向','NE 160th','Factoria Blvd','NE 130th–145th','周六 22:00'])assert(drawn.includes(wanted),wanted)
  assert(drawn.some(t=>t.includes('A 2023-01-01    B 2023-06-01')))
- assert(drawn.some(t=>t.includes('在 Scriptable 菜单查潮位')))
+ assert(drawn.some(t=>t.startsWith('高 ')&&t.includes('低 ')))
  cfg.run=false;cfg.menu=10
  await run();await run()
  assert.equal(requests.filter(r=>r.includes('noaa.gov')).length,1)
@@ -72,4 +79,19 @@ test('Scriptable widget draws all modes with no automatic NOAA or additional quo
  assert.equal(requests.length,3)
  assert(shown.at(-1).includes('I-405')&&shown.at(-1).includes('32 条相关公告')&&shown.at(-1).includes('A 2023-01-01'),shown.at(-1))
  assert(shown.at(-1).includes('Cloudflare 暂无当日用量'))
+
+ p.visaBulletin={status:'unavailable'}
+ delete q['pt-watch-public.json'];delete q['pt-phone-v4.json']
+ await run()
+ assert(shown.at(-1).includes('A 2023-05-05    B 2024-07-01'),shown.at(-1))
+ assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,2)
+ await run()
+ assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,2)
+ const cache=JSON.parse(q['pt-watch-public.json'])
+ cache.visaAttempt=now-7*3600000
+ q['pt-watch-public.json']=JSON.stringify(cache)
+ cfg.offline=true
+ await run();await run()
+ assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,3)
+ assert(shown.at(-1).includes('A 2023-05-05    B 2024-07-01 · 旧'))
 })
