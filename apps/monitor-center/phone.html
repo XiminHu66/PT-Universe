@@ -1,20 +1,29 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>PT Monitor · 设备与同步</title>
-<style>body{margin:0 auto;padding:24px 16px 70px;max-width:780px;background:#f2f5fa;color:#122136;font:15px/1.6 system-ui}section{background:white;padding:18px;border:1px solid #dfe6f0;border-radius:18px;margin:14px 0}h1,h2,p{margin:0 0 10px}h2{font-size:18px}a{color:#075eb2;text-decoration:none}p,small{color:#53647b}button,input{padding:10px;font:inherit;border:1px solid #d4deeb;border-radius:10px;margin:3px 4px 6px 0}button{cursor:pointer;background:#115bc9;color:white;border:0;font-weight:600}button.alt{background:#eaf1ff;color:#104ca6}button:disabled{opacity:.45}input{max-width:40%;background:white}#notice{position:sticky;top:0;background:#e3efff;color:#18416b;padding:10px;border-radius:10px;z-index:1}#code{font:14px monospace;width:95%;max-width:95%}#usage{font-variant-numeric:tabular-nums}#usage div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #e3e9f1}#src{width:95%;height:100px}</style>
+<style>body{margin:0 auto;padding:24px 16px 70px;max-width:780px;background:#f2f5fa;color:#122136;font:15px/1.6 system-ui}section{background:white;padding:18px;border:1px solid #dfe6f0;border-radius:18px;margin:14px 0}h1,h2,p{margin:0 0 10px}h2{font-size:18px}a{color:#075eb2;text-decoration:none}p,small{color:#53647b}button,input{padding:10px;font:inherit;border:1px solid #d4deeb;border-radius:10px;margin:3px 4px 6px 0}button{cursor:pointer;background:#115bc9;color:white;border:0;font-weight:600}button.alt{background:#eaf1ff;color:#104ca6}button:disabled{opacity:.45}input{max-width:40%;background:white}#notice{position:sticky;top:0;background:#e3efff;color:#18416b;padding:10px;border-radius:10px;z-index:1}#code{font:14px monospace;width:95%;max-width:95%}#usage{font-variant-numeric:tabular-nums}#usage div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #e3e9f1}#src{width:95%;height:100px}.dur{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}.dur input{display:block;width:90%;max-width:100%;box-sizing:border-box;font-size:16px}.dur small{display:block;font-size:12px}#hint{color:#1254a7;font-weight:600}#notice{overflow-wrap:anywhere}button{font-size:16px}#pair{background:#007762}#code{box-sizing:border-box}#guide{margin:12px 0}summary{cursor:pointer;color:#075eb2}ol{padding-left:20px}li{margin-bottom:8px}</style>
 <a href="./">← 商品与酒店管理</a>　<a href="../resource-center/">资源概览 ↗</a>
-<h1>PT Monitor</h1><div id="notice">检查当前会话…</div>
-<section><h2>01　连接后台</h2><p id="sessions"></p>
+<h1>PT Monitor <small>4.1</small></h1><div id="notice">正在加载 4.1 · 若长时间未变化，请刷新并允许本站脚本。</div>
+<details id="guide"><summary>首次连接 · 完整教程和常见问题</summary><ol>
+<li>用 iPhone Safari 打开本页，点「复制完整 Scriptable 脚本」，在 Scriptable 新建或替换脚本，保存为 PT-Monitor。复制脚本无需登录。</li>
+<li>回到同一个 Safari 标签页，点配对区的登录按钮。监控中心和资源概览都显示已登录后，即可生成配对码。也可以只在电脑完成两项登录，通过自己的安全剪贴板将配对码转到手机。</li>
+<li>设定天数和分钟数，点「生成配对码」，确认已复制。此码不要发给任何人。运行手机脚本，点「配对」，粘贴并连接。无需输入网站密码。</li>
+<li>回来点「检查设备状态」，核对到期时间。添加两个中号 Scriptable 小组件，选相同脚本，参数分别填 resource 和 watch-live。更换授权时长需重新生成并兑换，旧设备在兑换成功时才失效。</li>
+<li>电脑登录本页可保存航线与排期。商品和酒店点顶部管理入口。组件约每 30 分钟尝试同步，受 iOS 调度影响。Codex 为可选独立连接。</li>
+<li>遇到登录循环，先退出内嵌浏览器，改用同一 Safari 普通标签页，允许临时存储。若登录跳回原面板，请点「手机同步」。若提示网络错误点重试。若新码过期，重新生成并复制。</li>
+<li>已配对但数字空白时，先在资源概览核对数据源是否有实际采样，再等待下一轮后台快照。可在脚本里点「立即同步并检查用量」。撤销后手机可能仍显示本机缓存，可在脚本菜单移除。</li>
+</ol></details><section><h2>01　连接后台</h2><p id="sessions"></p>
 <button id="monitor">登录监控中心</button><button id="resource" class="alt">登录资源概览</button>
-<p>在同一标签页完成两项授权。返回面板后点「手机同步」。已有登录可复用。</p>
+<p>始终在同一标签页操作。授权后自动返回。若停留在面板，请点顶部「手机同步」。</p>
 </section>
 <section><h2>02　iPhone 配对</h2><p id="device"></p>
-<button id="copy">复制完整 Scriptable 脚本</button><button id="pair" disabled>生成配对码</button><button id="revoke" class="alt" disabled>撤销设备</button>
-<textarea id="src" hidden readonly></textarea><input hidden readonly id="code">
-<p>在 Scriptable 粘贴脚本并运行，选择「配对」。复制上方配对码后在手机粘贴。5 分钟内仅可兑换一次。新设备配对成功后旧设备失效。不要分享配对码。</p></section>
+<div class="dur"><label>设备授权天数<input id="days" type="number" min="1" max="365" step="1" inputmode="numeric" value="90" required><small>1–365 天，从兑换时算起</small></label><label>配对码有效分钟<input id="minutes" type="number" min="1" max="30" step="1" inputmode="numeric" value="5" required><small>1–30 分钟，仅用一次</small></label></div>
+<p id="hint" role="status"></p><button id="copy">复制完整 Scriptable 脚本</button><button id="pair">生成配对码</button><button id="revoke" class="alt" disabled>撤销设备</button>
+<textarea id="src" hidden readonly></textarea><input hidden readonly id="code" aria-label="一次性配对码"><button id="again" hidden>复制配对码</button><button id="check" class="alt">检查设备状态</button>
+<p>在 Scriptable 粘贴脚本并运行，选择「配对」。复制上方配对码后在手机粘贴。新码生成后，上一枚未使用的码失效。新设备配对成功后旧设备失效。不要分享配对码。</p></section>
 <section><h2>03　Personal Watch</h2><p><a href="./">管理商品和酒店 ↗</a>　以下两项为手动记录，每组留空可清除。</p>
 <form id="edit">航线及美元报价<br><input id="route" placeholder="SEA-DFW" maxlength="7"><input id="price" type="number" min="0" max="99999" step=".01" placeholder="美元"><br>
 EB-1 中国表 A　<a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">官方公告 ↗</a><br>
 <input id="month" type="month"><input id="date" placeholder="YYYY-MM-DD 或 C / U" maxlength="10"><br><button id="save" disabled>保存到后台</button></form></section>
 <section><h2>04　Cloudflare 当日用量</h2><p>UTC 日界 · 官方 Analytics 样本对比免费额度。点击读取复用资源页缓存，缓存缺失或过期会查询官方服务。组件不会触发此查询。</p>
 <button id="read" disabled>读取用量</button> <button id="report" class="alt" disabled>复制脱敏报告</button><div id="usage"></div></section>
-<script type="module" src="phone.mjs"></script></html>
+<script type="module" src="phone.mjs?v=41"></script></html>
