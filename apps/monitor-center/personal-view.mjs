@@ -34,7 +34,7 @@ export function visaDate(value){
 export function tideEndpoint(now=Date.now()){
  const utcDay=value=>new Date(value).toISOString().slice(0,10).replace(/-/g,'')
  const q=new URLSearchParams({begin_date:utcDay(now),end_date:utcDay(now+172800000),station:'9447427',product:'predictions',datum:'MLLW',time_zone:'gmt',interval:'hilo',units:'english',application:'PTMonitor',format:'json'})
- return 'https://tidesandcurrents.noaa.gov/api/datagetter?'+q
+ return 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?'+q
 }
 export function decodeTides(data,now=Date.now()){
  const rows=(Array.isArray(data?.predictions)?data.predictions:[]).flatMap(entry=>{

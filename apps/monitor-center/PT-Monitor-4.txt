@@ -247,7 +247,7 @@ async function queryTides(){
  const now=Date.now(),day=at=>new Date(at).toISOString().slice(0,10).replace(/-/g,'')
  if(nextTides(now).length<2){
   try{
-   const q=new Request('https://tidesandcurrents.noaa.gov/api/datagetter?begin_date='+day(now)+'&end_date='+day(now+172800000)+'&station=9447427&product=predictions&datum=MLLW&time_zone=gmt&interval=hilo&units=english&application=PTMonitor&format=json')
+   const q=new Request('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date='+day(now)+'&end_date='+day(now+172800000)+'&station=9447427&product=predictions&datum=MLLW&time_zone=gmt&interval=hilo&units=english&application=PTMonitor&format=json')
    q.timeoutInterval=10;q.onRedirect=()=>null
    const response=JSON.parse(await q.loadString())
    if(q.response.statusCode!==200||!Array.isArray(response.predictions))throw Error('NOAA')

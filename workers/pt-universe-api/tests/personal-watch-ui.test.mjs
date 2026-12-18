@@ -29,7 +29,7 @@ test('uses exact authoritative link hosts and canonical date placeholders',()=>{
 test('NOAA parser preserves signed heights, converts UTC unambiguously and expires client cache',()=>{
  const now=Date.parse('2026-12-19T20:00Z')
  const q=new URL(tideEndpoint(now))
- assert.equal(q.hostname,'tidesandcurrents.noaa.gov')
+ assert.equal(q.hostname,'api.tidesandcurrents.noaa.gov')
  assert.equal(q.searchParams.get('time_zone'),'gmt')
  assert.equal(q.searchParams.get('station'),'9447427')
  assert.equal(q.searchParams.get('interval'),'hilo')
