@@ -14,6 +14,7 @@ test('Scriptable widget draws all modes with automatic cached NOAA and bounded f
   visaBulletin:{status:'ok',month:'2026-12',observedAt:now-50000,finalAction:'2023-08-01'}
  }
  class FauxDraw {
+  addPath(){} fillPath(){} setStrokeColor(){} setLineWidth(){} strokePath(){}
   setFillColor(){} fillRect(){} fillEllipse(){} setTextColor(){} setFont(){} setTextAlignedRight(){} setTextAlignedLeft(){} setTextAlignedCenter(){}
   drawTextInRect(s){drawn.push(s)} drawImageInRect(){} getImage(){return {}}
  }
@@ -48,13 +49,13 @@ test('Scriptable widget draws all modes with automatic cached NOAA and bounded f
   }
  }
  const mocks={
-  Intl, Date:class extends Date{static now(){return now}}, console,
+  Timer:{schedule:(t,repeats,fn)=>setTimeout(fn,1)},Intl, Date:class extends Date{static now(){return now}}, console,
   args:{get widgetParameter(){return cfg.mode}},
   config:{get runsInWidget(){return cfg.run}},
-  FileManager:{local:()=>({documentsDirectory:()=>'',joinPath:(_,s)=>s,fileExists:s=>!!q[s],readString:s=>q[s],writeString:(k,s)=>{q[k]=s;save.push(s)}})},
+  FileManager:{local:()=>({documentsDirectory:()=>'',joinPath:(_,s)=>s,fileExists:s=>!!q[s],readString:s=>q[s],copy:(a,b)=>{if(q[b])throw Error('exists');q[b]=q[a]},remove:k=>delete q[k],writeString:(k,s)=>{q[k]=s;save.push(s)}})},
   Keychain:{contains:k=>k==='pt.monitor.v4.device',get:()=>'synthetic'},
   Script:{setWidget(){},complete(){}}, URLScheme:{forRunningScript:()=>''}, ListWidget:class{setPadding(){} addImage(){return {applyFittingContentMode(){},centerAlignImage(){}}}},
-  Color:class{},Rect:class{},Size:class{},DrawContext:FauxDraw, Font:{boldSystemFont(){},systemFont(){}}, Image:{fromData(){}},Data:{fromBase64String(){}}, Alert:FauxAlert, Request:FauxRequest,Safari:{open:u=>safari.push(u)}
+  Point:class{},Path:class{move(){}addLine(){}addRoundedRect(){}},Color:class{},Rect:class{},Size:class{},DrawContext:FauxDraw, Font:{boldSystemFont(){},systemFont(){}}, Image:{fromData(){}},Data:{fromBase64String(){}}, Alert:FauxAlert, Request:FauxRequest,Safari:{open:u=>safari.push(u)}
  }
  const run=()=>vm.runInNewContext('(async()=>{'+code+'})()',mocks)
  await run()
@@ -119,4 +120,23 @@ test('Scriptable widget draws all modes with automatic cached NOAA and bounded f
  await run()
  assert(result().includes('2023-08-01 · 2026-12 · 缓存'),result())
  assert(!drawn.some(x=>x.includes('表 B')))
+ cfg.offline=false;cfg.run=true;cfg.menu=-1
+ const runMode=(family,param)=>vm.runInNewContext('(async()=>{'+code+'})()',{...mocks,config:{runsInWidget:true,widgetFamily:family},args:{widgetParameter:param}})
+ for(const largeFirst of [false,true]){
+  for(const k of Object.keys(q))delete q[k]
+  requests.length=0;drawn.length=0
+  p.visaBulletin={status:'ok',month:'2026-12',observedAt:now,finalAction:'2023-08-01'}
+  q['pt-monitor-snapshot.lock']=(now-90000)+'-abandoned'
+  const modes=[['medium','resource'],['medium','watch-live'],['large','']]
+  if(largeFirst)modes.reverse()
+  await Promise.all(modes.map(args=>runMode(...args)))
+  assert.equal(requests.filter(r=>r.endsWith('/phone/snapshot')).length,1)
+  assert.equal(requests.filter(r=>r.includes('noaa.gov')).length,1)
+  assert.equal(requests.length,2)
+  assert.equal(drawn.filter(t=>t==='Resource Monitor').length,2)
+  assert.equal(drawn.filter(t=>t==='Personal Watch').length,2)
+  assert.equal(drawn.filter(t=>t==='2023-08-01').length,2)
+  assert.deepEqual(Object.keys(q).sort(),['pt-phone-v4.json','pt-watch-public.json'])
+  await runMode('large','');assert.equal(requests.length,2)
+ }
 })

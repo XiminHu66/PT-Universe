@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: blue; icon-glyph: chart-line;
-// PT Monitor 4.5.4 • resource | watch-live
+// PT Monitor 4.6.0 • resource | watch-live | large
 const fm=FileManager.local(), path=fm.joinPath(fm.documentsDirectory(),"pt-phone-v4.json")
 const ids=['gh-compute-usage','gh-artifacts','gh-cache','vps-memory','vps-disk','vps-cpu','cf-requests','cf-kv-write','cf-d1-read','cf-browser','five','week']
 let db={}
@@ -196,8 +196,9 @@ const secretbox=(()=>{const module={exports:{}},require=undefined,self={};
 
 return module.exports.secretbox})()
 const API='https://pt-universe-api.summer07-nanjolno.workers.dev/api/'
-const settings=base+'monitor-center/phone.html?v=454',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
-const param=String(args.widgetParameter||'resource').trim().toLowerCase()
+const settings=base+'monitor-center/phone.html?v=460',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
+const large=config.runsInWidget&&config.widgetFamily==='large'
+const param=large?'resource':String(args.widgetParameter||'resource').trim().toLowerCase()
 let failure='',info=''
 function storeDB(){fm.writeString(path,JSON.stringify(db))}
 async function request(p,key,post=false,manual=false){
@@ -211,17 +212,44 @@ async function request(p,key,post=false,manual=false){
  if(r.response.statusCode!==200)throw Error('后台 HTTP '+r.response.statusCode)
  return JSON.parse(raw)
 }
+// Exclusive local copy fails if another widget already holds the same lease.
+// Waiters read its cache, never start a competing request. Recover after a killed extension.
+function readCache(file,prior){
+ try{return fm.fileExists(file)?JSON.parse(fm.readString(file))||prior:prior}catch{return prior}
+}
+async function shareRead(kind,job,reload){
+ const lock=fm.joinPath(fm.documentsDirectory(),'pt-monitor-'+kind+'.lock')
+ const token=Date.now()+'-'+Math.random().toString(36).slice(2),tmp=lock+'.'+token
+ const read=()=>{try{return fm.fileExists(lock)?fm.readString(lock):''}catch{return ''}}
+ const prior=read()
+ if(prior&&Date.now()-Number(prior.split('-')[0])>60000&&read()===prior){
+  try{fm.remove(lock)}catch{}
+ }
+ if(!fm.fileExists(lock)){
+  try{fm.writeString(tmp,token);fm.copy(tmp,lock)}catch{}
+  finally{try{if(fm.fileExists(tmp))fm.remove(tmp)}catch{}}
+ }
+ if(read()!==token){
+  for(let i=0;i<20&&fm.fileExists(lock);i++)await new Promise(done=>Timer.schedule(200,false,()=>done()))
+  reload()
+  return
+ }
+ try{reload();await job()}finally{try{if(read()===token)fm.remove(lock)}catch{}}
+}
 async function refresh(force=false){
+ if(!Keychain.contains(device)){failure='未配对';return}
+ if(!force&&Date.now()-db.received<(param==='resource'?900000:1800000))return
+ await shareRead('snapshot',()=>fetchSnapshot(force),()=>{db=readCache(path,db)})
+}
+async function fetchSnapshot(force){
  if(!Keychain.contains(device)){failure='未配对';return}
  if(!force&&Date.now()-db.received<(param==='resource'?900000:1800000))return
  try{
  const {data,expires}=await request('phone/snapshot',Keychain.get(device),false,force)
  if(!data?.at)throw Error('首次同步中，请稍后重试')
  const next={...db,expires,pollAt:data.pollAt,health:data.health,received:Date.now(),resource:retainCounters(db.resource,{at:data.at,values:data.values||{},times:data.times||{},lower:data.lower}),hot:data.hot,usage:data.usage}
- const prior=pub.visa
  rememberVisa(db.personal?.visaBulletin)
  rememberVisa(data.personal?.visaBulletin)
- if(prior!==pub.visa&&JSON.stringify(prior)!==JSON.stringify(pub.visa))fm.writeString(publicPath,JSON.stringify(pub))
  if(Object.prototype.hasOwnProperty.call(data,'personal'))next.personal=data.personal
  db=next
  const localQuota=readQuotaWindows();if(Keychain.contains(meter)&&(localQuota.source!=='AI-Usage-GPT'||localQuota.stale)){
@@ -403,9 +431,22 @@ function parseVisaBulletin(html,expected){
  const dates=parseVisaBulletin(await html(paperInfo.url),paperInfo.month)
  return {...paperInfo,...dates,status:'ok',observedAt:now,checkedAt:now}
 }
-async function syncPublic(){
+async function syncPublic(tidesOnly=false){
+ const reload=()=>{
+  const last=pub.visa
+  pub=readCache(publicPath,pub)
+  if(usableVisa(last)&&(!usableVisa(pub.visa)||last.month>pub.visa.month))rememberVisa(last)
+  db=readCache(path,db)
+  rememberVisa(db.personal?.visaBulletin)
+ }
+ await shareRead('public',async()=>{
+  if(tidesOnly)await refreshTides()
+  else await fetchPublic()
+  if(!fm.fileExists(publicPath)||JSON.stringify(readCache(publicPath,{}))!==JSON.stringify(pub))fm.writeString(publicPath,JSON.stringify(pub))
+ },reload)
+}
+async function fetchPublic(){
  const now=Date.now(),v=db.personal?.visaBulletin
- const before=JSON.stringify(pub)
  rememberVisa(v)
  const needs=!usableVisa(v)||v.status!=='ok'||now-(v.checkedAt||v.observedAt)>21600000||v.month<currentVisa().month
  const tasks=[refreshTides()]
@@ -414,7 +455,6 @@ async function syncPublic(){
   tasks.push(verifiedA(now).then(value=>{rememberVisa(value);pub.visaError=''}).catch(()=>{pub.visaError='保留上次核验值'}))
  }
  await Promise.all(tasks)
- if(JSON.stringify(pub)!==before)fm.writeString(publicPath,JSON.stringify(pub))
 }
 const noaa='https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=9447427'
 const ptFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
@@ -507,8 +547,7 @@ async function refreshTides(){
  }
 }
 async function queryTides(){
- await refreshTides()
- fm.writeString(publicPath,JSON.stringify(pub))
+ await syncPublic(true)
  const rows=nextTides(),a=new Alert()
  a.title='NOAA · Edmonds 潮位预报'
  a.message=rows.length?rows.map(x=>(x.type==='H'?'高潮 ':'低潮 ')+ptTime(x.at)+' · '+x.height.toFixed(2)+' ft').join('\n')+'\n读取 '+ptTime(pub.tide.checkedAt)+' · 美西时间 / MLLW\n不是海况或安全预警。':'暂时没有可用的潮位预报。请到 NOAA 官方站点查询。'
@@ -530,14 +569,15 @@ async function popup(title,message){
  const a=new Alert();a.title=title;a.message=message;a.addAction('好');await a.presentAlert()
 }
 async function menu(){
- const a=new Alert();a.title='PT Monitor 4.5.4'
+ const a=new Alert();a.title='PT Monitor 4.6.0'
  const sources={cloudflare:'Cloudflare',billing:'GitHub 账单',storage:'GitHub 存储',browser:'Browser'}
  const problems={needs_authorization:'未配置后台凭据',authorization_required:'后台凭据或权限不足',missing_limit:'套餐额度未配置',unavailable:'接口无数据',rate_limited:'请求受限',response_too_large:'响应过大'}
  const diagnostics=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
  a.message=[db.expires?'设备授权至 '+new Date(db.expires).toLocaleString():'',db.pollAt?'后台采样尝试 '+new Date(db.pollAt).toLocaleString():'等待首轮后台采样',...diagnostics,quotaNote(),failure||('同步于 '+new Date(db.received).toLocaleString()),info,db.hot?'KV 达 80%，暂停旧缓存与 VPS 读取':''].filter(Boolean).join('\n')
- const options=['配对 · 输入网页生成的配对码','打开电脑端同款设置页','立即同步并检查用量','资源预览','个人预览','可选 · 连接独立 Codex 额度','移除本机凭据及缓存','试用 · 资源','试用 · 个人','查看资源采样时间（* 为历史值）','查 Edmonds 潮汐 · NOAA','打开周末施工与绿卡排期']
+ const options=['配对 · 输入网页生成的配对码','打开电脑端同款设置页','立即同步并检查用量','资源预览','个人预览','可选 · 连接独立 Codex 额度','移除本机凭据及缓存','试用 · 资源','试用 · 个人','查看资源采样时间（* 为历史值）','查 Edmonds 潮汐 · NOAA','打开周末施工与绿卡排期','大号看板预览']
  options.forEach(t=>a.addAction(t));a.addCancelAction('关闭');const i=await a.presentSheet()
  if(i<0)return
+ if(i===12){await syncPublic();return largeWidget().presentLarge()}
  if(i===10)return queryTides()
  if(i===4||i===11)await syncPublic()
  if(i===11)return personalDetails()
@@ -566,7 +606,7 @@ async function menu(){
  const readings=Object.entries(db.usage||{}).filter(([k])=>['cf-requests','cf-kv-write','cf-d1-read'].includes(k)).map(([k,v])=>k+' '+v.used+' / '+v.limit)
  const issues=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
  const gh=db.resource?.times?.['gh-compute-usage']
- return popup('同步结果 · 4.5.4',[roads[1],g.routes.map(x=>x.road+' '+x.label).join(' · '),roads[2],visa[0]+' '+visa[1]+' · '+visa[2],tide[1],db.pollAt?'后台采样 '+ptTime(db.pollAt):'等待后台采样',gh?'GitHub Actions 采样 '+ptTime(gh):'GitHub Actions 暂无读数',...issues,...readings,readings.length?'':'Cloudflare 暂无当日用量',db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',info,quotaNote()].filter(Boolean).join('\n'))
+ return popup('同步结果 · 4.6.0',[roads[1],g.routes.map(x=>x.road+' '+x.label).join(' · '),roads[2],visa[0]+' '+visa[1]+' · '+visa[2],tide[1],db.pollAt?'后台采样 '+ptTime(db.pollAt):'等待后台采样',gh?'GitHub Actions 采样 '+ptTime(gh):'GitHub Actions 暂无读数',...issues,...readings,readings.length?'':'Cloudflare 暂无当日用量',db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',info,quotaNote()].filter(Boolean).join('\n'))
  }
  if(i===6){
  const b=new Alert();b.title='移除本机凭据？';b.message='如需远端撤销，请在设置页点撤销设备。';b.addDestructiveAction('移除');b.addCancelAction('取消')
@@ -574,11 +614,121 @@ async function menu(){
  }
  await widget(i===4||i===8,i>=7).presentMedium()
 }
+function board(){
+ const c=new DrawContext()
+ c.size=new Size(340,356);c.opaque=true;c.respectScreenScale=true
+ const ink='#132339',slate='#46596E',gray='#65778D',blue='#1765D7',mint='#007968',amber='#A45508',red='#BD383B',rule='#DDE6F1'
+ const rect=(x,y,w,h)=>new Rect(x,y,w,h)
+ function box(x,y,w,h,fill,r=0){
+  c.setFillColor(new Color(fill))
+  if(!r){c.fillRect(rect(x,y,w,h));return}
+  const p=new Path();p.addRoundedRect(rect(x,y,w,h),r,r);c.addPath(p);c.fillPath()
+ }
+ function line(points,color,width){
+  const p=new Path();points.forEach(([x,y],i)=>i?p.addLine(new Point(x,y)):p.move(new Point(x,y)))
+  c.addPath(p);c.setStrokeColor(new Color(color));c.setLineWidth(width);c.strokePath()
+ }
+ function txt(str,x,y,w,size,color=ink,bold=false,right=false){
+  c.setFont(bold?Font.boldSystemFont(size):Font.systemFont(size));c.setTextColor(new Color(color))
+  if(right)c.setTextAlignedRight();else c.setTextAlignedLeft()
+  c.drawTextInRect(String(str),rect(x,y,w,size+3.5))
+ }
+ function icon(i,x,y,n){c.drawImageInRect(Image.fromData(Data.fromBase64String(icons[i])),rect(x,y,n,n))}
+ function stamp(t){return t?(Date.now()-t<60000?'刚刚更新':ageText(t)+'前'):'待同步'}
+ const now=Date.now(),q=readQuotaWindows(),old=[0,1,2,6,7,8,9].filter(historical)
+ const state=failure?(failure==='未配对'?'未配对':failure.includes('授权')?'配对失效':'离线缓存'):db.hot?'KV 预警':old.length?'* 旧值 '+stamp(Math.min(...old.map(i=>db.resource.times[ids[i]]))):stamp(db.pollAt||db.resource?.at)
+ const val=i=>{
+  if(i>=10)return q.values[ids[i]]
+  const a=db.resource?.times?.[ids[i]]
+  return !a||(i>=3&&i<=5&&now-a>3600000)?null:db.resource.values[ids[i]]
+ }
+ const pct=i=>{
+  const v=val(i)
+  if(!Number.isFinite(v))return '—'
+  return (v>=100&&i<10?'≥100':(i<10&&db.resource?.lower?.includes(ids[i])?'≥':'')+(v>0&&v<1?'<1':v>99&&v<100?'99+':Math.round(v)))+'%'
+ }
+ function tint(i){
+  const n=val(i)
+  if(n==null||(i>=10?q.stale:failure||historical(i)||now-db.resource.times[ids[i]]>1800000))return gray
+  return i>=10?(n<=5?red:n<=20?amber:mint):n>=85?red:n>=70?amber:ink
+ }
+ box(0,0,340,356,'#FFFFFF')
+ for(let y=0;y<46;y++)box(0,y,340,1,'#'+[232,242,255].map(n=>Math.round(n+(255-n)*y/45).toString(16)).join(''))
+ icon(0,14,10,21)
+ txt('Resource Monitor',41,10,181,16,ink,true)
+ const warn=failure||db.hot||old.length
+ txt(state,220,13,105,10.7,warn?amber:slate,true,true)
+ const brands=['GitHub','VPS','Cloudflare'],labels=['Actions','产物','缓存','内存','磁盘','CPU','请求','KV 写','D1 读']
+ for(let j=0;j<3;j++){
+  const x=14+j*107
+  if(j)box(x-6.5,40,.65,78,rule)
+  icon(j+2,x,38,17)
+  txt(brands[j],x+21,39,77,12.5,ink,true)
+  for(let i=0;i<3;i++){
+   const k=j*3+i,y=60+i*20,s=pct(k)
+   txt(labels[k]+(historical(k)?'*':''),x,y,48,11.2,slate)
+   txt(s,x+43,y-.6,51,s.length>4?11.5:12.4,tint(k),true,true)
+   box(x,y+15.5,94,1.8,'#EDF1F7',.9)
+   if(val(k)>0)box(x,y+15.5,Math.max(2,94*Math.min(1,val(k)/100)),1.8,historical(k)?gray:val(k)>=85?red:val(k)>=70?'#E49325':['#667692','#3178DF','#F59724'][j],.9)
+  }
+ }
+ box(10,125,320,30,'#F0F5FC',9)
+ txt('Codex 剩余',17,133,67,11.1,ink,true)
+ txt('5h',86,134,15,10.2,slate,true);txt(pct(10),102,132,38,12.4,tint(10),true)
+ txt('周',144,134,13,10.2,slate);txt(pct(11),159,132,41,12.4,tint(11),true)
+ box(201,132,.8,16,'#CDDAE9')
+ txt(historical(9)?'Browser*':'Browser',209,134,53,10.4,slate,true)
+ txt(val(9)==null?'—':'≥'+Number((val(9)/10).toFixed(1))+'/10m',261,133,61,10.7,tint(9),true,true)
+ const [roads,tide,visa]=personalRows(),g=glanceRows()
+ icon(1,14,164,20);txt('Personal Watch',41,163,164,16,ink,true)
+ txt(stamp(db.received),216,167,109,10.7,slate,true,true)
+ txt('周末封路与施工',15,190,118,11.5,ink,true)
+ txt(roads[2],132,191,193,10.3,gray,false,true)
+ for(let i=0;i<3;i++){
+  const r=g.routes[i],x=10+i*108
+  const alert=r.tone===2,critical=r.short==='全封',bg=critical?'#FFF0F0':alert?'#FFF5E6':'#F2F6FB',fg=critical?red:alert?amber:slate
+  box(x,208,104,56,bg,9)
+  txt(r.road, x+7,213,42,12.2,ink,true)
+  txt(r.direction||'',x+44,214,23,9.9,slate)
+  txt(r.short||'',x+65,214,33,10.2,fg,true,true)
+  const segment=r.short&&r.segment?r.segment:r.label
+  txt(compact(segment,15),x+7,230,91,segment.length>12?10.2:11.3,fg,true)
+  txt(compact(r.time||(!r.short?r.segment:'')||'',15),x+7,246,91,9.9,slate)
+ }
+ const extra=g.other
+ txt(compact(extra?[extra.road,extra.label,extra.segment,extra.time].filter(Boolean).join(' · '):roads[1],50),15,267,311,10,extra?amber:gray)
+ box(10,284,171,61,'#E6F8F7',11)
+ box(186,284,144,61,'#F1EFFF',11)
+ for(let j=0;j<3;j++)line(Array.from({length:17},(_,i)=>[18+i,294+j*4+Math.sin(i*Math.PI/8)*1.5]),'#038681',1.55)
+ txt('Edmonds 潮汐',39,291,85,10.8,'#105F63',true)
+ const ts=nextTides()
+ if(ts.length){
+  for(let i=0;i<ts.length;i++){
+   const t=ts[i],x=18+i*81
+   txt((t.type==='H'?'高 ':'低 ')+ptTime(t.at,true),x,308,75,10.3,'#346C75')
+   txt(ptTime(t.at).slice(-5),x,321,76,16.5,'#006E70',true)
+  }
+  txt('NOAA '+ptTime(pub.tide.checkedAt).slice(-5),112,293,60,8.8,'#43787E',false,true)
+ }else txt(tide[1],18,316,154,11.2,slate,true)
+ icon(8,195,291,15)
+ txt('EB-1 中国 · 表 A',215,291,108,11.2,'#523C9D',true)
+ txt(visa[1],195,306,128,16.5,'#4D3D99',true)
+ txt(visa[2],195,327,127,10.1,'#685995')
+ return c.getImage()
+}
+function largeWidget(){
+ const w=new ListWidget()
+ w.setPadding(0,0,0,0);w.backgroundColor=new Color('#FFFFFF')
+ const img=w.addImage(board());img.resizable=true;img.applyFittingContentMode();img.centerAlignImage()
+ w.refreshAfterDate=new Date(Math.min(Date.now()+900000,readQuotaWindows().next+1000))
+ w.url=URLScheme.forRunningScript()
+ return w
+}
 if(config.runsInWidget){
  const demo=param.endsWith('-demo')
  if(!demo)await refresh()
- if(!demo&&['watch','watch-live'].includes(param))await syncPublic()
- Script.setWidget(widget(['watch','watch-live','watch-demo'].includes(param),demo))
+ if(!demo&&(large||['watch','watch-live'].includes(param)))await syncPublic()
+ Script.setWidget(large?largeWidget():widget(['watch','watch-live','watch-demo'].includes(param),demo))
 }else{
  try{await refresh();await menu()}catch(e){await popup('PT Monitor',e.message||'连接失败')}
 }
