@@ -4,14 +4,14 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 test('Scriptable widget draws all modes with automatic cached NOAA and bounded fallback for missing bulletins',async ()=>{
  const code=fs.readFileSync(new URL('../../../apps/monitor-center/PT-Monitor-4.txt',import.meta.url),'utf8')
- const now=Date.now(),drawn=[],requests=[],save=[],shown=[],safari=[]
+ const now=Date.parse("2026-12-18T22:32:15Z"),drawn=[],requests=[],save=[],shown=[],safari=[]
  const season=new Date(now+6*3600000).toISOString().slice(0,16).replace('T',' ')
  const later=new Date(now+8*3600000).toISOString().slice(0,16).replace('T',' ')
  const cfg={run:true,menu:-1,get mode(){return this.run?'watch-live':'resource'}}
  const q={}
  const p={
   traffic:{status:'ok',total:32,observedAt:now-50000,windowEnd:now+86400000,events:[{kind:'closure',title:'Fixture road'}],glance:{routes:[{road:'I-405',kind:'ramp',direction:'SB',segment:'NE 160th',timingLabel:'周五 21:00'},{road:'I-90',kind:'ramp',direction:'EB',segment:'Factoria Blvd',timingLabel:'周五 21:00'},{road:'I-5',kind:'lane',direction:'NB',segment:'NE 130th–145th',timingLabel:'周六 22:00'}]}},
-  visaBulletin:{status:'ok',month:'2027-01',observedAt:now-50000,finalAction:'2023-01-01',datesForFiling:'2023-06-01'}
+  visaBulletin:{status:'ok',month:'2026-12',observedAt:now-50000,finalAction:'2023-08-01'}
  }
  class FauxDraw {
   setFillColor(){} fillRect(){} fillEllipse(){} setTextColor(){} setFont(){} setTextAlignedRight(){} setTextAlignedLeft(){} setTextAlignedCenter(){}
@@ -27,18 +27,28 @@ test('Scriptable widget draws all modes with automatic cached NOAA and bounded f
    if(this.url.endsWith('/phone/snapshot'))assert.equal(this.headers['X-PT-Refresh'],cfg.menu===2?'manual':undefined)
    if(this.url.endsWith('/phone/snapshot'))return JSON.stringify({data:{at:now,personal:p,values:{},times:{}},expires:now+86400000})
    if(this.url.includes('noaa.gov'))return JSON.stringify({predictions:[{t:season,v:'10.78',type:'H'},{t:later,v:'0.75',type:'L'}]})
-   if(this.url.startsWith('https://travel.state.gov/')){
+   if(this.url.startsWith('https://raw.githubusercontent.com/')){
     assert.equal(this.headers,undefined)
     if(cfg.offline)throw Error('offline')
-    if(this.url.endsWith('visa-bulletin.html'))return '<a href="/content/travel/en/legal/visa-law0/visa-bulletin/2026/visa-bulletin-for-july-2026.html">July</a>'
+    const month=cfg.month||'2026-12'
+    if(this.url.includes('xjokerabab'))return JSON.stringify({month,rows:[{category:'EB-1',chargeability:'CHN',chart:'A',cutoff_date:cfg.second}]})
+    return JSON.stringify({bulletin:month,rows:[
+     {bulletin:month,kind:'employment',country:'CN',category:'EB1',chart:'dates_for_filing',status:'date',date:'2024-07-01'},
+     {bulletin:month,kind:'employment',country:'CN',category:'EB1',chart:'final_action',status:'date',date:cfg.first||'2023-08-01'}
+    ]})
+   }
+   if(this.url.startsWith('https://travel.state.gov/')){
+    assert.equal(this.headers,undefined)
+    if(cfg.offline||cfg.officialDown)throw Error('offline')
+    if(this.url.endsWith('visa-bulletin.html'))return '<a href="/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html">July</a>'
     const table=d=>'<table><tr><th>Employment-Based</th><th>China-mainland born</th></tr><tr><td>1st</td><td>'+d+'</td></tr></table>'
-    return '<h1>Visa Bulletin for July 2026</h1><p>A. Final Action Dates for Employment Based Preference Cases</p>'+table('05MAY23')+'<p>B. Dates for Filing of Employment Based Visa Applications</p>'+table('01JUL24')
+    return '<h1>Visa Bulletin for January 2027</h1><p>A. Final Action Dates for Employment Based Preference Cases</p>'+table('05MAY23')
    }
    assert.fail('unexpected '+this.url)
   }
  }
  const mocks={
-  Intl, Date, console,
+  Intl, Date:class extends Date{static now(){return now}}, console,
   args:{get widgetParameter(){return cfg.mode}},
   config:{get runsInWidget(){return cfg.run}},
   FileManager:{local:()=>({documentsDirectory:()=>'',joinPath:(_,s)=>s,fileExists:s=>!!q[s],readString:s=>q[s],writeString:(k,s)=>{q[k]=s;save.push(s)}})},
@@ -52,7 +62,7 @@ test('Scriptable widget draws all modes with automatic cached NOAA and bounded f
  assert.equal(requests[0].endsWith('/phone/snapshot'),true)
  assert(drawn.some(t=>t.includes('32 条相关公告')))
  for(const wanted of ['I-405 南向','I-90 东向','I-5 北向','NE 160th','Factoria Blvd','NE 130th–145th','周六 22:00'])assert(drawn.includes(wanted),wanted)
- assert(drawn.some(t=>t.includes('A 2023-01-01    B 2023-06-01')))
+ assert(drawn.some(t=>t.includes('2023-08-01')))
  assert(drawn.some(t=>t.startsWith('高 ')&&t.includes('低 ')))
  cfg.run=false;cfg.menu=10
  await run();await run()
@@ -61,7 +71,7 @@ test('Scriptable widget draws all modes with automatic cached NOAA and bounded f
  assert(shown[0].includes('10.78 ft'))
  cfg.menu=11
  await run()
- assert(shown.at(-1).includes('NE 160th')&&shown.at(-1).includes('A 2023-01-01'))
+ assert(shown.at(-1).includes('NE 160th')&&shown.at(-1).includes('2023-08-01'))
  assert.equal(requests.length,2)
  cfg.run=true
  await run()
@@ -77,21 +87,36 @@ test('Scriptable widget draws all modes with automatic cached NOAA and bounded f
  cfg.run=false;cfg.menu=2
  await run()
  assert.equal(requests.length,3)
- assert(shown.at(-1).includes('I-405')&&shown.at(-1).includes('32 条相关公告')&&shown.at(-1).includes('A 2023-01-01'),shown.at(-1))
+ assert(shown.at(-1).includes('I-405')&&shown.at(-1).includes('32 条相关公告')&&shown.at(-1).includes('2023-08-01'),shown.at(-1))
  assert(shown.at(-1).includes('Cloudflare 暂无当日用量'))
 
  p.visaBulletin={status:'unavailable'}
  delete q['pt-watch-public.json'];delete q['pt-phone-v4.json']
  await run()
- assert(shown.at(-1).includes('A 2023-05-05    B 2024-07-01'),shown.at(-1))
- assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,2)
+ const result=()=>shown.at(-1)
+ assert(result().includes('EB-1 中国 · 表 A 2023-08-01'),result())
+ assert(!result().includes('2024-07-01'))
+ assert.equal(requests.filter(r=>r.includes('raw.githubusercontent.com')).length,1)
  await run()
- assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,2)
- const cache=JSON.parse(q['pt-watch-public.json'])
- cache.visaAttempt=now-7*3600000
- q['pt-watch-public.json']=JSON.stringify(cache)
- cfg.offline=true
- await run();await run()
+ assert.equal(requests.filter(r=>r.includes('raw.githubusercontent.com')).length,1)
+ const expire=()=>{const cache=JSON.parse(q['pt-watch-public.json']);cache.aAttempt=now-7*3600000;q['pt-watch-public.json']=JSON.stringify(cache)}
+ cfg.month='2027-01';cfg.first=cfg.second='2023-09-01'
+ expire();await run()
+ assert(result().includes('2023-09-01 · 2027-01'),result())
+ assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,0)
+ // An older feed cannot replace a newer month, even when its cutoff looks later.
+ cfg.month='2026-12';cfg.first='2024-12-01';cfg.officialDown=true
+ expire();await run();await run()
+ assert(result().includes('2023-09-01 · 2027-01 · 缓存'),result())
+ assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,1)
+ cfg.officialDown=false;cfg.month='2027-01';cfg.first='2023-10-01';cfg.second='2023-11-01'
+ delete q['pt-watch-public.json']
+ await run()
+ assert(result().includes('2023-05-05 · 2027-01'),result())
  assert.equal(requests.filter(r=>r.includes('travel.state.gov')).length,3)
- assert(shown.at(-1).includes('A 2023-05-05    B 2024-07-01 · 旧'))
+ cfg.offline=true
+ delete q['pt-watch-public.json']
+ await run()
+ assert(result().includes('2023-08-01 · 2026-12 · 缓存'),result())
+ assert(!drawn.some(x=>x.includes('表 B')))
 })
