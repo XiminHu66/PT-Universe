@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: blue; icon-glyph: chart-line;
-// PT Monitor 4.5.1 • resource | watch-live
+// PT Monitor 4.5.2 • resource | watch-live
 const fm=FileManager.local(), path=fm.joinPath(fm.documentsDirectory(),"pt-phone-v4.json")
 const ids=['gh-compute-usage','gh-artifacts','gh-cache','vps-memory','vps-disk','vps-cpu','cf-requests','cf-kv-write','cf-d1-read','cf-browser','five','week']
 let db={}
@@ -196,13 +196,14 @@ const secretbox=(()=>{const module={exports:{}},require=undefined,self={};
 
 return module.exports.secretbox})()
 const API='https://pt-universe-api.summer07-nanjolno.workers.dev/api/'
-const settings=base+'monitor-center/phone.html?v=44.1',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
+const settings=base+'monitor-center/phone.html?v=452',device='pt.monitor.v4.device',meter='pt.monitor.v4.codex'
 const param=String(args.widgetParameter||'resource').trim().toLowerCase()
 let failure='',info=''
 function storeDB(){fm.writeString(path,JSON.stringify(db))}
-async function request(p,key,post=false){
+async function request(p,key,post=false,manual=false){
  const r=new Request(API+p)
  r.method=post?'POST':'GET';r.headers={Authorization:'Bearer '+key,'Cache-Control':'no-store'}
+ if(manual)r.headers={...r.headers,'X-PT-Refresh':'manual'}
  r.timeoutInterval=post?12:16;r.onRedirect=()=>null
  if(post)r.body='{}'
  const raw=await r.loadString()
@@ -214,7 +215,7 @@ async function refresh(force=false){
  if(!Keychain.contains(device)){failure='未配对';return}
  if(!force&&Date.now()-db.received<(param==='resource'?900000:1800000))return
  try{
- const {data,expires}=await request('phone/snapshot',Keychain.get(device))
+ const {data,expires}=await request('phone/snapshot',Keychain.get(device),false,force)
  if(!data?.at)throw Error('首次同步中，请稍后重试')
  const next={...db,expires,pollAt:data.pollAt,health:data.health,received:Date.now(),resource:retainCounters(db.resource,{at:data.at,values:data.values||{},times:data.times||{},lower:data.lower}),hot:data.hot,usage:data.usage}
  if(Object.prototype.hasOwnProperty.call(data,'personal'))next.personal=data.personal
@@ -343,7 +344,7 @@ async function popup(title,message){
  const a=new Alert();a.title=title;a.message=message;a.addAction('好');await a.presentAlert()
 }
 async function menu(){
- const a=new Alert();a.title='PT Monitor 4.5.1'
+ const a=new Alert();a.title='PT Monitor 4.5.2'
  const sources={cloudflare:'Cloudflare',billing:'GitHub 账单',storage:'GitHub 存储',browser:'Browser'}
  const problems={needs_authorization:'未配置后台凭据',authorization_required:'后台凭据或权限不足',missing_limit:'套餐额度未配置',unavailable:'接口无数据',rate_limited:'请求受限',response_too_large:'响应过大'}
  const diagnostics=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
@@ -373,8 +374,12 @@ async function menu(){
  }
  if([0,2,5].includes(i)){
  failure='';info='';await refresh(true)
- const rows=Object.entries(db.usage||{}).map(([k,v])=>k+'  '+v.used+' / '+v.limit+' · '+(v.used*100/v.limit).toFixed(1)+'%\n'+v.at)
- return popup(failure||'后台同步结果',[quotaNote(),info,db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',rows.join('\n')||'暂无当日用量，请在资源概览读取后等待下一次快照。'].filter(Boolean).join('\n'))
+ if(failure)return popup('同步失败',failure+'。已保留本机记录。')
+ const [roads,tide,visa]=personalRows(),g=glanceRows()
+ const readings=Object.entries(db.usage||{}).filter(([k])=>['cf-requests','cf-kv-write','cf-d1-read'].includes(k)).map(([k,v])=>k+' '+v.used+' / '+v.limit)
+ const issues=Object.entries(db.health||{}).filter(([,x])=>problems[x.state]).map(([k,x])=>sources[k]+' · '+problems[x.state])
+ const gh=db.resource?.times?.['gh-compute-usage']
+ return popup('同步结果 · 4.5.2',[roads[1],g.routes.map(x=>x.road+' '+x.label).join(' · '),roads[2],visa[1]+' · '+visa[2],tide[1],db.pollAt?'后台采样 '+ptTime(db.pollAt):'等待后台采样',gh?'GitHub Actions 采样 '+ptTime(gh):'GitHub Actions 暂无读数',...issues,...readings,readings.length?'':'Cloudflare 暂无当日用量',db.hot?'KV 预警，旧缓存与 VPS 读取暂停':'',info,quotaNote()].filter(Boolean).join('\n'))
  }
  if(i===6){
  const b=new Alert();b.title='移除本机凭据？';b.message='如需远端撤销，请在设置页点撤销设备。';b.addDestructiveAction('移除');b.addCancelAction('取消')
