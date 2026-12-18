@@ -2,6 +2,7 @@
 import {phoneRoute} from './phone.mjs';
 // @ts-ignore Dependency-free scheduled reader.
 import {pollPhone} from './phone-poll.mjs';
+import {samplePersonalWatch} from './personal-watch.mjs';
 import {readResourceBrowser} from './resources-browser';
 import {readVpsGameSnapshot} from './knowledge';
 import {onDemandRoute} from './on-demand-data';
@@ -744,7 +745,7 @@ export default {
   },
   async scheduled(_controller:ScheduledController,env:Env,ctx:ExecutionContext){
     if(_controller.cron==='7,22,37,52 * * * *'){
-      ctx.waitUntil(pollPhone(env,_controller.scheduledTime,()=>readResourceBrowser(env.BROWSER)));
+      ctx.waitUntil(pollPhone(env,_controller.scheduledTime,()=>readResourceBrowser(env.BROWSER),Date.now,fetch,samplePersonalWatch));
       return;
     }
     if(_controller.cron==='*/15 * * * *'){ctx.waitUntil(decisionTick(env));ctx.waitUntil(hubTick(env));}

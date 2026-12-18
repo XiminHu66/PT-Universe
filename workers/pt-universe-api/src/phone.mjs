@@ -85,11 +85,20 @@ function retainCounters(previous,next){
  next.lower=[...lower]
  return next
 }
+// Only the existing paired-device and monitor-owner routes return the Personal Watch selection.
+function visiblePersonal(raw){
+ const visa=raw?.visaBulletin
+ if(!raw?.traffic&&!visa)return null
+ return {
+  traffic:raw.traffic||null,
+  visaBulletin:visa?{status:visa.status,month:visa.month,finalAction:visa.finalAction,datesForFiling:visa.datesForFiling,url:visa.url,observedAt:visa.observedAt,checkedAt:visa.checkedAt}:null
+ }
+}
 export async function phoneRoute(req,env,url){
  const op=url.pathname.slice('/api/phone/'.length),t=Date.now(),auth=req.headers.get('authorization')||''
  if(url.search||(req.headers.has('origin')&&req.headers.get('origin')!==ORIGIN))return denied()
  const token=auth.replace(/^Bearer /,''),q=sql=>env.DB.prepare(sql)
- if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15})
+ if(op==='version'&&req.method==='GET')return json({version:4,customExpiry:true,retainCounters:true,pollMinutes:15,personalWatch:"weekend-traffic-tide-visa"})
  if(op==='status'&&req.method==='GET'){
   if(!await verifyResourceToken(token))return denied()
   try{
@@ -105,7 +114,7 @@ export async function phoneRoute(req,env,url){
   const row=await q('SELECT snapshot,manual,due,expires,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1 AND device=? AND expires>?').bind(h,t).first()
   if(!row)return denied()
   let data=JSON.parse(row.snapshot)
-  const live=JSON.parse(row.live||'null')?.public
+  const combined=JSON.parse(row.live||'null'),live=combined?.public
   const pressure=Object.entries(live?.usage||{}).some(([k,v])=>k.startsWith('cf-kv-')&&v.at.slice(0,10)===day(t)&&v.used>=.8*v.limit)
   if(row.due<=t&&!pressure){
    const lock=await q('UPDATE pt_phone4 SET due=? WHERE id=1 AND device=? AND due<=?').bind(t+1800000,h,t).run()
@@ -126,6 +135,8 @@ export async function phoneRoute(req,env,url){
    data.hot=Object.entries(usage).some(([k,v])=>k.startsWith('cf-kv-')&&v.used>=.8*v.limit)
    data.pollAt=live.at;data.health=live.health
   }
+  const personal=visiblePersonal(combined?.personal)
+  if(personal)data={at:t,values:{},times:{},lower:[],...data,personal}
   return json({data,manual:JSON.parse(row.manual),expires:row.expires})
  }
  if(req.method!=='POST'||!['pair','claim','save','revoke','settings'].includes(op))return json({error:'unknown'},404)
@@ -152,9 +163,9 @@ export async function phoneRoute(req,env,url){
   await q('INSERT OR IGNORE INTO pt_phone4(id) VALUES(1)').run()
  }
  if(op==='settings'){
-  const row=await q('SELECT manual,expires,snapshot FROM pt_phone4 WHERE id=1').first()
+  const row=await q('SELECT manual,expires,snapshot,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1').first()
   const snapshot=JSON.parse(row.snapshot)
-  return json({manual:JSON.parse(row.manual),expires:row.expires,watch:snapshot?.watch||null})
+  return json({manual:JSON.parse(row.manual),expires:row.expires,watch:snapshot?.watch||null,personal:visiblePersonal(JSON.parse(row.live||'null')?.personal)})
  }
  if(op==='pair'){
   if(typeof body.resource!=='string'||!await verifyResourceToken(body.resource))return json({error:'请在同一标签页连接资源后台后返回'},403)
