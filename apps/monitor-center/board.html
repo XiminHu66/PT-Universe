@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>PT Board · 大号看板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#e5f0ff,#f4f6ff 65%,#ddf4f6);min-height:100vh;padding:clamp(20px,7vh,80px) 16px;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:#12243d}main{max-width:505px;margin:auto;padding:clamp(20px,5vw,34px);background:white;border-radius:28px;box-shadow:0 15px 55px #183d7214}
+header{display:flex;align-items:center;gap:12px}h1{margin:0;font-size:28px;letter-spacing:-1px}small{color:#435b78;margin-left:auto;font-size:12px;background:#eef4fc;border-radius:13px;padding:3px 10px}p{color:#4b617d;margin:12px 0 20px;font-size:15px}button{display:block;border:none;color:white;background:#1765d7;font:inherit;font-weight:650;cursor:pointer;border-radius:15px;width:100%;padding:13px}button:disabled{opacity:.5}button:active{background:#13468d}
+#msg{color:#006e70;font-size:14px;margin:9px 0 16px;text-align:center}ol{padding:0;margin:0;list-style:none;counter-reset:n}li{counter-increment:n;position:relative;padding:12px 0 12px 35px;border-top:1px solid #e6ecf4;font-size:15px}li:before{content:counter(n);position:absolute;top:13px;left:0;background:#edf4ff;color:#1765d7;text-align:center;width:24px;line-height:24px;border-radius:50%;font-weight:700}footer{background:#eaf9f7;color:#105f63;border-radius:12px;padding:12px 14px;margin-top:9px;font-size:14px}textarea{font:16px monospace;width:100%;height:130px;border:1px solid #becfe5;border-radius:12px;padding:10px}
+</style></head><body>
+<main><header><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M2 19H9L15 6L21 30L26 16H34" stroke="#136ce8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg><h1>PT Board</h1><small>大号 · 1.0</small></header>
+<p>在一个大号组件里查看资源用量、周末路况、Edmonds 潮汐和 EB-1 中国表 A。</p>
+<button disabled id="copy">复制大号组件脚本</button><div role="status" id="msg">正在读取脚本…</div><textarea hidden id="src" readonly aria-label="大号组件脚本"></textarea>
+<ol><li>打开 Scriptable，点右上角 <b>＋</b> 新建脚本，命名为 <b>PT Board</b>。保留原来的 PT Monitor。</li><li>粘贴脚本，点 ▶ 查看大号预览，完成后保存。</li><li>长按 iPhone 主屏幕空白处，点「编辑」→「添加小组件」→ Scriptable，选择<b>大号</b>。</li><li>长按新组件 →「编辑小组件」，Script 选 <b>PT Board</b>，Parameter 留空。</li></ol>
+<footer>沿用这台 iPhone 上 PT Monitor 的有效配对。两个中号组件可继续使用。</footer>
+</main><script>
+const btn=document.getElementById('copy'),msg=document.getElementById('msg'),src=document.getElementById('src')
+async function init(){
+ try{
+ const res=await fetch('./PT-Board-Large.txt?v=100',{cache:'no-store',credentials:'omit',redirect:'error'})
+ const code=await res.text()
+ if(!res.ok||!code.startsWith('// Variables used by Scriptable.')||!code.includes('// PT Board 1.0 • large')||!code.trim().endsWith('Script.complete()'))throw Error()
+ src.value=code;btn.disabled=false;msg.textContent='仅用于新建脚本，请勿覆盖中号版'
+ btn.onclick=async()=>{try{await navigator.clipboard.writeText(code);msg.textContent='已复制，请在 Scriptable 新建脚本并粘贴'}catch{src.hidden=false;src.focus();src.select();src.setSelectionRange(0,code.length);msg.textContent='请长按下方代码，全选并复制'}}
+ }catch{msg.textContent='脚本暂时未加载，请刷新重试'}
+}
+init()
+</script></body></html>
