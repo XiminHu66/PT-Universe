@@ -103,7 +103,7 @@ async function fetchHtml(url,prior,fetcher){
  const etag=validHeader(prior?.etag),modified=validHeader(prior?.modified)
  if(etag)headers['if-none-match']=etag
  if(modified)headers['if-modified-since']=modified
- const r=await fetcher(url,{method:'GET',headers,signal:AbortSignal.timeout(TIMEOUT),redirect:'error'})
+ const r=await fetcher(url,{method:'GET',headers,signal:AbortSignal.timeout(TIMEOUT),redirect:'manual'})
  if(r.status===304&&(etag||modified))return {unchanged:true,validators:headersFor(r,prior)}
  if(r.status!==200){await r.body?.cancel();throw fail('http_'+r.status)}
  const type=r.headers.get('content-type')

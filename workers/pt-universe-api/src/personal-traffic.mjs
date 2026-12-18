@@ -33,8 +33,8 @@ function dataUrl(layer){
  return url.href
 }
 async function load(layer,fetcher){
- const res=await fetcher(dataUrl(layer),{headers:{accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8500)})
- if(!res.ok)throw Error('upstream')
+ const res=await fetcher(dataUrl(layer),{headers:{accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(8500)})
+ if(res.status!==200){await res.body?.cancel();throw Error('upstream')}
  const reader=res.body?.getReader()
  if(!reader)throw Error('empty')
  const dec=new TextDecoder(),parts=[];let bytes=0
