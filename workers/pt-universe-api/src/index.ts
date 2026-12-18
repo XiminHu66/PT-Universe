@@ -1,5 +1,7 @@
 // @ts-ignore Dependency-free widget route, tested with Node SQLite.
 import {phoneRoute} from './phone.mjs';
+// @ts-ignore Dependency-free scheduled reader.
+import {pollPhone} from './phone-poll.mjs';
 import {readResourceBrowser} from './resources-browser';
 import {readVpsGameSnapshot} from './knowledge';
 import {onDemandRoute} from './on-demand-data';
@@ -741,6 +743,10 @@ export default {
     }catch(e){console.error('request_failed',{path:url.pathname,error:String(e)});return error(request,e instanceof Error?e.message:String(e),500)}
   },
   async scheduled(_controller:ScheduledController,env:Env,ctx:ExecutionContext){
+    if(_controller.cron==='7,22,37,52 * * * *'){
+      ctx.waitUntil(pollPhone(env,_controller.scheduledTime,()=>readResourceBrowser(env.BROWSER)));
+      return;
+    }
     if(_controller.cron==='*/15 * * * *'){ctx.waitUntil(decisionTick(env));ctx.waitUntil(hubTick(env));}
     const due=new Date(_controller.scheduledTime),slot=scheduledRefreshSlot(due,_controller.cron);
     if(!slot)return;

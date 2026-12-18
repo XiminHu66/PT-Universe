@@ -70,14 +70,14 @@ async function api(op,body={}){
 function clearCode(){$('code').hidden=$('again').hidden=true;$('code').value='';deadline=0;seq++}
 async function sync(){
  const {mon,res}=sessions()
- if(!mon){ready=false;note('请先登录监控中心');return}
+ if(!mon){ready=false;note('管理个人记录需要登录监控中心。已配对的手机可独立同步。');return}
  if(loading)return loading
  loading=(async()=>{
  const d=await api('settings')
  saved=d.manual;watch=d.watch;if(!dirty)resetEdit()
  $('device').textContent=d.expires>Date.now()?'设备授权至 '+new Date(d.expires).toLocaleString():'未配对或已过期'
  ready=true;sessions();preview()
- if(!busy&&!deadline)note(res?'两项授权已就绪，可以生成配对码':'请继续登录资源概览')
+ if(!busy&&!deadline)note(res?'两项网页授权已就绪。已有配对无需更改。':'资源网页会话未连接。手机配对不受影响。')
  })()
  try{await loading}finally{loading=null}
 }
@@ -89,7 +89,7 @@ for(const [id,keys] of [['clearFlight',['route','price']],['clearVisa',['month',
  $(id).onclick=()=>{for(const k of keys)$(k).value='';dirty=true;preview()}
 }
 $('copy').onclick=guard(async()=>{
- const r=await fetch('./PT-Monitor-4.txt?v=43',{cache:'no-store'})
+ const r=await fetch('./PT-Monitor-4.txt?v=44',{cache:'no-store'})
  const s=await r.text();if(!r.ok||!s.startsWith('// Variables'))throw Error('脚本尚未发布')
  try{await navigator.clipboard.writeText(s);note('脚本已复制，请粘贴到 Scriptable')}catch{$('src').hidden=false;$('src').value=s;$('src').select();note('请全选并复制脚本')}
 })
@@ -165,3 +165,33 @@ guard(async()=>{
  if(x)for(const k of ['days','minutes'])if(x[k])$(k).value=x[k]
  await sync()
 })()
+
+const probe=guard(async()=>{
+ const key=resourceSession()
+ if(!key)return login('resource')
+ $('probe').disabled=true
+ try{
+  $('sources').replaceChildren()
+  $('pollStatus').textContent='正在读取后台记录…'
+  const r=await fetch(RESOURCE_API.replace(/resources$/,'phone/status'),{credentials:'omit',cache:'no-store',headers:{authorization:'Bearer '+key},signal:AbortSignal.timeout(15000)})
+  if(r.status===401){clearResourceSession();sessions();$('pollStatus').textContent='请重新登录资源概览，手机设备授权不受影响。';return}
+  if(!r.ok)throw Error()
+  const {live,expires}=await r.json(),status={ok:'正常',partial:'部分覆盖或下限',authorization_required:'上游权限不足或凭据已过期',needs_authorization:'缺少后台凭据',missing_limit:'缺少套餐基准',unavailable:'接口暂时不可用',rate_limited:'上游限流',response_too_large:'响应超限'}
+  $('pollStatus').textContent=expires<=Date.now()?'没有有效的手机授权。请先配对。':!live?'已授权，等待首次计划采样。':(Date.now()-live.at>2100000?'计划采样延迟 · ':'最近采样尝试 · ')+showTime(live.at)
+  if(!live)return
+  for(const [id,name,metrics] of [['cloudflare','Cloudflare',{'cf-requests':'请求','cf-kv-write':'KV 写','cf-d1-read':'D1 读'}],['billing','GitHub Actions',{'gh-compute-usage':'月度用量'}],['storage','GitHub 存储',{'gh-artifacts':'产物','gh-cache':'缓存'}],['browser','Browser',{'cf-browser':'会话用量'}]]){
+   const box=document.createElement('div'),b=document.createElement('b'),v=document.createElement('span'),health=live.health?.[id]
+   b.textContent=name;v.textContent=status[health?.state]||'待采样'
+   if(health?.state!=='ok')v.className='warn'
+   box.append(b,v)
+   for(const [k,title] of Object.entries(metrics)){
+    const detail=document.createElement('small'),at=live.times?.[k],n=live.values?.[k]
+    detail.textContent=title+' · '+(at&&Number.isFinite(n)?(n>=100||live.lower?.includes(k)?'≥':'')+n.toFixed(1)+'% · '+showTime(at):'尚无读数')
+    box.append(detail)
+   }
+   $('sources').append(box)
+  }
+ }catch{$('pollStatus').textContent='暂时无法读取后台记录，请稍后重试。'}finally{$('probe').disabled=false}
+})
+$('probe').onclick=probe
+if(resourceSession())probe()

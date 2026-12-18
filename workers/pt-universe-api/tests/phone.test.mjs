@@ -15,7 +15,7 @@ const hash=async x=>Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from
 const {phoneRoute}=new Function('verifyMonitorToken','verifyResourceToken','monitorTransport','readVpsSnapshot','sanitizeVpsSnapshot','hash',fs.readFileSync(new URL('../src/phone.mjs',import.meta.url),'utf8').replace(/^import.*$/gm,'').replaceAll('export async','async')+';return {phoneRoute}')(k=>k==='admin',k=>k==='resource',monitorTransport,readVpsSnapshot,v=>v,hash)
 async function call(op,token='admin',body={}){
  const url=new URL('https://localhost/api/phone/'+op)
- const r=await phoneRoute(new Request(url,{method:op==='snapshot'?'GET':'POST',headers:{authorization:'Bearer '+token},body:op==='snapshot'?undefined:JSON.stringify(body)}),env,url)
+ const r=await phoneRoute(new Request(url,{method:['snapshot','status'].includes(op)?'GET':'POST',headers:{authorization:'Bearer '+token},body:['snapshot','status'].includes(op)?undefined:JSON.stringify(body)}),env,url)
  return {status:r.status,...await r.json()}
 }
 assert.equal((await call('settings','bad')).status,401)
@@ -69,3 +69,50 @@ const newer=retain(past,{values:{'gh-cache':2,'cf-requests':0},times:{'gh-cache'
 assert.deepEqual(newer.values,{'gh-cache':52,'cf-requests':0})
 assert.deepEqual(newer.lower,['gh-cache'])
 console.log('PASS missing periods, out-of-order readings, reset to zero and scope boundaries')
+
+// Exercise the independent scheduler and the phone route without a browser session.
+const {pollPhone}=await import('../src/phone-poll.mjs')
+const pair2=await call('pair','admin',{resource:'resource'})
+const liveKey=(await call('claim',pair2.code)).key
+let stamp=Math.floor(Date.now()/3600000)*3600000-2*3600000+420000
+let queries=0,requests=0,kvReads=0,historyReads=0,fail=false
+const feed={DB,RESOURCE_CF_ACCOUNT_ID:'a'.repeat(32),RESOURCE_CF_TOKEN:'test-cf',RESOURCE_GITHUB_TOKEN:'test-gh',PT_UNIVERSE_DATA:{get:async k=>{
+ assert.equal(k,'private/resources/inventory-v1');kvReads++
+ return JSON.stringify({quotas:[{id:'gh-storage',limit:.5},{id:'gh-compute',unit:'USD',limit:12}]})
+}}}
+const list=Array.from({length:20},(_,i)=>({name:'repo'+i,private:true,owner:{login:'XiminHu66'}}))
+const fetcher=async (url,opt)=>{
+ if(url.includes('cloudflare.com/')){
+  queries++
+  if(fail)return Response.json({errors:[{message:'permission denied'}]})
+  return Response.json({data:{viewer:{accounts:[{kvOperationsAdaptiveGroups:[{dimensions:{actionType:'write'},sum:{requests:125}}],d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:25000,rowsWritten:450}}],workersInvocationsAdaptive:[{sum:{requests:7200}}]}]}}})
+ }
+ requests++
+ if(url.includes('/user/repos?'))return Response.json(list)
+ if(url.includes('/settings/billing/usage'))return Response.json({usageItems:[{sku:'actions_linux',product:'actions',unitType:'minutes',quantity:10,grossAmount:3,repositoryName:'repo1',date:new Date(stamp).toISOString()}]})
+ if(url.includes('/artifacts?'))return Response.json({total_count:1,artifacts:[{size_in_bytes:1000000}]})
+ if(url.endsWith('/cache/usage'))return Response.json({active_caches_size_in_bytes:100000000})
+ throw Error('unexpected')
+}
+const tick=()=>pollPhone(feed,stamp,async()=>{historyReads++;return {quotas:[{id:'cf-browser',used:2,observedAt:new Date(stamp).toISOString()}]}},()=>stamp,fetcher)
+await Promise.all([tick(),tick(),tick()])
+assert.equal(queries,3)
+for(let i=1;i<4;i++){stamp+=900000;await tick()}
+assert.deepEqual([queries,requests,kvReads,historyReads],[12,42,1,1])
+db.exec('UPDATE pt_phone4 SET due=9999999999999,snapshot=NULL WHERE id=1')
+const live=await call('snapshot',liveKey)
+assert.equal(live.data.values['gh-compute-usage'],25)
+assert.equal(live.data.values['gh-artifacts'],4)
+assert.equal(live.data.values['gh-cache'],1)
+assert.equal(live.data.values['cf-kv-write'],12.5)
+assert.equal(live.data.values['cf-browser'],20)
+assert(!JSON.stringify(live).includes('repo1'))
+assert.equal((await call('status','bad')).status,401)
+const sampleTime=live.data.times['cf-kv-write']
+fail=true;stamp+=900000;await tick()
+const degraded=await call('snapshot',liveKey)
+assert.equal(degraded.data.health.cloudflare.state,'authorization_required')
+assert.equal(degraded.data.times['cf-kv-write'],sampleTime)
+stamp+=900000;await tick();assert.equal(queries,15)
+await call('revoke');stamp+=900000;assert.equal(await tick(),'inactive')
+console.log('PASS scheduled live merge, hourly limits, duplicate lock, permission errors, backoff and revoked device')
