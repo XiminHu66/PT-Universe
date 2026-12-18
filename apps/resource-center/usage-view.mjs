@@ -21,7 +21,7 @@ export function usageHTML(data,key,marked){
   <p class="usage-note">${dayString(data.since)?`采样自 ${dayString(data.since)} · `:'暂无使用记录 · '}按美西日期统计。浏览器按独立配置去重，共用配对码按一个账户计。共享 Gemini 统计已通过同步认证的配餐、找地点、截图识别和 Check Desk 请求，包含直接调用 API；待核对也可能是自己的其他设备。</p>`;
 }
 
-export function createUsageView({panel,url,active,session}){
+export function createUsageView({panel,url,active,session,idleMessage}){
   let data=null,key='today',updated=0,marked=false,controller,error='';
   function render(){
     const show=active();
@@ -30,7 +30,7 @@ export function createUsageView({panel,url,active,session}){
     panel.innerHTML=data?usageHTML(data,key,marked):'<h2>访问与使用</h2><p class="usage-note" role="status"></p>';
     if(error&&data)panel.insertAdjacentHTML('beforeend','<p class="usage-note" role="status"></p>');
     const status=panel.querySelector('[role="status"].usage-note');
-    if(status)status.textContent=error||'正在读取使用概况…';
+    if(status)status.textContent=error||(!controller&&idleMessage)||'正在读取使用概况…';
     for(const button of panel.querySelectorAll('[data-period]'))button.onclick=()=>{key=button.dataset.period;render();};
     const mark=panel.querySelector('[data-mark]');
     if(mark){mark.disabled=!!controller;mark.onclick=()=>void load(true,true);}

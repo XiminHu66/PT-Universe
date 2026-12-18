@@ -75,7 +75,7 @@ const {pollPhone}=await import('../src/phone-poll.mjs')
 const pair2=await call('pair','admin',{resource:'resource'})
 const liveKey=(await call('claim',pair2.code)).key
 let stamp=Math.floor(Date.now()/3600000)*3600000-2*3600000+420000
-let queries=0,requests=0,kvReads=0,historyReads=0,fail=false
+let queries=0,requests=0,kvReads=0,historyReads=0,fail=false,storageRequests=0,limitStorage=false,listStatus=200,billStatus=200
 const feed={DB,RESOURCE_CF_ACCOUNT_ID:'a'.repeat(32),RESOURCE_CF_TOKEN:'test-cf',RESOURCE_GITHUB_TOKEN:'test-gh',PT_UNIVERSE_DATA:{get:async k=>{
  assert.equal(k,'private/resources/inventory-v1');kvReads++
  return JSON.stringify({quotas:[{id:'gh-storage',limit:.5},{id:'gh-compute',unit:'USD',limit:12}]})
@@ -88,10 +88,14 @@ const fetcher=async (url,opt)=>{
   return Response.json({data:{viewer:{accounts:[{kvOperationsAdaptiveGroups:[{dimensions:{actionType:'write'},sum:{requests:125}}],d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:25000,rowsWritten:450}}],workersInvocationsAdaptive:[{sum:{requests:7200}}]}]}}})
  }
  requests++
- if(url.includes('/user/repos?'))return Response.json(list)
- if(url.includes('/settings/billing/usage'))return Response.json({usageItems:[{sku:'actions_linux',product:'actions',unitType:'minutes',quantity:10,grossAmount:3,repositoryName:'repo1',date:new Date(stamp).toISOString()}]})
+ if(url.includes('/user/repos?'))return Response.json(list,{status:listStatus})
+ if(url.includes('/settings/billing/usage'))return Response.json({usageItems:[{sku:'actions_linux',product:'actions',unitType:'minutes',quantity:10,grossAmount:3,repositoryName:'repo1',date:new Date(stamp).toISOString()}]},{status:billStatus})
  if(url.includes('/artifacts?'))return Response.json({total_count:1,artifacts:[{size_in_bytes:1000000}]})
- if(url.endsWith('/cache/usage'))return Response.json({active_caches_size_in_bytes:100000000})
+ if(url.endsWith('/cache/usage')){
+  storageRequests++
+  if(limitStorage){limitStorage=false;return Response.json({}, {status:429,headers:{'retry-after':'1200'}})}
+  return Response.json({active_caches_size_in_bytes:100000000})
+ }
  throw Error('unexpected')
 }
 const tick=()=>pollPhone(feed,stamp,async()=>{historyReads++;return {quotas:[{id:'cf-browser',used:2,observedAt:new Date(stamp).toISOString()}]}},()=>stamp,fetcher)
@@ -116,3 +120,46 @@ assert.equal(degraded.data.times['cf-kv-write'],sampleTime)
 stamp+=900000;await tick();assert.equal(queries,15)
 await call('revoke');stamp+=900000;assert.equal(await tick(),'inactive')
 console.log('PASS scheduled live merge, hourly limits, duplicate lock, permission errors, backoff and revoked device')
+
+
+// A rate limit suppresses requests during its lease, not all future storage batches.
+const pair3=await call('pair','admin',{resource:'resource'})
+const recoverKey=(await call('claim',pair3.code)).key
+db.exec('DELETE FROM pt_phone4 WHERE id=2')
+stamp=Math.floor(Date.now()/3600000)*3600000-3*3600000+420000
+fail=false
+limitStorage=true
+await tick()
+const limitedStorage=await call('snapshot',recoverKey)
+assert.equal(limitedStorage.data.health.storage.state,'rate_limited')
+assert.equal(limitedStorage.data.values['gh-compute-usage'],25)
+const stopped=storageRequests
+stamp+=900000;await tick()
+assert.equal(storageRequests,stopped)
+stamp+=900000;await tick()
+assert.equal(storageRequests-stopped,5)
+const recovered=await call('snapshot',recoverKey)
+assert.notEqual(recovered.data.health.storage.state,'rate_limited')
+assert.equal(recovered.data.values['gh-cache'],1)
+assert.equal(recovered.data.values['cf-kv-write'],12.5)
+assert.equal((await call('status','resource')).attemptAt,stamp)
+
+stamp+=1800000;listStatus=403;billStatus=429
+await tick()
+const different=await call('snapshot',recoverKey)
+assert.equal(different.data.health.billing.state,'rate_limited')
+assert.equal(different.data.health.storage.state,'authorization_required')
+assert.equal(different.data.values['gh-compute-usage'],25)
+stamp+=4*900000;billStatus=200
+await tick()
+const inventoryMissing=await call('status','resource')
+assert.equal(inventoryMissing.live.health.billing.state,'inventory_unavailable')
+assert.equal(inventoryMissing.live.health.storage.state,'authorization_required')
+assert.equal(inventoryMissing.live.values['gh-compute-usage'],25)
+const pendingStamp=stamp+900000
+db.prepare('UPDATE pt_phone4 SET due=? WHERE id=2').run(Math.floor(pendingStamp/900000))
+const pending=await call('status','resource')
+assert.equal(pending.attemptAt,pendingStamp)
+assert.equal(pending.live.at,stamp)
+assert.equal((await call('status',recoverKey)).status,401)
+console.log('PASS storage 429 cooldown / recovery, distinct GitHub billing and repo outcomes, no exposure to device credential; owner can detect an unfinished lease')

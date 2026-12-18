@@ -93,9 +93,11 @@ export async function phoneRoute(req,env,url){
  if(op==='status'&&req.method==='GET'){
   if(!await verifyResourceToken(token))return denied()
   try{
-   const owner=await q('SELECT expires,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live FROM pt_phone4 WHERE id=1').first()
-   return json({expires:owner?.expires||0,live:JSON.parse(owner?.live||'null')?.public||null})
-  }catch(e){if(String(e).includes('no such table: pt_phone4'))return json({expires:0,live:null});throw e}
+   const owner=await q('SELECT expires,(SELECT snapshot FROM pt_phone4 WHERE id=2) AS live,(SELECT due FROM pt_phone4 WHERE id=2) AS slot FROM pt_phone4 WHERE id=1').first()
+   // The lease is written before upstream work; an uncompleted slot is visible even without counters.
+   const attemptAt=Number.isSafeInteger(owner?.slot)&&owner.slot>0?owner.slot*900000+420000:0
+   return json({expires:owner?.expires||0,attemptAt,live:JSON.parse(owner?.live||'null')?.public||null})
+  }catch(e){if(String(e).includes('no such table: pt_phone4'))return json({expires:0,attemptAt:0,live:null});throw e}
  }
  if(op==='snapshot'&&req.method==='GET'){
   if(!/^[a-f0-9]{64}$/.test(token))return denied()

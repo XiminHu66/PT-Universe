@@ -61,6 +61,8 @@ export async function pollPhone(env,scheduled,history,clock=Date.now,fetcher=fet
  async function github(){
   if(!env.RESOURCE_GITHUB_TOKEN){health('billing','needs_authorization');health('storage','needs_authorization');return}
   if(prev.ghRetry>now)return
+  // Expired rate limits must not permanently stop the storage batches.
+  delete prev.ghRetry
   const h=reader.ghHeaders(env)
   const get=url=>reader.json(origin+url,h).catch(e=>{
    if(e.code==='rate_limited')prev.ghRetry=now+(e.retryAfter||3600)*1000
@@ -75,9 +77,14 @@ export async function pollPhone(env,scheduled,history,clock=Date.now,fetcher=fet
     get('/users/XiminHu66/settings/billing/usage?year='+d.getUTCFullYear()+'&month='+(d.getUTCMonth()+1)),
     env.PT_UNIVERSE_DATA.get('private/resources/inventory-v1').then(s=>JSON.parse(s||'{}'))
    ])
-   if(!Array.isArray(list.value)){health('billing',failure(list.reason));health('storage',failure(list.reason));prev.repos=[];return}
-   const repos=list.value.filter(r=>r.owner?.login?.toLowerCase()==='ximinhu66'&&/^[a-z0-9_.-]+$/i.test(r.name)&&!['.','..'].includes(r.name))
-   if(!repos.length){health('billing','needs_authorization');health('storage','needs_authorization');prev.repos=[];return}
+   const repos=Array.isArray(list.value)?list.value.filter(r=>r.owner?.login?.toLowerCase()==='ximinhu66'&&/^[a-z0-9_.-]+$/i.test(r.name)&&!['.','..'].includes(r.name)):null
+   if(!repos?.length){
+    // Monthly allowance needs current repo visibility. Do not calculate from old/private metadata.
+    health('billing',bill.status==='rejected'?failure(bill.reason):'inventory_unavailable')
+    health('storage',repos?'needs_authorization':failure(list.reason))
+    prev.repos=[]
+    return
+   }
    const inv=inventory.value||{}
    prev.cap=inv.quotas?.find(q=>q.id==='gh-storage')?.limit
    prev.partial=repos.length>20
@@ -97,10 +104,11 @@ export async function pollPhone(env,scheduled,history,clock=Date.now,fetcher=fet
   if(!prev.repos?.length||prev.ghRetry>now)return
   const batch=prev.repos.slice(prev.cursor,prev.cursor+5)
   if(!batch.length)return
-  prev.cursor+=batch.length
   let failed
-  for(let i=0;i<batch.length&&!prev.ghRetry;i+=2){
-   await Promise.all(batch.slice(i,i+2).map(async r=>{
+  for(let i=0;i<batch.length&&!(prev.ghRetry>now);i+=2){
+   const group=batch.slice(i,i+2)
+   prev.cursor+=group.length
+   await Promise.all(group.map(async r=>{
     const api='/repos/XiminHu66/'+r.name+'/actions/'
     const stat=prev.stats.find(s=>s.name===r.name)||{name:r.name}
     if(!prev.stats.includes(stat))prev.stats.push(stat)
@@ -121,7 +129,7 @@ export async function pollPhone(env,scheduled,history,clock=Date.now,fetcher=fet
   const complete=arts.length===priv.length&&!arts.some(x=>x.partial)&&!prev.partial
   if(caches.length&&(full||!a.times['gh-cache']))add('gh-cache',Math.max(...caches.map(x=>x.bytes))/1e8,Math.min(...caches.map(x=>x.at)),!full)
   if(arts.length&&prev.cap>0&&(complete||!a.times['gh-artifacts']))add('gh-artifacts',arts.reduce((n,x)=>n+x.bytes,0)/1e7/prev.cap,Math.min(...arts.map(x=>x.at)),!complete)
-  health('storage',failed||(!prev.cap?'missing_limit':full&&complete?'ok':'partial'))
+  health('storage',prev.ghRetry>now?'rate_limited':failed||(!prev.cap?'missing_limit':full&&complete?'ok':'partial'))
  }
  const tasks=[cloud(),github()]
  if(prev.browserHour!==Math.floor(slot/4)){
