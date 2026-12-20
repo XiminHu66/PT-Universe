@@ -4,6 +4,36 @@ const server=http.createServer((req,res)=>{let f=path.join(root,decodeURICompone
 async function mock(ctx){await ctx.route('https://pt-universe-api.*/**',async r=>{const req=r.request(),key=new URL(req.url()).pathname;let data={},status=200;if(key.includes('/api/sync/')&&!key.endsWith('/register')){const prior=cloud.get(key)||{ciphertext:null,revision:0};if(req.method()==='PUT'){const b=req.postDataJSON();assert.ok(!b.ciphertext.includes('长文本'));if(key.endsWith('/idea-notes')&&b.baseRevision!==prior.revision){data={error:'同步冲突'};status=409}else{data={ciphertext:b.ciphertext,revision:prior.revision+1};cloud.set(key,data)}}else data=prior}await r.fulfill({status,json:data})});await ctx.route(/https:\/\/(?!pt-universe-api\.)/,r=>r.fulfill({status:200,json:{}}))}
 const idle=async p=>{try{await p.waitForFunction(()=>document.querySelector('#saved').textContent==='已保存到本机',{},{timeout:10000})}catch(e){console.log(await p.evaluate(()=>({saved:document.querySelector('#saved')?.textContent,toast:document.querySelector('#toast')?.textContent,sync:document.querySelector('#sync-status')?.textContent})));throw e}};
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch({headless:true,...(process.env.PT_CHROMIUM?{executablePath:process.env.PT_CHROMIUM,args:['--no-sandbox','--no-proxy-server','--disable-gpu','--no-zygote','--use-gl=disabled','--disable-software-rasterizer','--font-render-hinting=none']}: {})});const errors=[];
+{
+ const ctx=await browser.newContext();await mock(ctx);
+ const p=await ctx.newPage();p.setDefaultTimeout(5000);
+ await p.goto(base+'apps/idea-pad/');
+ for(const [button,name] of [['first-page','A'],['new-child','X'],['new-page','B'],['new-page','C']]){
+  await p.locator('#'+button).click();await p.locator('#page-title').fill(name);
+ }
+ const pick=name=>p.getByLabel('打开 '+name,{exact:true});
+ const order=async expected=>assert.deepEqual(await p.locator('.tree-row').evaluateAll(rows=>rows.map(r=>r.querySelector('.page-pick').getAttribute('aria-label').slice(3)+r.getAttribute('aria-level'))),expected.split(' '));
+ const drag=async(from,to,y)=>pick(from).dragTo(pick(to),{targetPosition:{x:45,y}});
+ const start=await pick('C').boundingBox(),target=await pick('A').boundingBox();
+ await p.mouse.move(start.x+30,start.y+14);await p.mouse.down();
+ const hover=async y=>{await p.mouse.move(target.x+30,target.y+y,{steps:6});await p.mouse.move(target.x+32,target.y+y)};
+ await hover(2);await p.locator('.insert-before [aria-label="打开 A"]').waitFor();
+ await hover(14);await p.locator('.over [aria-label="打开 A"]').waitFor();
+ await hover(26);await p.locator('.insert-after [aria-label="打开 X"]').waitFor();
+ await p.keyboard.press('Escape');await p.mouse.up();
+ await p.locator('.insert-before,.insert-after,.over,.dragging').waitFor({state:'detached'});
+ await order('A1 X2 B1 C1');
+ await drag('C','A',2);await order('C1 A1 X2 B1');
+ await drag('C','A',26);await order('A1 X2 C1 B1');
+ await drag('B','A',14);await order('A1 X2 B2 C1');
+ await drag('B','X',2);await order('A1 B2 X2 C1');
+ await drag('A','B',14);await order('A1 B2 X2 C1');
+ await drag('A','C',26);await order('C1 A1 B2 X2');
+ await idle(p);await p.reload();await pick('A').waitFor();await order('C1 A1 B2 X2');
+ await pick('X').dragTo(p.locator('#root-drop'));await order('C1 A1 B2 X1');
+ await p.locator('#page-search').fill('B');assert.equal(await pick('B').getAttribute('draggable'),'false');
+ await ctx.close();console.log('Tree reorder, nesting, cycle prevention, reload, root and search passed');
+}
 for(const platform of ['Win32','MacIntel']){const ctx=await browser.newContext({viewport:{width:1440,height:940},acceptDownloads:true});await ctx.addInitScript(x=>Object.defineProperty(navigator,'platform',{get:()=>x}),platform);await mock(ctx);const p=await ctx.newPage();p.on('pageerror',e=>{errors.push(e.message);console.log('pageerror',e.message)});p.on('dialog',d=>d.accept());await p.goto(base+'apps/idea-pad/');await p.locator('#first-page').click();await p.locator('#page-title').fill('项目灵感');await p.locator('.tiptap').fill('长文本记录\n第二段\n'+'完整保留'.repeat(3000));await p.keyboard.press((platform==='MacIntel'?'Meta':'Control')+'+s');await idle(p);await p.reload();assert.equal(await p.locator('#page-title').inputValue(),'项目灵感');assert.ok((await p.locator('.tiptap').innerText()).includes('完整保留'.repeat(100)));
 await p.locator('#new-child').click();await p.locator('#page-title').fill('嵌套笔记');await p.locator('.tiptap').fill('格式与图片');await p.locator('.tiptap').press((platform==='MacIntel'?'Meta':'Control')+'+a');await p.getByRole('button',{name:'加粗',exact:true}).click();assert.ok(await p.locator('.tiptap strong').count());await p.locator('.tiptap').press('ArrowRight');await p.locator('#insert-link').click();await p.locator('#link-url').fill('https://example.com/reference');await p.locator('#link-label').fill('原始资料');await p.locator('#link-form').getByRole('button',{name:'插入链接',exact:true}).click();assert.equal(await p.locator('.tiptap a').getAttribute('href'),'https://example.com/reference');
 await p.locator('#insert-image').click();await p.locator('#image-file').setInputFiles({name:'screenshot.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lYkAAAAASUVORK5CYII=','base64')});await p.locator('.tiptap img').waitFor();assert.match(await p.locator('.tiptap img').getAttribute('src'),/^data:image/);await idle(p);await p.reload();await p.locator('.tiptap img').waitFor();assert.equal(await p.locator('[role=treeitem]').last().getAttribute('aria-level'),'2');
