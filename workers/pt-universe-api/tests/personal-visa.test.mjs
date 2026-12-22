@@ -22,15 +22,18 @@ test('selects newest actual official link, respects fiscal year, excludes foreig
  assert.deepEqual(findLatestVisaBulletin(index(dec,jan),now),{month:'2027-01',url:jan})
  assert.throws(()=>findLatestVisaBulletin(index(badDomain,badFiscalYear),now),/index_unrecognized/)
 })
-test('reads independent EB-1 China A and B cells, ignores unrelated text and normalizes date, C, U',()=>{
- assert.deepEqual(parseVisaBulletin(bulletin(),'2026-12'),{finalAction:'2023-08-01',datesForFiling:'2024-07-01'})
- assert.deepEqual(parseVisaBulletin(bulletin('December',2026,' C ','u'),'2026-12'),{finalAction:'C',datesForFiling:'U'})
+test('reads only EB-1 China A, ignores unrelated text and normalizes date, C, U',()=>{
+ assert.deepEqual(parseVisaBulletin(bulletin(),'2026-12'),{finalAction:'2023-08-01'})
+ assert.deepEqual(parseVisaBulletin(bulletin('December',2026,' C ','u'),'2026-12'),{finalAction:'C'})
  assert.throws(()=>parseVisaBulletin(bulletin(),'2027-01'),/title_mismatch/)
  assert.throws(()=>parseVisaBulletin(bulletin('December',2026,'31FEB23'),'2026-12'),/cutoff_unrecognized/)
  assert.throws(()=>parseVisaBulletin(bulletin().replace('mainland&nbsp;','Region&nbsp;'),'2026-12'),/table_unrecognized/)
- assert.throws(()=>parseVisaBulletin(bulletin().replace(/<p><b>B\..*$/,'<p>Table missing</p>'),'2026-12'),/table_unrecognized/)
+ assert.deepEqual(parseVisaBulletin(bulletin().replace(/<p><b>B\..*$/,''),'2026-12'),{finalAction:'2023-08-01'})
+ assert.throws(()=>parseVisaBulletin(bulletin().replace(table('01AUG23'),''),'2026-12'),/table_unrecognized/)
+ assert.equal(parseVisaBulletin(bulletin('January',2027,'01OCT23','bad'),'2027-01').finalAction,'2023-10-01')
+
 })
-test('baseline and 304 retain observation timestamp; changed month not masked by unchanged A/B cutoffs',async()=>{
+test('baseline and 304 retain observation timestamp; changed month not masked by unchanged A cutoffs',async()=>{
  const calls=[]
  const first=await refreshVisaBulletin(null,{now,fetcher:async(url,opts)=>{
   calls.push(url);assert.equal(opts.method,'GET');assert.equal(opts.redirect,'manual')
@@ -49,7 +52,7 @@ test('baseline and 304 retain observation timestamp; changed month not masked by
   return html(bulletin('January',2027))
  }})
  assert.equal(next.month,'2027-01')
- assert.equal(next.finalAction,first.finalAction);assert.equal(next.datesForFiling,first.datesForFiling)
+ assert.equal(next.finalAction,first.finalAction)
  assert.notEqual(next.digest,same.digest)
  // A same-month correction is still detected even when only the bulletin page changed.
  const revised=await refreshVisaBulletin(first,{now:later,fetcher:async url=>url===VISA_BULLETIN_INDEX?new Response(null,{status:304}):html(bulletin('December',2026,'08AUG23'))})
@@ -86,3 +89,14 @@ test('rejects compressed/streaming bodies beyond bound, unexpected media and una
  assert.equal(redirect.reason,'http_302');assert.equal(redirectCount,1)
 })
 
+test('manual sync bypasses validators and reads the January China cutoff without table B',async()=>{
+ const first=await refreshVisaBulletin(null,{now,fetcher:async url=>html(url===VISA_BULLETIN_INDEX?index(dec):bulletin(),{etag:'prior'})})
+ const fresh=await refreshVisaBulletin(first,{now:later,force:true,fetcher:async(url,{headers})=>{
+  assert.equal(headers['if-none-match'],undefined)
+  if(url===VISA_BULLETIN_INDEX)return html(index(dec,jan))
+  assert.equal(url,jan)
+  return html(bulletin('January',2027,'01OCT23').split('<p><b>B.')[0])
+ }})
+ assert.deepEqual([fresh.status,fresh.month,fresh.finalAction],['ok','2027-01','2023-10-01'])
+ assert(!('datesForFiling' in fresh))
+})

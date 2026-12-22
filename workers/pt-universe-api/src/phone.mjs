@@ -91,7 +91,7 @@ function visiblePersonal(raw){
  if(!raw?.traffic&&!visa)return null
  return {
   traffic:raw.traffic||null,
-  visaBulletin:visa?{status:visa.status,month:visa.month,finalAction:visa.finalAction,datesForFiling:visa.datesForFiling,url:visa.url,observedAt:visa.observedAt,checkedAt:visa.checkedAt}:null
+  visaBulletin:visa?{status:visa.status,month:visa.month,finalAction:visa.finalAction,url:visa.url,observedAt:visa.observedAt,checkedAt:visa.checkedAt}:null
  }
 }
 export async function phoneRoute(req,env,url,recover){

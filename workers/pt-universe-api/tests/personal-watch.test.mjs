@@ -31,7 +31,8 @@ assert.equal(trafficDue(good,now+4*86400000),true)
 const readCount=calls.length
 const saved=await samplePersonalWatch(null,now,{now,fetcher})
 assert.equal(saved.traffic.total,2);assert.equal(calls.length,readCount+2)
-assert.equal(await samplePersonalWatch(saved,now+900000,{now:now+900000,fetcher}),saved)
+const recent={...saved,visaBulletin:{checkedAt:now,status:'ok',month:'2026-12'}}
+assert.equal(await samplePersonalWatch(recent,now+900000,{now:now+900000,fetcher}),recent)
 assert.equal(await samplePersonalWatch(saved,now+3600000,{now:now+3600000,fetcher}),saved)
 assert.equal(calls.length,readCount+2)
 console.log('PASS weekend Pacific and DST, exact roads, dated vs unknown, de-duplication, conditional selection, stale retention and no old-window leaks')
@@ -51,5 +52,9 @@ const afterVisa=await samplePersonalWatch(old,now+45*60000,{now:now+45*60000,fet
 assert.equal(afterVisa.redirectRecovery,1);assert.equal(retries,1)
 const afterRoad=await samplePersonalWatch(afterVisa,now+3600000,{now:now+3600000,fetcher:failingFetcher})
 assert.equal(afterRoad.redirectRecovery,3);assert.equal(retries,2)
-for(const mins of [105,120])assert.equal(await samplePersonalWatch(afterRoad,now+mins*60000,{now:now+mins*60000,fetcher:failingFetcher}),afterRoad)
-assert.equal(retries,2)
+const second=await samplePersonalWatch(afterRoad,now+75*60000,{now:now+75*60000,fetcher:failingFetcher})
+assert.equal(retries,3)
+assert.equal(second.visaBulletin.checkedAt,now+75*60000)
+const released={...second,visaBulletin:{status:'ok',month:'2027-01',checkedAt:now+75*60000}}
+for(const mins of [105,120])assert.equal(await samplePersonalWatch(released,now+mins*60000,{now:now+mins*60000,fetcher:failingFetcher}),released)
+assert.equal(retries,3)
