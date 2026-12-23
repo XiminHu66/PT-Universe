@@ -76,22 +76,13 @@ export function parseVisaBulletin(html,expected){
  const titles=[...html.matchAll(/<h1\b[^>]*>([^<]{1,160})<\/h1\s*>/gi)].map(x=>text(x[1]).toLowerCase()).filter(x=>x.startsWith('visa bulletin for '))
  if(titles.length!==1||titles[0]!=='visa bulletin for '+monthNames[Number(m[2])-1]+' '+m[1])throw fail('title_mismatch')
  const headings=[]
- const markers={
-  'AFINALACTIONDATESFOREMPLOYMENTBASEDPREFERENCECASES':'finalAction',
-  'BDATESFORFILINGOFEMPLOYMENTBASEDVISAAPPLICATIONS':'datesForFiling'
- }
  for(const p of html.matchAll(/<(p|h[2-5])\b[^>]{0,240}>([\s\S]{0,360}?)<\/\1\s*>/gi)){
-  const key=markers[tight(p[2])]
-  if(key)headings.push({key,end:p.index+p[0].length})
+  if(tight(p[2])==='AFINALACTIONDATESFOREMPLOYMENTBASEDPREFERENCECASES')headings.push(p.index+p[0].length)
  }
- if(headings.length!==2||headings[0].key!=='finalAction'||headings[1].key!=='datesForFiling')throw fail('table_unrecognized')
- const lower=html.toLowerCase(),out={}
- for(let i=0;i<headings.length;i++){
-  const h=headings[i],start=lower.indexOf('<table',h.end),end=lower.indexOf('</table>',start)
-  if(start<0||end<0||start-h.end>7000||end-start>24000||(i===0&&end>=headings[1].end))throw fail('table_unrecognized')
-  out[h.key]=firstChina(html.slice(start,end))
- }
- return out
+ if(headings.length!==1)throw fail('table_unrecognized')
+ const lower=html.toLowerCase(),start=lower.indexOf('<table',headings[0]),end=lower.indexOf('</table>',start)
+ if(start<0||end<0||start-headings[0]>7000||end-start>24000||tight(lower.slice(headings[0],start)).includes('DATESFORFILING'))throw fail('table_unrecognized')
+ return {finalAction:firstChina(html.slice(start,end))}
 }
 
 function validHeader(s){return typeof s==='string'&&s.length<=200&&/^[\x20-\x7e]+$/.test(s)?s:null}
@@ -99,7 +90,7 @@ function headersFor(r,prior){
  return {etag:validHeader(r.headers.get('etag'))||prior?.etag||null,modified:validHeader(r.headers.get('last-modified'))||prior?.modified||null}
 }
 async function fetchHtml(url,prior,fetcher){
- const headers={accept:'text/html'}
+ const headers={accept:'text/html','cache-control':'no-cache'}
  const etag=validHeader(prior?.etag),modified=validHeader(prior?.modified)
  if(etag)headers['if-none-match']=etag
  if(modified)headers['if-modified-since']=modified
@@ -127,28 +118,27 @@ async function fetchHtml(url,prior,fetcher){
 const isValue=x=>typeof x==='string'&&(/^[CU]$/.test(x)||/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x)
 function retained(previous,now){
  const p=paper(previous?.url)
- if(!p||p.month!==previous.month||!isValue(previous.finalAction)||!isValue(previous.datesForFiling)||
+ if(!p||p.month!==previous.month||!isValue(previous.finalAction)||
   !Number.isSafeInteger(previous.observedAt)||previous.observedAt<=0||previous.observedAt>now+60000)return null
- return {...p,finalAction:previous.finalAction,datesForFiling:previous.datesForFiling,
-  digest:[p.month,previous.finalAction,previous.datesForFiling].join(':'),observedAt:previous.observedAt,
+ return {...p,finalAction:previous.finalAction,
+  digest:[p.month,previous.finalAction].join(':'),observedAt:previous.observedAt,
   _cache:{index:previous._cache?.index,detail:previous._cache?.detail}}
 }
 
-// A/B cutoff dates remain separate; the values are not an eligibility or filing-chart determination.
-export async function refreshVisaBulletin(previous,{now=Date.now(),fetcher=fetch}={}){
+// Only EB-1 China Final Action Dates. Manual checks bypass conditional validators.
+export async function refreshVisaBulletin(previous,{now=Date.now(),fetcher=fetch,force=false}={}){
  const checkedAt=now,last=retained(previous,now)
  try{
-  const index=await fetchHtml(VISA_BULLETIN_INDEX,last?._cache.index,fetcher)
+  const index=await fetchHtml(VISA_BULLETIN_INDEX,force?null:last?._cache.index,fetcher)
   const upcoming=index.unchanged?last:findLatestVisaBulletin(index.html,now)
   if(!upcoming||last&&upcoming.month<last.month)throw fail('index_regressed')
   const same=upcoming.url===last?.url
-  const detail=await fetchHtml(upcoming.url,same?last._cache.detail:null,fetcher)
-  const row=detail.unchanged?{finalAction:last.finalAction,datesForFiling:last.datesForFiling}:parseVisaBulletin(detail.html,upcoming.month)
-  return {month:upcoming.month,...row,url:upcoming.url,digest:[upcoming.month,row.finalAction,row.datesForFiling].join(':'),
+  const detail=await fetchHtml(upcoming.url,same&&!force?last._cache.detail:null,fetcher)
+  const row=detail.unchanged?{finalAction:last.finalAction}:parseVisaBulletin(detail.html,upcoming.month)
+  return {month:upcoming.month,...row,url:upcoming.url,digest:[upcoming.month,row.finalAction].join(':'),
    observedAt:detail.unchanged?last.observedAt:now,checkedAt,status:'ok',
    _cache:{index:index.validators,detail:detail.validators}}
  }catch(e){
   return {...last,checkedAt,status:last?'stale':'unavailable',reason:e?.reason||'network_unavailable'}
  }
 }
-
