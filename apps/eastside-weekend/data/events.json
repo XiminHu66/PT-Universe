@@ -1,312 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T20:57:58.714013+00:00",
-  "attemptedAt": "2026-12-27T20:57:58.714013+00:00",
+  "updatedAt": "2026-12-28T19:23:22.167076+00:00",
+  "attemptedAt": "2026-12-28T19:23:22.167076+00:00",
   "events": [
-    {
-      "id": "e9818bb77309ec0f",
-      "title": "Seattle Center Sculpture Walk 2026",
-      "start": "2026-12-27",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2026-x46506",
-      "city": "Seattle",
-      "venue": "Memorial Stadium · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Explore our temporary art installations on campus throughout the year.",
-      "category": "户外",
-      "lat": 47.6219473,
-      "lon": -122.3517443,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "05320ca5864309f2",
-      "title": "Winterfest Train and Village",
-      "start": "2026-12-27",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/winterfest-train-and-village-x47968",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Interactive late 19th-century model train and village display.",
-      "category": "社区活动",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "5232a291fdc88f67",
-      "title": "Chicka Chicka Boom Boom: The Holiday Show: ASL Interpreted Audio Described Sensory Friendly Performance",
-      "start": "2026-12-27T11:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/chicka-chicka-boom-boom-the-holiday-show-asl-interpreted-audio-described-sensory-friendly-performance",
-      "city": "Seattle",
-      "venue": "Charlotte Martin Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Chicka Chicka Boom Boom is back at Seattle Children’s Theatre, and this time wrapped in tinsel!",
-      "category": "社区活动",
-      "lat": 47.6204545,
-      "lon": -122.3523744,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "d143977a776047bf",
-      "title": "Winter Craft Days",
-      "start": "2026-12-27T12:00:00",
-      "end": "2026-12-27T15:30:00",
-      "url": "https://visitkent.com/event/winter-craft-days-5/",
-      "city": "Kent",
-      "venue": "Greater Kent Historical Society and Museum, 855 E. Smith St., Kent",
-      "cost": "Free",
-      "free": true,
-      "description": "Looking for a creative way to entertain the kids over winter break? Bring the whole family to the Kent Historical Museum for Winter Craft Days, running Dec. 21–23 and Dec. 26–30 from noon to 3:30 p.m. Drop in once or mak",
-      "category": "社区活动",
-      "lat": 47.3835361,
-      "lon": -122.2244155,
-      "locationExact": true,
-      "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "d1b377fe1f3bf773",
-      "title": "George Balanchine’s The Nutcracker 2026",
-      "start": "2026-12-27T12:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/george-balanchines-the-nutcracker-2026-x51278",
-      "city": "Seattle",
-      "venue": "Marion Oliver McCaw Hall · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "George Balanchine’s The Nutcracker® has been an integral part of Pacific Northwest holiday celebrations for over a decade. This magical, candy-filled adventure is ready to complete your annual traditions with friends and",
-      "category": "社区活动",
-      "lat": 47.6239994,
-      "lon": -122.3502714,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "983210efd859b9f6",
-      "title": "Winterfest Entertainment: Zaniac Comedy Show",
-      "start": "2026-12-27T12:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/winterfest-entertainment-zaniac-comedy-show",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Prop-comic delights audiences with zany tricks.",
-      "category": "社区活动",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "acdd22c02cd3ceb2",
-      "title": "A Klingon Christmas Carol",
-      "start": "2026-12-27T14:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/a-klingon-christmas-carol-x51911",
-      "city": "Seattle",
-      "venue": "Center Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Scrooge has no honor, nor any courage.  Can three ghosts help him to become the true warrior he ought to be in time to save Tiny Tim from a horrible fate?",
-      "category": "社区活动",
-      "lat": 47.6215106,
-      "lon": -122.3508846,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "ba55741305ead3a3",
-      "title": "Peter Pan Goes Wrong",
-      "start": "2026-12-27T14:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/peter-pan-goes-wrong-x50426",
-      "city": "Seattle",
-      "venue": "Bagley Wright Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Going wrong has never felt so right.",
-      "category": "社区活动",
-      "lat": 47.6239152,
-      "lon": -122.3536861,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "c06d9b0eab82c164",
-      "title": "Artists at The Center: Tlalokan",
-      "start": "2026-12-27T15:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/artists-at-the-center-tlalokan",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Celebrate Anahuak culture through dance and music.",
-      "category": "艺术音乐",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "ac9ce9812911262a",
-      "title": "Chicka Chicka Boom Boom: The Holiday Show",
-      "start": "2026-12-27T15:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/chicka-chicka-boom-boom-the-holiday-show-x51772",
-      "city": "Seattle",
-      "venue": "Charlotte Martin Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Chicka Chicka Boom Boom is back at Seattle Children’s Theatre, and this time wrapped in tinsel!",
-      "category": "社区活动",
-      "lat": 47.6204545,
-      "lon": -122.3523744,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "4a913523f8e78c93",
-      "title": "Google Holiday Lights",
-      "start": "2026-12-27T16:00:00",
-      "end": null,
-      "url": "https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Special-Events-Division/Google-Holiday-Lights",
-      "city": "Kirkland",
-      "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
-      "cost": "Free Related Information www.explorekirkland.com/events",
-      "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
-      "category": "社区活动",
-      "lat": 47.6724186,
-      "lon": -122.1969695,
-      "locationExact": true,
-      "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "b0a18e33e8a36210",
-      "title": "Seattle Torrent vs Minnesota Frost",
-      "start": "2026-12-27T16:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-torrent-vs-minnesota-frost-x51102",
-      "city": "Seattle",
-      "venue": "Climate Pledge Arena · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "The Seattle Torrent host the Minnesota Frost at Climate Pledge Arena.",
-      "category": "社区活动",
-      "lat": 47.6221,
-      "lon": -122.353988,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "53ec3014c6ce1923",
-      "title": "Seattle Thunderbirds vs Spokane Chiefs",
-      "start": "2026-12-27T16:05:00",
-      "end": "2026-12-27T16:05:00",
-      "url": "https://visitkent.com/event/seattle-thunderbirds-vs-spokane-chiefs-6/",
-      "city": "Kent",
-      "venue": "accesso Showare Center, 625 W. James St., Kent",
-      "cost": "费用未注明",
-      "free": false,
-      "description": "Experience the thrill of the game at accesso ShoWare Center as the hometown T-Birds host their in-state rivals, the Spokane Chiefs. Photo Credit: Brian Liese / Seattle Thunderbirds",
-      "category": "社区活动",
-      "lat": 47.387658,
-      "lon": -122.2399926,
-      "locationExact": true,
-      "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "0c327399d6842291",
-      "title": "Artists at The Center: Golden Sun Athletic Association",
-      "start": "2026-12-27T17:00:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/artists-at-the-center-golden-sun-athletic-association",
-      "city": "Seattle",
-      "venue": "Armory Food & Event Hall · Seattle Center",
-      "cost": "Free",
-      "free": true,
-      "description": "Martial arts demonstration.",
-      "category": "艺术音乐",
-      "lat": 47.6215514,
-      "lon": -122.3509426,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "1166e0de786f13a5",
-      "title": "George Balanchine’s The Nutcracker 2026",
-      "start": "2026-12-27T17:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/george-balanchines-the-nutcracker-2026-x47403",
-      "city": "Seattle",
-      "venue": "Marion Oliver McCaw Hall · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "George Balanchine’s The Nutcracker® has been an integral part of Pacific Northwest holiday celebrations for over a decade. This magical, candy-filled adventure is ready to complete your annual traditions with friends and",
-      "category": "社区活动",
-      "lat": 47.6239994,
-      "lon": -122.3502714,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
-    {
-      "id": "47a282f184fc351d",
-      "title": "Peter Pan Goes Wrong",
-      "start": "2026-12-27T19:30:00",
-      "end": null,
-      "url": "https://www.seattlecenter.com/events/event-calendar/peter-pan-goes-wrong-x50427",
-      "city": "Seattle",
-      "venue": "Bagley Wright Theatre · Seattle Center",
-      "cost": "Entry Charge",
-      "free": false,
-      "description": "Going wrong has never felt so right.",
-      "category": "社区活动",
-      "lat": 47.6239152,
-      "lon": -122.3536861,
-      "locationExact": true,
-      "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "stale": false
-    },
     {
       "id": "2f9578980147fe3d",
       "title": "Seattle Center Sculpture Walk 2026",
@@ -323,7 +19,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -342,7 +38,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -361,7 +57,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -374,13 +70,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -399,7 +95,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -418,7 +114,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -437,7 +133,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -456,7 +152,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -475,7 +171,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -488,13 +184,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -513,7 +209,7 @@
       "lon": -122.353988,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -532,7 +228,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -551,7 +247,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -570,7 +266,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -589,7 +285,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -608,7 +304,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -627,7 +323,7 @@
       "lon": -122.2244155,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -646,7 +342,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -659,13 +355,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -684,7 +380,7 @@
       "lon": -122.1955701,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -703,7 +399,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -722,7 +418,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -741,7 +437,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -760,7 +456,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -779,7 +475,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -798,7 +494,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -817,7 +513,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -836,7 +532,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -855,7 +551,7 @@
       "lon": -122.353988,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -868,13 +564,13 @@
       "venue": "Bellevue · 具体地点见原文",
       "cost": "费用未注明",
       "free": false,
-      "description": "City Hall and other city facilities will be closed on Friday, Dec. 25, for Christmas.",
+      "description": "Go!",
       "category": "市集节庆",
       "lat": 47.6101,
       "lon": -122.2015,
       "locationExact": false,
       "source": "Bellevue",
-      "checkedAt": "2026-12-27T20:57:58.714013+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -887,13 +583,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -912,7 +608,7 @@
       "lon": -122.2021,
       "locationExact": false,
       "source": "Everett",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -931,7 +627,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -950,7 +646,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -969,7 +665,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -988,7 +684,7 @@
       "lon": -122.3508846,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1007,7 +703,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1026,7 +722,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1045,7 +741,7 @@
       "lon": -122.3517443,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1064,7 +760,7 @@
       "lon": -122.3495214,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1083,7 +779,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1096,13 +792,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1121,7 +817,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1140,7 +836,7 @@
       "lon": -122.3495214,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1159,7 +855,7 @@
       "lon": -122.3151,
       "locationExact": false,
       "source": "Lynnwood",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1178,7 +874,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1197,7 +893,7 @@
       "lon": -122.3508846,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1216,7 +912,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1235,7 +931,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1248,13 +944,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1273,7 +969,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1292,7 +988,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1311,7 +1007,7 @@
       "lon": -122.353988,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1330,7 +1026,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1349,7 +1045,7 @@
       "lon": -122.3495214,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1368,7 +1064,7 @@
       "lon": -122.3151,
       "locationExact": false,
       "source": "Lynnwood",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1387,7 +1083,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1406,7 +1102,7 @@
       "lon": -122.3509426,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1425,7 +1121,7 @@
       "lon": -122.3523744,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1438,13 +1134,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1463,7 +1159,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1482,7 +1178,7 @@
       "lon": -122.353988,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1501,7 +1197,7 @@
       "lon": -122.3536861,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1520,7 +1216,7 @@
       "lon": -122.3495214,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1533,13 +1229,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1558,7 +1254,7 @@
       "lon": -122.3495214,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1571,13 +1267,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1596,7 +1292,7 @@
       "lon": -122.353988,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1615,7 +1311,7 @@
       "lon": -122.3495214,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1628,13 +1324,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1653,7 +1349,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1672,7 +1368,7 @@
       "lon": -122.3495214,
       "locationExact": true,
       "source": "Seattle",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1685,13 +1381,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1710,7 +1406,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1729,7 +1425,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1748,7 +1444,26 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "bab1cdc94e078992",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-08",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51293",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1761,13 +1476,13 @@
       "venue": "Feriton Spur Park, 509 6th Street South, Kirkland, 98033",
       "cost": "Free Related Information www.explorekirkland.com/events",
       "free": false,
-      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 12 more dates",
+      "description": "Be a part of the epic annual tradition of Google Holiday Lights! Feriton Spur Park, 509 6th Street South, Kirkland 98033 11 more dates",
       "category": "社区活动",
       "lat": 47.6724186,
       "lon": -122.1969695,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1786,7 +1501,26 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "1864de744f477fe7",
+      "title": "Seattle Torrent vs Ottawa Charge",
+      "start": "2027-01-08T19:00:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-torrent-vs-ottawa-charge-x51294",
+      "city": "Seattle",
+      "venue": "Climate Pledge Arena · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "The Seattle Torrent host the Ottawa Charge at Climate Pledge Arena.",
+      "category": "社区活动",
+      "lat": 47.6221,
+      "lon": -122.353988,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1805,7 +1539,26 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "50a8180eb1b62ddf",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-09",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51295",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1824,7 +1577,7 @@
       "lon": -122.1750642,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1843,7 +1596,7 @@
       "lon": -122.312882,
       "locationExact": true,
       "source": "Lynnwood",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1862,7 +1615,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1881,7 +1634,64 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "d869af133508577d",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-10",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51296",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "1d78b649bd9efc12",
+      "title": "Seattle Torrent vs Montreal Victoire",
+      "start": "2027-01-10T17:30:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-torrent-vs-montreal-victoire-x51297",
+      "city": "Seattle",
+      "venue": "Climate Pledge Arena · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "The Seattle Torrent host the Montreal Victoire at Climate Pledge Arena.",
+      "category": "社区活动",
+      "lat": 47.6221,
+      "lon": -122.353988,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "63b028c3117a3f08",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-11",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51298",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1894,13 +1704,70 @@
       "venue": "Virtual via Microsoft Teams",
       "cost": "费用未注明",
       "free": false,
-      "description": "City Hall and other city facilities will be closed on Friday, Dec. 25, for Christmas.",
+      "description": "Go!",
       "category": "社区活动",
       "lat": 47.6101,
       "lon": -122.2015,
       "locationExact": false,
       "source": "Bellevue",
-      "checkedAt": "2026-12-27T20:57:58.714013+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "a2723b4f296f7e89",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-12",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51299",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "8c871453303da3d7",
+      "title": "Seattle Kraken vs Florida Panthers",
+      "start": "2027-01-12T18:40:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-kraken-vs-florida-panthers-x51300",
+      "city": "Seattle",
+      "venue": "Climate Pledge Arena · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "The Seattle Kraken host the Florida Panthers at Climate Pledge Arena.",
+      "category": "社区活动",
+      "lat": 47.6221,
+      "lon": -122.353988,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "d827fbf7ac65fcc7",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-13",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51301",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1919,7 +1786,7 @@
       "lon": -122.207315,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1932,13 +1799,13 @@
       "venue": "Bellevue City Hall",
       "cost": "费用未注明",
       "free": false,
-      "description": "City Hall and other city facilities will be closed on Friday, Dec. 25, for Christmas.",
+      "description": "Go!",
       "category": "社区活动",
       "lat": 47.6101,
       "lon": -122.2015,
       "locationExact": false,
       "source": "Bellevue",
-      "checkedAt": "2026-12-27T20:57:58.714013+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1957,7 +1824,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1976,7 +1843,26 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "68aab420e60130ac",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-14",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51302",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -1995,7 +1881,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2014,7 +1900,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2033,7 +1919,45 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "b050c25306416519",
+      "title": "Seattle Torrent vs Hamilton",
+      "start": "2027-01-14T19:00:00",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-torrent-vs-hamilton",
+      "city": "Seattle",
+      "venue": "Climate Pledge Arena · Seattle Center",
+      "cost": "Entry Charge",
+      "free": false,
+      "description": "The Seattle Torrent host the PWHL Hamilton at Climate Pledge Arena.",
+      "category": "社区活动",
+      "lat": 47.6221,
+      "lon": -122.353988,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "25558e7dcb42987c",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-15",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51304",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2052,7 +1976,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2071,7 +1995,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2090,7 +2014,26 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "953328d64d8e1f80",
+      "title": "Seattle Center Sculpture Walk 2027",
+      "start": "2027-01-16",
+      "end": null,
+      "url": "https://www.seattlecenter.com/events/event-calendar/seattle-center-sculpture-walk-2027-x51305",
+      "city": "Seattle",
+      "venue": "Memorial Stadium · Seattle Center",
+      "cost": "Free",
+      "free": true,
+      "description": "Explore our temporary art installations on campus throughout the year.",
+      "category": "户外",
+      "lat": 47.6228051,
+      "lon": -122.3495214,
+      "locationExact": true,
+      "source": "Seattle",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2109,7 +2052,7 @@
       "lon": -122.2012025,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2128,7 +2071,7 @@
       "lon": -122.2031021,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2147,7 +2090,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2166,7 +2109,7 @@
       "lon": -122.2775452,
       "locationExact": true,
       "source": "Lynnwood",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2185,7 +2128,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2204,7 +2147,7 @@
       "lon": -122.2931297,
       "locationExact": true,
       "source": "Lynnwood",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2223,7 +2166,7 @@
       "lon": -122.2087,
       "locationExact": false,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2242,7 +2185,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2261,7 +2204,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2280,7 +2223,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2299,7 +2242,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2318,7 +2261,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2337,7 +2280,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2356,7 +2299,7 @@
       "lon": -122.2073605,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2375,7 +2318,7 @@
       "lon": -122.1990901,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2394,7 +2337,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2413,7 +2356,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2432,7 +2375,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2451,7 +2394,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2470,7 +2413,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2489,7 +2432,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2508,7 +2451,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2527,7 +2470,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2546,7 +2489,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2565,7 +2508,7 @@
       "lon": -122.2012025,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2584,7 +2527,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2603,7 +2546,7 @@
       "lon": -122.2073605,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2622,7 +2565,7 @@
       "lon": -122.201035,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2641,7 +2584,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2660,7 +2603,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2679,7 +2622,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2698,7 +2641,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2717,7 +2660,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2736,7 +2679,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2755,7 +2698,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2774,7 +2717,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2793,7 +2736,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2812,7 +2755,7 @@
       "lon": -122.2031021,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2831,7 +2774,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2850,7 +2793,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2869,7 +2812,7 @@
       "lon": -122.1750642,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2888,7 +2831,7 @@
       "lon": -122.2399926,
       "locationExact": true,
       "source": "Kent",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2907,7 +2850,7 @@
       "lon": -122.207315,
       "locationExact": true,
       "source": "Kirkland",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2926,7 +2869,7 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     },
     {
@@ -2945,7 +2888,64 @@
       "lon": -122.1215,
       "locationExact": false,
       "source": "Redmond",
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "d4bdbe5bd434bf10",
+      "title": "Flatstick Pub Study Hall",
+      "start": "2027-02-11T19:00:00",
+      "end": "2027-02-11T23:00:00",
+      "url": "https://experienceredmond.com/event/flatstick-pub-study-hall/2027-02-11/",
+      "city": "Redmond",
+      "venue": "Flatstick Pub, 7530 164th Ave NE Suite A108, Redmond",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "We offer free games for anyone with a valid school ID. This includes teachers and faculty, bring in your classmates or coworkers for a night of fun!",
+      "category": "社区活动",
+      "lat": 47.674,
+      "lon": -122.1215,
+      "locationExact": false,
+      "source": "Redmond",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "f5c1c20e2cd81625",
+      "title": "Boots & Brews Line Dancing",
+      "start": "2027-02-11T19:00:00",
+      "end": "2027-02-11T20:00:00",
+      "url": "https://experienceredmond.com/event/boots-brews-line-dancing/2027-02-11/",
+      "city": "Redmond",
+      "venue": "Watts Brewing Company, 15510 Redmond - Woodinville Rd NE #E110,, Woodinville",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "Wildflower Dance Co is excited to partner with Watts Brewing Company for weekly Boots and Brews line dance classes! Watts has a great vibe, spacious dance floor, and beer, wine and cider available for purchase. Wildflowe",
+      "category": "社区活动",
+      "lat": 47.674,
+      "lon": -122.1215,
+      "locationExact": false,
+      "source": "Redmond",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "stale": false
+    },
+    {
+      "id": "95d6f7c20925e72a",
+      "title": "Trivia at Flatstick Pub",
+      "start": "2027-02-11T19:00:00",
+      "end": "2027-02-11T21:00:00",
+      "url": "https://experienceredmond.com/event/trivia-at-flatstick-pub/2027-02-11/",
+      "city": "Redmond",
+      "venue": "Flatstick Pub, 7530 164th Ave NE Suite A108, Redmond",
+      "cost": "费用未注明",
+      "free": false,
+      "description": "Flatstick Pub hosts 2 rounds of trivia with the first round starting at 7PM and the second one starting at 8PM. Trivia is free to play, come test your knowledge and have an opportunity to win a $50 Flatstick gift card!",
+      "category": "社区活动",
+      "lat": 47.674,
+      "lon": -122.1215,
+      "locationExact": false,
+      "source": "Redmond",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
       "stale": false
     }
   ],
@@ -2955,9 +2955,9 @@
       "name": "Kirkland 官方活动",
       "url": "https://www.kirklandwa.gov/Whats-Happening/Community-Events",
       "ok": true,
-      "count": 26,
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "lastSuccessAt": "2026-12-27T20:56:39.846847+00:00",
+      "count": 25,
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "lastSuccessAt": "2026-12-28T19:23:22.167076+00:00",
       "error": null,
       "optional": false
     },
@@ -2966,9 +2966,9 @@
       "name": "Redmond 官方活动",
       "url": "https://experienceredmond.com/redmond-events/",
       "ok": true,
-      "count": 42,
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "lastSuccessAt": "2026-12-27T20:56:39.846847+00:00",
+      "count": 45,
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "lastSuccessAt": "2026-12-28T19:23:22.167076+00:00",
       "error": null,
       "optional": false
     },
@@ -2978,8 +2978,8 @@
       "url": "https://bellevuewa.gov/calendar",
       "ok": true,
       "count": 3,
-      "checkedAt": "2026-12-27T20:57:58.714013+00:00",
-      "lastSuccessAt": "2026-12-27T20:57:58.714013+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "lastSuccessAt": "2026-12-28T19:23:22.167076+00:00",
       "error": null,
       "optional": false
     },
@@ -2989,8 +2989,8 @@
       "url": "https://www.lynnwoodwa.gov/Community/Events-Calendar",
       "ok": true,
       "count": 5,
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "lastSuccessAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "lastSuccessAt": "2026-12-28T19:23:22.167076+00:00",
       "error": null,
       "optional": false
     },
@@ -3000,8 +3000,8 @@
       "url": "https://www.visiteverett.com/Calendar.aspx",
       "ok": true,
       "count": 1,
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "lastSuccessAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "lastSuccessAt": "2026-12-28T19:23:22.167076+00:00",
       "error": null,
       "optional": false
     },
@@ -3010,9 +3010,9 @@
       "name": "Kent 官方活动",
       "url": "https://visitkent.com/events/",
       "ok": true,
-      "count": 22,
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "lastSuccessAt": "2026-12-27T20:56:39.846847+00:00",
+      "count": 20,
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "lastSuccessAt": "2026-12-28T19:23:22.167076+00:00",
       "error": null,
       "optional": false
     },
@@ -3022,21 +3022,21 @@
       "url": "https://www.seattlecenter.com/events/event-calendar",
       "ok": true,
       "count": 56,
-      "checkedAt": "2026-12-27T20:56:39.846847+00:00",
-      "lastSuccessAt": "2026-12-27T20:56:39.846847+00:00",
+      "checkedAt": "2026-12-28T19:23:22.167076+00:00",
+      "lastSuccessAt": "2026-12-28T19:23:22.167076+00:00",
       "error": null,
       "optional": false
     }
   ],
   "timezone": "America/Los_Angeles",
-  "through": "2027-02-10",
+  "through": "2027-02-11",
   "refresh": {
     "state": "ok",
-    "lastAttemptAt": "2026-12-27T20:57:58.714013+00:00",
-    "lastCompleteAt": "2026-12-27T20:57:58.714013+00:00",
+    "lastAttemptAt": "2026-12-28T19:23:22.167076+00:00",
+    "lastCompleteAt": "2026-12-28T19:23:22.167076+00:00",
     "failedSources": [],
-    "attempts": 2,
+    "attempts": 1,
     "maxAgeHours": 36,
-    "runId": "52170220952"
+    "runId": "52367794476"
   }
 }
