@@ -124,3 +124,12 @@ export async function knowledgeRoute(request:Request,env:KnowledgeEnv,publicKey:
  return await nativeRequest(env,config,path,request);
  }catch{return json({error:'VPS 知识库暂时无法连接，请重试连接后台。'},502);}
 }
+
+// Read the same fixed, public VPS snapshot as RSS Orbit without warming its KV cache.
+export async function readDailyOrbit(env:KnowledgeEnv){
+ const config=JSON.parse(await env.PT_UNIVERSE_DATA.get(CONFIG_KEY)||'null');
+ if(!config||!validConfig(config))throw Error('Invalid transport');
+ const res=await signedFetch(config,'/hub/api/hot-topics','GET',null,'','','',14000);
+ if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error('VPS unavailable');
+ return res.json();
+}

@@ -1,3 +1,8 @@
+// @ts-ignore Tested with node:sqlite and injected public-feed adapters.
+import {dailyRoute,dailyTick,schedule as dailySchedule} from './super-daily.mjs';
+import {readDailyOrbit,readVpsDealBoard} from './knowledge';
+import {publicDealBoard} from './deal-radar';
+import {verifyBackendSession} from './anythingllm-auth';
 // @ts-ignore Dependency-free widget route, tested with Node SQLite.
 import {phoneRoute} from './phone.mjs';
 // @ts-ignore Dependency-free scheduled reader.
@@ -686,6 +691,7 @@ async function status(env:Env){
 export default {
   async fetch(request:Request,env:Env,ctx?:ExecutionContext):Promise<Response>{
     const url=new URL(request.url);
+    if(url.pathname==='/api/super-daily'||url.pathname==='/api/super-daily/refresh')return dailyRoute(request,env,verifyBackendSession);
     if(url.pathname.startsWith('/api/deal-radar/promo/'))return dealPromotionRoute(request,url,env);
     if(url.pathname.startsWith('/api/deal-radar/'))return dealRadarRoute(request,url,env);
     if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors(request)});
@@ -752,6 +758,12 @@ export default {
     }catch(e){console.error('request_failed',{path:url.pathname,error:String(e)});return error(request,e instanceof Error?e.message:String(e),500)}
   },
   async scheduled(_controller:ScheduledController,env:Env,ctx:ExecutionContext){
+    if(_controller.cron===dailySchedule){
+      ctx.waitUntil(dailyTick(env,_controller.scheduledTime,{
+        orbit:()=>readDailyOrbit(env),deals:async()=>publicDealBoard(await readVpsDealBoard(env))
+      }));
+      return;
+    }
     if(_controller.cron==='7,22,37,52 * * * *'){
       ctx.waitUntil(pollPhone(env,_controller.scheduledTime,()=>readResourceBrowser(env.BROWSER)));
       return;
