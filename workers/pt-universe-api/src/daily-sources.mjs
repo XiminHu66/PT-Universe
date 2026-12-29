@@ -36,22 +36,23 @@ export function parseRSS(s,section,source,topic){
 }
 const feeds={
  world:[2,['BBC World','https://feeds.bbci.co.uk/news/world/rss.xml'],['NPR World','https://feeds.npr.org/1004/rss.xml']],
- cn:[2,['联合早报','https://plink.anyfeeder.com/zaobao/realtime/world'],['BBC 中文','https://feeds.bbci.co.uk/zhongwen/simp/rss.xml']],
+ cn:[2,['联合早报','https://plink.anyfeeder.com/zaobao/realtime/world'],['BBC 中文','https://rss-orbit-proxy.summer07-nanjolno.workers.dev/feed/bbc-zh']],
  finance:[3,['CNBC','https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664'],['Federal Reserve','https://www.federalreserve.gov/feeds/press_all.xml']],
  games:[4,['巴哈姆特','https://gnn.gamer.com.tw/rss.xml'],['4Gamers','https://www.4gamers.com.tw/rss/latest-news']],
  gear:[9,['The Verge','https://www.theverge.com/rss/gadgets/index.xml'],["Tom’s Hardware",'https://www.tomshardware.com/feeds/all']],
- media:[1,['少数派','https://sspai.com/feed'],['T客邦','https://feeds.feedburner.com/techbang']],
- wall:[3,['华尔街见闻','https://dedicated.wallstreetcn.com/rss.xml']],
+ media:[1,['少数派','https://rss-orbit-proxy.summer07-nanjolno.workers.dev/feed/sspai'],['T客邦','https://rss-orbit-proxy.summer07-nanjolno.workers.dev/feed/techbang']],
+ wall:[3,['华尔街见闻','https://rss-orbit-proxy.summer07-nanjolno.workers.dev/feed/wallstreetcn']],
  trends:[9,['Google Trends · US','https://trends.google.com/trending/rss?geo=US'],['Google Trends · JP','https://trends.google.com/trending/rss?geo=JP']]
 }
 export function orbitRows(data,now){
  if(!data?.items?.length)throw Error('无快照')
- const map=new Map(),out=[]
+ const map=new Map(),out=[],sources=new Map((data.sources||[]).map(x=>[x.id,x]))
  for(const x of data.items){
-  if(x.kind!=='rss'||!x.published_at)continue
+  const meta=sources.get(x.source_id)
+  if((meta?.kind||x.kind)!=='rss'||!x.published_at||meta?.status==='error')continue
   const n=map.get(x.source_id)||0
   if(n>=4)continue
-  const y=row(classify(x.title),x.source,x.title,x.url,x.published_at,x.summary)
+  const y=row(classify(x.title),meta?.name||x.source,x.title,x.url,x.published_at,x.summary)
   if(!inWindow(y,now))continue
   out.push(y);map.set(x.source_id,n+1)
   if(out.length>=44)break
@@ -135,6 +136,7 @@ export async function source(id,env,now,io){
   return arr.map(x=>row(9,'Bilibili',x.title,x.bvid?'https://www.bilibili.com/video/'+x.bvid:x.url,x.pubdate||x.created_at,x.description,{topic}))
  }
  if(id==='youtube'){
+  if(!env.TREG_TOKEN)throw Error('未配置 Treg')
   // Public Google Developers channel. Discover a real video ID; never invent comments.
   const s=await request('https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw')
   const video_id=s.match(/<yt:videoId>([\w-]{11})</)?.[1]

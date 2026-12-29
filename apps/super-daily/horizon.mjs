@@ -29,7 +29,7 @@ export function rank(x,now){
  const age=Math.max(0,(now-x.time)/H)
  const interest=/LLM|Agent|AI\b|开源|模型|半导体|NVIDIA|英伟达|AMD\b|HBM|Apple|GPU|Codex|NAS\b|Docker|Steam|GitHub|发布|重大|降息|监管|宣布/i.test(x.title)
  const hot=Math.min(1.6,Math.log10(1+Math.max(0,x.likes||0))*.42)
- return Math.min(10,Math.round((x.ai?.score??(4.6+Math.max(0,1.9-age*.08)+(interest?1.4:0)+(x.verified?.8:0)+hot))*10)/10)
+ return Math.min(10,Math.round((x.ai?.score??(4.6+Math.max(0,1.9-age*.08)+(interest?1.4:0)+(x.verified ? 0.8 : 0)+hot))*10)/10)
 }
 export function curate(parts,now=Date.now(),limits=[5,15,8,10,8,20,12,8,3,39]){
  const rows=[],excluded=[],groups=Array.from({length:11},()=>[]),tags=topics.map(()=>[])

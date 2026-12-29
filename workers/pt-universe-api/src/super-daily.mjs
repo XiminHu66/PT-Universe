@@ -112,6 +112,8 @@ export async function publish(db,now){
 }
 export async function dailyTick(env,now,io){
  await init(env.DB)
+ const ready=await env.DB.prepare('SELECT id FROM sd_parts LIMIT 1').first()
+ if(!ready)return collect('orbit',env,now,io)
  if(pacific(now).slice(11,16)>='09:00')await publish(env.DB,now)
  const manual=await env.DB.prepare("SELECT k FROM sd_calls WHERE kind='pending' AND t>? ORDER BY t LIMIT 1").bind(now-3*H).first()
  if(manual){
@@ -153,5 +155,8 @@ export async function dailyRoute(req,env,auth){
   const parts=records.results.map(r=>({...r,items:JSON.parse(r.items)}))
   const asOf=parts[0]?.issued||now
   return reply({version:1,asOf,parts,history:history.results.map(r=>r.d),names,model:env.GEMINI_API_KEY?MODEL:'未配置',used:usage.results[0].n,treg:!!env.TREG_TOKEN,calls:treg.results[0].n})
- }catch{return reply({error:'日报正在初始化或数据暂不可用'},503)}
+ }catch(e){
+  if(req.method==='GET'&&!url.searchParams.has('date')&&/no such table: sd_/i.test(String(e)))return reply({version:1,asOf:Date.now(),parts:[],history:[],names,initializing:true,model:env.GEMINI_API_KEY?MODEL:'未配置',treg:!!env.TREG_TOKEN})
+  return reply({error:'日报正在初始化或数据暂不可用'},503)
+ }
 }
