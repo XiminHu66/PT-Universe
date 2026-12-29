@@ -13,7 +13,8 @@ with sync_playwright() as p:
   t=b.new_page(viewport={'width':width,'height':850})
   errors=[]
   t.on('pageerror',lambda e:errors.append(str(e)))
-  t.route('https://**/*',lambda r:r.fulfill(json=packet,headers={'access-control-allow-origin':'*'}))
+  t.route('https://**/*',lambda r:r.fulfill(json=packet if 'super-daily' in r.request.url else {},headers={'access-control-allow-origin':'*'}))
+  t.route('**/data/events.json',lambda r:r.fulfill(json={'events':[]}))
   t.goto('http://127.0.0.1:4173/apps/super-daily/')
   t.wait_for_selector('article')
   assert t.locator('.block').count()==11
@@ -37,4 +38,17 @@ with sync_playwright() as p:
   assert not errors,errors
   print('PASS',width)
   t.close()
+ t=b.new_page()
+ def respond(r):
+  obj={'version':1,'parts':[],'names':{},'asOf':now,'history':[]}
+  if 'deal-radar' in r.request.url:
+   obj={'lastUpdatedAt':now,'deals':[dict(title='Numeric timestamp',sourceName='Deal feed',url='https://example.org/numeric',publishedAt=now-90000,expiresAt=now+50000),dict(title='Expired offer',sourceName='Deal feed',url='https://example.org/stale',publishedAt=now-90000,expiresAt=now-50000)]}
+  elif 'hot-topics' in r.request.url:obj={'items':[]}
+  r.fulfill(json=obj,headers={'access-control-allow-origin':'*'})
+ t.route('https://**/*',respond)
+ t.route('**/data/events.json',lambda r:r.fulfill(json={'events':[]}))
+ t.goto('http://127.0.0.1:4173/apps/super-daily/')
+ t.get_by_text('Numeric timestamp',exact=False).wait_for(timeout=4500)
+ assert not t.get_by_text('Expired offer',exact=False).count()
+ print('PASS · cold start, numeric Deal Radar dates, expired offer excluded')
  b.close()

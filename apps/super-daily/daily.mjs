@@ -18,16 +18,17 @@ async function json(url){
  if(!r.ok)throw Error('HTTP '+r.status)
  return r.json()
 }
-async function fallback(now){
+const epoch=t=>typeof t==='number'?(t<1e11?t*1000:t):Date.parse(t)
+async function fallback(now,existing){
  const parts=[]
  await Promise.allSettled([
   ['orbit','RSS Orbit','https://rss-orbit-proxy.summer07-nanjolno.workers.dev/hot-topics',j=>j.items.filter(x=>x.kind==='rss').map(x=>({title:x.title,source:x.source,section:classify(x.title),summary:x.summary,time:Date.parse(x.published_at),url:x.url}))],
-  ['deals','Deal Radar',api+'deal-radar/latest',j=>j.deals.map(x=>({title:x.title,section:7,source:x.sourceName,time:Date.parse(x.publishedAt),end:x.expiresAt,url:x.url}))],
+  ['deals','Deal Radar',api+'deal-radar/latest',j=>j.deals.map(x=>({title:x.title,section:7,source:x.sourceName,time:epoch(x.publishedAt),end:x.expiresAt?epoch(x.expiresAt):null,url:x.url}))],
   ['events','Weekend Atlas','../eastside-weekend/data/events.json',j=>j.events.map(x=>({title:x.title,source:x.city,url:x.url,summary:plain(x.description),time:Date.parse(j.updatedAt),event:x.start,section:9,topic:8}))]
- ].map(async ([id,name,url,map])=>{
+ ].filter(([id])=>!existing.some(p=>p.id===id)).map(async ([id,name,url,map])=>{
   try{
-   const j=await json(url),items=map(j).filter(x=>inWindow(x,now)).slice(0,40)
-   parts.push({id,name,good:Date.parse(j.generated_at||j.lastUpdatedAt||j.updatedAt),checked:now,items,state:items.length?'正常':'无当期条目',count:items.length})
+   const j=await json(url),items=map(j).filter(x=>safe(x.url)&&inWindow(x,now)).slice(0,40)
+   parts.push({id,name,good:epoch(j.generated_at||j.lastUpdatedAt||j.updatedAt),checked:now,ai:'浏览器读取公开快照',items,state:items.length?'正常':'无当期条目',count:items.length})
   }catch{parts.push({id,name,checked:now,items:[],state:'来源不可用'})}
  }))
  return parts
@@ -48,11 +49,15 @@ async function load(){
   if(result){msg='后台未连接 · 本机缓存 '+stamp(result.asOf)+' PT';result.asOf=now}
   else result={asOf:now,parts:[],history:[],names:{}}
  }
- if(!d&&!result.parts.some(x=>x.items.length)){
-  const parts=await fallback(now)
-  result.parts=parts.concat(result.parts.filter(x=>!parts.some(p=>p.id===x.id)))
-  for(const p of parts)result.names[p.id]=p.name
-  msg='备用视图 · 直接读取 RSS、优惠与本地活动快照'
+ if(!d){
+  const existing=result.parts.some(x=>x.items.length)?result.parts:[]
+  const parts=await fallback(now,existing)
+  if(parts.length){
+   result.parts=parts.concat(result.parts.filter(x=>!parts.some(p=>p.id===x.id)))
+   for(const p of parts)result.names[p.id]=p.name
+   const extra=parts.filter(p=>p.items.length).map(p=>p.name)
+   msg=[msg||(!existing.length?'备用视图':'滚动版'),extra.length?'补充快照 '+extra.join(' / '):'等待其他来源更新'].join(' · ')
+  }
  }
  if(id!==rev)return
  data={...result,edition:d}
@@ -71,8 +76,9 @@ function story(x){
  const score=x.ai?'AI '+x.score.toFixed(1):'规则 '+x.score.toFixed(1)
  const badge=x.rank?'#'+x.rank+(x.delta?' '+(x.delta>0?'↑':'↓')+Math.abs(x.delta):''):score
  const timing=x.event?'活动 '+x.event:(x.snapshot?'采集 ':'')+stamp(x.time)+' PT'
- const note=x.ai?.summary||x.summary
- const more=[x.ai?.why,x.ai&&x.summary,x.verified?'已核对原文发布时间':x.snapshot?'榜单快照，未核实触发原因':x.event?'未来七天活动，请以主办方信息为准':'时间来自信息源，未独立核验原文'].filter(Boolean)
+ const original=/^Article URL:\s*https?:/i.test(x.summary||'')?'':x.summary
+ const note=x.ai?.summary||original
+ const more=[x.ai?.why,x.ai&&original,x.verified?'已核对原文发布时间':x.snapshot?'榜单快照，未核实触发原因':x.event?'未来七天活动，请以主办方信息为准':'时间来自信息源，未独立核验原文'].filter(Boolean)
  return '<article class="story"><div class="meta"><span class="tag">'+esc(badge)+'</span><span>'+esc(x.source)+'</span><time>'+esc(timing)+'</time>'+(x.likes?' · '+esc(x.likes)+' '+(x.section===8?'Stars':'互动'):'')+'</div><h3>'+link(x.url,x.title+' ↗')+'</h3>'+
  '<button class="star" aria-label="'+(marked?'取消收藏':'收藏')+'" aria-pressed="'+marked+'" data-star="'+i+'">'+(marked?'★':'☆')+'</button>'+
  (note&&mode!=='brief'?'<p>'+esc(note)+'</p>':'')+
