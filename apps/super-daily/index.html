@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f6f5ee">
+<title>Super Daily · 超级日报</title><link rel="stylesheet" href="daily.css">
+</head>
+<body><header><div class="bar">
+<a class="brand" href="../../" title="返回 PT Universe"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#174b42"/><path d="M7 24h26M10 29h20" stroke="#fbfaf2" stroke-width="2.2"/><path d="M11 21a9 9 0 0 1 18 0" fill="#f5b364"/><path d="M20 5v4M7 11l3 3M33 11l-3 3" stroke="#f5b364" stroke-width="2"/></svg>Super Daily</a>
+<a class="rd" href="../reading-desk/">阅读工作台 ↗</a>
+<div class="tools"><button id="saved">☆ 收藏</button><button id="refresh">↻ 刷新</button><button id="audit">验收</button></div></div></header>
+<div class="sheet">
+<div class="mast"><div><small id="date">PACIFIC TIME</small><h1>超级日报<span>.</span></h1></div>
+<div class="options"><select id="edition" aria-label="历史日报"><option value="">实时预览</option></select>
+<input id="query" type="search" placeholder="搜索标题、来源…" aria-label="搜索日报"></div></div>
+<div id="status" role="status">正在读取日报…</div>
+<div class="layout"><aside><nav id="menu" aria-label="栏目"></nav><div class="rail"><a href="../rss-dashboard/">RSS Orbit ↗</a><a href="../deal-radar/">全球优惠雷达 ↗</a><a href="../research-workbench/">研究工作台 ↗</a></div></aside>
+<main><div class="modes" id="modes"><button data-mode="brief">速览</button><button class="on" data-mode="normal">精选</button><button data-mode="all">完整</button><span id="stats"></span></div>
+<div id="stories" aria-live="polite"><div class="empty">正在载入来源与历史记录…</div></div></main></div>
+<footer>PT UNIVERSE　 /　 SUPER DAILY　 ·　 每日 09:00 美西时间归档　 <a href="HORIZON-LICENSE.txt">Horizon MIT</a></footer></div>
+<dialog id="dialog"><div class="dialogtop"><strong id="caption"></strong><button id="close" aria-label="关闭">✕</button></div><div id="detail"></div></dialog>
+<script type="module" src="daily.mjs"></script></body></html>

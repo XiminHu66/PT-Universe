@@ -39,6 +39,7 @@ jobs:
     - name: Validate Worker
       run: |
         npm run check
+        node ../../scripts/super-daily/test.mjs
         node tests/deal-lab.test.mjs
         node tests/deal-rank.test.mjs
         node ../../scripts/deal-lab/ui.test.mjs
@@ -235,4 +236,10 @@ jobs:
         if(labDenied.status!==401)throw Error('Deal Lab failed owner authentication enforcement');
         console.log('Deal Lab deployed revision verified; anonymous query denied without upstream usage');
         console.log('Deployed collector endpoint responds and enforces owner authentication');
+        const daily=await fetch(api+'/api/super-daily',{headers});
+        const body=await daily.json();
+        if(!daily.ok || body.version!==1 || !Array.isArray(body.parts) || !body.names?.orbit || daily.headers.get('access-control-allow-origin')!==headers.origin)throw Error('Super Daily read contract failed: '+daily.status);
+        const blocked=await fetch(api+'/api/super-daily/refresh?source=orbit',{method:'POST',headers});
+        if(blocked.status!==401)throw Error('Super Daily refresh authorization failed');
+        console.log('Super Daily v1',Object.keys(body.names).length,'groups',body.model,body.initializing?'awaiting first tick':'initialized',body.parts.map(p=>[p.id,p.state,p.checked,p.items.length,p.ai]));
         JS
