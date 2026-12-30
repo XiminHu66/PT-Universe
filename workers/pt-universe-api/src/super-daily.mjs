@@ -124,12 +124,26 @@ export async function dailyTick(env,now,io){
   await env.DB.prepare("UPDATE sd_calls SET kind='done' WHERE k=?").bind(manual.k).run()
   return
  }
- // On upgrade only, check the two lightweight public charts alongside one news batch.
- // A unique claim prevents replays, including on repeated delivery of the trigger.
- if(!await env.DB.prepare("SELECT 1 FROM sd_calls WHERE k='v2:feeds'").first()){
-  const claim=await env.DB.prepare("INSERT OR IGNORE INTO sd_calls SELECT 'v2:feeds',?,?,'upgrade' WHERE EXISTS(SELECT 1 FROM sd_parts WHERE id='world')").bind(day(now),now).run()
+ // One delayed retry across all sources per rolling day for HTTP 503.
+ // The 12-call limit and shared guards still apply. Do not retime the news.
+ const retry=await env.DB.prepare("SELECT id,checked,items FROM sd_parts WHERE ai LIKE 'HTTP 503%' AND state='正常' AND checked BETWEEN ? AND ? AND NOT EXISTS (SELECT 1 FROM sd_calls WHERE kind='retry' AND t>?) ORDER BY checked DESC LIMIT 1").bind(now-2*H,now-240000,now-24*H).first()
+ if(retry&&env.GEMINI_API_KEY){
+  const items=JSON.parse(retry.items),selected=items.filter(x=>!x.ai&&inWindow(x,now)).slice(0,8)
+  if(selected.length){
+   const claim=await env.DB.prepare("INSERT OR IGNORE INTO sd_calls VALUES(?,?,?,'retry')").bind('retry:'+Math.floor(now/300000),day(now),now).run()
+   if(claim.meta.changes){
+    let ai
+    try{ai=await enrich(env,retry.id,selected,now)}catch(e){ai=why(e)+' · 重试后保留原文'}
+    await env.DB.prepare("UPDATE sd_parts SET items=?,ai=? WHERE id=? AND checked=?").bind(JSON.stringify(items),ai,retry.id,retry.checked).run()
+   }
+  }
+ }
+ // Recover missing feeds once, without new timers or extra AI calls.
+ const missing=await env.DB.prepare("SELECT id FROM sd_parts WHERE id IN ('media','wall') AND state='HTTP 404' AND NOT EXISTS (SELECT 1 FROM sd_calls WHERE k='v3:rss')").all()
+ if(missing.results.length){
+  const claim=await env.DB.prepare("INSERT OR IGNORE INTO sd_calls VALUES('v3:rss',?,?,'upgrade')").bind(day(now),now).run()
   if(claim.meta.changes){
-   await Promise.all(['world','us','jp'].map(id=>collect(id,env,now,io,id==='world',id!=='world')))
+   await Promise.all(missing.results.map(({id})=>collect(id,env,now,io,false,true)))
    return
   }
  }
