@@ -18,15 +18,14 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           const base='https://rss-orbit-proxy.summer07-nanjolno.workers.dev/feed/';
-          await Promise.all(['https://trends24.in/united-states/','https://trends24.in/japan/',base+'sspai',base+'wallstreetcn','https://sspai.com/feed','https://dedicated.wallstreetcn.com/rss.xml','https://feeds.feedburner.com/techbang','https://pt-universe-api.summer07-nanjolno.workers.dev/api/super-daily'].map(async url=>{
+          await Promise.all(['https://getdaytrends.com/united-states/','https://getdaytrends.com/japan/',base+'sspai',base+'wallstreetcn','https://sspai.com/feed','https://dedicated.wallstreetcn.com/rss.xml','https://feeds.feedburner.com/techbang','https://pt-universe-api.summer07-nanjolno.workers.dev/api/super-daily'].map(async url=>{
             try{
               const r=await fetch(url,{signal:AbortSignal.timeout(18000),headers:{'User-Agent':'PTUniverse-SuperDaily/1.0 (+https://github.com/XiminHu66/PT-Universe)'}})
               const html=await r.text()
               console.log('feed',url,r.status,html.length,(html.match(/<item\b/g)||[]).length)
-              if(url.includes('trends24.in')){
-                const i=html.indexOf('trend-card__list'),t=html.indexOf('data-timestamp')
-                console.log('clock',url,t,i,(html.match(/<ol\b/g)||[]).length,JSON.stringify(html.slice(Math.max(0,t-40),t+97)))
-                console.log('keys',JSON.stringify(html.split('\n').filter(x=>/179\d{7}|timelineData|trendsData|trendData/.test(x)).slice(0,4).map(x=>x.trim().slice(0,215))))
+              if(url.includes('getdaytrends.com')){
+                const i=html.indexOf('<tbody'), t=html.match(/.{0,60}(?:datetime=|data-timestamp=|data-time=|2026-12-30|1798[0-9]{6}).{0,70}/g)||[]
+                console.log('format',url,JSON.stringify(t.slice(0,5)),JSON.stringify(html.slice(Math.max(0,i),i+495)))
               }
               if(url.endsWith('/super-daily')){
                 const j=JSON.parse(html)
