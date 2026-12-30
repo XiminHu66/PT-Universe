@@ -2,7 +2,7 @@ import {H,plain,safe,day,inWindow,classify} from '../../../apps/super-daily/hori
 const BASE='https://ximinhu66.github.io/PT-Universe/apps/'
 const userAgent='PTUniverse-SuperDaily/1.0 (+https://github.com/XiminHu66/PT-Universe)'
 export const names={
- orbit:'RSS Orbit · TrendRadar',deals:'Deal Radar',world:'BBC World / NPR',finance:'CNBC / Federal Reserve',games:'巴哈姆特 / 4Gamers',us:'Trends24 美国',jp:'Trends24 日本',
+ orbit:'RSS Orbit · TrendRadar',deals:'Deal Radar',world:'BBC World / NPR',finance:'CNBC / Federal Reserve',games:'巴哈姆特 / 4Gamers',us:'X 趋势 · 美国',jp:'X 趋势 · 日本',
  github:'GitHub 新项目',tools:'HN 新工具',nas:'HN 自部署',gear:'硬件与外设',reviews:'消费口碑',papers:'arXiv / Hugging Face',trends:'Google Trends',bili:'Bilibili',events:'Weekend Atlas',ideas:'产品痛点',jobs:'AI 职位',youtube:'YouTube 评论',community:'社区讨论',posts:'X 关键词',media:'少数派 / T客邦',cn:'联合早报 / 国际',wall:'华尔街见闻',ghtrend:'GitHub Trending'
 }
 const link=(url,base)=>{try{return url?safe(new URL(url,base).href):''}catch{return ''}}
@@ -11,7 +11,7 @@ function stamp(s){
  return Date.parse(s)
 }
 const row=(section,source,title,url,date,summary='',extra={})=>({section,source:plain(source,65),title:plain(title,180),url:safe(url),time:stamp(date),summary:plain(summary,340),...extra})
-export async function request(url,{json=false,timeout=8500,body,headers={},max=900000,redirect='follow'}={}){
+export async function request(url,{json=false,timeout=14000,body,headers={},max=900000,redirect='follow'}={}){
  const r=await fetch(url,{signal:AbortSignal.timeout(timeout),headers:{'User-Agent':userAgent,...headers},redirect,method:body?'POST':'GET',body})
  if(!r.ok){await r.body?.cancel();throw Error('HTTP '+r.status)}
  if(Number(r.headers.get('content-length'))>max){await r.body?.cancel();throw Error('响应超限')}
@@ -60,16 +60,31 @@ export function orbitRows(data,now){
  return out
 }
 export function trendRows(html,region,now){
- const cards=html.split(/<[^>]+class=["'][^"']*\btrend-card\b[^"']*["'][^>]*>/i)
- const first=cards.find(s=>/<ol\b/.test(s))||html
- const timestamp=first.match(/data-timestamp=["'](\d{10,13})/)?.[1]||html.match(/data-timestamp=["'](\d{10,13})/)?.[1]
- const time=timestamp?stamp(Number(timestamp)):Date.parse(html.match(/<time[^>]+datetime=["']([^"']+)/i)?.[1])
- const list=first.match(/<ol\b[^>]*>([\s\S]*?)<\/ol>/i)?.[1]||''
+ const chart=html.match(/<h3\b[^>]*data-timestamp=["'](\d{10,13}(?:\.\d+)?)["'][^>]*>[^<]*<\/h3>\s*<ol\b[^>]*>([\s\S]*?)<\/ol>/i)
+ const time=chart?stamp(Number(chart[1])):Date.parse(html.match(/<time[^>]+datetime=["']([^"']+)/i)?.[1])
+ const list=chart?.[2]||html.match(/<ol\b[^>]*>([\s\S]*?)<\/ol>/i)?.[1]||''
  if(!Number.isFinite(time)||now-time>6*H||time>now+60000)throw Error('榜单时间未核实')
  return (list.match(/<li\b[\s\S]*?<\/li>/gi)||[]).slice(0,10).flatMap((li,i)=>{
   const title=plain(li.match(/<a\b[^>]*>([\s\S]*?)<\/a>/i)?.[1])
   return title?[row(5,'Trends24 · '+region,title,'https://x.com/search?q='+encodeURIComponent(title),time,'第三方趋势快照，排名按来源顺序。',{region,rank:i+1,snapshot:true})]:[]
  })
+}
+// Alternative chart publishes ordering, not exact tweet timestamps.
+// Only the capture time is known. Never report this as a tweet or its cause.
+export function publicChart(html,region,now){
+ const table=html.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i)?.[1]||''
+ const country=region==='美国'?'united-states':'japan'
+ const items=[]
+ for(const line of table.match(/<tr\b[\s\S]*?<\/tr>/gi)||[]){
+  const rank=Number(line.match(/<th\b[^>]*class="pos"[^>]*>(\d+)<\/th>/)?.[1])
+  const a=line.match(/<td\b[^>]*class="main"[^>]*>\s*<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/i)
+  if(!a||!a[1].startsWith('/'+country+'/trend/')||rank!==items.length+1)break
+  const title=plain(a[2])
+  if(!title)break
+  items.push(row(5,'GetDayTrends · '+region,title,'https://x.com/search?q='+encodeURIComponent(title),now,'第三方榜单，时间为抓取时间。来源未标注原始发布时间，热度原因待核实。',{region,rank,snapshot:true,discussion:'https://getdaytrends.com'+a[1]}))
+  if(items.length===10)break
+ }
+ return items
 }
 const terms=['OpenAI Codex','Agent RAG','NVIDIA HBM','self hosted NAS','Steam Deck','新作 アニメ','AI 开源','Claude Code']
 export const freeTools=new Set(['treg.x.search.posts:free','treg.reddit.search.posts:free','treg.bilibili.search.videos:free','treg.youtube.video.comments:free','treg.amazon.product.reviews:free','harvestapi.linkedin.search.jobs:free'])
@@ -81,7 +96,7 @@ async function treg(env,id,data,now){
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO sd_calls(k,d,t,kind) SELECT ?,?,?,'treg' WHERE (SELECT count(*) FROM sd_calls WHERE d=? AND kind='treg')<72 AND (SELECT count(*) FROM sd_calls WHERE kind='treg' AND t>?)<20 AND (SELECT count(*) FROM sd_calls WHERE d=? AND k LIKE ?)<24").bind(key,d,now,d,now-H,d,'treg:'+id+':%').run()
  if(!claim.meta.changes)throw Error('免费调用保护')
  const query=id.startsWith('harvestapi.')?'?'+new URLSearchParams(data):''
- const j=await request('https://treg.to/call/'+id+query,{body:query?undefined:JSON.stringify(data),json:true,redirect:'error',headers:{'X-Treg-Token':env.TREG_TOKEN,'Content-Type':'application/json'}})
+ const j=await request('https://treg.to/call/'+id+query,{body:query?undefined:JSON.stringify(data),json:true,redirect:'manual',headers:{'X-Treg-Token':env.TREG_TOKEN,'Content-Type':'application/json'}})
  return j.data||j
 }
 const q={tools:'Show HN AI',nas:'self hosted',ideas:'Ask HN frustrating',reviews:'hardware review',community:'agents',jobs:'hiring AI'}
@@ -96,12 +111,28 @@ export async function source(id,env,now,io){
  if(id==='deals')return (await io.deals()).deals.map(x=>row(7,x.sourceName,x.title,x.url,x.publishedAt,'',{end:x.expiresAt||null}))
  if(feeds[id]){
   const [sec,...sources]=feeds[id]
-  const results=await Promise.allSettled(sources.map(async ([s,u])=>parseRSS(await request(u),sec,s,topic<0?undefined:topic)))
+  const results=await Promise.allSettled(sources.map(async ([s,u])=>{
+   // Same-zone workers.dev subrequests can return 404 even for healthy Orbit feeds.
+   const upstream={'少数派':'https://sspai.com/feed','T客邦':'https://feeds.feedburner.com/techbang','华尔街见闻':'https://dedicated.wallstreetcn.com/rss.xml','BBC 中文':'https://feeds.bbci.co.uk/zhongwen/simp/rss.xml'}
+   let xml
+   try{xml=await request(u)}catch(e){
+    if(e.message!=='HTTP 404'||!Object.hasOwn(upstream,s))throw e
+    xml=await request(upstream[s])
+   }
+   return parseRSS(xml,sec,s,topic<0?undefined:topic)
+  }))
   const rows=results.flatMap(x=>x.status==='fulfilled'?x.value:[])
   if(!rows.length&&results[0].status==='rejected')throw results[0].reason
   return rows
  }
- if(id==='us'||id==='jp')return trendRows(await request('https://trends24.in/'+(id==='us'?'united-states':'japan')+'/'),id==='us'?'美国':'日本',now)
+ if(id==='us'||id==='jp'){
+  const country=id==='us'?'united-states':'japan',region=id==='us'?'美国':'日本'
+  try{
+   const items=publicChart(await request('https://getdaytrends.com/'+country+'/'),region,now)
+   if(items.length)return items
+  }catch{}
+  return trendRows(await request('https://trends24.in/'+country+'/'),region,now)
+ }
  if(id==='github'){
   const j=await getJSON('https://api.github.com/search/repositories?q=created:%3E'+day(now-72*H)+'+stars:%3E5&sort=stars&order=desc&per_page=18')
   return j.items.map(x=>row(8,'GitHub',x.full_name,x.html_url,x.created_at,x.description,{topic:0,likes:x.stargazers_count}))

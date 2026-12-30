@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {collect,dailyRoute,dailyTick,reserve,publish,planned} from '../../workers/pt-universe-api/src/super-daily.mjs'
-import {names,parseRSS,trendRows,freeTools} from '../../workers/pt-universe-api/src/daily-sources.mjs'
+import {publicChart,source,names,parseRSS,trendRows,freeTools} from '../../workers/pt-universe-api/src/daily-sources.mjs'
 import {curate,day,pacific,H,safe} from '../../apps/super-daily/horizon.mjs'
 const sql=new DatabaseSync(':memory:')
 const db={prepare(q){let args=[];const st=()=>sql.prepare(q);return {bind(...a){args=a;return this},first:async()=>st().get(...args),run:async()=>({meta:st().run(...args)}),all:async()=>({results:st().all(...args)})}},batch:a=>Promise.all(a.map(p=>p.all()))}
@@ -15,6 +15,8 @@ const io={orbit:async()=>({items:[fake,{...fake,url:'javascript:bad'}]})}
 let calls=0
 global.fetch=async(url,options)=>{
  assert.match(url,/^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.5-flash-lite:generateContent$/)
+ assert.equal(options.redirect,'manual')
+ assert.ok(JSON.parse(options.body).generationConfig.responseJsonSchema)
  calls++
  return Response.json({candidates:[{content:{parts:[{text:JSON.stringify([{i:0,score:9,summary:'摘要',why:'理由'}])}]}}]})
 }
@@ -49,3 +51,24 @@ assert.equal(sample.groups[0].length,1)
 assert.equal(sample.excluded.length,2)
 assert.equal(curate(live.parts,now+25*H).groups[0].length,0)
 console.log('PASS · daily slots, Pacific DST, source failure, dedup, snapshots, Gemini quota, read-only API, RSS and trends')
+const chart=slug=>'<tbody><tr><th scope="row" class="pos">1</th><td class="main"><a class="string" href="/'+slug+'/trend/Test/">Test</a><div>1K tweets</div></td></tr></tbody>'
+assert.equal(publicChart(chart('united-states'),'美国',now)[0].rank,1)
+assert.equal(publicChart(chart('japan'),'美国',now).length,0)
+assert.equal(trendRows('<h3 class="title" data-timestamp="'+(now/1000-20)+'.868">now</h3><ol class="trend-card__list"><li><a>News</a></li></ol>','日本',now)[0].title,'News')
+const aiFetch=global.fetch
+const xml='<rss><channel><item><title>News</title><link>https://example.org/news</link><pubDate>'+new Date(now-50000).toUTCString()+'</pubDate></item></channel></rss>'
+global.fetch=async(url,options)=>{
+ if(url.includes('generativelanguage.'))return aiFetch(url,options)
+ if(url.includes('getdaytrends'))return new Response(chart(url.includes('japan')?'japan':'united-states'))
+ if(url.includes('rss-orbit-proxy'))return new Response('',{status:404})
+ return new Response(xml)
+}
+assert.equal((await source('wall',env,now,io))[0].title,'News')
+sql.exec("DELETE FROM anythingllm_usage")
+await collect('world',{DB:db},now,io)
+await dailyTick(env,now+300000,io)
+const v2=await (await get()).json()
+for(const id of ['us','jp','world'])assert.equal(v2.parts.find(x=>x.id===id).state,'正常')
+assert.equal(v2.parts.find(x=>x.id==='world').items[0].ai.summary,'摘要')
+assert.equal(v2.used,1)
+console.log('PASS · one-time upgrade, model schema, alternate chart and original RSS fallback')

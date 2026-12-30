@@ -82,11 +82,11 @@ function story(x){
  return '<article class="story"><div class="meta"><span class="tag">'+esc(badge)+'</span><span>'+esc(x.source)+'</span><time>'+esc(timing)+'</time>'+(x.likes?' · '+esc(x.likes)+' '+(x.section===8?'Stars':'互动'):'')+'</div><h3>'+link(x.url,x.title+' ↗')+'</h3>'+
  '<button class="star" aria-label="'+(marked?'取消收藏':'收藏')+'" aria-pressed="'+marked+'" data-star="'+i+'">'+(marked?'★':'☆')+'</button>'+
  (note&&mode!=='brief'?'<p>'+esc(note)+'</p>':'')+
- '<details><summary>依据与来源'+(x.copies?.length?' · 另有 '+x.copies.length+' 条':'')+'</summary><p>'+more.map(esc).join(' · ')+'</p>'+link(x.url,'原文')+' '+link(x.discussion,'讨论')+(x.copies||[]).map(c=>link(c.url,c.source)).join('')+'</details></article>'
+ '<details><summary>依据与来源'+(x.copies?.length?' · 另有 '+x.copies.length+' 条':'')+'</summary><p>'+more.map(esc).join(' · ')+'</p>'+link(x.url,'原文')+' '+link(x.discussion,x.section===5?'趋势原榜':'讨论')+(x.copies||[]).map(c=>link(c.url,c.source)).join('')+'</details></article>'
 }
 function health(){
  const counts=data.parts.map(x=>x.count||0).reduce((a,b)=>a+b,0)
- return '<p class="dim">候选 '+counts+' · Gemini 近 24 小时 '+(data.used??'—')+'/12 次 · Treg 今日 '+(data.calls??'—')+' 次（UTC） · '+jump('../resource-center/','资源中心')+'</p><div class="health">'+Object.entries(data.names).map(([id,name])=>{
+ return '<p class="dim">来源原始条数 '+counts+' · Gemini 近 24 小时 '+(data.used??'—')+'/12 次 · Treg 今日 '+(data.calls??'—')+' 次（UTC） · '+jump('../resource-center/','资源中心')+'</p><div class="health">'+Object.entries(data.names).map(([id,name])=>{
   const p=data.parts.find(x=>x.id===id),state=p?.state||'等待首轮',count=p?.items.filter(x=>inWindow(x,data.asOf)).length||0
   return '<div class="source">'+(!data.edition?'<button data-run="'+esc(id)+'">重采</button>':'')+'<b>'+esc(name)+'</b><p><strong class="'+(state==='正常'&&count?'ok':'')+'">'+esc(state)+'</strong> · '+count+' 条可读</p><div class="dim">检查 '+stamp(p?.checked)+' · 成功 '+stamp(p?.good)+'<br>'+esc(p?.ai||'—')+'</div></div>'
  }).join('')+'</div>'
@@ -113,7 +113,7 @@ function render(){
    intro='<div class="chips">'+['全部',...topics].map((t,j)=>'<button class="chip '+(topic===j-1?'on':'')+'" data-topic="'+(j-1)+'">'+t+(j?' '+view.tags[j-1].length:'')+'</button>').join('')+'</div>'
    if(topic>=0)intro+='<p class="dim">'+jump(links[topic],'打开相关来源')+' · '+esc(data.parts.find(x=>x.id===topicSources[topic])?.state||'等待采集')+'</p>'
   }
-  if(i===5)intro='<p class="dim">第三方榜单 · '+link('https://trends24.in/united-states/','美国')+' / '+link('https://trends24.in/japan/','日本')+' · 原始关键词及本轮排名</p>'
+  if(i===5)intro='<p class="dim">第三方榜单 · '+link('https://getdaytrends.com/united-states/','美国')+' / '+link('https://getdaytrends.com/japan/','日本')+' · 原始关键词及本轮排名</p>'
   if(i===6)intro='<div class="chips">'+['Codex','RAG','NVIDIA','NAS','Steam Deck','アニメ'].map(t=>link('https://x.com/search?q='+encodeURIComponent(t),t+' ↗')).join('')+'</div>'
   const n=mode==='all'||expanded.has(i)||active===i?items.length:i===0?5:mode==='brief'?1:3
   const visible=i===5&&n<items.length?['美国','日本'].flatMap(r=>items.filter(x=>x.region===r).slice(0,n)):items.slice(0,n)
