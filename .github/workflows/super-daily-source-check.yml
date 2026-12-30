@@ -17,20 +17,17 @@ jobs:
       - name: Inspect public source shapes without credentials
         run: |
           node --input-type=module <<'JS'
-          const base='https://rss-orbit-proxy.summer07-nanjolno.workers.dev/feed/';
-          await Promise.all(['https://getdaytrends.com/united-states/','https://getdaytrends.com/japan/',base+'sspai',base+'wallstreetcn','https://sspai.com/feed','https://dedicated.wallstreetcn.com/rss.xml','https://feeds.feedburner.com/techbang','https://pt-universe-api.summer07-nanjolno.workers.dev/api/super-daily'].map(async url=>{
-            try{
-              const r=await fetch(url,{signal:AbortSignal.timeout(18000),headers:{'User-Agent':'PTUniverse-SuperDaily/1.0 (+https://github.com/XiminHu66/PT-Universe)'}})
-              const html=await r.text()
-              console.log('feed',url,r.status,html.length,(html.match(/<item\b/g)||[]).length)
-              if(url.includes('getdaytrends.com')){
-                const i=html.indexOf('<tbody'), t=html.match(/.{0,60}(?:datetime=|data-timestamp=|data-time=|2026-12-30|1798[0-9]{6}).{0,70}/g)||[]
-                console.log('format',url,JSON.stringify(t.slice(0,5)),JSON.stringify(html.slice(Math.max(0,i),i+495)))
-              }
-              if(url.endsWith('/super-daily')){
-                const j=JSON.parse(html)
-                console.log('runtime',j.used,j.calls,j.history,j.parts.map(x=>[x.id,x.state,x.ai,x.items.length,x.items.filter(y=>y.ai).length]))
-              }
-            }catch(e){console.log('unavailable',url,e.name)}
-          }))
+          const base='https://ximinhu66.github.io/PT-Universe/apps/super-daily/'
+          const api='https://pt-universe-api.summer07-nanjolno.workers.dev/api/super-daily'
+          const read=async url=>{
+            const r=await fetch(url,{headers:{origin:'https://ximinhu66.github.io'},signal:AbortSignal.timeout(20000)})
+            if(!r.ok)throw Error('read status '+r.status)
+            return r
+          }
+          const j=await (await read(api)).json()
+          const page=await (await read(base)).text()
+          if(!page.includes('daily.mjs?v=4'))throw Error('unexpected Pages version')
+          console.log('public rollout',new Date(j.asOf).toISOString(),j.history,j.used,j.calls,j.parts.length)
+          for(const p of j.parts)console.log('group',p.id,p.state,p.items.length,p.ai,p.items.filter(x=>x.ai?.summary&&/[一-龥]/.test(x.ai.summary)).length,new Date(p.checked).toISOString())
+          if(!j.parts.some(p=>p.items.length&&j.asOf-p.checked<900000))throw Error('No fresh batch')
           JS
