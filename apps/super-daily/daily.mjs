@@ -1,4 +1,4 @@
-import {sections,topics,curate,pacific,safe,plain,day,classify,inWindow} from './horizon.mjs'
+import {sections,topics,curate,pacific,safe,plain,day,classify,inWindow} from './horizon.mjs?v=4'
 const $=s=>document.querySelector(s),api='https://pt-universe-api.summer07-nanjolno.workers.dev/api/',root=api+'super-daily'
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const read=(key,fallback,storage=localStorage)=>{try{return JSON.parse(storage.getItem(key))??fallback}catch{return fallback}}
@@ -76,9 +76,9 @@ function story(x){
  const score=x.ai?'AI '+x.score.toFixed(1):'规则 '+x.score.toFixed(1)
  const badge=x.rank?'#'+x.rank+(x.delta?' '+(x.delta>0?'↑':'↓')+Math.abs(x.delta):''):score
  const timing=x.event?'活动 '+x.event:(x.snapshot?'采集 ':'')+stamp(x.time)+' PT'
- const original=/^Article URL:\s*https?:/i.test(x.summary||'')?'':x.summary
- const note=x.ai?.summary||original
- const more=[x.ai?.why,x.ai&&original,x.verified?'已核对原文发布时间':x.snapshot?'榜单快照，未核实触发原因':x.event?'未来七天活动，请以主办方信息为准':'时间来自信息源，未独立核验原文'].filter(Boolean)
+ const original=/^Article URL:\s*https?:/i.test(x.summary||'')?'':plain(x.summary,340)
+ const note=x.ai?.summary||((mode==='normal'&&original.length>155)?original.slice(0,152)+'…':original)
+ const more=[x.ai?.why,(x.ai||note!==original)&&original,x.verified?'已核对原文发布时间':x.snapshot?'榜单快照，未核实触发原因':x.event?'未来七天活动，请以主办方信息为准':'时间来自信息源，未独立核验原文'].filter(Boolean)
  return '<article class="story"><div class="meta"><span class="tag">'+esc(badge)+'</span><span>'+esc(x.source)+'</span><time>'+esc(timing)+'</time>'+(x.likes?' · '+esc(x.likes)+' '+(x.section===8?'Stars':'互动'):'')+'</div><h3>'+link(x.url,x.title+' ↗')+'</h3>'+
  '<button class="star" aria-label="'+(marked?'取消收藏':'收藏')+'" aria-pressed="'+marked+'" data-star="'+i+'">'+(marked?'★':'☆')+'</button>'+
  (note&&mode!=='brief'?'<p>'+esc(note)+'</p>':'')+

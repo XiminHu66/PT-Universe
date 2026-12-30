@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {collect,dailyRoute,dailyTick,reserve,publish,planned} from '../../workers/pt-universe-api/src/super-daily.mjs'
 import {publicChart,source,names,parseRSS,trendRows,freeTools} from '../../workers/pt-universe-api/src/daily-sources.mjs'
-import {curate,day,pacific,H,safe} from '../../apps/super-daily/horizon.mjs'
+import {curate,day,pacific,H,safe,plain} from '../../apps/super-daily/horizon.mjs'
 const sql=new DatabaseSync(':memory:')
 const db={prepare(q){let args=[];const st=()=>sql.prepare(q);return {bind(...a){args=a;return this},first:async()=>st().get(...args),run:async()=>({meta:st().run(...args)}),all:async()=>({results:st().all(...args)})}},batch:a=>Promise.all(a.map(p=>p.all()))}
 const env={DB:db,GEMINI_API_KEY:'test'}
@@ -66,9 +66,17 @@ global.fetch=async(url,options)=>{
 assert.equal((await source('wall',env,now,io))[0].title,'News')
 sql.exec("DELETE FROM anythingllm_usage")
 await collect('world',{DB:db},now,io)
+sql.exec("UPDATE sd_parts SET ai='HTTP 503 · 保留原文' WHERE id='world'")
+for(const key of ['media','wall'])sql.prepare("INSERT INTO sd_parts VALUES(?,?,0,'HTTP 404','[]','—',0)").run(key,now)
 await dailyTick(env,now+300000,io)
-const v2=await (await get()).json()
-for(const id of ['us','jp','world'])assert.equal(v2.parts.find(x=>x.id===id).state,'正常')
-assert.equal(v2.parts.find(x=>x.id==='world').items[0].ai.summary,'摘要')
-assert.equal(v2.used,1)
-console.log('PASS · one-time upgrade, model schema, alternate chart and original RSS fallback')
+const v3=await (await get()).json()
+for(const id of ['media','wall','world'])assert.equal(v3.parts.find(x=>x.id===id).state,'正常')
+const world=v3.parts.find(x=>x.id==='world')
+assert.equal(world.items[0].ai.summary,'摘要')
+assert.equal(world.checked,now)
+assert.equal(v3.used,1)
+assert.equal(plain('&lt;figure&gt;&lt;img src="abc"&gt;&lt;/figure&gt;&lt;p&gt;正文&lt;/p&gt;'),'正文')
+sql.exec("UPDATE sd_parts SET ai='HTTP 503 · 保留原文',items=json_remove(items,'$[0].ai') WHERE id='world'")
+await dailyTick(env,now+3600000,io)
+assert.equal((await (await get()).json()).used,1)
+console.log('PASS · bounded 503 retry, preserved timestamps, escaped markup and RSS recovery')

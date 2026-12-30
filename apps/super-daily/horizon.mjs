@@ -11,7 +11,7 @@ export function safe(s){
  try{const u=new URL(s);if(/^https?:$/.test(u.protocol)&&!u.username&&!u.password)return u.href}catch{}
  return ''
 }
-export const plain=(x,n=240)=>String(x??'').replace(/<[^>]{0,1024}>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#(?:39|x27);/gi,"'").replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,n)
+export const plain=(x,n=240)=>String(x??'').replace(/&(?:amp;)?lt;/gi,'<').replace(/&(?:amp;)?gt;/gi,'>').replace(/<[^>]{0,1024}>/g,' ').replace(/<[a-z/][^>]*$/i,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#(?:39|x27);/gi,"'").replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,n)
 const dateOf=v=>typeof v==='number'?v:Date.parse(v)
 export function inWindow(x,now){
  if(x.end&&dateOf(x.end)<now)return false
