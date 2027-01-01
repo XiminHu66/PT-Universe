@@ -33,9 +33,28 @@ async function fallback(now,existing){
  }))
  return parts
 }
+
+const navPaths=["M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z","M4 16A8 8 0 0 1 20 16M2 16H22M6 20H18M12 3V5M3 7L5 9M21 7L19 9","M4 4A16 16 0 0 1 20 20M4 10A10 10 0 0 1 14 20M7 18A1.5 1.5 0 1 1 4 18A1.5 1.5 0 1 1 7 18","M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M3 12H21M12 3Q4 12 12 21Q20 12 12 3","M3 18L10 11L14 15L21 6M14 6H21V13","M6 7Q2 7 2 18Q2 22 7 17H17Q22 22 22 18Q22 7 18 7ZM6 12H10M8 10V14M15 13H15.1M18 11H18.1","M13 2Q15 9 8 12L7 7Q-2 21 12 22Q26 20 13 2ZM12 22Q7 20 13 15Q17 20 12 22","M4 4H20V16H11L5 21V16H4ZM8 9H16M8 12H13","M3 4H12L22 14L14 22L3 12ZM8 8H8.2","M8 20L8 16Q2 15 3 9Q3 7 4 6V3L8 4Q12 3 16 4L20 3V6Q24 14 16 16V21M8 19Q4 20 3 17","M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M16 8L13 14L8 16L10 10Z","M2 13H7L10 5L14 19L17 13H22"]
+const symbol=d=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'
+const bookmark=symbol('M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z')
+const calendar=new Intl.DateTimeFormat('zh-CN',{timeZone:'America/Los_Angeles',year:'numeric',month:'long',day:'numeric',weekday:'long'})
+const lessMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function appear(el){
+ if(!lessMotion.matches&&el?.animate)el.animate([{opacity:.35,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:215,easing:'cubic-bezier(.22,1,.36,1)'})
+}
+new MutationObserver(()=>appear($('#book-page'))).observe($('#book-heading'),{childList:true})
+document.addEventListener('keydown',event=>{
+ if(event.key!=='/'||event.altKey||event.metaKey||event.ctrlKey||document.querySelector('dialog[open]')||event.target.closest('input,textarea,select,[contenteditable]'))return
+ event.preventDefault();$('#query').focus()
+})
+function revealFeed(){
+ if(matchMedia('(max-width:870px)').matches)document.querySelector('main').scrollIntoView({block:'start'})
+ else window.scrollTo(0,0)
+ appear($stories)
+}
 async function load(){
  const id=++rev,d=$('#edition').value,now=Date.now()
- $('#refresh').disabled=true
+ $('#refresh').disabled=true;$('#audit').disabled=true
  $('#status').textContent='正在检查'+(d?'历史归档…':'最新采集结果…')
  let msg='',result
  try{
@@ -44,7 +63,7 @@ async function load(){
   if(!d&&result.parts.some(x=>x.items.length))save('sd.last.v1',result)
  }catch{
   if(id!==rev)return
-  if(d){$('#status').textContent='该日归档读取失败，当前内容未切换。';$('#refresh').disabled=false;$('#edition').value=data?.edition||'';return}
+  if(d){$('#status').textContent='该日归档读取失败，当前内容未切换。';$('#refresh').disabled=false;$('#audit').disabled=false;$('#edition').value=data?.edition||'';return}
   result=read('sd.last.v1',null)
   if(result){msg='后台未连接 · 本机缓存 '+stamp(result.asOf)+' PT';result.asOf=now}
   else result={asOf:now,parts:[],history:[],names:{}}
@@ -66,9 +85,9 @@ async function load(){
  $('#edition').value=d
  const ready=data.parts.filter(x=>x.state==='正常'&&x.items.some(i=>inWindow(i,data.asOf)))
  const last=Math.max(0,...ready.map(p=>p.good||0))
- $('#status').textContent=(msg||((d?'归档版':'滚动版')+' · 最近成功 '+stamp(last)+' PT'))+'　·　'+ready.length+'/'+Object.keys(data.names).length+' 组有当期内容　·　'+(data.treg?'Treg 免费通道已配置':'Treg 未配置')+'　·　'+(data.model||'模型状态未知')
- $('#date').textContent=day(data.asOf).replaceAll('-',' / ')+'　·　PACIFIC TIME'
- $('#refresh').disabled=false
+ $('#status').textContent=msg||[(last?'最近更新 '+stamp(last)+' PT':'等待更新'),ready.length+' / '+Object.keys(data.names).length+' 组来源有当期内容'].join('　·　')
+ $('#date').textContent=calendar.format(new Date(data.asOf))+'　·　美西时间'
+ $('#refresh').disabled=false;$('#audit').disabled=false
  expanded.clear();render()
 }
 function story(x){
@@ -80,7 +99,7 @@ function story(x){
  const note=x.ai?.summary||((mode==='normal'&&original.length>155)?original.slice(0,152)+'…':original)
  const more=[x.ai?.why,(x.ai||note!==original)&&original,x.verified?'已核对原文发布时间':x.snapshot?'榜单快照，未核实触发原因':x.event?'未来七天活动，请以主办方信息为准':'时间来自信息源，未独立核验原文'].filter(Boolean)
  return '<article class="story"><div class="meta"><span class="tag">'+esc(badge)+'</span><span>'+esc(x.source)+'</span><time>'+esc(timing)+'</time>'+(x.likes?' · '+esc(x.likes)+' '+(x.section===8?'Stars':'互动'):'')+'</div><h3>'+link(x.url,x.title+' ↗')+'</h3>'+
- '<button class="star" aria-label="'+(marked?'取消收藏':'收藏')+'" aria-pressed="'+marked+'" data-star="'+i+'">'+(marked?'★':'☆')+'</button>'+
+ '<button class="star" aria-label="'+(marked?'取消收藏':'收藏')+'" aria-pressed="'+marked+'" data-star="'+i+'">'+bookmark+'</button>'+
  (note&&mode!=='brief'?'<p>'+esc(note)+'</p>':'')+
  '<details><summary>依据与来源'+(x.copies?.length?' · 另有 '+x.copies.length+' 条':'')+'</summary><p>'+more.map(esc).join(' · ')+'</p>'+link(x.url,'原文')+' '+link(x.discussion,x.section===5?'趋势原榜':'讨论')+(x.copies||[]).map(c=>link(c.url,c.source)).join('')+'</details></article>'
 }
@@ -97,10 +116,14 @@ function render(){
  const q=$('#query').value.trim().toLowerCase(),match=x=>!q||[x.title,x.summary,x.source,x.ai?.summary].join(' ').toLowerCase().includes(q)
  const groups=view.groups.map(a=>a.filter(match))
  $('#saved').classList.toggle('on',stars)
- $('#menu').innerHTML=['全部栏目',...sections].map((s,i)=>'<button data-nav="'+(i-1)+'" class="'+(!stars&&active===i-1?'on':'')+'"><b>'+(i?num(i-1):'☰')+'</b>'+s+'<em>'+(i&&i<11?groups[i-1].length:'')+'</em></button>').join('')
+ $('#saved').setAttribute('aria-pressed',String(stars))
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+ $('#menu').innerHTML=['全部栏目',...sections].map((s,i)=>'<button data-nav="'+(i-1)+'" class="'+(!stars&&active===i-1?'on':'')+'">'+symbol(navPaths[i])+''+s+'<em>'+(i&&i<11?groups[i-1].length:'')+'</em></button>').join('')
  const nav=$('#menu'),selected=$('#menu .on')
+ if(selected)selected.setAttribute('aria-current','true')
  if(selected&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=selected.getBoundingClientRect().left-nav.getBoundingClientRect().left+(selected.offsetWidth-nav.clientWidth)/2
- $('#stats').textContent=stars?favorites.length+' 条收藏':view.rows.length+' 条候选'
+ const total=stars?favorites.filter(match).length:active===10?data.parts.length:active===9&&topic>=0?view.tags[topic].filter(match).length:active>=0?groups[active].length:view.rows.filter(match).length
+ $('#stats').textContent=total+(stars?' 条收藏':active===10?' 组来源':q?' 条匹配':active<0?' 条候选':' 篇')
  if(stars){$stories.innerHTML='<h2>本机收藏</h2><div class="list">'+(favorites.filter(match).map(story).join('')||'<div class="empty">还没有匹配的收藏。</div>')+'</div>';return}
  const list=active<0?sections.map((s,i)=>i):[active]
  $stories.innerHTML=list.map(i=>{
@@ -124,7 +147,7 @@ function render(){
 function audit(){
  if(!data)return
  $('#caption').textContent='验收与运行记录'
- $('#detail').innerHTML='<div class="act"><button data-export="md">导出 Markdown</button><button data-export="json">导出 JSON</button>'+(!data.edition?'<button data-run="all">重采全部</button>':'')+'</div><p class="dim">只使用已配置的免费 Gemini。重采需要当前标签页的 PT Chat 后台授权，按 5 分钟一组排队，同组每小时最多一次。普通刷新仅读缓存。</p><p role="status" id="runStatus"></p>'+health()+
+ $('#detail').innerHTML='<p class="dim">'+esc([data.treg?'Treg 免费通道已配置':'Treg 未配置',data.model||'模型状态未知'].join(' · '))+'</p><div class="act"><button data-export="md">导出 Markdown</button><button data-export="json">导出 JSON</button>'+(!data.edition?'<button data-run="all">重采全部</button>':'')+'</div><p class="dim">只使用已配置的免费 Gemini。重采需要当前标签页的 PT Chat 后台授权，按 5 分钟一组排队，同组每小时最多一次。普通刷新仅读缓存。</p><p role="status" id="runStatus"></p>'+health()+
  [['候选池',view.rows],['重复、过期与配额过滤',view.excluded]].map(([label,a])=>'<details><summary>'+label+' · '+a.length+'</summary>'+a.map(x=>'<p>'+esc(x.reason||x.score)+' · '+link(x.url,x.title)+'</p>').join('')+'</details>').join('')
  dialog.showModal()
 }
@@ -150,7 +173,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset
  if(a.run)return void run(a.run)
  if(a.export)return download(a.export)
- if(a.nav!=null){active=+a.nav;stars=false;topic=-1;render();window.scrollTo(0,0);return}
+ if(a.nav!=null){active=+a.nav;stars=false;topic=-1;render();revealFeed();return}
  if(a.mode){mode=a.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b))}
  else if(a.topic!=null)topic=+a.topic
  else if(a.more)expanded.add(+a.more)
@@ -158,10 +181,15 @@ document.addEventListener('click',e=>{
   const x=ids[+a.star],has=favorites.some(y=>y.url===x.url)
   favorites=has?favorites.filter(y=>y.url!==x.url):[x,...favorites].slice(0,250)
   if(!save('sd.stars.v1',favorites))$('#status').textContent='存储不足，收藏仅在当前页面有效'
+  if(!stars){
+   b.setAttribute('aria-pressed',String(!has));b.setAttribute('aria-label',has?'收藏':'取消收藏')
+   b.classList.toggle('pop',!has);return
+  }
  }else return
  render()
+ if(a.mode)appear($stories)
 })
-$('#saved').onclick=()=>{stars=!stars;render();scrollTo(0,0)}
+$('#saved').onclick=()=>{stars=!stars;render();revealFeed()}
 $('#audit').onclick=audit;$('#close').onclick=()=>dialog.close()
 $('#refresh').onclick=load;$('#edition').onchange=load;$('#query').oninput=render
 load()
