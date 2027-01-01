@@ -8,7 +8,7 @@
 .press-bar,.press-row,.press-actions,.book-top,.book-foot{display:flex;align-items:center;gap:10px}
 .press-bar{padding:8px 16px;background:var(--tint);color:var(--green)}
 .press-bar span,.press-row small,#press-status,#book-meta,#book-source{color:var(--dim);font-size:13px}
-.press-bar button{margin-left:auto;font-size:13px;padding:4px 10px}
+.press-bar #source-prefs{margin-left:auto}.press-bar button{margin-left:0;font-size:13px;padding:4px 10px}
 .press-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .press-row{padding:14px 16px;flex-wrap:wrap}
 .press-row+.press-row{border-left:1px solid var(--line)}
@@ -44,7 +44,7 @@
 <input id="query" type="search" placeholder="搜索标题、来源…" aria-label="搜索日报"></div></div>
 <div id="status" role="status">正在读取日报…</div>
 <section id="private-editions" aria-label="私人电子刊">
-<div class="press-bar"><strong>私人电子刊</strong><span id="press-info">EPUB 3 · 首次发布后保留五天</span><button id="press-config" type="button">连接 NAS</button></div>
+<div class="press-bar"><strong>私人电子刊</strong><span id="press-info">EPUB 3 · 首次发布后保留五天</span><button id="source-prefs" type="button">源设置</button><button id="press-config" type="button">连接 NAS</button></div>
 <div class="press-grid">
 <div class="press-row" data-kind="daily">
 <div><b>私人日报</b><small>每日 · 美西 09:15</small></div>
@@ -104,6 +104,7 @@ function navigate(action){
  location.assign('http://'+ip+':8102/'+(action?'#'+action:''))
 }
 by('press-config').onclick=()=>configure('')
+if(!local)by('source-prefs').onclick=()=>navigate('settings')
 by('press-cancel').onclick=()=>config.close()
 by('press-form').onsubmit=e=>{
  e.preventDefault()
