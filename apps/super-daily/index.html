@@ -3,6 +3,36 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f6f5ee">
 <title>Super Daily · 超级日报</title><link rel="stylesheet" href="daily.css">
+<style>
+#private-editions{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--box);overflow:hidden}
+.press-bar,.press-row,.press-actions,.book-top,.book-foot{display:flex;align-items:center;gap:10px}
+.press-bar{padding:8px 16px;background:var(--tint);color:var(--green)}
+.press-bar span,.press-row small,#press-status,#book-meta,#book-source{color:var(--dim);font-size:13px}
+.press-bar button{margin-left:auto;font-size:13px;padding:4px 10px}
+.press-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.press-row{padding:14px 16px;flex-wrap:wrap}
+.press-row+.press-row{border-left:1px solid var(--line)}
+.press-row small{display:block}.press-row b{font:700 18px/1.5 var(--serif)}
+.press-actions{margin-left:auto;gap:6px}
+.press-row button,.press-row select,#book button{font-size:14px;padding:7px 10px}
+.press-row button:first-child{background:var(--green);color:var(--box);border-color:transparent}
+#press-status{margin:0;padding:10px 16px;border-top:1px solid var(--line)}
+#press-connect{width:min(460px,94vw);padding:22px}
+#press-connect h2{margin:0 0 12px}#press-connect input{width:100%;margin:6px 0}#press-connect p{font-size:14px}
+#press-connect .press-actions{justify-content:end}#press-error{color:var(--orange)}
+#book{width:min(830px,96vw);background:var(--box);max-height:94dvh}
+#book[open]{display:flex;flex-direction:column}
+.book-top,.book-foot{padding:12px 18px;flex-wrap:wrap;background:var(--paper)}
+.book-top{border-bottom:1px solid var(--line)}.book-foot{border-top:1px solid var(--line);justify-content:space-between}
+#book-title{font-size:14px;color:var(--green);margin-right:auto}
+#book-toc{flex-basis:100%;width:100%;min-width:0}
+#book-page{overflow:auto;overscroll-behavior:contain;padding:clamp(20px,5vw,52px);min-height:230px;overflow-wrap:anywhere}
+#book-page h2{font:700 1.54em/1.45 var(--serif);margin:.35em 0}
+#book-meta{letter-spacing:.04em}#book-text{font:1em/1.94 var(--serif);white-space:pre-line;margin:1.4em 0}
+#book-source a{text-decoration:underline;display:block;padding:4px 0}
+@media(max-width:980px){.press-grid{grid-template-columns:1fr}.press-row+.press-row{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:580px){.press-row{padding:12px}.press-bar span{display:none}.press-row select{margin-left:auto;max-width:60%}.press-row:has(select:not([hidden])) .press-actions{width:100%;justify-content:end}.press-row button{font-size:13px;padding:7px 9px}.book-top,.book-foot{gap:6px;padding:10px}.book-top b{flex-basis:100%}#book-page{min-height:120px}}
+</style>
 </head>
 <body><header><div class="bar">
 <a class="brand" href="../../" title="返回 PT Universe"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#174b42"/><path d="M7 24h26M10 29h20" stroke="#fbfaf2" stroke-width="2.2"/><path d="M11 21a9 9 0 0 1 18 0" fill="#f5b364"/><path d="M20 5v4M7 11l3 3M33 11l-3 3" stroke="#f5b364" stroke-width="2"/></svg>Super Daily</a>
@@ -13,9 +43,173 @@
 <div class="options"><select id="edition" aria-label="历史日报"><option value="">实时预览</option></select>
 <input id="query" type="search" placeholder="搜索标题、来源…" aria-label="搜索日报"></div></div>
 <div id="status" role="status">正在读取日报…</div>
+<section id="private-editions" aria-label="私人电子刊">
+<div class="press-bar"><strong>私人电子刊</strong><span id="press-info">EPUB 3 · 首次发布后保留五天</span><button id="press-config" type="button">连接 NAS</button></div>
+<div class="press-grid">
+<div class="press-row" data-kind="daily">
+<div><b>私人日报</b><small>每日 · 美西 09:15</small></div>
+<select aria-label="选择私人日报期次" hidden></select>
+<div class="press-actions"><button data-open="read" aria-label="阅读私人日报">阅读</button><button data-open="save" aria-label="下载私人日报 EPUB">下载 EPUB</button></div>
+</div>
+<div class="press-row" data-kind="weekly">
+<div><b>研究周刊</b><small>周日 · 美西 09:15</small></div>
+<select aria-label="选择研究周刊期次" hidden></select>
+<div class="press-actions"><button data-open="read" aria-label="阅读研究周刊">阅读</button><button data-open="save" aria-label="下载研究周刊 EPUB">下载 EPUB</button></div>
+</div>
+</div>
+<p id="press-status" role="status" hidden></p>
+</section>
 <div class="layout"><aside><nav id="menu" aria-label="栏目"></nav><div class="rail"><a href="../rss-dashboard/">RSS Orbit ↗</a><a href="../deal-radar/">全球优惠雷达 ↗</a><a href="../research-workbench/">研究工作台 ↗</a></div></aside>
 <main><div class="modes" id="modes"><button data-mode="brief">速览</button><button class="on" data-mode="normal">精选</button><button data-mode="all">完整</button><span id="stats"></span></div>
 <div id="stories" aria-live="polite"><div class="empty">正在载入来源与历史记录…</div></div></main></div>
 <footer>PT UNIVERSE　 /　 SUPER DAILY　 ·　 每日 09:00 美西时间归档　 <a href="HORIZON-LICENSE.txt">Horizon MIT</a></footer></div>
 <dialog id="dialog"><div class="dialogtop"><strong id="caption"></strong><button id="close" aria-label="关闭">✕</button></div><div id="detail"></div></dialog>
+<dialog id="press-connect" aria-labelledby="press-head"><form id="press-form">
+<h2 id="press-head">连接私人电子刊</h2>
+<label for="press-ip">NAS 局域网 IPv4 地址</label>
+<input id="press-ip" type="text" autocomplete="off" inputmode="decimal" placeholder="请输入 NAS 的内网 IP" required>
+<p>仅在当前浏览器记住地址。阅读和下载将在 NAS 上打开，使用端口 8102。请先连接家庭网络。</p>
+<p id="press-error" role="alert"></p>
+<div class="press-actions"><button type="button" id="press-cancel">取消</button><button class="on">保存并打开</button></div>
+</form></dialog>
+<dialog id="book" aria-label="电子刊阅读器">
+<div class="book-top"><b id="book-title"></b><button id="book-less" aria-label="减小字号">小</button><button id="book-more" aria-label="增大字号">大</button><a download id="book-file">下载 EPUB</a><button id="book-close">关闭</button>
+<select id="book-toc" aria-label="章节目录"></select></div>
+<div id="book-page" tabindex="0"><div id="book-meta"></div><h2 id="book-heading"></h2><div id="book-text"></div><div id="book-source"></div></div>
+<div class="book-foot"><button id="book-prev">上一篇</button><span id="book-index" aria-live="polite"></span><button id="book-next">下一篇</button></div>
+</dialog>
+<script>
+(()=>{
+const by=id=>document.getElementById(id)
+const local=document.documentElement.hasAttribute('data-nas-editions')
+const config=by('press-connect'), reader=by('book'), toc=by('book-toc')
+const kinds={daily:'私人日报',weekly:'研究周刊'}
+const sections=[...document.querySelectorAll('#private-editions [data-kind]')]
+const choice=kind=>sections.find(x=>x.dataset.kind===kind).querySelector('select')
+const tell=s=>{by('press-status').textContent=s;by('press-status').hidden=!s}
+const setting='super-daily.library.v1'
+function address(input){
+ const parts=input.trim().split('.')
+ if(parts.length!==4||parts.some(x=>!/^(0|[1-9]\d{0,2})$/.test(x)||Number(x)>255))return ''
+ const [a,b]=parts.map(Number)
+ return a===10||(a===192&&b===168)||(a===172&&b>=16&&b<=31)?parts.join('.'):''
+}
+let ip='',pending='',font=19,chapters=[],index=0,expires=0,timer
+try{ip=address(localStorage.getItem(setting)||'')}catch{}
+function configure(action){
+ pending=action;by('press-ip').value=ip;by('press-error').textContent='';config.showModal()
+}
+function navigate(action){
+ if(!ip)return configure(action)
+ location.assign('http://'+ip+':8102/'+(action?'#'+action:''))
+}
+by('press-config').onclick=()=>configure('')
+by('press-cancel').onclick=()=>config.close()
+by('press-form').onsubmit=e=>{
+ e.preventDefault()
+ ip=address(by('press-ip').value)
+ if(!ip){by('press-error').textContent='请填写完整的家庭局域网 IPv4 地址，不含协议和端口。';return}
+ try{localStorage.setItem(setting,ip)}catch{}
+ config.close();navigate(pending)
+}
+by('press-config').hidden=local
+if(!local&&ip)by('press-config').textContent='更改 NAS'
+function chapter(n){
+ if(!chapters[n])return
+ if(Date.now()>=expires){reader.close();tell('本期已过期，请刷新书架。');return}
+ const p=chapters[n]
+ index=n;toc.value=String(n)
+ by('book-meta').textContent=[p.section,...p.meta].join('　·　')
+ by('book-heading').textContent=p.title
+ by('book-text').textContent=p.text
+ by('book-source').replaceChildren(...p.links.map(([text,url])=>{
+   const link=document.createElement('a')
+   link.href=url;link.textContent=text+' ↗';link.target='_blank';link.rel='noopener noreferrer';return link
+ }))
+ by('book-prev').disabled=n===0;by('book-next').disabled=n===chapters.length-1
+ by('book-index').textContent=(n+1)+' / '+chapters.length
+ by('book-page').scrollTop=0
+}
+function resize(delta){
+ font=Math.max(15,Math.min(32,font+delta));by('book-page').style.fontSize=font+'px'
+}
+by('book-less').onclick=()=>resize(-2);by('book-more').onclick=()=>resize(2)
+by('book-close').onclick=()=>reader.close()
+by('book-prev').onclick=()=>chapter(index-1);by('book-next').onclick=()=>chapter(index+1)
+toc.onchange=()=>chapter(Number(toc.value))
+reader.onkeydown=e=>{
+ if(e.target===toc)return
+ if(e.key==='ArrowRight')chapter(index+1)
+ if(e.key==='ArrowLeft')chapter(index-1)
+}
+function clearBook(){
+ chapters=[];toc.replaceChildren()
+ for(const id of ['book-title','book-heading','book-text','book-meta','book-source','book-index'])by(id).replaceChildren()
+ by('book-file').removeAttribute('href')
+}
+reader.onclose=clearBook
+async function get(path){
+ const res=await fetch(path,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})
+ if(!res.ok)throw Error('unavailable')
+ return res.json()
+}
+let request=0,issues=[]
+async function openIssue(kind,mode){
+ if(!local)return navigate(mode+'-'+kind)
+ const id=choice(kind).value
+ const entry=issues.find(i=>i.id===id)
+ if(!entry||entry.expires<=Date.now())return tell('当前没有可用的'+kinds[kind]+'，请稍后刷新。')
+ const file='/books/'+id+'.epub'
+ if(mode==='save'){
+   const a=document.createElement('a');a.href=file;a.download=id+'.epub';document.body.append(a);a.click();a.remove()
+   tell('已请求下载 '+id+'.epub。若浏览器未开始下载，请再次点「下载 EPUB」。');return
+ }
+ const ticket=++request
+ tell('正在打开'+kinds[kind]+'…')
+ try{
+   const book=await get('/books/'+id+'.json')
+   if(ticket!==request)return
+   expires=entry.expires
+   if(expires<=Date.now()||!book.pages.length)throw Error()
+   chapters=book.pages
+   by('book-title').textContent=book.title+' · '+(chapters.length-2)+' 篇'
+   by('book-file').href=file
+   toc.replaceChildren(...chapters.map((p,n)=>new Option(p.section+'　'+p.title,String(n))))
+   tell('');resize(0);chapter(0);reader.showModal()
+ }catch{tell('本期已过期或暂时无法读取，请刷新后重试。')}
+}
+for(const panel of sections){
+ for(const button of panel.querySelectorAll('button')){
+   button.disabled=local
+   button.onclick=()=>openIssue(panel.dataset.kind,button.dataset.open)
+ }
+}
+async function refresh(){
+ clearTimeout(timer)
+ try{
+   issues=await get('/books')
+   for(const panel of sections){
+     const kind=panel.dataset.kind, select=choice(kind)
+     const list=issues.filter(x=>x.id.startsWith(kind+'-')&&x.expires>Date.now())
+     const previous=select.value
+     select.replaceChildren(...list.map(x=>new Option(x.id.slice(-10)+(x.trial?' · 验收':''),x.id)))
+     if(list.some(x=>x.id===previous))select.value=previous
+     select.hidden=!list.length
+     panel.querySelector('small').textContent=list.length?(kind==='daily'?'每日':'周日')+' · 美西 09:15':'暂无在架刊物'
+     panel.querySelectorAll('button').forEach(b=>b.disabled=!list.length)
+   }
+   if(reader.open&&Date.now()>=expires){reader.close();tell('本期已过期。')}
+   timer=setTimeout(refresh,Math.max(1000,Math.min(300000,...issues.map(x=>x.expires-Date.now()+50))))
+ }catch{tell('暂时无法读取 NAS 书架，请确认家庭网络连接并刷新。');timer=setTimeout(refresh,60000)}
+}
+if(local){
+ addEventListener('pagehide',()=>{if(reader.open)reader.close();clearBook()})
+ addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+ refresh().then(()=>{
+   const action=location.hash.match(/^#(read|save)-(daily|weekly)$/)
+   if(action){history.replaceState(null,'',location.pathname);openIssue(action[2],action[1])}
+ })
+}
+})()
+</script>
 <script type="module" src="daily.mjs?v=4"></script></body></html>
