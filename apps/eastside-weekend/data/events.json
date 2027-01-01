@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2027-01-01T22:26:22.440424+00:00",
-  "attemptedAt": "2027-01-01T22:27:31.817552+00:00",
+  "attemptedAt": "2027-01-01T22:52:45.801715+00:00",
   "events": [
     {
       "id": "7ea1859da2be4657",
@@ -2791,7 +2791,7 @@
       "url": "https://www.visiteverett.com/Calendar.aspx",
       "ok": false,
       "count": 0,
-      "checkedAt": "2027-01-01T22:27:31.817552+00:00",
+      "checkedAt": "2027-01-01T22:52:45.801715+00:00",
       "lastSuccessAt": "2026-12-31T16:41:02.894309+00:00",
       "error": "No dated upcoming events parsed",
       "optional": false
@@ -2823,13 +2823,13 @@
   "through": "2027-02-15",
   "refresh": {
     "state": "partial",
-    "lastAttemptAt": "2027-01-01T22:27:31.817552+00:00",
+    "lastAttemptAt": "2027-01-01T22:52:45.801715+00:00",
     "lastCompleteAt": "2026-12-31T16:42:20.898369+00:00",
     "failedSources": [
       "Everett"
     ],
     "attempts": 3,
     "maxAgeHours": 36,
-    "runId": "53208995643"
+    "runId": "53212015403"
   }
 }
