@@ -268,3 +268,32 @@ nav{scrollbar-width:none}
 @media(max-width:660px){nav{top:0}}
 main{scroll-margin-top:146px}
 @media(max-width:660px){main{scroll-margin-top:58px}}
+
+/* Six-section reading edition */
+#menu button{gap:7px;padding-inline:9px;font-size:14px;white-space:nowrap}
+#menu button svg{flex:none}
+.digest .head span{color:var(--dim);font-size:13px;white-space:nowrap}
+.digest .head h2{font-size:18px;line-height:1.4}
+.digest .hint{font-size:13px;line-height:1.6;color:var(--dim);margin:-4px 0 11px}
+.row.story{padding:14px 50px 14px 19px}
+.row.story h3{margin:0;font-size:16px;line-height:1.55;font-weight:610}
+.row.story p{font-size:15px;line-height:1.62;margin-top:4px;color:#40506b}
+.row.story .meta,.original{margin-top:5px;font-size:12px;line-height:1.45}
+.row.story .star{top:7px;right:8px}
+.digest.lead .story:first-child h3{font-size:18px;line-height:1.5}
+.group-title{background:#f1f6ff;color:#2854ac;font-size:13px;line-height:1.6;font-weight:650;padding:9px 19px;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cluster:first-child .group-title{border-top:0}
+.col2 .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.col2 .cluster+.cluster{border-left:1px solid var(--line)}
+.col2 .group-title{border-top:0;font-size:12px;padding-inline:13px}
+.trend.row{padding:12px 40px 12px 13px}
+.trend.row h3,.price.row h3{font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.trend.row p{font-size:13px;margin-top:0}
+.trend.row .star{top:5px;right:3px}
+.col5 .row h3{font-size:15px}
+#stats{text-align:right;line-height:1.55}
+@media(max-width:1090px){.modes{flex-wrap:wrap;gap:9px}#stats{text-align:left}}
+@media(max-width:580px){.col2 .list{grid-template-columns:1fr}.col2 .cluster+.cluster{border-left:0}.digest .head h2{font-size:16px}.row.story{padding:12px 42px 12px 14px}.row.story .star{right:3px}.group-title{padding-inline:14px}.digest .head{gap:6px}.modes{align-items:start;flex-direction:column}}
+
+@media(min-width:1181px){#menu button{white-space:normal;text-align:left;line-height:1.45}#menu button:nth-child(3){letter-spacing:-.3px}}
+.row.story .meta{padding-right:0}
