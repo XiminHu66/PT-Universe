@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>案件看板 · PT Universe</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body hidden>
+  <header><div class="wrap bar">
+    <div class="brand"><span class="logo">PT</span> 案件看板 <small>USCIS MONITOR</small></div>
+    <div class="tools">
+      <button id="notify">开启本机通知</button><button id="backup">备份管理</button>
+      <a class="button" href="https://my.uscis.gov/account/applicant" target="_blank" rel="noopener noreferrer">myUSCIS ↗</a>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="bar title">
+      <div><span class="eyebrow">MY CASES / 仅保存在本机</span><h1>我的案件</h1></div>
+      <div class="tools"><button id="add">＋ 添加案件</button><button id="import" class="primary">导入并更新</button></div>
+    </div>
+    <div id="message" role="status" hidden></div>
+    <div id="empty" hidden>
+      <section class="hero">
+        <span class="eyebrow">START HERE</span><h2>建立第一份案件快照</h2>
+        <p>添加收据号后可直接打开对应查询页。已有返回结果？直接导入即可创建案件。</p>
+        <button id="start">添加收据号 →</button>
+      </section>
+      <div class="tiles intro">
+        <article><b>01　登录官网</b><p>使用同一 Chrome 个人资料登录 myUSCIS，验证由官网处理。</p></article>
+        <article><b>02　复制结果</b><p>打开案件详情与状态查询页。复制完整 JSON，或将文件拖入看板。</p></article>
+        <article><b>03　查看变化</b><p>首次导入建立基线。以后只在字段变化时增加快照，重复导入仅更新检查时间。</p></article>
+      </div>
+    </div>
+    <div id="active" hidden>
+      <nav id="cases" aria-label="切换案件"></nav>
+      <div class="layout">
+        <div>
+          <section class="hero">
+            <div class="bar"><span class="eyebrow" id="identity"></span><button id="edit">编辑案件</button></div>
+            <h2 id="state"></h2><p id="dates"></p>
+            <div class="heroStats" id="heroStats"></div>
+          </section>
+          <div class="tiles" id="metrics"></div>
+          <article class="panel">
+            <div class="bar"><h3>案件记录</h3><small>时间按美西显示</small></div>
+            <div class="tools tabs" id="tabs">
+              <button data-tab="events">后台事件</button><button data-tab="diff">变更历史</button><button data-tab="notices">通知与补件</button>
+            </div>
+            <div id="timeline"></div>
+          </article>
+        </div>
+        <aside>
+          <article class="panel">
+            <div class="bar"><h3>手动更新</h3><small id="age"></small></div>
+            <p id="checked"></p>
+            <div id="links"></div>
+            <p>在官网打开上面的查询页，复制完整返回结果。登录过期时请先回到 myUSCIS 验证。</p>
+            <button class="primary wide" id="quick">粘贴或拖入 JSON</button>
+            <p class="foot">各来源独立计时。空响应不覆盖历史，也不表示登录失效。</p>
+          </article>
+          <article class="panel"><h3>最近一次变化</h3><div id="latest"></div></article>
+          <article class="panel"><h3>核对提示</h3><p>管辖地和位置分开记录。仅凭一次代码或时间戳变化，无法确认转办、人工审阅、免面试或获批。</p><p id="flags"></p></article>
+        </aside>
+      </div>
+    </div>
+    <footer>PT UNIVERSE　/　独立本地工具，与 USCIS 无隶属关系。状态以官网和正式通知为准。未连接云端，不会后台查询。</footer>
+  </main>
+  <dialog id="editor">
+    <form id="profile">
+      <div class="bar"><h3 id="editorTitle">添加案件</h3><button type="button" data-close>关闭</button></div>
+      <label>收据号<input id="number" required maxlength="24" autocomplete="off" placeholder="3 个字母 + 10 位数字" spellcheck="false"></label>
+      <label>本机别名（可选）<input id="alias" maxlength="32" placeholder="例如 主申请 / 配偶" autocomplete="off"></label>
+      <label>优先日（可选，以通知书为准）<input id="pd" type="date"></label>
+      <div class="bar"><button id="remove" type="button" class="danger">删除案件</button><button class="primary">保存</button></div>
+    </form>
+  </dialog>
+  <dialog id="importer">
+    <div class="bar"><h3>导入并更新</h3><button data-close>关闭</button></div>
+    <p>只粘贴本人的案件结果，不要输入密码、验证码或 Cookie。可分次追加，按收据号自动归类。</p>
+    <textarea id="raw" spellcheck="false" autocomplete="off" aria-label="案件 JSON" placeholder="在此粘贴 JSON，或拖入一个或多个 .json 文件"></textarea>
+    <div class="tools"><button id="append">暂存这段</button><button id="choose">选择 JSON 文件</button><button id="clear">清空输入</button><input id="files" type="file" hidden accept=".json,application/json" multiple></div>
+    <p id="pending"></p>
+    <div id="preview"></div>
+    <div class="bar end"><button id="review">预览变化</button><button class="primary" id="save" disabled>确认保存</button></div>
+  </dialog>
+  <dialog id="vault">
+    <div class="bar"><h3>备份管理</h3><button data-close>关闭</button></div>
+    <p>备份包含完整收据号和案件历史，未加密，请勿上传到公开仓库。卸载扩展前请先导出。</p>
+    <div class="tools"><button id="export">导出 JSON</button><button id="restore">恢复备份</button><input id="restoreFile" type="file" hidden accept=".json"></div>
+    <p>恢复会保留其他案件，替换备份内同号案件的全部历史。操作前会再次确认。</p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "PT · USCIS 案件看板",
+  "version": "1.0.0",
+  "description": "手动导入案件记录，在本机比较时间戳、管辖地、通知和事件。非 USCIS 官方产品。",
+  "action": {
+    "default_title": "打开案件看板"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "optional_permissions": [
+    "notifications"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; frame-src 'none'; form-action 'none'"
+  },
+  "minimum_chrome_version": "116"
+}
